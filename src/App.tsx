@@ -15,6 +15,8 @@ const App = () => (
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Index />} />
+          <Route path="/salas" element={<Index />} />
+          <Route path="/perfil" element={<Index />} />
         </Routes>
       </BrowserRouter>
     </TooltipProvider>
