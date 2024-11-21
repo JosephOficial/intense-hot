@@ -47,7 +47,7 @@
 }
 
 .bottom-nav-item {
-  @apply flex flex-col items-center justify-center space-y-1 text-muted-foreground transition-colors hover:text-primary;
+  @apply flex flex-col items-center justify-center space-y-1 text-gray-400 transition-colors hover:text-primary;
 }
 
 .bottom-nav-item.active {
