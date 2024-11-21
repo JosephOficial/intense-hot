@@ -52,6 +52,7 @@ export function PinLock({ onUnlock }: { onUnlock: () => void }) {
                 {slots.map((slot, index) => (
                   <InputOTPSlot
                     key={index}
+                    index={index}
                     {...slot}
                     className="h-12 w-12 text-xl"
                   />
