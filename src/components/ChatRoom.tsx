@@ -3,8 +3,15 @@ import { Header } from "./Header";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Avatar } from "./ui/avatar";
-import { Smile, Image, Mic, Send } from "lucide-react";
+import { Smile, Image, Mic, Send, ChevronLeft, Settings } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 
 interface Message {
   id: string;
@@ -17,6 +24,7 @@ interface Message {
 export function ChatRoom({ groupId, groupName }: { groupId: string; groupName: string }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [newMessage, setNewMessage] = useState("");
+  const [backgroundImage, setBackgroundImage] = useState<string>("");
   const navigate = useNavigate();
 
   const handleSendMessage = () => {
@@ -34,11 +42,61 @@ export function ChatRoom({ groupId, groupName }: { groupId: string; groupName: s
     setNewMessage("");
   };
 
+  const handleBackgroundChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const imageUrl = URL.createObjectURL(file);
+      setBackgroundImage(imageUrl);
+    }
+  };
+
   return (
     <div className="flex h-screen flex-col bg-dark">
-      <Header title={groupName} />
+      <div className="fixed top-0 left-0 right-0 z-50 bg-dark-lighter">
+        <div className="flex items-center p-4">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => navigate(-1)}
+            className="mr-2"
+          >
+            <ChevronLeft className="h-6 w-6 text-white" />
+          </Button>
+          <span className="text-lg font-semibold text-white flex-1">{groupName}</span>
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon">
+                <Settings className="h-6 w-6 text-white" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent>
+              <SheetHeader>
+                <SheetTitle>Configurações do Chat</SheetTitle>
+              </SheetHeader>
+              <div className="mt-6">
+                <label className="block text-sm font-medium mb-2">
+                  Papel de Parede
+                </label>
+                <Input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleBackgroundChange}
+                  className="w-full"
+                />
+              </div>
+            </SheetContent>
+          </Sheet>
+        </div>
+      </div>
       
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 mt-16 mb-20">
+      <div 
+        className="flex-1 overflow-y-auto p-4 space-y-4 mt-16 mb-20"
+        style={{
+          backgroundImage: backgroundImage ? `url(${backgroundImage})` : 'none',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+        }}
+      >
         {messages.map((message) => (
           <div
             key={message.id}
