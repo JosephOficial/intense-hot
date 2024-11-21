@@ -1,5 +1,6 @@
 import { BottomNav } from "@/components/BottomNav";
 import { ChatRoomCard } from "@/components/ChatRoomCard";
+import { Header } from "@/components/Header";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -19,11 +20,11 @@ const Rooms = () => {
         avatar: m.avatar + (i + 1)
       })),
       groups: [
-        { id: "1", name: "Encontros Casuais", members: 450 },
-        { id: "2", name: "Vida Noturna", members: 380 },
-        { id: "3", name: "Singles", members: 290 },
-        { id: "4", name: "After Party", members: 375 },
-        { id: "5", name: "Eventos", members: 300 }
+        { id: "1", name: "Encontros Casuais", members: 450, lastMessage: "Oi pessoal!" },
+        { id: "2", name: "Vida Noturna", members: 380, lastMessage: "Alguém vai hoje?" },
+        { id: "3", name: "Singles", members: 290, lastMessage: "Me add aí" },
+        { id: "4", name: "After Party", members: 375, lastMessage: "Festa top!" },
+        { id: "5", name: "Eventos", members: 300, lastMessage: "Próximo evento:" }
       ]
     },
     {
@@ -37,11 +38,11 @@ const Rooms = () => {
         avatar: m.avatar + (i + 8)
       })),
       groups: [
-        { id: "6", name: "Festeiros SP", members: 250 },
-        { id: "7", name: "Baladas Top", members: 180 },
-        { id: "8", name: "Rolês Aleatórios", members: 220 },
-        { id: "9", name: "Barzinho", members: 190 },
-        { id: "10", name: "Festas Temáticas", members: 160 }
+        { id: "6", name: "Festeiros SP", members: 250, lastMessage: "Bora!" },
+        { id: "7", name: "Baladas Top", members: 180, lastMessage: "Qual a boa?" },
+        { id: "8", name: "Rolês Aleatórios", members: 220, lastMessage: "To indo" },
+        { id: "9", name: "Barzinho", members: 190, lastMessage: "Happy hour?" },
+        { id: "10", name: "Festas Temáticas", members: 160, lastMessage: "Fantasias!" }
       ]
     },
     {
@@ -55,11 +56,11 @@ const Rooms = () => {
         avatar: m.avatar + (i + 15)
       })),
       groups: [
-        { id: "11", name: "Encontros", members: 420 },
-        { id: "12", name: "Amizades", members: 380 },
-        { id: "13", name: "Eventos LGBT+", members: 350 },
-        { id: "14", name: "Bate-papo", members: 450 },
-        { id: "15", name: "Rolês", members: 348 }
+        { id: "11", name: "Encontros", members: 420, lastMessage: "Oi meninas!" },
+        { id: "12", name: "Amizades", members: 380, lastMessage: "Vamos marcar?" },
+        { id: "13", name: "Eventos LGBT+", members: 350, lastMessage: "Próxima parada:" },
+        { id: "14", name: "Bate-papo", members: 450, lastMessage: "Alguém online?" },
+        { id: "15", name: "Rolês", members: 348, lastMessage: "Bora sair!" }
       ]
     },
     {
@@ -73,11 +74,11 @@ const Rooms = () => {
         avatar: m.avatar + (i + 22)
       })),
       groups: [
-        { id: "16", name: "Girl Power", members: 280 },
-        { id: "17", name: "Empreendedoras", members: 190 },
-        { id: "18", name: "Lifestyle", members: 150 },
-        { id: "19", name: "Dicas & Apoio", members: 120 },
-        { id: "20", name: "Eventos", members: 87 }
+        { id: "16", name: "Girl Power", members: 280, lastMessage: "Unidas!" },
+        { id: "17", name: "Empreendedoras", members: 190, lastMessage: "Networking" },
+        { id: "18", name: "Lifestyle", members: 150, lastMessage: "Dicas:" },
+        { id: "19", name: "Dicas & Apoio", members: 120, lastMessage: "Ajuda:" },
+        { id: "20", name: "Eventos", members: 87, lastMessage: "Próximo encontro:" }
       ]
     }
   ];
@@ -92,12 +93,32 @@ const Rooms = () => {
 
   return (
     <div className="min-h-screen bg-dark pb-16">
-      <div className="p-4">
-        <h2 className="mb-6 text-xl font-bold text-white">Minhas Comunidades</h2>
+      <Header title="Salas de Bate-Papo" />
+      <div className="p-4 mt-16">
         <div className="space-y-4">
           {chatRooms.map((room) => (
-            <div key={room.id} onClick={() => handleRoomClick(room.id)} className="cursor-pointer">
-              <ChatRoomCard {...room} />
+            <div key={room.id} className="space-y-2">
+              <div onClick={() => handleRoomClick(room.id)} className="cursor-pointer">
+                <ChatRoomCard {...room} />
+              </div>
+              
+              {selectedRoom === room.id && (
+                <div className="ml-4 space-y-2 animate-fade-in">
+                  {room.groups.map((group) => (
+                    <div
+                      key={group.id}
+                      onClick={() => handleGroupClick(room.id, group.id)}
+                      className="flex items-center justify-between p-3 rounded-lg bg-dark-lighter cursor-pointer hover:bg-gray-800 transition-colors"
+                    >
+                      <div>
+                        <h4 className="text-white font-medium">{group.name}</h4>
+                        <p className="text-sm text-gray-400">{group.lastMessage}</p>
+                      </div>
+                      <span className="text-sm text-gray-400">{group.members} membros</span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           ))}
         </div>
