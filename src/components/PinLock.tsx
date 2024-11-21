@@ -66,6 +66,7 @@ export function PinLock({ onUnlock }: { onUnlock: () => void }) {
                   <InputOTPSlot
                     key={index}
                     {...slot}
+                    index={index}
                     className="h-12 w-12 text-xl bg-white/10 border-white/20 text-white"
                   />
                 ))}
