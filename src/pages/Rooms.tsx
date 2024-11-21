@@ -127,7 +127,7 @@ const Rooms = () => {
   return (
     <div className="min-h-screen bg-dark pb-16">
       <Header title="Salas de Bate-Papo" />
-      <div className="p-4 mt-16">
+      <div className="mt-16 p-4">
         <div className="space-y-4">
           {chatRooms.map((room) => (
             <div key={room.id} className="space-y-2">
@@ -136,12 +136,12 @@ const Rooms = () => {
               </div>
               
               {selectedRoom === room.id && (
-                <div className="ml-4 space-y-2 animate-fade-in">
+                <div className="ml-4 animate-fade-in space-y-2">
                   {room.groups.map((group) => (
                     <div
                       key={group.id}
                       onClick={() => handleGroupClick(room.id, group.id)}
-                      className="flex items-center space-x-4 p-3 rounded-lg bg-dark-lighter cursor-pointer hover:bg-gray-800 transition-colors relative overflow-hidden"
+                      className="flex cursor-pointer items-center space-x-4 rounded-lg bg-dark-lighter p-3 hover:bg-gray-800 transition-colors relative overflow-hidden"
                     >
                       <div className="h-12 w-12 rounded-lg overflow-hidden">
                         <img 
