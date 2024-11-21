@@ -32,8 +32,16 @@ export function PinLock({ onUnlock }: { onUnlock: () => void }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-dark">
-      <div className="w-full max-w-md space-y-8 px-4">
+    <div 
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-dark"
+      style={{
+        backgroundImage: "url('/lovable-uploads/ef4bad78-750d-40b9-a97c-730c3c656d51.png')",
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        backgroundRepeat: "no-repeat"
+      }}
+    >
+      <div className="w-full max-w-md space-y-8 px-4 backdrop-blur-sm bg-black/50 rounded-xl p-8">
         <div className="flex flex-col items-center justify-center space-y-4">
           <img 
             src="/lovable-uploads/ef4bad78-750d-40b9-a97c-730c3c656d51.png" 
