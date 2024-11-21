@@ -34,19 +34,31 @@ const Index = () => {
     <div className="min-h-screen pb-16">
       {/* Hero Section */}
       <div 
-        className="relative h-[300px] w-full bg-cover bg-center p-6"
+        className="relative h-screen w-full bg-cover bg-center p-6 flex flex-col items-center justify-center"
         style={{
-          backgroundImage: "url('/lovable-uploads/4ff0c02f-592e-4507-927b-eee69d05077b.png')",
+          backgroundImage: "url('/lovable-uploads/f5d32a33-631a-4b07-a7ad-a9da5b43129a.png')",
+          backgroundColor: "#1A1A1A",
         }}
       >
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
-        <div className="relative z-10 mt-auto flex h-full flex-col justify-end">
-          <h1 className="mb-2 text-4xl font-bold text-white">
-            Bem-vindo ao BrasilChat
+        <div className="relative z-10 flex flex-col items-center text-center space-y-8">
+          <img 
+            src="/lovable-uploads/f5d32a33-631a-4b07-a7ad-a9da5b43129a.png" 
+            alt="Intense Hot Logo" 
+            className="w-64 h-auto"
+          />
+          <h1 className="text-4xl font-bold text-white">
+            Intense Hot
           </h1>
-          <p className="text-lg text-gray-200">
-            Conecte-se com pessoas incríveis de todo o Brasil
+          <p className="text-xl text-gray-200 max-w-md">
+            Entre para maior Comunidade do Meio Liberal
           </p>
+          <Button 
+            onClick={() => navigate("/salas")}
+            className="bg-[#FF1493] hover:bg-[#FF1493]/80 text-white px-12 py-6 text-xl rounded-full"
+          >
+            ENTRAR
+          </Button>
         </div>
       </div>
 
