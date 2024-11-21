@@ -3,6 +3,7 @@ import { ChatRoomCard } from "@/components/ChatRoomCard";
 import { Header } from "@/components/Header";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Flame } from "lucide-react";
 
 const Rooms = () => {
   const navigate = useNavigate();
@@ -20,11 +21,43 @@ const Rooms = () => {
         avatar: m.avatar + (i + 1)
       })),
       groups: [
-        { id: "1", name: "Encontros Casuais", members: 450, lastMessage: "Oi pessoal!" },
-        { id: "2", name: "Vida Noturna", members: 380, lastMessage: "Alguém vai hoje?" },
-        { id: "3", name: "Singles", members: 290, lastMessage: "Me add aí" },
-        { id: "4", name: "After Party", members: 375, lastMessage: "Festa top!" },
-        { id: "5", name: "Eventos", members: 300, lastMessage: "Próximo evento:" }
+        { 
+          id: "1", 
+          name: "ADMCS'S 🔥 Intense Hot 🔥", 
+          members: 450, 
+          lastMessage: "Maior GRUPO 🔥 LIBERAL do BRASIL", 
+          image: "/lovable-uploads/0171a9bf-3a05-4a62-8e57-7e4804179a94.png",
+          isHot: true 
+        },
+        { 
+          id: "2", 
+          name: "Hot Zone 🔥", 
+          members: 380, 
+          lastMessage: "Zona quente para encontros", 
+          image: "/lovable-uploads/5623de5b-bc32-4006-b205-bfbab21f7f40.png",
+          isHot: true 
+        },
+        { 
+          id: "3", 
+          name: "Singles Party 🎉", 
+          members: 290, 
+          lastMessage: "Festa dos solteiros", 
+          image: "/lovable-uploads/5623de5b-bc32-4006-b205-bfbab21f7f40.png" 
+        },
+        { 
+          id: "4", 
+          name: "After Hours 🌙", 
+          members: 375, 
+          lastMessage: "Diversão após a meia-noite", 
+          image: "/lovable-uploads/5623de5b-bc32-4006-b205-bfbab21f7f40.png" 
+        },
+        { 
+          id: "5", 
+          name: "VIP Lounge ⭐", 
+          members: 300, 
+          lastMessage: "Área exclusiva", 
+          image: "/lovable-uploads/5623de5b-bc32-4006-b205-bfbab21f7f40.png" 
+        }
       ]
     },
     {
@@ -108,10 +141,22 @@ const Rooms = () => {
                     <div
                       key={group.id}
                       onClick={() => handleGroupClick(room.id, group.id)}
-                      className="flex items-center justify-between p-3 rounded-lg bg-dark-lighter cursor-pointer hover:bg-gray-800 transition-colors"
+                      className="flex items-center space-x-4 p-3 rounded-lg bg-dark-lighter cursor-pointer hover:bg-gray-800 transition-colors relative overflow-hidden"
                     >
-                      <div>
-                        <h4 className="text-white font-medium">{group.name}</h4>
+                      <div className="h-12 w-12 rounded-lg overflow-hidden">
+                        <img 
+                          src={group.image} 
+                          alt={group.name} 
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                      <div className="flex-1">
+                        <div className="flex items-center space-x-2">
+                          <h4 className="text-white font-medium">{group.name}</h4>
+                          {group.isHot && (
+                            <Flame className="h-4 w-4 text-primary" />
+                          )}
+                        </div>
                         <p className="text-sm text-gray-400">{group.lastMessage}</p>
                       </div>
                       <span className="text-sm text-gray-400">{group.members} membros</span>
