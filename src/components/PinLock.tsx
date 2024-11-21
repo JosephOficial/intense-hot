@@ -43,9 +43,9 @@ export function PinLock({ onUnlock }: { onUnlock: () => void }) {
 
         <div className="flex flex-col items-center space-y-6">
           <InputOTP
+            maxLength={PIN_LENGTH}
             value={pin}
             onChange={setPin}
-            maxLength={PIN_LENGTH}
             onComplete={handlePinComplete}
             render={({ slots }) => (
               <InputOTPGroup className="gap-4">
