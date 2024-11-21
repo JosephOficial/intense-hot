@@ -36,7 +36,7 @@ const Index = () => {
       <div 
         className="relative h-[300px] w-full bg-cover bg-center p-6"
         style={{
-          backgroundImage: "url('/lovable-uploads/4ff0c02f-592e-4507-927b-eee69d05077b.png')",
+          backgroundImage: "url('https://images.unsplash.com/photo-1485827404703-89b55fcc595e')",
         }}
       >
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
