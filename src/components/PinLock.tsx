@@ -34,9 +34,14 @@ export function PinLock({ onUnlock }: { onUnlock: () => void }) {
   return (
     <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-dark">
       <div className="w-full max-w-md space-y-8 px-4">
-        <div className="text-center">
+        <div className="flex flex-col items-center justify-center space-y-4">
+          <img 
+            src="/lovable-uploads/ef4bad78-750d-40b9-a97c-730c3c656d51.png" 
+            alt="Intense Hot Logo" 
+            className="w-64 h-64 object-contain mb-4"
+          />
           <h1 className="text-2xl font-bold text-white">Digite seu PIN</h1>
-          <p className="mt-2 text-gray-400">
+          <p className="text-gray-400">
             Por favor, digite seu PIN para acessar o app
           </p>
         </div>
