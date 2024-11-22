@@ -1,41 +1,81 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { createClient } from '@supabase/supabase-js';
+import { SessionContextProvider } from '@supabase/auth-helpers-react';
 import { PinLock } from "./components/PinLock";
 import Index from "./pages/Index";
 import Register from "./pages/Register";
 import Rooms from "./pages/Rooms";
 import Chat from "./pages/Chat";
 import Profile from "./pages/Profile";
+import Login from "./pages/Login";
+import { supabase } from "./integrations/supabase/client";
 
 const queryClient = new QueryClient();
 
 const App = () => {
   const [isLocked, setIsLocked] = useState(true);
+  const [session, setSession] = useState(null);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
 
   if (isLocked) {
     return <PinLock onUnlock={() => setIsLocked(false)} />;
   }
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/salas" element={<Rooms />} />
-            <Route path="/chat/:roomId/:groupId" element={<Chat />} />
-            <Route path="/perfil" element={<Profile />} />
-            <Route path="/registro" element={<Register />} />
-          </Routes>
-        </BrowserRouter>
-      </TooltipProvider>
-    </QueryClientProvider>
+    <SessionContextProvider supabaseClient={supabase}>
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <Routes>
+              <Route 
+                path="/" 
+                element={session ? <Index /> : <Navigate to="/login" />} 
+              />
+              <Route 
+                path="/salas" 
+                element={session ? <Rooms /> : <Navigate to="/login" />} 
+              />
+              <Route 
+                path="/chat/:roomId/:groupId" 
+                element={session ? <Chat /> : <Navigate to="/login" />} 
+              />
+              <Route 
+                path="/perfil" 
+                element={session ? <Profile /> : <Navigate to="/login" />} 
+              />
+              <Route 
+                path="/registro" 
+                element={session ? <Register /> : <Navigate to="/login" />} 
+              />
+              <Route 
+                path="/login" 
+                element={!session ? <Login /> : <Navigate to="/" />} 
+              />
+            </Routes>
+          </BrowserRouter>
+        </TooltipProvider>
+      </QueryClientProvider>
+    </SessionContextProvider>
   );
 };
 
