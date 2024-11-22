@@ -29,29 +29,37 @@ const Profile = () => {
 
   const getProfile = async () => {
     try {
+      setLoading(true);
       const { data, error } = await supabase
         .from('profiles')
         .select('username, full_name, avatar_url')
         .eq('id', user?.id)
         .single();
 
-      if (error && error.code !== 'PGRST116') {
-        throw error;
-      }
-
-      // If no profile exists, create one
-      if (!data) {
-        const newProfile = {
-          username: user?.email?.split('@')[0] || '',
-          full_name: '',
-          avatar_url: '',
-        };
-        const { error: insertError } = await supabase
-          .from('profiles')
-          .insert([{ id: user?.id, ...newProfile }]);
-        
-        if (insertError) throw insertError;
-        setProfile(newProfile);
+      if (error) {
+        if (error.code === 'PGRST116') {
+          // Profile doesn't exist, create one
+          const newProfile = {
+            id: user?.id,
+            username: user?.email?.split('@')[0] || '',
+            full_name: '',
+            avatar_url: '',
+          };
+          
+          const { error: insertError } = await supabase
+            .from('profiles')
+            .insert([newProfile]);
+          
+          if (insertError) throw insertError;
+          
+          setProfile({
+            username: newProfile.username,
+            full_name: newProfile.full_name,
+            avatar_url: newProfile.avatar_url,
+          });
+        } else {
+          throw error;
+        }
       } else {
         setProfile(data);
       }
