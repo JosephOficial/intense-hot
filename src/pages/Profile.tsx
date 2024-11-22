@@ -35,10 +35,33 @@ const Profile = () => {
         .eq('id', user?.id)
         .single();
 
-      if (error) throw error;
-      setProfile(data);
+      if (error && error.code !== 'PGRST116') {
+        throw error;
+      }
+
+      // If no profile exists, create one
+      if (!data) {
+        const newProfile = {
+          username: user?.email?.split('@')[0] || '',
+          full_name: '',
+          avatar_url: '',
+        };
+        const { error: insertError } = await supabase
+          .from('profiles')
+          .insert([{ id: user?.id, ...newProfile }]);
+        
+        if (insertError) throw insertError;
+        setProfile(newProfile);
+      } else {
+        setProfile(data);
+      }
     } catch (error) {
       console.error('Error fetching profile:', error);
+      toast({
+        title: "Error",
+        description: "Failed to load profile",
+        variant: "destructive",
+      });
     } finally {
       setLoading(false);
     }
@@ -58,13 +81,13 @@ const Profile = () => {
       if (error) throw error;
 
       toast({
-        title: "Sucesso!",
-        description: "Perfil atualizado com sucesso",
+        title: "Success!",
+        description: "Profile updated successfully",
       });
     } catch (error) {
       toast({
-        title: "Erro",
-        description: "Erro ao atualizar perfil",
+        title: "Error",
+        description: "Failed to update profile",
         variant: "destructive",
       });
     }
@@ -74,7 +97,7 @@ const Profile = () => {
     try {
       setLoading(true);
       if (!event.target.files || event.target.files.length === 0) {
-        throw new Error('Você precisa selecionar uma imagem para fazer upload.');
+        throw new Error('You must select an image to upload.');
       }
 
       const file = event.target.files[0];
@@ -95,8 +118,8 @@ const Profile = () => {
       setProfile(prev => prev ? { ...prev, avatar_url: data.publicUrl } : null);
     } catch (error) {
       toast({
-        title: "Erro",
-        description: "Erro ao fazer upload da imagem",
+        title: "Error",
+        description: "Failed to upload image",
         variant: "destructive",
       });
     } finally {
@@ -110,13 +133,13 @@ const Profile = () => {
   };
 
   if (loading) {
-    return <div>Carregando...</div>;
+    return <div>Loading...</div>;
   }
 
   return (
     <div className="min-h-screen pb-16">
       <div className="container max-w-md p-6">
-        <h1 className="text-2xl font-bold text-white mb-6">Seu Perfil</h1>
+        <h1 className="text-2xl font-bold text-white mb-6">Your Profile</h1>
         
         <div className="space-y-6">
           <div className="flex justify-center">
@@ -149,7 +172,7 @@ const Profile = () => {
             </div>
 
             <div>
-              <label className="text-sm font-medium text-gray-200">Nome Completo</label>
+              <label className="text-sm font-medium text-gray-200">Full Name</label>
               <Input
                 type="text"
                 value={profile?.full_name || ""}
@@ -161,7 +184,7 @@ const Profile = () => {
           </div>
 
           <Button onClick={handleLogout} variant="destructive" className="w-full">
-            Sair
+            Logout
           </Button>
         </div>
       </div>
