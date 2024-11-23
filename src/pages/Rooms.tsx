@@ -4,10 +4,22 @@ import { Header } from "@/components/Header";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Flame } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const Rooms = () => {
   const navigate = useNavigate();
   const [selectedRoom, setSelectedRoom] = useState<string | null>(null);
+  const [showPremiumDialog, setShowPremiumDialog] = useState(false);
+  const [pendingNavigation, setPendingNavigation] = useState<{roomId: string, groupId: string} | null>(null);
 
   const chatRooms = [
     {
@@ -120,8 +132,23 @@ const Rooms = () => {
     setSelectedRoom(roomId === selectedRoom ? null : roomId);
   };
 
-  const handleGroupClick = (roomId: string, groupId: string) => {
-    navigate(`/chat/${roomId}/${groupId}`);
+  const isPremiumGroup = (groupName: string) => {
+    return groupName === "HOT ZONE 🔥" || groupName === "VIP Lounge ⭐";
+  };
+
+  const handleGroupClick = (roomId: string, groupId: string, groupName: string) => {
+    if (isPremiumGroup(groupName)) {
+      setShowPremiumDialog(true);
+      setPendingNavigation({ roomId, groupId });
+    } else {
+      navigate(`/chat/${roomId}/${groupId}`);
+    }
+  };
+
+  const handlePremiumPurchase = () => {
+    // Aqui você implementaria a lógica de pagamento
+    console.log("Implementar integração com pagamento");
+    setShowPremiumDialog(false);
   };
 
   return (
@@ -140,7 +167,7 @@ const Rooms = () => {
                   {room.groups.map((group) => (
                     <div
                       key={group.id}
-                      onClick={() => handleGroupClick(room.id, group.id)}
+                      onClick={() => handleGroupClick(room.id, group.id, group.name)}
                       className="flex cursor-pointer items-center space-x-4 rounded-lg bg-dark-lighter p-3 hover:bg-gray-800 transition-colors relative overflow-hidden"
                     >
                       <div className="h-12 w-12 rounded-lg overflow-hidden">
@@ -168,6 +195,42 @@ const Rooms = () => {
           ))}
         </div>
       </div>
+
+      <AlertDialog open={showPremiumDialog} onOpenChange={setShowPremiumDialog}>
+        <AlertDialogContent className="bg-dark border-gray-800">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-2xl font-bold text-white">
+              Grupo Premium 🌟
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-gray-300 space-y-4">
+              <p className="text-lg">
+                Este é um grupo exclusivo para membros premium!
+              </p>
+              <p>
+                Por apenas R$ 9,00, você terá acesso a:
+              </p>
+              <ul className="list-disc list-inside space-y-2">
+                <li>Conteúdo exclusivo</li>
+                <li>Grupos VIP</li>
+                <li>Recursos especiais</li>
+                <li>Suporte prioritário</li>
+              </ul>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="bg-gray-800 text-white hover:bg-gray-700">
+              Agora não
+            </AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={handlePremiumPurchase}
+              className="bg-primary text-white hover:bg-primary/90"
+            >
+              Assinar por R$ 9,00
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       <BottomNav />
     </div>
   );
