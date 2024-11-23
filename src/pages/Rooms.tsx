@@ -1,22 +1,18 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useUser } from "@supabase/auth-helpers-react";
+import { Flame } from "lucide-react";
+import { useToast } from "@/components/ui/use-toast";
 import { BottomNav } from "@/components/BottomNav";
 import { ChatRoomCard } from "@/components/ChatRoomCard";
 import { Header } from "@/components/Header";
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Flame } from "lucide-react";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { PremiumDialog } from "@/components/PremiumDialog";
+import { checkSubscriptionStatus } from "@/services/PaymentService";
 
 const Rooms = () => {
   const navigate = useNavigate();
+  const { toast } = useToast();
+  const user = useUser();
   const [selectedRoom, setSelectedRoom] = useState<string | null>(null);
   const [showPremiumDialog, setShowPremiumDialog] = useState(false);
   const [pendingNavigation, setPendingNavigation] = useState<{roomId: string, groupId: string} | null>(null);
@@ -133,22 +129,47 @@ const Rooms = () => {
   };
 
   const isPremiumGroup = (groupName: string) => {
-    return groupName === "HOT ZONE 🔥" || groupName === "VIP Lounge ⭐";
+    return groupName.includes("HOT") || groupName.includes("VIP");
   };
 
-  const handleGroupClick = (roomId: string, groupId: string, groupName: string) => {
+  const handleGroupClick = async (roomId: string, groupId: string, groupName: string) => {
     if (isPremiumGroup(groupName)) {
-      setShowPremiumDialog(true);
-      setPendingNavigation({ roomId, groupId });
+      try {
+        if (!user) {
+          toast({
+            title: "Error",
+            description: "You must be logged in to access premium groups",
+            variant: "destructive",
+          });
+          return;
+        }
+
+        const subscription = await checkSubscriptionStatus(user.id);
+        
+        if (subscription) {
+          navigate(`/chat/${roomId}/${groupId}`);
+        } else {
+          setPendingNavigation({ roomId, groupId });
+          setShowPremiumDialog(true);
+        }
+      } catch (error) {
+        console.error('Error checking subscription:', error);
+        toast({
+          title: "Error",
+          description: "Failed to verify premium access",
+          variant: "destructive",
+        });
+      }
     } else {
       navigate(`/chat/${roomId}/${groupId}`);
     }
   };
 
-  const handlePremiumPurchase = () => {
-    // Aqui você implementaria a lógica de pagamento
-    console.log("Implementar integração com pagamento");
-    setShowPremiumDialog(false);
+  const handlePaymentSuccess = () => {
+    if (pendingNavigation) {
+      navigate(`/chat/${pendingNavigation.roomId}/${pendingNavigation.groupId}`);
+      setPendingNavigation(null);
+    }
   };
 
   return (
@@ -196,40 +217,11 @@ const Rooms = () => {
         </div>
       </div>
 
-      <AlertDialog open={showPremiumDialog} onOpenChange={setShowPremiumDialog}>
-        <AlertDialogContent className="bg-dark border-gray-800">
-          <AlertDialogHeader>
-            <AlertDialogTitle className="text-2xl font-bold text-white">
-              Grupo Premium 🌟
-            </AlertDialogTitle>
-            <AlertDialogDescription className="text-gray-300 space-y-4">
-              <p className="text-lg">
-                Este é um grupo exclusivo para membros premium!
-              </p>
-              <p>
-                Por apenas R$ 9,00, você terá acesso a:
-              </p>
-              <ul className="list-disc list-inside space-y-2">
-                <li>Conteúdo exclusivo</li>
-                <li>Grupos VIP</li>
-                <li>Recursos especiais</li>
-                <li>Suporte prioritário</li>
-              </ul>
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel className="bg-gray-800 text-white hover:bg-gray-700">
-              Agora não
-            </AlertDialogCancel>
-            <AlertDialogAction 
-              onClick={handlePremiumPurchase}
-              className="bg-primary text-white hover:bg-primary/90"
-            >
-              Assinar por R$ 9,00
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <PremiumDialog 
+        open={showPremiumDialog} 
+        onOpenChange={setShowPremiumDialog}
+        onSuccess={handlePaymentSuccess}
+      />
 
       <BottomNav />
     </div>
