@@ -22,6 +22,7 @@ interface PremiumDialogProps {
 
 export function PremiumDialog({ open, onOpenChange, onSuccess }: PremiumDialogProps) {
   const [loading, setLoading] = useState(false);
+  const [pixCode, setPixCode] = useState<string | null>(null);
   const { toast } = useToast();
   const user = useUser();
 
@@ -37,29 +38,18 @@ export function PremiumDialog({ open, onOpenChange, onSuccess }: PremiumDialogPr
 
     try {
       setLoading(true);
-      await createSubscription(user.id);
+      const { pixCopiaECola } = await createSubscription(user.id);
+      setPixCode(pixCopiaECola);
       
-      // Here you would typically redirect to your payment gateway
-      // For now, we'll simulate a successful payment
       toast({
-        title: "Payment Link Generated",
-        description: "You will be redirected to the payment page.",
+        title: "PIX Code Generated",
+        description: "Use the PIX code to complete your payment",
       });
-      
-      // Simulate payment success
-      setTimeout(() => {
-        toast({
-          title: "Payment Successful",
-          description: "Your premium access has been activated!",
-        });
-        onSuccess?.();
-        onOpenChange(false);
-      }, 2000);
       
     } catch (error) {
       toast({
         title: "Error",
-        description: "Failed to process payment",
+        description: "Failed to generate PIX code",
         variant: "destructive",
       });
     } finally {
@@ -87,6 +77,17 @@ export function PremiumDialog({ open, onOpenChange, onSuccess }: PremiumDialogPr
               <li>Recursos especiais</li>
               <li>Suporte prioritário</li>
             </ul>
+            {pixCode && (
+              <div className="mt-4 p-4 bg-gray-800 rounded-lg">
+                <p className="font-mono text-sm break-all">{pixCode}</p>
+                <button
+                  onClick={() => navigator.clipboard.writeText(pixCode)}
+                  className="mt-2 text-primary hover:text-primary/80"
+                >
+                  Copiar código PIX
+                </button>
+              </div>
+            )}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -96,15 +97,17 @@ export function PremiumDialog({ open, onOpenChange, onSuccess }: PremiumDialogPr
           <AlertDialogAction 
             onClick={handlePayment}
             className="bg-primary text-white hover:bg-primary/90"
-            disabled={loading}
+            disabled={loading || !!pixCode}
           >
             {loading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Processando...
+                Gerando PIX...
               </>
+            ) : pixCode ? (
+              "PIX Gerado"
             ) : (
-              "Pagar com PIX R$ 9,00"
+              "Gerar PIX R$ 9,00"
             )}
           </AlertDialogAction>
         </AlertDialogFooter>

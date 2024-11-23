@@ -1,19 +1,11 @@
 import { supabase } from "@/integrations/supabase/client";
-import { useToast } from "@/components/ui/use-toast";
 
 export const createSubscription = async (userId: string) => {
   try {
-    const { data, error } = await supabase
-      .from('premium_subscriptions')
-      .insert([
-        { 
-          user_id: userId,
-          status: 'pending'
-        }
-      ])
-      .select()
-      .single();
-      
+    const { data, error } = await supabase.functions.invoke('create-pix-payment', {
+      body: { user_id: userId }
+    });
+    
     if (error) throw error;
     return data;
   } catch (error) {
