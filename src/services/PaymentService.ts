@@ -21,10 +21,10 @@ export const checkSubscriptionStatus = async (userId: string) => {
       .select('*')
       .eq('user_id', userId)
       .eq('status', 'active')
-      .single();
+      .maybeSingle(); // Changed from .single() to .maybeSingle()
       
-    if (error && error.code !== 'PGRST116') throw error;
-    return data;
+    if (error) throw error;
+    return data; // Will return null if no subscription is found
   } catch (error) {
     console.error('Error checking subscription:', error);
     throw error;
