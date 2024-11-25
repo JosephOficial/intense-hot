@@ -20,7 +20,7 @@ const Rooms = () => {
   const chatRooms = [
     {
       id: "1",
-      name: "Cabaré!",
+      name: "SÃO PAULO",
       description: "Encontre sua companhia",
       image: "/lovable-uploads/5623de5b-bc32-4006-b205-bfbab21f7f40.png",
       activeUsers: 1795,
@@ -70,7 +70,7 @@ const Rooms = () => {
     },
     {
       id: "2",
-      name: "Inimigos do Fim",
+      name: "RIO DE JANEIRO",
       description: "A festa não pode parar",
       image: "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3",
       activeUsers: 499,
@@ -88,7 +88,7 @@ const Rooms = () => {
     },
     {
       id: "3",
-      name: "Lésbicas",
+      name: "MINAS GERAIS",
       description: "Encontros e amizades",
       image: "https://images.unsplash.com/photo-1516571748831-5d81767b788d",
       activeUsers: 1948,
@@ -102,24 +102,6 @@ const Rooms = () => {
         { id: "13", name: "Eventos LGBT+", members: 350, lastMessage: "Próxima parada:" },
         { id: "14", name: "Bate-papo", members: 450, lastMessage: "Alguém online?" },
         { id: "15", name: "Rolês", members: 348, lastMessage: "Bora sair!" }
-      ]
-    },
-    {
-      id: "4",
-      name: "Poder feminino!",
-      description: "Mulheres unidas",
-      image: "https://images.unsplash.com/photo-1607748862156-7c548e7e98f4",
-      activeUsers: 827,
-      newMessages: 99,
-      members: Array(7).fill({ avatar: "https://i.pravatar.cc/150?img=" }).map((m, i) => ({
-        avatar: m.avatar + (i + 22)
-      })),
-      groups: [
-        { id: "16", name: "Girl Power", members: 280, lastMessage: "Unidas!" },
-        { id: "17", name: "Empreendedoras", members: 190, lastMessage: "Networking" },
-        { id: "18", name: "Lifestyle", members: 150, lastMessage: "Dicas:" },
-        { id: "19", name: "Dicas & Apoio", members: 120, lastMessage: "Ajuda:" },
-        { id: "20", name: "Eventos", members: 87, lastMessage: "Próximo encontro:" }
       ]
     }
   ];
