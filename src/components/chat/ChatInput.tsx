@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Smile, Image, Mic, Send } from "lucide-react";
 import data from '@emoji-mart/data';
 import Picker from '@emoji-mart/react';
+import { cn } from "@/lib/utils";
 import {
   Popover,
   PopoverContent,
