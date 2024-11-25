@@ -8,6 +8,7 @@ import { ChatRoomCard } from "@/components/ChatRoomCard";
 import { Header } from "@/components/Header";
 import { PremiumDialog } from "@/components/PremiumDialog";
 import { checkSubscriptionStatus } from "@/services/PaymentService";
+import { useMessageCounts } from "@/hooks/useMessageCounts";
 
 const Rooms = () => {
   const navigate = useNavigate();
@@ -16,6 +17,7 @@ const Rooms = () => {
   const [selectedRoom, setSelectedRoom] = useState<string | null>(null);
   const [showPremiumDialog, setShowPremiumDialog] = useState(false);
   const [pendingNavigation, setPendingNavigation] = useState<{roomId: string, groupId: string} | null>(null);
+  const messageCounts = useMessageCounts();
 
   const chatRooms = [
     {
@@ -24,7 +26,7 @@ const Rooms = () => {
       description: "Encontre sua companhia",
       image: "/lovable-uploads/5623de5b-bc32-4006-b205-bfbab21f7f40.png",
       activeUsers: 1795,
-      newMessages: 99,
+      newMessages: messageCounts["1"] || 0,
       members: Array(7).fill({ avatar: "https://i.pravatar.cc/150?img=" }).map((m, i) => ({
         avatar: m.avatar + (i + 1)
       })),
@@ -74,7 +76,7 @@ const Rooms = () => {
       description: "A festa não pode parar",
       image: "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3",
       activeUsers: 499,
-      newMessages: 99,
+      newMessages: messageCounts["2"] || 0,
       members: Array(7).fill({ avatar: "https://i.pravatar.cc/150?img=" }).map((m, i) => ({
         avatar: m.avatar + (i + 8)
       })),
@@ -92,7 +94,7 @@ const Rooms = () => {
       description: "Encontros e amizades",
       image: "https://images.unsplash.com/photo-1516571748831-5d81767b788d",
       activeUsers: 1948,
-      newMessages: 99,
+      newMessages: messageCounts["3"] || 0,
       members: Array(7).fill({ avatar: "https://i.pravatar.cc/150?img=" }).map((m, i) => ({
         avatar: m.avatar + (i + 15)
       })),
