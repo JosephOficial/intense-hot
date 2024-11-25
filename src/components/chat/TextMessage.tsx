@@ -1,0 +1,5 @@
+import { Message } from "./types";
+
+export function TextMessage({ message }: { message: Message }) {
+  return <p className="text-sm whitespace-pre-wrap">{message.content}</p>;
+}

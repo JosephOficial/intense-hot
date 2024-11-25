@@ -1,8 +1,6 @@
 import { useState, useEffect } from "react";
 import { Button } from "./ui/button";
-import { Input } from "./ui/input";
-import { Avatar } from "./ui/avatar";
-import { Smile, Image, Mic, Send, ChevronLeft, Settings } from "lucide-react";
+import { ChevronLeft, Settings } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useUser } from "@supabase/auth-helpers-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -14,25 +12,23 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { useToast } from "./ui/use-toast";
+import { MessageBubble } from "./chat/MessageBubble";
+import { ChatInput } from "./chat/ChatInput";
+import { Message } from "./chat/types";
+import { ChatSettings } from "./chat/ChatSettings";
 
-interface Message {
-  id: string;
-  content: string;
-  sender: string;
-  timestamp: string;
-  type: "text" | "image" | "audio" | "emoji";
+interface ChatRoomProps {
+  groupId: string;
+  groupName: string;
 }
 
-export function ChatRoom({ groupId, groupName }: { groupId: string; groupName: string }) {
+export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
   const [messages, setMessages] = useState<Message[]>([]);
-  const [newMessage, setNewMessage] = useState("");
-  const [backgroundImage, setBackgroundImage] = useState<string>("");
   const navigate = useNavigate();
   const user = useUser();
   const { toast } = useToast();
 
   useEffect(() => {
-    // Subscribe to new messages
     const channel = supabase
       .channel('messages')
       .on(
@@ -49,14 +45,13 @@ export function ChatRoom({ groupId, groupName }: { groupId: string; groupName: s
             content: payload.new.content,
             sender: payload.new.user_id,
             timestamp: new Date(payload.new.created_at).toLocaleTimeString(),
-            type: payload.new.type as "text" | "image" | "audio" | "emoji",
+            type: payload.new.type as Message["type"],
           };
           setMessages((prev) => [...prev, newMessage]);
         }
       )
       .subscribe();
 
-    // Fetch existing messages
     fetchMessages();
 
     return () => {
@@ -76,10 +71,10 @@ export function ChatRoom({ groupId, groupName }: { groupId: string; groupName: s
 
       const formattedMessages = data.map(msg => ({
         id: msg.id,
-        content: msg.content,
+        content: msg.content || msg.file_url || '',
         sender: msg.user_id,
         timestamp: new Date(msg.created_at).toLocaleTimeString(),
-        type: msg.type as "text" | "image" | "audio" | "emoji"
+        type: msg.type as Message["type"]
       }));
 
       setMessages(formattedMessages);
@@ -92,37 +87,28 @@ export function ChatRoom({ groupId, groupName }: { groupId: string; groupName: s
     }
   };
 
-  const handleSendMessage = async () => {
-    if (!newMessage.trim() || !user) return;
+  const handleSendMessage = async (content: string, type: string, fileUrl?: string) => {
+    if (!user) return;
 
     try {
       const { error } = await supabase
         .from('messages')
         .insert({
-          content: newMessage,
+          content: type === 'text' || type === 'emoji' ? content : null,
+          file_url: fileUrl || null,
           group_id: groupId,
-          room_id: '1', // This should be dynamic based on the room
+          room_id: '1',
           user_id: user.id,
-          type: 'text'
+          type
         });
 
       if (error) throw error;
-
-      setNewMessage("");
     } catch (error) {
       toast({
         title: "Error",
         description: "Failed to send message",
         variant: "destructive",
       });
-    }
-  };
-
-  const handleBackgroundChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      const imageUrl = URL.createObjectURL(file);
-      setBackgroundImage(imageUrl);
     }
   };
 
@@ -138,7 +124,9 @@ export function ChatRoom({ groupId, groupName }: { groupId: string; groupName: s
           >
             <ChevronLeft className="h-6 w-6 text-white" />
           </Button>
-          <span className="text-lg font-semibold text-white flex-1">{groupName}</span>
+          <span className="text-lg font-semibold text-white flex-1">
+            {groupName}
+          </span>
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon">
@@ -146,97 +134,24 @@ export function ChatRoom({ groupId, groupName }: { groupId: string; groupName: s
               </Button>
             </SheetTrigger>
             <SheetContent>
-              <SheetHeader>
-                <SheetTitle>Configurações do Chat</SheetTitle>
-              </SheetHeader>
-              <div className="mt-6">
-                <label className="block text-sm font-medium mb-2">
-                  Papel de Parede
-                </label>
-                <Input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleBackgroundChange}
-                  className="w-full"
-                />
-              </div>
+              <ChatSettings />
             </SheetContent>
           </Sheet>
         </div>
       </div>
-      
-      <div 
-        className="flex-1 overflow-y-auto p-4 space-y-4 mt-16 mb-20"
-        style={{
-          backgroundImage: backgroundImage ? `url(${backgroundImage})` : 'none',
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
-      >
+
+      <div className="flex-1 overflow-y-auto p-4 space-y-4 mt-16 mb-20">
         {messages.map((message) => (
-          <div
+          <MessageBubble
             key={message.id}
-            className={`flex ${
-              message.sender === user?.id ? "justify-end" : "justify-start"
-            }`}
-          >
-            <div
-              className={`max-w-[70%] rounded-lg p-3 ${
-                message.sender === user?.id
-                  ? "bg-primary text-white"
-                  : "bg-dark-lighter text-white"
-              }`}
-            >
-              <p className="text-sm">{message.content}</p>
-              <span className="text-xs opacity-70">{message.timestamp}</span>
-            </div>
-          </div>
+            message={message}
+            isOwnMessage={message.sender === user?.id}
+          />
         ))}
       </div>
 
       <div className="fixed bottom-0 left-0 right-0 bg-dark-lighter p-4">
-        <div className="flex items-center space-x-2">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="text-gray-400 hover:text-primary"
-          >
-            <Smile className="h-6 w-6" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="text-gray-400 hover:text-primary"
-          >
-            <Image className="h-6 w-6" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="text-gray-400 hover:text-primary"
-          >
-            <Mic className="h-6 w-6" />
-          </Button>
-          <Input
-            value={newMessage}
-            onChange={(e) => setNewMessage(e.target.value)}
-            placeholder="Type a message..."
-            className="flex-1 bg-dark text-white"
-            onKeyPress={(e) => {
-              if (e.key === "Enter") {
-                handleSendMessage();
-              }
-            }}
-          />
-          <Button
-            onClick={handleSendMessage}
-            variant="ghost"
-            size="icon"
-            className="text-gray-400 hover:text-primary"
-          >
-            <Send className="h-6 w-6" />
-          </Button>
-        </div>
+        <ChatInput groupId={groupId} onSendMessage={handleSendMessage} />
       </div>
     </div>
   );
