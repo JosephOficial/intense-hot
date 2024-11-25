@@ -1,10 +1,11 @@
-import { useState } from "react";
-import { Header } from "./Header";
+import { useState, useEffect } from "react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Avatar } from "./ui/avatar";
 import { Smile, Image, Mic, Send, ChevronLeft, Settings } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useUser } from "@supabase/auth-helpers-react";
+import { supabase } from "@/integrations/supabase/client";
 import {
   Sheet,
   SheetContent,
@@ -12,13 +13,14 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { useToast } from "./ui/use-toast";
 
 interface Message {
   id: string;
   content: string;
   sender: string;
   timestamp: string;
-  type: "text" | "image" | "audio";
+  type: "text" | "image" | "audio" | "emoji";
 }
 
 export function ChatRoom({ groupId, groupName }: { groupId: string; groupName: string }) {
@@ -26,20 +28,94 @@ export function ChatRoom({ groupId, groupName }: { groupId: string; groupName: s
   const [newMessage, setNewMessage] = useState("");
   const [backgroundImage, setBackgroundImage] = useState<string>("");
   const navigate = useNavigate();
+  const user = useUser();
+  const { toast } = useToast();
 
-  const handleSendMessage = () => {
-    if (!newMessage.trim()) return;
+  useEffect(() => {
+    // Subscribe to new messages
+    const channel = supabase
+      .channel('messages')
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'messages',
+          filter: `group_id=eq.${groupId}`,
+        },
+        (payload) => {
+          const newMessage = {
+            id: payload.new.id,
+            content: payload.new.content,
+            sender: payload.new.user_id,
+            timestamp: new Date(payload.new.created_at).toLocaleTimeString(),
+            type: payload.new.type as "text" | "image" | "audio" | "emoji",
+          };
+          setMessages((prev) => [...prev, newMessage]);
+        }
+      )
+      .subscribe();
 
-    const message: Message = {
-      id: Date.now().toString(),
-      content: newMessage,
-      sender: "You",
-      timestamp: new Date().toLocaleTimeString(),
-      type: "text"
+    // Fetch existing messages
+    fetchMessages();
+
+    return () => {
+      supabase.removeChannel(channel);
     };
+  }, [groupId]);
 
-    setMessages([...messages, message]);
-    setNewMessage("");
+  const fetchMessages = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('messages')
+        .select('*')
+        .eq('group_id', groupId)
+        .order('created_at', { ascending: true });
+
+      if (error) throw error;
+
+      const formattedMessages = data.map(msg => ({
+        id: msg.id,
+        content: msg.content,
+        sender: msg.user_id,
+        timestamp: new Date(msg.created_at).toLocaleTimeString(),
+        type: msg.type as "text" | "image" | "audio" | "emoji"
+      }));
+
+      setMessages(formattedMessages);
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to load messages",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleSendMessage = async () => {
+    if (!newMessage.trim() || !user) return;
+
+    try {
+      const { error } = await supabase
+        .from('messages')
+        .insert({
+          content: newMessage,
+          group_id: groupId,
+          room_id: '1', // This should be dynamic based on the room
+          user_id: user.id,
+          type: 'text'
+        });
+
+      if (error) throw error;
+
+      setNewMessage("");
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to send message",
+        variant: "destructive",
+      });
+    }
   };
 
   const handleBackgroundChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -101,12 +177,12 @@ export function ChatRoom({ groupId, groupName }: { groupId: string; groupName: s
           <div
             key={message.id}
             className={`flex ${
-              message.sender === "You" ? "justify-end" : "justify-start"
+              message.sender === user?.id ? "justify-end" : "justify-start"
             }`}
           >
             <div
               className={`max-w-[70%] rounded-lg p-3 ${
-                message.sender === "You"
+                message.sender === user?.id
                   ? "bg-primary text-white"
                   : "bg-dark-lighter text-white"
               }`}
