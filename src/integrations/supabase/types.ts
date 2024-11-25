@@ -16,6 +16,8 @@ export type Database = {
           file_url: string | null
           group_id: string
           id: string
+          profile_data: Json | null
+          reply_to: string | null
           room_id: string
           type: string
           user_id: string
@@ -26,6 +28,8 @@ export type Database = {
           file_url?: string | null
           group_id: string
           id?: string
+          profile_data?: Json | null
+          reply_to?: string | null
           room_id: string
           type: string
           user_id: string
@@ -36,11 +40,21 @@ export type Database = {
           file_url?: string | null
           group_id?: string
           id?: string
+          profile_data?: Json | null
+          reply_to?: string | null
           room_id?: string
           type?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "messages_reply_to_fkey"
+            columns: ["reply_to"]
+            isOneToOne: false
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       posts: {
         Row: {
@@ -154,7 +168,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      delete_old_messages: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

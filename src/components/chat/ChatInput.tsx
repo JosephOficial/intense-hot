@@ -16,9 +16,10 @@ import { supabase } from "@/integrations/supabase/client";
 interface ChatInputProps {
   groupId: string;
   onSendMessage: (content: string, type: string, fileUrl?: string) => Promise<void>;
+  replyTo?: Message | null;
 }
 
-export function ChatInput({ groupId, onSendMessage }: ChatInputProps) {
+export function ChatInput({ groupId, onSendMessage, replyTo }: ChatInputProps) {
   const [message, setMessage] = useState("");
   const [isRecording, setIsRecording] = useState(false);
   const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
@@ -110,70 +111,72 @@ export function ChatInput({ groupId, onSendMessage }: ChatInputProps) {
   };
 
   return (
-    <div className="flex items-center space-x-2">
-      <Popover>
-        <PopoverTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="text-gray-400 hover:text-primary"
-          >
-            <Smile className="h-6 w-6" />
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent side="top" className="w-auto p-0">
-          <Picker data={data} onEmojiSelect={handleEmojiSelect} />
-        </PopoverContent>
-      </Popover>
+    <div className="space-y-2">
+      <div className="flex items-center space-x-2">
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-gray-400 hover:text-primary"
+            >
+              <Smile className="h-6 w-6" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent side="top" className="w-auto p-0">
+            <Picker data={data} onEmojiSelect={handleEmojiSelect} />
+          </PopoverContent>
+        </Popover>
 
-      <Button
-        variant="ghost"
-        size="icon"
-        className="text-gray-400 hover:text-primary"
-        onClick={() => fileInputRef.current?.click()}
-      >
-        <Image className="h-6 w-6" />
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*"
-          className="hidden"
-          onChange={handleImageUpload}
+        <Button
+          variant="ghost"
+          size="icon"
+          className="text-gray-400 hover:text-primary"
+          onClick={() => fileInputRef.current?.click()}
+        >
+          <Image className="h-6 w-6" />
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={handleImageUpload}
+          />
+        </Button>
+
+        <Button
+          variant="ghost"
+          size="icon"
+          className="text-gray-400 hover:text-primary"
+          onMouseDown={startRecording}
+          onMouseUp={stopRecording}
+          onTouchStart={startRecording}
+          onTouchEnd={stopRecording}
+        >
+          <Mic className={cn("h-6 w-6", isRecording && "text-primary")} />
+        </Button>
+
+        <Input
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          placeholder={replyTo ? "Type your reply..." : "Type a message..."}
+          className="flex-1 bg-dark text-white"
+          onKeyPress={(e) => {
+            if (e.key === "Enter") {
+              handleSendMessage();
+            }
+          }}
         />
-      </Button>
 
-      <Button
-        variant="ghost"
-        size="icon"
-        className="text-gray-400 hover:text-primary"
-        onMouseDown={startRecording}
-        onMouseUp={stopRecording}
-        onTouchStart={startRecording}
-        onTouchEnd={stopRecording}
-      >
-        <Mic className={cn("h-6 w-6", isRecording && "text-primary")} />
-      </Button>
-
-      <Input
-        value={message}
-        onChange={(e) => setMessage(e.target.value)}
-        placeholder="Type a message..."
-        className="flex-1 bg-dark text-white"
-        onKeyPress={(e) => {
-          if (e.key === "Enter") {
-            handleSendMessage();
-          }
-        }}
-      />
-
-      <Button
-        onClick={handleSendMessage}
-        variant="ghost"
-        size="icon"
-        className="text-gray-400 hover:text-primary"
-      >
-        <Send className="h-6 w-6" />
-      </Button>
+        <Button
+          onClick={handleSendMessage}
+          variant="ghost"
+          size="icon"
+          className="text-gray-400 hover:text-primary"
+        >
+          <Send className="h-6 w-6" />
+        </Button>
+      </div>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Button } from "./ui/button";
-import { ChevronLeft, Settings } from "lucide-react";
+import { ChevronLeft, Settings, Trash2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useUser } from "@supabase/auth-helpers-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -16,6 +16,17 @@ import { MessageBubble } from "./chat/MessageBubble";
 import { ChatInput } from "./chat/ChatInput";
 import { Message } from "./chat/types";
 import { ChatSettings } from "./chat/ChatSettings";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 interface ChatRoomProps {
   groupId: string;
@@ -24,6 +35,9 @@ interface ChatRoomProps {
 
 export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
   const [messages, setMessages] = useState<Message[]>([]);
+  const [messageCount, setMessageCount] = useState(0);
+  const [onlineUsers, setOnlineUsers] = useState<Set<string>>(new Set());
+  const [replyTo, setReplyTo] = useState<Message | null>(null);
   const navigate = useNavigate();
   const user = useUser();
   const { toast } = useToast();
@@ -46,16 +60,33 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
             sender: payload.new.user_id,
             timestamp: new Date(payload.new.created_at).toLocaleTimeString(),
             type: payload.new.type as Message["type"],
+            profile: payload.new.profile_data,
+            replyTo: payload.new.reply_to,
           };
           setMessages((prev) => [...prev, newMessage]);
+          setMessageCount(prev => prev + 1);
         }
       )
       .subscribe();
+
+    // Track online presence
+    const presenceChannel = supabase.channel('online_users')
+      .on('presence', { event: 'sync' }, () => {
+        const state = presenceChannel.presenceState();
+        const online = new Set(Object.keys(state));
+        setOnlineUsers(online);
+      })
+      .subscribe(async (status) => {
+        if (status === 'SUBSCRIBED' && user) {
+          await presenceChannel.track({ user_id: user.id });
+        }
+      });
 
     fetchMessages();
 
     return () => {
       supabase.removeChannel(channel);
+      supabase.removeChannel(presenceChannel);
     };
   }, [groupId]);
 
@@ -63,7 +94,7 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
     try {
       const { data, error } = await supabase
         .from('messages')
-        .select('*')
+        .select('*, profiles(*)')
         .eq('group_id', groupId)
         .order('created_at', { ascending: true });
 
@@ -74,10 +105,13 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
         content: msg.content || msg.file_url || '',
         sender: msg.user_id,
         timestamp: new Date(msg.created_at).toLocaleTimeString(),
-        type: msg.type as Message["type"]
+        type: msg.type as Message["type"],
+        profile: msg.profile_data,
+        replyTo: msg.reply_to
       }));
 
       setMessages(formattedMessages);
+      setMessageCount(formattedMessages.length);
     } catch (error) {
       toast({
         title: "Error",
@@ -91,6 +125,12 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
     if (!user) return;
 
     try {
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', user.id)
+        .single();
+
       const { error } = await supabase
         .from('messages')
         .insert({
@@ -99,14 +139,42 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
           group_id: groupId,
           room_id: '1',
           user_id: user.id,
-          type
+          type,
+          profile_data: profile,
+          reply_to: replyTo?.id || null
         });
 
       if (error) throw error;
+      setReplyTo(null);
     } catch (error) {
       toast({
         title: "Error",
         description: "Failed to send message",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleClearMessages = async () => {
+    try {
+      const { error } = await supabase
+        .from('messages')
+        .delete()
+        .eq('group_id', groupId);
+
+      if (error) throw error;
+      
+      setMessages([]);
+      setMessageCount(0);
+      
+      toast({
+        title: "Success",
+        description: "All messages have been cleared",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to clear messages",
         variant: "destructive",
       });
     }
@@ -124,9 +192,35 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
           >
             <ChevronLeft className="h-6 w-6 text-white" />
           </Button>
-          <span className="text-lg font-semibold text-white flex-1">
-            {groupName}
-          </span>
+          <div className="flex flex-col flex-1">
+            <span className="text-lg font-semibold text-white">
+              {groupName}
+            </span>
+            <span className="text-sm text-gray-400">
+              {onlineUsers.size} online • {messageCount} messages
+            </span>
+          </div>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="ghost" size="icon" className="mr-2">
+                <Trash2 className="h-6 w-6 text-white" />
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Clear all messages?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This action cannot be undone. All messages in this group will be permanently deleted.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={handleClearMessages}>
+                  Clear Messages
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon">
@@ -146,12 +240,31 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
             key={message.id}
             message={message}
             isOwnMessage={message.sender === user?.id}
+            onReply={() => setReplyTo(message)}
           />
         ))}
       </div>
 
       <div className="fixed bottom-0 left-0 right-0 bg-dark-lighter p-4">
-        <ChatInput groupId={groupId} onSendMessage={handleSendMessage} />
+        {replyTo && (
+          <div className="mb-2 p-2 bg-dark rounded-lg flex items-center justify-between">
+            <span className="text-sm text-gray-400">
+              Replying to: {replyTo.content.substring(0, 50)}...
+            </span>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setReplyTo(null)}
+            >
+              Cancel
+            </Button>
+          </div>
+        )}
+        <ChatInput
+          groupId={groupId}
+          onSendMessage={handleSendMessage}
+          replyTo={replyTo}
+        />
       </div>
     </div>
   );
