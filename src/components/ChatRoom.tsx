@@ -54,14 +54,14 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
           filter: `group_id=eq.${groupId}`,
         },
         (payload) => {
-          const newMessage = {
+          const newMessage: Message = {
             id: payload.new.id,
-            content: payload.new.content,
+            content: payload.new.content || payload.new.file_url || '',
             sender: payload.new.user_id,
             timestamp: new Date(payload.new.created_at).toLocaleTimeString(),
             type: payload.new.type as Message["type"],
-            profile: payload.new.profile_data,
-            replyTo: payload.new.reply_to,
+            profile: payload.new.profile_data as Message["profile"],
+            replyTo: payload.new.reply_to
           };
           setMessages((prev) => [...prev, newMessage]);
           setMessageCount(prev => prev + 1);
@@ -100,13 +100,13 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
 
       if (error) throw error;
 
-      const formattedMessages = data.map(msg => ({
+      const formattedMessages: Message[] = data.map(msg => ({
         id: msg.id,
         content: msg.content || msg.file_url || '',
         sender: msg.user_id,
         timestamp: new Date(msg.created_at).toLocaleTimeString(),
         type: msg.type as Message["type"],
-        profile: msg.profile_data,
+        profile: msg.profile_data as Message["profile"],
         replyTo: msg.reply_to
       }));
 
