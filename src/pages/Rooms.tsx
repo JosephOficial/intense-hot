@@ -69,7 +69,7 @@ const Rooms = () => {
       description: "Encontre sua companhia",
       image: "/lovable-uploads/5623de5b-bc32-4006-b205-bfbab21f7f40.png",
       activeUsers: 1795,
-      newMessages: messageCounts["1"] || 0,
+      newMessages: groupMessageCounts["1"] || 0,
       members: Array(7).fill({ avatar: "https://i.pravatar.cc/150?img=" }).map((m, i) => ({
         avatar: m.avatar + (i + 1)
       })),
@@ -119,7 +119,7 @@ const Rooms = () => {
       description: "A festa não pode parar",
       image: "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3",
       activeUsers: 499,
-      newMessages: messageCounts["2"] || 0,
+      newMessages: groupMessageCounts["2"] || 0,
       members: Array(7).fill({ avatar: "https://i.pravatar.cc/150?img=" }).map((m, i) => ({
         avatar: m.avatar + (i + 8)
       })),
@@ -137,7 +137,7 @@ const Rooms = () => {
       description: "Encontros e amizades",
       image: "https://images.unsplash.com/photo-1516571748831-5d81767b788d",
       activeUsers: 1948,
-      newMessages: messageCounts["3"] || 0,
+      newMessages: groupMessageCounts["3"] || 0,
       members: Array(7).fill({ avatar: "https://i.pravatar.cc/150?img=" }).map((m, i) => ({
         avatar: m.avatar + (i + 15)
       })),
