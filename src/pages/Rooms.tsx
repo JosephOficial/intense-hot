@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useUser } from "@supabase/auth-helpers-react";
-import { Flame } from "lucide-react";
+import { Flame, Users } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { BottomNav } from "@/components/BottomNav";
 import { ChatRoomCard } from "@/components/ChatRoomCard";
@@ -9,6 +9,42 @@ import { Header } from "@/components/Header";
 import { PremiumDialog } from "@/components/PremiumDialog";
 import { checkSubscriptionStatus } from "@/services/PaymentService";
 import { useMessageCounts } from "@/hooks/useMessageCounts";
+
+// Create a new GroupCard component
+const GroupCard = ({ group, onClick }: { 
+  group: any; 
+  onClick: () => void;
+}) => {
+  return (
+    <div 
+      onClick={onClick}
+      className="relative overflow-hidden rounded-xl cursor-pointer transition-all hover:scale-105"
+    >
+      <div className="relative aspect-[4/3]">
+        <img 
+          src={group.image} 
+          alt={group.name} 
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+        
+        <div className="absolute bottom-0 left-0 right-0 p-4 text-white">
+          <h3 className="text-lg font-bold mb-1">{group.name}</h3>
+          <div className="flex items-center space-x-1 text-sm">
+            <Users className="w-4 h-4" />
+            <span>{group.members} participantes</span>
+          </div>
+        </div>
+
+        {group.isHot && (
+          <div className="absolute top-2 right-2">
+            <Flame className="h-5 w-5 text-primary" />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
 
 const Rooms = () => {
   const navigate = useNavigate();
@@ -160,39 +196,21 @@ const Rooms = () => {
     <div className="min-h-screen bg-dark pb-16">
       <Header title="Salas de Bate-Papo" />
       <div className="mt-16 p-4">
-        <div className="space-y-4">
+        <div className="space-y-6">
           {chatRooms.map((room) => (
-            <div key={room.id} className="space-y-2">
+            <div key={room.id} className="space-y-4">
               <div onClick={() => handleRoomClick(room.id)} className="cursor-pointer">
                 <ChatRoomCard {...room} />
               </div>
               
               {selectedRoom === room.id && (
-                <div className="ml-4 animate-fade-in space-y-2">
+                <div className="grid grid-cols-2 gap-4 animate-fade-in">
                   {room.groups.map((group) => (
-                    <div
+                    <GroupCard
                       key={group.id}
+                      group={group}
                       onClick={() => handleGroupClick(room.id, group.id, group.name)}
-                      className="flex cursor-pointer items-center space-x-4 rounded-lg bg-dark-lighter p-3 hover:bg-gray-800 transition-colors relative overflow-hidden"
-                    >
-                      <div className="h-12 w-12 rounded-lg overflow-hidden">
-                        <img 
-                          src={group.image} 
-                          alt={group.name} 
-                          className="h-full w-full object-cover"
-                        />
-                      </div>
-                      <div className="flex-1">
-                        <div className="flex items-center space-x-2">
-                          <h4 className="text-white font-medium">{group.name}</h4>
-                          {group.isHot && (
-                            <Flame className="h-4 w-4 text-primary" />
-                          )}
-                        </div>
-                        <p className="text-sm text-gray-400">{group.lastMessage}</p>
-                      </div>
-                      <span className="text-sm text-gray-400">{group.members} membros</span>
-                    </div>
+                    />
                   ))}
                 </div>
               )}
