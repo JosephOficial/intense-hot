@@ -31,7 +31,7 @@ export function ChatRoomCard({
         <div className="flex items-center justify-between">
           <div>
             <h3 className="text-xl font-bold text-white">{name}</h3>
-            <p className="text-sm text-gray-300">{newMessages}+ novas mensagens</p>
+            <p className="text-sm text-gray-300">{activeUsers} perfis online</p>
           </div>
           {isPremium && (
             <Badge variant="secondary" className="bg-primary text-white">
