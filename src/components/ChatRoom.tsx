@@ -86,11 +86,11 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
         sender: msg.user_id,
         timestamp: new Date(msg.created_at).toLocaleTimeString(),
         type: msg.type as Message["type"],
-        profile: {
-          username: msg.profiles?.username || '',
-          avatar_url: msg.profiles?.avatar_url || '',
-          full_name: msg.profiles?.full_name || ''
-        },
+        profile: msg.profiles?.[0] ? {
+          username: msg.profiles[0].username || '',
+          avatar_url: msg.profiles[0].avatar_url || '',
+          full_name: msg.profiles[0].full_name || ''
+        } : undefined,
         replyTo: msg.reply_to
       }));
 
