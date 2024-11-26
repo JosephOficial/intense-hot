@@ -1,19 +1,24 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSupabaseClient, useUser } from "@supabase/auth-helpers-react";
+import { Crown, MapPin } from "lucide-react";
 import { BottomNav } from "@/components/BottomNav";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/components/ui/use-toast";
+import { Badge } from "@/components/ui/badge";
 
 interface Profile {
   username: string;
   full_name: string;
   avatar_url: string;
+  location?: string;
+  status?: string;
+  is_premium?: boolean;
 }
 
-const Profile = () => {
+export default function Profile() {
   const supabase = useSupabaseClient();
   const user = useUser();
   const navigate = useNavigate();
@@ -32,102 +37,17 @@ const Profile = () => {
       setLoading(true);
       const { data, error } = await supabase
         .from('profiles')
-        .select('username, full_name, avatar_url')
+        .select('*')
         .eq('id', user?.id)
         .single();
 
-      if (error) {
-        if (error.code === 'PGRST116') {
-          // Profile doesn't exist, create one
-          const newProfile = {
-            id: user?.id,
-            username: user?.email?.split('@')[0] || '',
-            full_name: '',
-            avatar_url: '',
-          };
-          
-          const { error: insertError } = await supabase
-            .from('profiles')
-            .insert([newProfile]);
-          
-          if (insertError) throw insertError;
-          
-          setProfile({
-            username: newProfile.username,
-            full_name: newProfile.full_name,
-            avatar_url: newProfile.avatar_url,
-          });
-        } else {
-          throw error;
-        }
-      } else {
-        setProfile(data);
-      }
+      if (error) throw error;
+      setProfile(data);
     } catch (error) {
       console.error('Error fetching profile:', error);
       toast({
         title: "Error",
         description: "Failed to load profile",
-        variant: "destructive",
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const updateProfile = async (avatarUrl?: string) => {
-    try {
-      const updates = {
-        id: user?.id,
-        username: profile?.username,
-        full_name: profile?.full_name,
-        avatar_url: avatarUrl || profile?.avatar_url,
-        updated_at: new Date().toISOString(),
-      };
-
-      const { error } = await supabase.from('profiles').upsert(updates);
-      if (error) throw error;
-
-      toast({
-        title: "Success!",
-        description: "Profile updated successfully",
-      });
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to update profile",
-        variant: "destructive",
-      });
-    }
-  };
-
-  const handleAvatarUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    try {
-      setLoading(true);
-      if (!event.target.files || event.target.files.length === 0) {
-        throw new Error('You must select an image to upload.');
-      }
-
-      const file = event.target.files[0];
-      const fileExt = file.name.split('.').pop();
-      const filePath = `${user?.id}-${Math.random()}.${fileExt}`;
-
-      const { error: uploadError } = await supabase.storage
-        .from('user-content')
-        .upload(filePath, file);
-
-      if (uploadError) throw uploadError;
-
-      const { data } = supabase.storage
-        .from('user-content')
-        .getPublicUrl(filePath);
-
-      await updateProfile(data.publicUrl);
-      setProfile(prev => prev ? { ...prev, avatar_url: data.publicUrl } : null);
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to upload image",
         variant: "destructive",
       });
     } finally {
@@ -145,50 +65,58 @@ const Profile = () => {
   }
 
   return (
-    <div className="min-h-screen pb-16">
+    <div className="min-h-screen bg-dark pb-16">
       <div className="container max-w-md p-6">
-        <h1 className="text-2xl font-bold text-white mb-6">Your Profile</h1>
-        
-        <div className="space-y-6">
-          <div className="flex justify-center">
-            <div className="relative">
-              <Avatar className="h-24 w-24">
-                <AvatarImage src={profile?.avatar_url || ""} />
-                <AvatarFallback>
-                  {profile?.username?.[0]?.toUpperCase() || "U"}
-                </AvatarFallback>
-              </Avatar>
-              <Input
-                type="file"
-                accept="image/*"
-                onChange={handleAvatarUpload}
-                className="absolute inset-0 opacity-0 cursor-pointer"
-              />
+        <div className="relative">
+          <div className="flex items-center space-x-4">
+            <Avatar className="h-24 w-24 border-4 border-primary">
+              <AvatarImage src={profile?.avatar_url} />
+              <AvatarFallback>
+                {profile?.username?.[0]?.toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+            <div className="flex-1">
+              <div className="flex items-center space-x-2">
+                <h1 className="text-2xl font-bold text-white">
+                  {profile?.full_name}
+                </h1>
+                {profile?.is_premium && (
+                  <Crown className="h-5 w-5 text-yellow-500" />
+                )}
+              </div>
+              <div className="flex items-center space-x-1 text-gray-400">
+                <MapPin className="h-4 w-4" />
+                <span>{profile?.location || "Location not set"}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-8 space-y-6">
+          <div className="grid grid-cols-2 gap-4">
+            <div className="rounded-lg bg-dark-lighter p-4">
+              <h3 className="text-sm font-medium text-gray-400">Status</h3>
+              <p className="mt-1 text-lg font-semibold text-white">
+                {profile?.status || "single"}
+              </p>
+            </div>
+            <div className="rounded-lg bg-dark-lighter p-4">
+              <h3 className="text-sm font-medium text-gray-400">Membro</h3>
+              <div className="mt-1">
+                <Badge variant="secondary" className="bg-primary text-white">
+                  {profile?.is_premium ? "Premium" : "Free"}
+                </Badge>
+              </div>
             </div>
           </div>
 
-          <div className="space-y-4">
-            <div>
-              <label className="text-sm font-medium text-gray-200">Username</label>
-              <Input
-                type="text"
-                value={profile?.username || ""}
-                onChange={(e) => setProfile(prev => ({ ...prev!, username: e.target.value }))}
-                onBlur={() => updateProfile()}
-                className="mt-1"
-              />
-            </div>
-
-            <div>
-              <label className="text-sm font-medium text-gray-200">Full Name</label>
-              <Input
-                type="text"
-                value={profile?.full_name || ""}
-                onChange={(e) => setProfile(prev => ({ ...prev!, full_name: e.target.value }))}
-                onBlur={() => updateProfile()}
-                className="mt-1"
-              />
-            </div>
+          <div className="rounded-lg bg-dark-lighter p-4">
+            <h3 className="text-lg font-medium text-white mb-4">
+              Atividade Recente
+            </h3>
+            <p className="text-gray-400">
+              Nenhuma atividade recente para mostrar.
+            </p>
           </div>
 
           <Button onClick={handleLogout} variant="destructive" className="w-full">
@@ -199,6 +127,4 @@ const Profile = () => {
       <BottomNav />
     </div>
   );
-};
-
-export default Profile;
+}

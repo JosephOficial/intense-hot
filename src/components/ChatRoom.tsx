@@ -1,32 +1,12 @@
 import { useState, useEffect } from "react";
-import { Button } from "./ui/button";
-import { ChevronLeft, Settings, Trash2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useUser } from "@supabase/auth-helpers-react";
 import { supabase } from "@/integrations/supabase/client";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
 import { useToast } from "./ui/use-toast";
-import { MessageBubble } from "./chat/MessageBubble";
-import { ChatInput } from "./chat/ChatInput";
 import { Message } from "./chat/types";
-import { ChatSettings } from "./chat/ChatSettings";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import { ChatInput } from "./chat/ChatInput";
+import { ChatHeader } from "./chat/ChatHeader";
+import { MessageList } from "./chat/MessageList";
 
 interface ChatRoomProps {
   groupId: string;
@@ -38,7 +18,6 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
   const [messageCount, setMessageCount] = useState(0);
   const [onlineUsers, setOnlineUsers] = useState<Set<string>>(new Set());
   const [replyTo, setReplyTo] = useState<Message | null>(null);
-  const navigate = useNavigate();
   const user = useUser();
   const { toast } = useToast();
 
@@ -106,7 +85,7 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
         sender: msg.user_id,
         timestamp: new Date(msg.created_at).toLocaleTimeString(),
         type: msg.type as Message["type"],
-        profile: msg.profile_data as Message["profile"],
+        profile: msg.profiles as Message["profile"],
         replyTo: msg.reply_to
       }));
 
@@ -182,68 +161,18 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
 
   return (
     <div className="flex h-screen flex-col bg-dark">
-      <div className="fixed top-0 left-0 right-0 z-50 bg-dark-lighter">
-        <div className="flex items-center p-4">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => navigate(-1)}
-            className="mr-2"
-          >
-            <ChevronLeft className="h-6 w-6 text-white" />
-          </Button>
-          <div className="flex flex-col flex-1">
-            <span className="text-lg font-semibold text-white">
-              {groupName}
-            </span>
-            <span className="text-sm text-gray-400">
-              {onlineUsers.size} online • {messageCount} messages
-            </span>
-          </div>
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button variant="ghost" size="icon" className="mr-2">
-                <Trash2 className="h-6 w-6 text-white" />
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Clear all messages?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  This action cannot be undone. All messages in this group will be permanently deleted.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction onClick={handleClearMessages}>
-                  Clear Messages
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon">
-                <Settings className="h-6 w-6 text-white" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent>
-              <ChatSettings />
-            </SheetContent>
-          </Sheet>
-        </div>
-      </div>
+      <ChatHeader 
+        groupName={groupName}
+        onlineUsers={onlineUsers}
+        messageCount={messageCount}
+        onClearMessages={handleClearMessages}
+      />
 
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 mt-16 mb-20">
-        {messages.map((message) => (
-          <MessageBubble
-            key={message.id}
-            message={message}
-            isOwnMessage={message.sender === user?.id}
-            onReply={() => setReplyTo(message)}
-          />
-        ))}
-      </div>
+      <MessageList 
+        messages={messages}
+        userId={user?.id}
+        onReply={setReplyTo}
+      />
 
       <div className="fixed bottom-0 left-0 right-0 bg-dark-lighter p-4">
         {replyTo && (
