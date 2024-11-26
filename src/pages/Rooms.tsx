@@ -1,19 +1,20 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useUser } from "@supabase/auth-helpers-react";
-import { Flame, Users } from "lucide-react";
+import { Flame, Users, MessageCircle } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { BottomNav } from "@/components/BottomNav";
 import { ChatRoomCard } from "@/components/ChatRoomCard";
 import { Header } from "@/components/Header";
 import { PremiumDialog } from "@/components/PremiumDialog";
 import { checkSubscriptionStatus } from "@/services/PaymentService";
-import { useMessageCounts } from "@/hooks/useMessageCounts";
+import { useGroupMessageCounts } from "@/hooks/useGroupMessageCounts";
 
 // Create a new GroupCard component
-const GroupCard = ({ group, onClick }: { 
+const GroupCard = ({ group, onClick, messageCount }: { 
   group: any; 
   onClick: () => void;
+  messageCount: number;
 }) => {
   return (
     <div 
@@ -30,9 +31,15 @@ const GroupCard = ({ group, onClick }: {
         
         <div className="absolute bottom-0 left-0 right-0 p-4 text-white">
           <h3 className="text-lg font-bold mb-1">{group.name}</h3>
-          <div className="flex items-center space-x-1 text-sm">
-            <Users className="w-4 h-4" />
-            <span>{group.members} participantes</span>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-1 text-sm">
+              <Users className="w-4 h-4" />
+              <span>{group.members} participantes</span>
+            </div>
+            <div className="flex items-center space-x-1 text-sm">
+              <MessageCircle className="w-4 h-4" />
+              <span>{messageCount}</span>
+            </div>
           </div>
         </div>
 
@@ -53,7 +60,7 @@ const Rooms = () => {
   const [selectedRoom, setSelectedRoom] = useState<string | null>(null);
   const [showPremiumDialog, setShowPremiumDialog] = useState(false);
   const [pendingNavigation, setPendingNavigation] = useState<{roomId: string, groupId: string} | null>(null);
-  const messageCounts = useMessageCounts();
+  const groupMessageCounts = useGroupMessageCounts();
 
   const chatRooms = [
     {
@@ -209,6 +216,7 @@ const Rooms = () => {
                     <GroupCard
                       key={group.id}
                       group={group}
+                      messageCount={groupMessageCounts[group.id] || 0}
                       onClick={() => handleGroupClick(room.id, group.id, group.name)}
                     />
                   ))}
