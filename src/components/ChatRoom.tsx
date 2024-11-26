@@ -7,6 +7,7 @@ import { Message } from "./chat/types";
 import { ChatInput } from "./chat/ChatInput";
 import { ChatHeader } from "./chat/ChatHeader";
 import { MessageList } from "./chat/MessageList";
+import { Button } from "./ui/button";
 
 interface ChatRoomProps {
   groupId: string;
@@ -85,7 +86,11 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
         sender: msg.user_id,
         timestamp: new Date(msg.created_at).toLocaleTimeString(),
         type: msg.type as Message["type"],
-        profile: msg.profiles as Message["profile"],
+        profile: {
+          username: msg.profiles?.username || '',
+          avatar_url: msg.profiles?.avatar_url || '',
+          full_name: msg.profiles?.full_name || ''
+        },
         replyTo: msg.reply_to
       }));
 
