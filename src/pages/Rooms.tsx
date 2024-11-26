@@ -79,7 +79,7 @@ const Rooms = () => {
           name: "ADMCS'S 🔥 Intense Hot 🔥", 
           members: 450, 
           lastMessage: "Maior GRUPO 🔥 LIBERAL do BRASIL", 
-          image: "/lovable-uploads/0171a9bf-3a05-4a62-8e57-7e4804179a94.png",
+          image: "https://images.unsplash.com/photo-1605810230434",
           isHot: true 
         },
         { 
@@ -87,7 +87,7 @@ const Rooms = () => {
           name: "Hot Zone 🔥", 
           members: 380, 
           lastMessage: "Zona quente para encontros", 
-          image: "/lovable-uploads/5623de5b-bc32-4006-b205-bfbab21f7f40.png",
+          image: "https://images.unsplash.com/photo-1519389950473",
           isHot: true 
         },
         { 
@@ -95,21 +95,21 @@ const Rooms = () => {
           name: "Singles Party 🎉", 
           members: 290, 
           lastMessage: "Festa dos solteiros", 
-          image: "/lovable-uploads/5623de5b-bc32-4006-b205-bfbab21f7f40.png" 
+          image: "https://images.unsplash.com/photo-1487252665478"
         },
         { 
           id: "4", 
           name: "After Hours 🌙", 
           members: 375, 
           lastMessage: "Diversão após a meia-noite", 
-          image: "/lovable-uploads/5623de5b-bc32-4006-b205-bfbab21f7f40.png" 
+          image: "https://images.unsplash.com/photo-1469041797191"
         },
         { 
           id: "5", 
           name: "VIP Lounge ⭐", 
           members: 300, 
           lastMessage: "Área exclusiva", 
-          image: "/lovable-uploads/5623de5b-bc32-4006-b205-bfbab21f7f40.png" 
+          image: "https://images.unsplash.com/photo-1452378174528"
         }
       ]
     },
@@ -124,11 +124,41 @@ const Rooms = () => {
         avatar: m.avatar + (i + 8)
       })),
       groups: [
-        { id: "6", name: "Festeiros SP", members: 250, lastMessage: "Bora!" },
-        { id: "7", name: "Baladas Top", members: 180, lastMessage: "Qual a boa?" },
-        { id: "8", name: "Rolês Aleatórios", members: 220, lastMessage: "To indo" },
-        { id: "9", name: "Barzinho", members: 190, lastMessage: "Happy hour?" },
-        { id: "10", name: "Festas Temáticas", members: 160, lastMessage: "Fantasias!" }
+        { 
+          id: "6", 
+          name: "Festeiros SP", 
+          members: 250, 
+          lastMessage: "Bora!",
+          image: "https://images.unsplash.com/photo-1517022812141"
+        },
+        { 
+          id: "7", 
+          name: "Baladas Top", 
+          members: 180, 
+          lastMessage: "Qual a boa?",
+          image: "https://images.unsplash.com/photo-1605810230434"
+        },
+        { 
+          id: "8", 
+          name: "Rolês Aleatórios", 
+          members: 220, 
+          lastMessage: "To indo",
+          image: "https://images.unsplash.com/photo-1519389950473"
+        },
+        { 
+          id: "9", 
+          name: "Barzinho", 
+          members: 190, 
+          lastMessage: "Happy hour?",
+          image: "https://images.unsplash.com/photo-1487252665478"
+        },
+        { 
+          id: "10", 
+          name: "Festas Temáticas", 
+          members: 160, 
+          lastMessage: "Fantasias!",
+          image: "https://images.unsplash.com/photo-1469041797191"
+        }
       ]
     },
     {
@@ -142,11 +172,41 @@ const Rooms = () => {
         avatar: m.avatar + (i + 15)
       })),
       groups: [
-        { id: "11", name: "Encontros", members: 420, lastMessage: "Oi meninas!" },
-        { id: "12", name: "Amizades", members: 380, lastMessage: "Vamos marcar?" },
-        { id: "13", name: "Eventos LGBT+", members: 350, lastMessage: "Próxima parada:" },
-        { id: "14", name: "Bate-papo", members: 450, lastMessage: "Alguém online?" },
-        { id: "15", name: "Rolês", members: 348, lastMessage: "Bora sair!" }
+        { 
+          id: "11", 
+          name: "Encontros", 
+          members: 420, 
+          lastMessage: "Oi meninas!",
+          image: "https://images.unsplash.com/photo-1452378174528"
+        },
+        { 
+          id: "12", 
+          name: "Amizades", 
+          members: 380, 
+          lastMessage: "Vamos marcar?",
+          image: "https://images.unsplash.com/photo-1517022812141"
+        },
+        { 
+          id: "13", 
+          name: "Eventos LGBT+", 
+          members: 350, 
+          lastMessage: "Próxima parada:",
+          image: "https://images.unsplash.com/photo-1605810230434"
+        },
+        { 
+          id: "14", 
+          name: "Bate-papo", 
+          members: 450, 
+          lastMessage: "Alguém online?",
+          image: "https://images.unsplash.com/photo-1519389950473"
+        },
+        { 
+          id: "15", 
+          name: "Rolês", 
+          members: 348, 
+          lastMessage: "Bora sair!",
+          image: "https://images.unsplash.com/photo-1487252665478"
+        }
       ]
     }
   ];
