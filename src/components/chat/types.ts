@@ -9,6 +9,9 @@ export interface Message {
     username: string | null;
     avatar_url: string | null;
     full_name: string | null;
+    is_couple: boolean;
+    partner_name: string | null;
+    partner_avatar_url: string | null;
   };
   replyTo?: string | null;
 }

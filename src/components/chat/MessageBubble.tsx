@@ -23,14 +23,29 @@ export function MessageBubble({ message, isOwnMessage, onReply }: MessageBubbleP
     >
       {!isOwnMessage && message.profile && (
         <div className="flex items-center space-x-2 mb-1">
-          <Avatar className="h-6 w-6">
-            <AvatarImage src={message.profile.avatar_url} />
-            <AvatarFallback>
-              {message.profile.username?.[0]?.toUpperCase()}
-            </AvatarFallback>
-          </Avatar>
+          <div className="relative">
+            <Avatar className="h-6 w-6">
+              <AvatarImage src={message.profile.avatar_url || ''} />
+              <AvatarFallback>
+                {message.profile.username?.[0]?.toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+            
+            {message.profile.is_couple && message.profile.partner_avatar_url && (
+              <Avatar className="h-6 w-6 absolute -right-3 -bottom-1 border-2 border-dark">
+                <AvatarImage src={message.profile.partner_avatar_url} />
+                <AvatarFallback>
+                  {message.profile.partner_name?.[0]?.toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+            )}
+          </div>
+          
           <span className="text-sm text-gray-400">
-            {message.profile.username || message.profile.full_name}
+            {message.profile.is_couple 
+              ? `${message.profile.username || message.profile.full_name} & ${message.profile.partner_name}`
+              : (message.profile.username || message.profile.full_name)
+            }
           </span>
         </div>
       )}
