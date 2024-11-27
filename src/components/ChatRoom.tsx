@@ -1,13 +1,13 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { useUser } from "@supabase/auth-helpers-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "./ui/use-toast";
 import { Message } from "./chat/types";
 import { ChatInput } from "./chat/ChatInput";
 import { ChatHeader } from "./chat/ChatHeader";
 import { MessageList } from "./chat/MessageList";
-import { MessageLoader } from "./chat/MessageLoader";
-import { useToast } from "./ui/use-toast";
-import { supabase } from "@/integrations/supabase/client";
-import { Button } from "./ui/button"; // Added missing import
+import { Button } from "./ui/button";
 
 interface ChatRoomProps {
   groupId: string;
@@ -21,6 +21,86 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
   const [replyTo, setReplyTo] = useState<Message | null>(null);
   const user = useUser();
   const { toast } = useToast();
+
+  useEffect(() => {
+    const channel = supabase
+      .channel('messages')
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'messages',
+          filter: `group_id=eq.${groupId}`,
+        },
+        (payload) => {
+          const newMessage: Message = {
+            id: payload.new.id,
+            content: payload.new.content || payload.new.file_url || '',
+            sender: payload.new.user_id,
+            timestamp: new Date(payload.new.created_at).toLocaleTimeString(),
+            type: payload.new.type as Message["type"],
+            profile: payload.new.profile_data,
+            replyTo: payload.new.reply_to
+          };
+          setMessages((prev) => [...prev, newMessage]);
+          setMessageCount(prev => prev + 1);
+        }
+      )
+      .subscribe();
+
+    // Track online presence
+    const presenceChannel = supabase.channel('online_users')
+      .on('presence', { event: 'sync' }, () => {
+        const state = presenceChannel.presenceState();
+        const online = new Set(Object.keys(state));
+        setOnlineUsers(online);
+      })
+      .subscribe(async (status) => {
+        if (status === 'SUBSCRIBED' && user) {
+          await presenceChannel.track({ user_id: user.id });
+        }
+      });
+
+    fetchMessages();
+
+    return () => {
+      supabase.removeChannel(channel);
+      supabase.removeChannel(presenceChannel);
+    };
+  }, [groupId]);
+
+  const fetchMessages = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('messages')
+        .select('*, profiles(*)')
+        .eq('group_id', groupId)
+        .order('created_at', { ascending: true });
+
+      if (error) throw error;
+
+      const formattedMessages: Message[] = data.map(msg => ({
+        id: msg.id,
+        content: msg.content || msg.file_url || '',
+        sender: msg.user_id,
+        timestamp: new Date(msg.created_at).toLocaleTimeString(),
+        type: msg.type as Message["type"],
+        profile: msg.profiles,
+        replyTo: msg.reply_to
+      }));
+
+      setMessages(formattedMessages);
+      setMessageCount(formattedMessages.length);
+    } catch (error) {
+      console.error('Error fetching messages:', error);
+      toast({
+        title: "Error",
+        description: "Failed to load messages",
+        variant: "destructive",
+      });
+    }
+  };
 
   const handleSendMessage = async (content: string, type: string, fileUrl?: string) => {
     if (!user) return;
@@ -59,12 +139,6 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
 
   return (
     <div className="flex h-screen flex-col bg-dark">
-      <MessageLoader 
-        groupId={groupId}
-        onMessagesLoaded={setMessages}
-        onMessageCountUpdate={setMessageCount}
-      />
-      
       <ChatHeader 
         groupName={groupName}
         onlineUsers={onlineUsers}
