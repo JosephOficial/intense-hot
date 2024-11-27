@@ -76,8 +76,8 @@ export function MessageLoader({ groupId, onMessagesLoaded, onMessageCountUpdate 
             replyTo: payload.new.reply_to
           };
           
-          onMessagesLoaded(prevMessages => [...prevMessages, newMessage] as Message[]);
-          onMessageCountUpdate(prevCount => prevCount + 1);
+          onMessagesLoaded([...Array.from(onMessagesLoaded as unknown as Message[]), newMessage]);
+          onMessageCountUpdate(onMessageCountUpdate as unknown as number + 1);
         }
       )
       .subscribe();
