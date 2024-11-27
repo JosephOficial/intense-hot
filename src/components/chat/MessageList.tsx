@@ -9,7 +9,7 @@ interface MessageListProps {
 
 export function MessageList({ messages, userId, onReply }: MessageListProps) {
   return (
-    <div className="flex-1 overflow-y-auto p-4 space-y-4 mt-16 mb-20">
+    <div className="flex-1 overflow-y-auto p-4 space-y-1 mt-16 mb-20">
       {messages.map((message) => (
         <MessageBubble
           key={message.id}
