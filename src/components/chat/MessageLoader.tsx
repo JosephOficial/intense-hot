@@ -69,15 +69,15 @@ export function MessageLoader({ groupId, onMessagesLoaded, onMessageCountUpdate 
             timestamp: new Date(payload.new.created_at).toLocaleTimeString(),
             type: payload.new.type as Message["type"],
             profile: payload.new.profile_data ? {
-              username: (payload.new.profile_data as any).username || '',
-              avatar_url: (payload.new.profile_data as any).avatar_url || '',
-              full_name: (payload.new.profile_data as any).full_name || ''
+              username: payload.new.profile_data.username || '',
+              avatar_url: payload.new.profile_data.avatar_url || '',
+              full_name: payload.new.profile_data.full_name || ''
             } : undefined,
             replyTo: payload.new.reply_to
           };
           
-          onMessagesLoaded([...Array.from(onMessagesLoaded as unknown as Message[]), newMessage]);
-          onMessageCountUpdate(onMessageCountUpdate as unknown as number + 1);
+          onMessagesLoaded(prevMessages => [...prevMessages, newMessage]);
+          onMessageCountUpdate(prevCount => prevCount + 1);
         }
       )
       .subscribe();
@@ -85,7 +85,7 @@ export function MessageLoader({ groupId, onMessagesLoaded, onMessageCountUpdate 
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [groupId]);
+  }, [groupId, onMessagesLoaded, onMessageCountUpdate, toast]);
 
   return null;
 }
