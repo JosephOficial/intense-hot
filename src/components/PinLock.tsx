@@ -1,35 +1,125 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { useUser } from "@supabase/auth-helpers-react";
 
 const PIN_LENGTH = 4;
-const CORRECT_PIN = "1234"; // In a real app, this would come from backend/storage
 
 export function PinLock({ onUnlock }: { onUnlock: () => void }) {
   const [pin, setPin] = useState("");
+  const [recoveryEmail, setRecoveryEmail] = useState("");
+  const [recoveryQuestion, setRecoveryQuestion] = useState("");
+  const [recoveryAnswer, setRecoveryAnswer] = useState("");
+  const [isSettingUp, setIsSettingUp] = useState(false);
+  const [isRecovering, setIsRecovering] = useState(false);
+  const [recoveryAttemptAnswer, setRecoveryAttemptAnswer] = useState("");
   const { toast } = useToast();
+  const user = useUser();
 
-  const handleNumberClick = (number: string) => {
+  const handleNumberClick = async (number: string) => {
     if (pin.length < PIN_LENGTH) {
       const newPin = pin + number;
       setPin(newPin);
       
       if (newPin.length === PIN_LENGTH) {
-        if (newPin === CORRECT_PIN) {
-          toast({
-            title: "PIN correto",
-            description: "Bem-vindo de volta!",
-          });
-          onUnlock();
+        if (isSettingUp) {
+          try {
+            const { error } = await supabase
+              .from('user_pins')
+              .insert({
+                user_id: user?.id,
+                pin: newPin,
+                recovery_email: recoveryEmail,
+                recovery_question: recoveryQuestion,
+                recovery_answer: recoveryAnswer
+              });
+
+            if (error) throw error;
+
+            toast({
+              title: "PIN configurado",
+              description: "Seu PIN foi configurado com sucesso!",
+            });
+            onUnlock();
+          } catch (error) {
+            toast({
+              title: "Erro",
+              description: "Falha ao configurar o PIN",
+              variant: "destructive",
+            });
+            setPin("");
+          }
         } else {
-          toast({
-            title: "PIN incorreto",
-            description: "Por favor, tente novamente",
-            variant: "destructive",
-          });
-          setPin("");
+          try {
+            const { data, error } = await supabase
+              .from('user_pins')
+              .select('pin')
+              .eq('user_id', user?.id)
+              .single();
+
+            if (error) throw error;
+
+            if (data.pin === newPin) {
+              toast({
+                title: "PIN correto",
+                description: "Bem-vindo de volta!",
+              });
+              onUnlock();
+            } else {
+              toast({
+                title: "PIN incorreto",
+                description: "Por favor, tente novamente",
+                variant: "destructive",
+              });
+              setPin("");
+            }
+          } catch (error) {
+            setIsSettingUp(true);
+            setPin("");
+          }
         }
       }
+    }
+  };
+
+  const handleRecovery = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('user_pins')
+        .select('pin, recovery_answer')
+        .eq('user_id', user?.id)
+        .single();
+
+      if (error) throw error;
+
+      if (data.recovery_answer === recoveryAttemptAnswer) {
+        toast({
+          title: "Resposta correta",
+          description: `Seu PIN é: ${data.pin}`,
+        });
+        setIsRecovering(false);
+      } else {
+        toast({
+          title: "Resposta incorreta",
+          description: "Por favor, tente novamente",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Erro",
+        description: "Falha ao recuperar o PIN",
+        variant: "destructive",
+      });
     }
   };
 
@@ -65,10 +155,35 @@ export function PinLock({ onUnlock }: { onUnlock: () => void }) {
       }}
     >
       <div className="relative w-full max-w-md space-y-8 px-4 backdrop-blur-sm bg-black/50 rounded-xl p-8">
-        <div className="flex flex-col items-center justify-center space-y-4">
-          <h1 className="text-2xl font-bold text-white">Enter Passcode</h1>
-          {renderPinDots()}
-        </div>
+        {isSettingUp ? (
+          <>
+            <h1 className="text-2xl font-bold text-white text-center">Configure seu PIN</h1>
+            <Input
+              type="email"
+              placeholder="Email de recuperação"
+              value={recoveryEmail}
+              onChange={(e) => setRecoveryEmail(e.target.value)}
+              className="mb-4"
+            />
+            <Input
+              placeholder="Pergunta de recuperação"
+              value={recoveryQuestion}
+              onChange={(e) => setRecoveryQuestion(e.target.value)}
+              className="mb-4"
+            />
+            <Input
+              placeholder="Resposta de recuperação"
+              value={recoveryAnswer}
+              onChange={(e) => setRecoveryAnswer(e.target.value)}
+              className="mb-4"
+            />
+          </>
+        ) : (
+          <div className="flex flex-col items-center justify-center space-y-4">
+            <h1 className="text-2xl font-bold text-white">Digite seu PIN</h1>
+            {renderPinDots()}
+          </div>
+        )}
 
         <div className="grid grid-cols-3 gap-4">
           {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((number) => (
@@ -96,6 +211,35 @@ export function PinLock({ onUnlock }: { onUnlock: () => void }) {
             0
           </Button>
         </div>
+
+        {!isSettingUp && (
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button 
+                variant="link" 
+                className="text-primary mt-4"
+                onClick={() => setIsRecovering(true)}
+              >
+                Esqueceu seu PIN?
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Recuperar PIN</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4">
+                <Input
+                  placeholder="Digite a resposta de recuperação"
+                  value={recoveryAttemptAnswer}
+                  onChange={(e) => setRecoveryAttemptAnswer(e.target.value)}
+                />
+                <Button onClick={handleRecovery}>
+                  Recuperar PIN
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
+        )}
       </div>
     </div>
   );
