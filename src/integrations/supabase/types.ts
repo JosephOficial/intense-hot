@@ -146,18 +146,27 @@ export type Database = {
         Row: {
           created_at: string
           pin: string
+          recovery_answer: string | null
+          recovery_email: string | null
+          recovery_question: string | null
           updated_at: string
           user_id: string
         }
         Insert: {
           created_at?: string
           pin: string
+          recovery_answer?: string | null
+          recovery_email?: string | null
+          recovery_question?: string | null
           updated_at?: string
           user_id: string
         }
         Update: {
           created_at?: string
           pin?: string
+          recovery_answer?: string | null
+          recovery_email?: string | null
+          recovery_question?: string | null
           updated_at?: string
           user_id?: string
         }
