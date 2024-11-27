@@ -1,5 +1,7 @@
+import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Avatar } from "@/components/ui/avatar";
+import { supabase } from "@/integrations/supabase/client";
 
 interface ChatRoomCardProps {
   name: string;
@@ -9,17 +11,38 @@ interface ChatRoomCardProps {
   isPremium?: boolean;
   members: Array<{ avatar: string }>;
   newMessages: number;
+  roomId: string;
 }
 
 export function ChatRoomCard({ 
   name, 
   description, 
   image, 
-  activeUsers, 
   isPremium,
   members,
-  newMessages 
+  newMessages,
+  roomId
 }: ChatRoomCardProps) {
+  const [onlineUsers, setOnlineUsers] = useState<number>(0);
+
+  useEffect(() => {
+    const channel = supabase.channel(`room:${roomId}`)
+      .on('presence', { event: 'sync' }, () => {
+        const state = channel.presenceState();
+        const userCount = Object.keys(state).length;
+        setOnlineUsers(userCount);
+      })
+      .subscribe(async (status) => {
+        if (status === 'SUBSCRIBED') {
+          await channel.track({ user_id: crypto.randomUUID() });
+        }
+      });
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [roomId]);
+
   return (
     <div className="relative overflow-hidden rounded-xl p-4">
       <div className="absolute inset-0 z-0">
@@ -31,7 +54,7 @@ export function ChatRoomCard({
         <div className="flex items-center justify-between">
           <div>
             <h3 className="text-xl font-bold text-white">{name}</h3>
-            <p className="text-sm text-gray-300">{activeUsers} perfis online</p>
+            <p className="text-sm text-gray-300">{onlineUsers} perfis online</p>
           </div>
           {isPremium && (
             <Badge variant="secondary" className="bg-primary text-white">

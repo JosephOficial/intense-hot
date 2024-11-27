@@ -267,7 +267,7 @@ const Rooms = () => {
           {chatRooms.map((room) => (
             <div key={room.id} className="space-y-4">
               <div onClick={() => handleRoomClick(room.id)} className="cursor-pointer">
-                <ChatRoomCard {...room} />
+                <ChatRoomCard {...room} roomId={room.id} />
               </div>
               
               {selectedRoom === room.id && (

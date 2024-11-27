@@ -40,7 +40,7 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
             sender: payload.new.user_id,
             timestamp: new Date(payload.new.created_at).toLocaleTimeString(),
             type: payload.new.type as Message["type"],
-            profile: payload.new.profile_data as Message["profile"],
+            profile: payload.new.profile_data,
             replyTo: payload.new.reply_to
           };
           setMessages((prev) => [...prev, newMessage]);
@@ -86,17 +86,14 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
         sender: msg.user_id,
         timestamp: new Date(msg.created_at).toLocaleTimeString(),
         type: msg.type as Message["type"],
-        profile: msg.profiles?.[0] ? {
-          username: msg.profiles[0].username || '',
-          avatar_url: msg.profiles[0].avatar_url || '',
-          full_name: msg.profiles[0].full_name || ''
-        } : undefined,
+        profile: msg.profiles,
         replyTo: msg.reply_to
       }));
 
       setMessages(formattedMessages);
       setMessageCount(formattedMessages.length);
     } catch (error) {
+      console.error('Error fetching messages:', error);
       toast({
         title: "Error",
         description: "Failed to load messages",
@@ -131,34 +128,10 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
       if (error) throw error;
       setReplyTo(null);
     } catch (error) {
+      console.error('Error sending message:', error);
       toast({
         title: "Error",
         description: "Failed to send message",
-        variant: "destructive",
-      });
-    }
-  };
-
-  const handleClearMessages = async () => {
-    try {
-      const { error } = await supabase
-        .from('messages')
-        .delete()
-        .eq('group_id', groupId);
-
-      if (error) throw error;
-      
-      setMessages([]);
-      setMessageCount(0);
-      
-      toast({
-        title: "Success",
-        description: "All messages have been cleared",
-      });
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to clear messages",
         variant: "destructive",
       });
     }
@@ -170,7 +143,31 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
         groupName={groupName}
         onlineUsers={onlineUsers}
         messageCount={messageCount}
-        onClearMessages={handleClearMessages}
+        onClearMessages={async () => {
+          try {
+            const { error } = await supabase
+              .from('messages')
+              .delete()
+              .eq('group_id', groupId);
+
+            if (error) throw error;
+            
+            setMessages([]);
+            setMessageCount(0);
+            
+            toast({
+              title: "Success",
+              description: "All messages have been cleared",
+            });
+          } catch (error) {
+            console.error('Error clearing messages:', error);
+            toast({
+              title: "Error",
+              description: "Failed to clear messages",
+              variant: "destructive",
+            });
+          }
+        }}
       />
 
       <MessageList 
