@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/use-toast";
+import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
 
 const formSchema = z.object({
@@ -26,11 +27,14 @@ const formSchema = z.object({
   }, "Idade deve ser entre 18 e 100 anos"),
   city: z.string().min(2, "Cidade é obrigatória"),
   state: z.string().min(2, "Estado é obrigatório"),
-  maritalStatus: z.enum(["Solteiro(a)", "Casado(a)", "Outro"]),
+  isCouple: z.boolean().default(false),
+  partnerName: z.string().optional(),
+  partnerAge: z.string().optional(),
 });
 
 export function RegisterForm() {
   const [avatar, setAvatar] = useState<string | null>(null);
+  const [partnerAvatar, setPartnerAvatar] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -43,11 +47,13 @@ export function RegisterForm() {
       age: "",
       city: "",
       state: "",
-      maritalStatus: "Solteiro(a)",
+      isCouple: false,
+      partnerName: "",
+      partnerAge: "",
     },
   });
 
-  const handleAvatarChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleAvatarChange = async (event: React.ChangeEvent<HTMLInputElement>, isPartner = false) => {
     try {
       setUploading(true);
       const file = event.target.files?.[0];
@@ -56,7 +62,7 @@ export function RegisterForm() {
       const fileExt = file.name.split('.').pop();
       const filePath = `${user.id}/${crypto.randomUUID()}.${fileExt}`;
 
-      const { error: uploadError, data } = await supabase.storage
+      const { error: uploadError } = await supabase.storage
         .from('user-content')
         .upload(filePath, file);
 
@@ -66,7 +72,11 @@ export function RegisterForm() {
         .from('user-content')
         .getPublicUrl(filePath);
 
-      setAvatar(publicUrl);
+      if (isPartner) {
+        setPartnerAvatar(publicUrl);
+      } else {
+        setAvatar(publicUrl);
+      }
       
       toast({
         title: "Sucesso",
@@ -101,8 +111,13 @@ export function RegisterForm() {
           full_name: values.fullName,
           avatar_url: avatar,
           username: values.fullName.toLowerCase().replace(/\s+/g, '.'),
-          location: `${values.city}, ${values.state}`,
-          status: values.maritalStatus
+          age: parseInt(values.age),
+          city: values.city,
+          state: values.state,
+          is_couple: values.isCouple,
+          partner_name: values.partnerName,
+          partner_age: values.partnerAge ? parseInt(values.partnerAge) : null,
+          partner_avatar_url: partnerAvatar,
         });
 
       if (error) throw error;
@@ -112,7 +127,7 @@ export function RegisterForm() {
         description: "Perfil atualizado com sucesso",
       });
 
-      navigate('/profile');
+      navigate('/perfil');
     } catch (error) {
       toast({
         title: "Erro",
@@ -122,24 +137,63 @@ export function RegisterForm() {
     }
   };
 
+  const isCouple = form.watch("isCouple");
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
         <div className="flex justify-center">
-          <div className="relative">
-            <Avatar className="h-24 w-24">
-              <AvatarImage src={avatar || ""} />
-              <AvatarFallback>Foto</AvatarFallback>
-            </Avatar>
-            <Input
-              type="file"
-              accept="image/*"
-              onChange={handleAvatarChange}
-              disabled={uploading}
-              className="absolute inset-0 opacity-0 cursor-pointer"
-            />
+          <div className="flex space-x-4">
+            <div className="relative">
+              <Avatar className="h-24 w-24">
+                <AvatarImage src={avatar || ""} />
+                <AvatarFallback>Foto</AvatarFallback>
+              </Avatar>
+              <Input
+                type="file"
+                accept="image/*"
+                onChange={(e) => handleAvatarChange(e, false)}
+                disabled={uploading}
+                className="absolute inset-0 opacity-0 cursor-pointer"
+              />
+            </div>
+            {isCouple && (
+              <div className="relative">
+                <Avatar className="h-24 w-24">
+                  <AvatarImage src={partnerAvatar || ""} />
+                  <AvatarFallback>Foto</AvatarFallback>
+                </Avatar>
+                <Input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => handleAvatarChange(e, true)}
+                  disabled={uploading}
+                  className="absolute inset-0 opacity-0 cursor-pointer"
+                />
+              </div>
+            )}
           </div>
         </div>
+
+        <FormField
+          control={form.control}
+          name="isCouple"
+          render={({ field }) => (
+            <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+              <div className="space-y-0.5">
+                <FormLabel className="text-base">
+                  Perfil de Casal
+                </FormLabel>
+              </div>
+              <FormControl>
+                <Switch
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                />
+              </FormControl>
+            </FormItem>
+          )}
+        />
 
         <FormField
           control={form.control}
@@ -168,6 +222,38 @@ export function RegisterForm() {
             </FormItem>
           )}
         />
+
+        {isCouple && (
+          <>
+            <FormField
+              control={form.control}
+              name="partnerName"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Nome do(a) Parceiro(a)</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Nome do(a) parceiro(a)" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="partnerAge"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Idade do(a) Parceiro(a)</FormLabel>
+                  <FormControl>
+                    <Input type="number" placeholder="Idade do(a) parceiro(a)" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </>
+        )}
 
         <div className="grid grid-cols-2 gap-4">
           <FormField
@@ -198,27 +284,6 @@ export function RegisterForm() {
             )}
           />
         </div>
-
-        <FormField
-          control={form.control}
-          name="maritalStatus"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Estado Civil</FormLabel>
-              <FormControl>
-                <select
-                  {...field}
-                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                >
-                  <option value="Solteiro(a)">Solteiro(a)</option>
-                  <option value="Casado(a)">Casado(a)</option>
-                  <option value="Outro">Outro</option>
-                </select>
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
 
         <Button type="submit" className="w-full" disabled={uploading}>
           {uploading ? "Enviando..." : "Atualizar Perfil"}
