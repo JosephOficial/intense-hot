@@ -5,9 +5,10 @@ export interface Message {
   timestamp: string;
   type: "text" | "image" | "audio" | "emoji";
   profile?: {
-    username: string;
-    avatar_url: string;
-    full_name: string;
+    id: string;
+    username: string | null;
+    avatar_url: string | null;
+    full_name: string | null;
   };
   replyTo?: string | null;
 }

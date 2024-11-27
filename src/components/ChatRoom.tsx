@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 import { useUser } from "@supabase/auth-helpers-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "./ui/use-toast";
@@ -74,24 +73,35 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
     try {
       const { data, error } = await supabase
         .from('messages')
-        .select('*, profiles(*)')
+        .select('*')
         .eq('group_id', groupId)
         .order('created_at', { ascending: true });
 
       if (error) throw error;
 
-      const formattedMessages: Message[] = data.map(msg => ({
-        id: msg.id,
-        content: msg.content || msg.file_url || '',
-        sender: msg.user_id,
-        timestamp: new Date(msg.created_at).toLocaleTimeString(),
-        type: msg.type as Message["type"],
-        profile: msg.profiles,
-        replyTo: msg.reply_to
-      }));
+      // For each message, fetch the profile data
+      const messagesWithProfiles = await Promise.all(
+        data.map(async (msg) => {
+          const { data: profileData } = await supabase
+            .from('profiles')
+            .select('*')
+            .eq('id', msg.user_id)
+            .single();
 
-      setMessages(formattedMessages);
-      setMessageCount(formattedMessages.length);
+          return {
+            id: msg.id,
+            content: msg.content || msg.file_url || '',
+            sender: msg.user_id,
+            timestamp: new Date(msg.created_at).toLocaleTimeString(),
+            type: msg.type as Message["type"],
+            profile: profileData,
+            replyTo: msg.reply_to
+          };
+        })
+      );
+
+      setMessages(messagesWithProfiles);
+      setMessageCount(messagesWithProfiles.length);
     } catch (error) {
       console.error('Error fetching messages:', error);
       toast({
