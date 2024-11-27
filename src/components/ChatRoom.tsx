@@ -7,6 +7,7 @@ import { MessageList } from "./chat/MessageList";
 import { MessageLoader } from "./chat/MessageLoader";
 import { useToast } from "./ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { Button } from "./ui/button"; // Added missing import
 
 interface ChatRoomProps {
   groupId: string;

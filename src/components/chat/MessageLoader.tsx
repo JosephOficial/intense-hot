@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
 import { Message } from "./types";
@@ -29,7 +29,11 @@ export function MessageLoader({ groupId, onMessagesLoaded, onMessageCountUpdate 
           sender: msg.user_id,
           timestamp: new Date(msg.created_at).toLocaleTimeString(),
           type: msg.type as Message["type"],
-          profile: msg.profiles,
+          profile: msg.profiles ? {
+            username: msg.profiles.username || '',
+            avatar_url: msg.profiles.avatar_url || '',
+            full_name: msg.profiles.full_name || ''
+          } : undefined,
           replyTo: msg.reply_to
         }));
 
@@ -47,7 +51,6 @@ export function MessageLoader({ groupId, onMessagesLoaded, onMessageCountUpdate 
 
     fetchMessages();
 
-    // Subscribe to new messages
     const channel = supabase
       .channel('messages')
       .on(
@@ -65,11 +68,15 @@ export function MessageLoader({ groupId, onMessagesLoaded, onMessageCountUpdate 
             sender: payload.new.user_id,
             timestamp: new Date(payload.new.created_at).toLocaleTimeString(),
             type: payload.new.type as Message["type"],
-            profile: payload.new.profile_data,
+            profile: payload.new.profile_data ? {
+              username: payload.new.profile_data.username || '',
+              avatar_url: payload.new.profile_data.avatar_url || '',
+              full_name: payload.new.profile_data.full_name || ''
+            } : undefined,
             replyTo: payload.new.reply_to
           };
-          onMessagesLoaded(prev => [...prev, newMessage]);
-          onMessageCountUpdate(prev => prev + 1);
+          onMessagesLoaded(prevMessages => [...prevMessages, newMessage]);
+          onMessageCountUpdate(prevCount => prevCount + 1);
         }
       )
       .subscribe();
