@@ -25,8 +25,8 @@ export default {
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         primary: {
-          DEFAULT: "#25D366", // WhatsApp green
-          hover: "#128C7E",
+          DEFAULT: "#ea384c",
+          hover: "#d1293d",
         },
         dark: {
           DEFAULT: "#1A1F2C",
@@ -38,7 +38,7 @@ export default {
         }
       },
       backgroundImage: {
-        'hero-pattern': "linear-gradient(45deg, #25D366 0%, #128C7E 100%)",
+        'hero-pattern': "linear-gradient(45deg, #ea384c 0%, #ff9b11 100%)",
         'card-gradient': "linear-gradient(180deg, rgba(26,31,44,0.8) 0%, rgba(26,31,44,0.9) 100%)",
       },
       borderRadius: {
