@@ -14,9 +14,10 @@ interface ProfileHeaderProps {
   };
   onAvatarChange: (event: React.ChangeEvent<HTMLInputElement>, isPartner: boolean) => void;
   uploading: boolean;
+  isViewOnly?: boolean;
 }
 
-export function ProfileHeader({ profile, onAvatarChange, uploading }: ProfileHeaderProps) {
+export function ProfileHeader({ profile, onAvatarChange, uploading, isViewOnly }: ProfileHeaderProps) {
   return (
     <div className="relative px-6 py-8 bg-gradient-to-b from-dark/80 to-dark">
       <div className="flex flex-col items-center">
@@ -29,13 +30,15 @@ export function ProfileHeader({ profile, onAvatarChange, uploading }: ProfileHea
                   <AvatarImage src={profile.avatar_url || ""} />
                   <AvatarFallback>{profile.full_name?.[0]?.toUpperCase()}</AvatarFallback>
                 </Avatar>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => onAvatarChange(e, false)}
-                  disabled={uploading}
-                  className="absolute inset-0 opacity-0 cursor-pointer"
-                />
+                {!isViewOnly && (
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => onAvatarChange(e, false)}
+                    disabled={uploading}
+                    className="absolute inset-0 opacity-0 cursor-pointer"
+                  />
+                )}
               </div>
               <div className="relative">
                 <div className="absolute -top-1 -right-1 text-yellow-500">👑</div>
@@ -43,13 +46,15 @@ export function ProfileHeader({ profile, onAvatarChange, uploading }: ProfileHea
                   <AvatarImage src={profile.partner_avatar_url || ""} />
                   <AvatarFallback>{profile.partner_name?.[0]?.toUpperCase()}</AvatarFallback>
                 </Avatar>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => onAvatarChange(e, true)}
-                  disabled={uploading}
-                  className="absolute inset-0 opacity-0 cursor-pointer"
-                />
+                {!isViewOnly && (
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => onAvatarChange(e, true)}
+                    disabled={uploading}
+                    className="absolute inset-0 opacity-0 cursor-pointer"
+                  />
+                )}
               </div>
             </>
           ) : (
@@ -58,13 +63,15 @@ export function ProfileHeader({ profile, onAvatarChange, uploading }: ProfileHea
                 <AvatarImage src={profile.avatar_url || ""} />
                 <AvatarFallback>{profile.full_name?.[0]?.toUpperCase()}</AvatarFallback>
               </Avatar>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={(e) => onAvatarChange(e, false)}
-                disabled={uploading}
-                className="absolute inset-0 opacity-0 cursor-pointer"
-              />
+              {!isViewOnly && (
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => onAvatarChange(e, false)}
+                  disabled={uploading}
+                  className="absolute inset-0 opacity-0 cursor-pointer"
+                />
+              )}
             </div>
           )}
         </div>

@@ -13,6 +13,8 @@ import Chat from "./pages/Chat";
 import Profile from "./pages/Profile";
 import Login from "./pages/Login";
 import { supabase } from "./integrations/supabase/client";
+import { UserProfile } from "./components/profile/UserProfile";
+import { DirectChat } from "./components/chat/DirectChat";
 
 const queryClient = new QueryClient();
 
@@ -76,8 +78,16 @@ const App = () => {
                 element={session ? <Chat /> : <Navigate to="/login" />} 
               />
               <Route 
+                path="/chat/direct/:userId" 
+                element={session ? <DirectChat /> : <Navigate to="/login" />} 
+              />
+              <Route 
                 path="/perfil" 
                 element={session ? <Profile /> : <Navigate to="/login" />} 
+              />
+              <Route 
+                path="/perfil/:userId" 
+                element={session ? <UserProfile /> : <Navigate to="/login" />} 
               />
               <Route 
                 path="/registro" 
