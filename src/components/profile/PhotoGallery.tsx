@@ -2,9 +2,8 @@ import { useState } from "react";
 import { useToast } from "@/components/ui/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
-import { Pencil, X } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface Photo {
   id: string;
@@ -21,7 +20,6 @@ interface PhotoGalleryProps {
 
 export function PhotoGallery({ photos, profileId, onPhotosUpdate }: PhotoGalleryProps) {
   const [uploading, setUploading] = useState(false);
-  const [editingCaption, setEditingCaption] = useState<string | null>(null);
   const { toast } = useToast();
 
   const handlePhotoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -55,13 +53,13 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate }: PhotoGallery
 
       onPhotosUpdate();
       toast({
-        title: "Sucesso",
-        description: "Foto adicionada com sucesso",
+        title: "Success",
+        description: "Photo added successfully",
       });
     } catch (error) {
       toast({
-        title: "Erro",
-        description: "Falha ao fazer upload da foto",
+        title: "Error",
+        description: "Failed to upload photo",
         variant: "destructive",
       });
     } finally {
@@ -69,111 +67,54 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate }: PhotoGallery
     }
   };
 
-  const updateCaption = async (photoId: string, caption: string) => {
-    try {
-      const { error } = await supabase
-        .from('profile_photos')
-        .update({ caption })
-        .eq('id', photoId);
-
-      if (error) throw error;
-
-      setEditingCaption(null);
-      onPhotosUpdate();
-      toast({
-        title: "Sucesso",
-        description: "Legenda atualizada com sucesso",
-      });
-    } catch (error) {
-      toast({
-        title: "Erro",
-        description: "Falha ao atualizar legenda",
-        variant: "destructive",
-      });
-    }
-  };
-
-  const deletePhoto = async (photoId: string) => {
-    try {
-      const { error } = await supabase
-        .from('profile_photos')
-        .delete()
-        .eq('id', photoId);
-
-      if (error) throw error;
-
-      onPhotosUpdate();
-      toast({
-        title: "Sucesso",
-        description: "Foto removida com sucesso",
-      });
-    } catch (error) {
-      toast({
-        title: "Erro",
-        description: "Falha ao remover foto",
-        variant: "destructive",
-      });
-    }
-  };
-
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-        {photos.map((photo) => (
-          <div key={photo.id} className="relative group">
-            <img
-              src={photo.photo_url}
-              alt={photo.caption || "Foto do perfil"}
-              className="w-full h-48 object-cover rounded-lg"
-            />
-            <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg">
-              <div className="absolute inset-0 flex items-center justify-center space-x-2">
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  onClick={() => setEditingCaption(photo.id)}
-                >
-                  <Pencil className="h-4 w-4" />
-                </Button>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  onClick={() => deletePhoto(photo.id)}
-                >
-                  <X className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
-            {editingCaption === photo.id && (
-              <div className="absolute inset-0 bg-black/75 p-2 rounded-lg">
-                <Textarea
-                  defaultValue={photo.caption || ""}
-                  placeholder="Adicione uma legenda..."
-                  className="w-full h-24 resize-none"
-                  onBlur={(e) => updateCaption(photo.id, e.target.value)}
+    <div className="p-4">
+      <Tabs defaultValue="popular" className="w-full">
+        <TabsList className="w-full grid grid-cols-2">
+          <TabsTrigger value="popular">Popular</TabsTrigger>
+          <TabsTrigger value="recent">Recent</TabsTrigger>
+        </TabsList>
+        <TabsContent value="popular" className="mt-4">
+          <div className="grid grid-cols-2 gap-4">
+            {photos.map((photo) => (
+              <div key={photo.id} className="relative aspect-square">
+                <img
+                  src={photo.photo_url}
+                  alt={photo.caption || "Profile photo"}
+                  className="w-full h-full object-cover rounded-xl"
                 />
               </div>
-            )}
-            {photo.caption && (
-              <p className="mt-1 text-sm text-gray-500">{photo.caption}</p>
+            ))}
+            {photos.length < 4 && (
+              <div className="aspect-square border-2 border-dashed rounded-xl flex items-center justify-center relative">
+                <Input
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePhotoUpload}
+                  disabled={uploading}
+                  className="absolute inset-0 opacity-0 cursor-pointer"
+                />
+                <p className="text-sm text-gray-500">
+                  {uploading ? "Uploading..." : "Add photo"}
+                </p>
+              </div>
             )}
           </div>
-        ))}
-        {photos.length < 5 && (
-          <div className="w-full h-48 border-2 border-dashed rounded-lg flex items-center justify-center">
-            <Input
-              type="file"
-              accept="image/*"
-              onChange={handlePhotoUpload}
-              disabled={uploading}
-              className="absolute inset-0 opacity-0 cursor-pointer"
-            />
-            <p className="text-sm text-gray-500">
-              {uploading ? "Enviando..." : "Adicionar foto"}
-            </p>
+        </TabsContent>
+        <TabsContent value="recent" className="mt-4">
+          <div className="grid grid-cols-2 gap-4">
+            {[...photos].reverse().map((photo) => (
+              <div key={photo.id} className="relative aspect-square">
+                <img
+                  src={photo.photo_url}
+                  alt={photo.caption || "Profile photo"}
+                  className="w-full h-full object-cover rounded-xl"
+                />
+              </div>
+            ))}
           </div>
-        )}
-      </div>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { Crown, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 interface ProfileHeaderProps {
@@ -19,60 +19,22 @@ interface ProfileHeaderProps {
 
 export function ProfileHeader({ profile, onAvatarChange, uploading, isViewOnly }: ProfileHeaderProps) {
   return (
-    <div className="relative px-6 py-8 bg-gradient-to-b from-dark/80 to-dark">
-      <div className="flex flex-col items-center">
-        <div className="relative flex -space-x-4">
-          {profile.is_couple ? (
-            <>
-              <div className="relative">
-                <div className="absolute -top-1 -right-1 text-yellow-500">👑</div>
-                <Avatar className="h-20 w-20 border-4 border-primary">
-                  <AvatarImage src={profile.avatar_url || ""} />
-                  <AvatarFallback>{profile.full_name?.[0]?.toUpperCase()}</AvatarFallback>
-                </Avatar>
-                {!isViewOnly && (
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => onAvatarChange(e, false)}
-                    disabled={uploading}
-                    className="absolute inset-0 opacity-0 cursor-pointer"
-                  />
-                )}
-              </div>
-              <div className="relative">
-                <div className="absolute -top-1 -right-1 text-yellow-500">👑</div>
-                <Avatar className="h-20 w-20 border-4 border-primary">
-                  <AvatarImage src={profile.partner_avatar_url || ""} />
-                  <AvatarFallback>{profile.partner_name?.[0]?.toUpperCase()}</AvatarFallback>
-                </Avatar>
-                {!isViewOnly && (
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => onAvatarChange(e, true)}
-                    disabled={uploading}
-                    className="absolute inset-0 opacity-0 cursor-pointer"
-                  />
-                )}
-              </div>
-            </>
-          ) : (
-            <div className="relative">
-              <Avatar className="h-20 w-20 border-4 border-primary">
-                <AvatarImage src={profile.avatar_url || ""} />
-                <AvatarFallback>{profile.full_name?.[0]?.toUpperCase()}</AvatarFallback>
-              </Avatar>
-              {!isViewOnly && (
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => onAvatarChange(e, false)}
-                  disabled={uploading}
-                  className="absolute inset-0 opacity-0 cursor-pointer"
-                />
-              )}
-            </div>
+    <div className="relative">
+      {/* Large Avatar Section */}
+      <div className="h-64 bg-gradient-to-b from-dark/80 to-dark flex flex-col items-center justify-center">
+        <div className="relative">
+          <Avatar className="h-28 w-28 border-4 border-primary">
+            <AvatarImage src={profile.avatar_url || ""} />
+            <AvatarFallback>{profile.full_name?.[0]?.toUpperCase()}</AvatarFallback>
+          </Avatar>
+          {!isViewOnly && (
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => onAvatarChange(e, false)}
+              disabled={uploading}
+              className="absolute inset-0 opacity-0 cursor-pointer"
+            />
           )}
         </div>
 
@@ -92,6 +54,22 @@ export function ProfileHeader({ profile, onAvatarChange, uploading, isViewOnly }
             </span>
           </div>
         )}
+      </div>
+
+      {/* Stats Section */}
+      <div className="flex justify-around py-4 bg-dark-lighter">
+        <div className="text-center">
+          <div className="text-xl font-bold text-white">179k</div>
+          <div className="text-sm text-gray-400">Followers</div>
+        </div>
+        <div className="text-center">
+          <div className="text-xl font-bold text-white">194</div>
+          <div className="text-sm text-gray-400">Following</div>
+        </div>
+        <div className="text-center">
+          <div className="text-xl font-bold text-white">301</div>
+          <div className="text-sm text-gray-400">Posts</div>
+        </div>
       </div>
     </div>
   );
