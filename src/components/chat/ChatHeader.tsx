@@ -2,6 +2,7 @@ import { Button } from "../ui/button";
 import { ChevronLeft, Settings, Trash2 } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { ChatSettings } from "./ChatSettings";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -20,13 +21,15 @@ interface ChatHeaderProps {
   onlineUsers: Set<string>;
   messageCount: number;
   onClearMessages: () => Promise<void>;
+  avatarUrl?: string | null;
 }
 
 export function ChatHeader({ 
   groupName, 
   onlineUsers, 
   messageCount,
-  onClearMessages 
+  onClearMessages,
+  avatarUrl 
 }: ChatHeaderProps) {
   const navigate = useNavigate();
 
@@ -41,14 +44,25 @@ export function ChatHeader({
         >
           <ChevronLeft className="h-6 w-6 text-white" />
         </Button>
-        <div className="flex flex-col flex-1">
-          <span className="text-lg font-semibold text-white">
-            {groupName}
-          </span>
-          <span className="text-sm text-gray-400">
-            {onlineUsers.size} online • {messageCount} messages
-          </span>
+
+        <div className="flex items-center flex-1">
+          <Avatar className="h-10 w-10 mr-3">
+            <AvatarImage src={avatarUrl || ''} />
+            <AvatarFallback>
+              {groupName?.[0]?.toUpperCase()}
+            </AvatarFallback>
+          </Avatar>
+
+          <div className="flex flex-col">
+            <span className="text-lg font-semibold text-white">
+              {groupName}
+            </span>
+            <span className="text-sm text-gray-400">
+              {onlineUsers.size > 0 ? 'Online' : 'Offline'} • {messageCount} messages
+            </span>
+          </div>
         </div>
+
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button variant="ghost" size="icon" className="mr-2">
@@ -70,6 +84,7 @@ export function ChatHeader({
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
+        
         <Sheet>
           <SheetTrigger asChild>
             <Button variant="ghost" size="icon">

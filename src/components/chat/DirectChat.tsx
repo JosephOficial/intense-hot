@@ -168,10 +168,11 @@ export function DirectChat() {
   return (
     <div className="flex h-screen flex-col bg-dark">
       <ChatHeader 
-        groupName={profile.full_name || "Chat"}
+        groupName={profile.full_name || profile.username || "Chat"}
         onlineUsers={onlineUsers}
         messageCount={messageCount}
         onClearMessages={async () => {}}
+        avatarUrl={profile.avatar_url}
       />
 
       <MessageList 
