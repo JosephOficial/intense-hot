@@ -13,6 +13,7 @@ export function DirectChat() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [messageCount, setMessageCount] = useState(0);
   const [profile, setProfile] = useState<any>(null);
+  const [onlineUsers, setOnlineUsers] = useState<Set<string>>(new Set());
   const user = useUser();
   const { toast } = useToast();
 
@@ -20,9 +21,55 @@ export function DirectChat() {
     if (userId) {
       fetchProfile();
       fetchMessages();
-      subscribeToMessages();
+      
+      // Subscribe to real-time updates for direct messages
+      const channel = supabase
+        .channel('direct_messages')
+        .on(
+          'postgres_changes',
+          {
+            event: 'INSERT',
+            schema: 'public',
+            table: 'direct_messages',
+            filter: `or(and(sender_id.eq.${user?.id},receiver_id.eq.${userId}),and(sender_id.eq.${userId},receiver_id.eq.${user?.id}))`,
+          },
+          (payload) => {
+            const newMessage: Message = {
+              id: payload.new.id,
+              content: payload.new.content || payload.new.file_url || '',
+              sender: payload.new.sender_id,
+              timestamp: new Date(payload.new.created_at).toLocaleTimeString(),
+              type: payload.new.type as Message["type"],
+              profile: payload.new.profile_data,
+            };
+            setMessages((prev) => [...prev, newMessage]);
+            setMessageCount(prev => prev + 1);
+          }
+        )
+        .subscribe();
+
+      // Track online presence
+      const presenceChannel = supabase.channel(`room_${userId}_${user?.id}`)
+        .on('presence', { event: 'sync' }, () => {
+          const state = presenceChannel.presenceState();
+          const online = new Set(Object.keys(state));
+          setOnlineUsers(online);
+        })
+        .subscribe(async (status) => {
+          if (status === 'SUBSCRIBED' && user) {
+            await presenceChannel.track({ 
+              user_id: user.id,
+              online_at: new Date().toISOString(),
+            });
+          }
+        });
+
+      return () => {
+        supabase.removeChannel(channel);
+        supabase.removeChannel(presenceChannel);
+      };
     }
-  }, [userId]);
+  }, [userId, user?.id]);
 
   const fetchProfile = async () => {
     try {
@@ -37,37 +84,6 @@ export function DirectChat() {
     } catch (error) {
       console.error('Error fetching profile:', error);
     }
-  };
-
-  const subscribeToMessages = () => {
-    const channel = supabase
-      .channel('direct_messages')
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'direct_messages',
-          filter: `sender_id=eq.${userId},receiver_id=eq.${user?.id}`,
-        },
-        (payload) => {
-          const newMessage: Message = {
-            id: payload.new.id,
-            content: payload.new.content || payload.new.file_url || '',
-            sender: payload.new.sender_id,
-            timestamp: new Date(payload.new.created_at).toLocaleTimeString(),
-            type: payload.new.type as Message["type"],
-            profile: payload.new.profile_data,
-          };
-          setMessages((prev) => [...prev, newMessage]);
-          setMessageCount(prev => prev + 1);
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
   };
 
   const fetchMessages = async () => {
@@ -153,7 +169,7 @@ export function DirectChat() {
     <div className="flex h-screen flex-col bg-dark">
       <ChatHeader 
         groupName={profile.full_name || "Chat"}
-        onlineUsers={new Set()}
+        onlineUsers={onlineUsers}
         messageCount={messageCount}
         onClearMessages={async () => {}}
       />
