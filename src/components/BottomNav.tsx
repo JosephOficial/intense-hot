@@ -79,7 +79,7 @@ export function BottomNav() {
                 </span>
               )}
             </div>
-            <span className="text-xs">Chat</span>
+            <span className="text-xs">Mensagens</span>
           </button>
           <Link to="/perfil" className={`bottom-nav-item ${location.pathname === "/perfil" ? "active" : ""}`}>
             <User size={24} />

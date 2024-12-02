@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { Flame } from "lucide-react";
 
 interface DirectMessagesWindowProps {
   open: boolean;
@@ -24,6 +25,7 @@ interface ChatPreview {
     username: string | null;
     full_name: string | null;
     avatar_url: string | null;
+    is_couple?: boolean;
   };
   timestamp: string;
 }
@@ -67,14 +69,17 @@ export function DirectMessagesWindow({ open, onOpenChange }: DirectMessagesWindo
 
           chatPreviews.set(partnerId, {
             userId: partnerId,
-            lastMessage: message.content || "Sent an attachment",
+            lastMessage: message.content || "Enviou um anexo",
             unreadCount,
             profile: profile || {
-              username: "Unknown",
+              username: "Usuário",
               full_name: null,
               avatar_url: null,
             },
-            timestamp: new Date(message.created_at).toLocaleTimeString(),
+            timestamp: new Date(message.created_at).toLocaleTimeString('pt-BR', {
+              hour: '2-digit',
+              minute: '2-digit'
+            }),
           });
         }
       }
@@ -113,44 +118,53 @@ export function DirectMessagesWindow({ open, onOpenChange }: DirectMessagesWindo
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md bg-dark">
         <DialogHeader>
-          <DialogTitle>Direct Messages</DialogTitle>
+          <DialogTitle className="text-xl font-bold text-white">
+            Mensagens Diretas
+          </DialogTitle>
         </DialogHeader>
-        <div className="flex flex-col space-y-4 max-h-[70vh] overflow-y-auto p-4">
+        <div className="flex flex-col space-y-2 max-h-[70vh] overflow-y-auto p-2">
           {chats.map((chat) => (
             <div
               key={chat.userId}
-              className="flex items-center space-x-4 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer"
+              className="flex items-center space-x-3 p-3 rounded-lg hover:bg-dark-lighter cursor-pointer transition-colors"
               onClick={() => handleChatClick(chat.userId)}
             >
-              <Avatar>
-                <AvatarImage src={chat.profile.avatar_url || undefined} />
-                <AvatarFallback>
-                  {(chat.profile.username || chat.profile.full_name || "?").charAt(0).toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
+              <div className="relative">
+                <Avatar className="h-12 w-12">
+                  <AvatarImage src={chat.profile.avatar_url || undefined} />
+                  <AvatarFallback>
+                    {(chat.profile.username || chat.profile.full_name || "?").charAt(0).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+                {chat.profile.is_couple && (
+                  <Flame className="absolute -bottom-1 -right-1 h-4 w-4 text-primary fill-primary" />
+                )}
+              </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium truncate">
-                  {chat.profile.full_name || chat.profile.username || "Unknown User"}
-                </p>
-                <p className="text-sm text-gray-500 dark:text-gray-400 truncate">
+                <div className="flex justify-between items-start">
+                  <h3 className="font-semibold text-white truncate">
+                    {chat.profile.full_name || chat.profile.username || "Usuário"}
+                  </h3>
+                  <span className="text-xs text-gray-400 whitespace-nowrap ml-2">
+                    {chat.timestamp}
+                  </span>
+                </div>
+                <p className="text-sm text-gray-400 truncate">
                   {chat.lastMessage}
                 </p>
               </div>
-              <div className="flex flex-col items-end space-y-1">
-                <span className="text-xs text-gray-500">{chat.timestamp}</span>
-                {chat.unreadCount > 0 && (
-                  <Badge variant="secondary" className="rounded-full">
-                    {chat.unreadCount}
-                  </Badge>
-                )}
-              </div>
+              {chat.unreadCount > 0 && (
+                <Badge variant="secondary" className="rounded-full bg-primary text-white">
+                  {chat.unreadCount}
+                </Badge>
+              )}
             </div>
           ))}
           {chats.length === 0 && (
-            <p className="text-center text-gray-500 dark:text-gray-400">
-              No messages yet
+            <p className="text-center text-gray-400 py-4">
+              Nenhuma mensagem ainda
             </p>
           )}
         </div>
