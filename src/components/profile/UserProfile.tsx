@@ -63,10 +63,7 @@ export function UserProfile() {
   return (
     <div className="min-h-screen bg-dark">
       <ProfileHeader 
-        avatarUrl={profile.avatar_url}
-        fullName={profile.full_name}
-        city={profile.city}
-        state={profile.state}
+        profile={profile}
       />
 
       <ProfileRating rating={3} />
