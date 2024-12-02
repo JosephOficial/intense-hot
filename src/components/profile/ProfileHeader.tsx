@@ -1,14 +1,22 @@
 import { ChevronLeft, MapPin } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { Avatar } from "@/components/ui/avatar";
+import { Input } from "@/components/ui/input";
 
-interface ProfileHeaderProps {
-  avatarUrl: string | null;
-  fullName: string;
+interface Profile {
+  avatar_url: string | null;
+  full_name: string;
   city?: string | null;
   state?: string | null;
 }
 
-export function ProfileHeader({ avatarUrl, fullName, city, state }: ProfileHeaderProps) {
+interface ProfileHeaderProps {
+  profile: Profile;
+  onAvatarChange?: (event: React.ChangeEvent<HTMLInputElement>, isPartner?: boolean) => Promise<void>;
+  uploading?: boolean;
+}
+
+export function ProfileHeader({ profile, onAvatarChange, uploading }: ProfileHeaderProps) {
   const navigate = useNavigate();
   
   return (
@@ -21,24 +29,43 @@ export function ProfileHeader({ avatarUrl, fullName, city, state }: ProfileHeade
       </button>
 
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-dark/90">
-        {avatarUrl && (
+        {profile.avatar_url && (
           <img
-            src={avatarUrl}
-            alt={fullName}
+            src={profile.avatar_url}
+            alt={profile.full_name}
             className="w-full h-full object-cover"
           />
         )}
       </div>
 
+      {onAvatarChange && (
+        <div className="absolute top-4 right-4 z-10">
+          <Input
+            type="file"
+            accept="image/*"
+            onChange={(e) => onAvatarChange(e, false)}
+            disabled={uploading}
+            className="hidden"
+            id="avatar-upload"
+          />
+          <label 
+            htmlFor="avatar-upload"
+            className="cursor-pointer bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-full backdrop-blur-sm transition-colors"
+          >
+            Change Photo
+          </label>
+        </div>
+      )}
+
       <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
-        <h1 className="text-4xl font-bold mb-2">{fullName}</h1>
+        <h1 className="text-4xl font-bold mb-2">{profile.full_name}</h1>
         
-        {(city || state) && (
+        {(profile.city || profile.state) && (
           <div className="flex items-center text-gray-300">
             <MapPin className="h-5 w-5 mr-1" />
             <span>
-              {city}
-              {state && `, ${state}`}
+              {profile.city}
+              {profile.state && `, ${profile.state}`}
             </span>
           </div>
         )}
