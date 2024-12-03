@@ -30,16 +30,11 @@ export function ProfileHeader({ profile, onAvatarChange, uploading }: ProfileHea
 
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-dark/90">
         {profile.avatar_url && (
-          <div className="relative w-full h-full">
-            <img
-              src={profile.avatar_url}
-              alt={profile.full_name}
-              className="absolute inset-0 w-full h-full object-cover object-center"
-              style={{
-                objectPosition: '50% 25%'
-              }}
-            />
-          </div>
+          <img
+            src={profile.avatar_url}
+            alt={profile.full_name}
+            className="w-full h-full object-cover"
+          />
         )}
       </div>
 
