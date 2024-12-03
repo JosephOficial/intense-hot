@@ -32,7 +32,6 @@ const Index = () => {
 
   return (
     <div className="min-h-screen pb-16">
-      {/* Hero Section */}
       <div 
         className="relative h-[300px] w-full bg-cover bg-center p-6"
         style={{
@@ -50,7 +49,6 @@ const Index = () => {
         </div>
       </div>
 
-      {/* Categories Section */}
       <div className="p-6">
         <h2 className="mb-4 text-xl font-semibold text-white">Categorias</h2>
         <div className="grid gap-4 md:grid-cols-3">
@@ -81,30 +79,6 @@ const Index = () => {
               </div>
             </div>
           ))}
-        </div>
-      </div>
-
-      {/* Premium Banner */}
-      <div className="mx-4 my-6 overflow-hidden rounded-xl bg-gradient-to-r from-blue-600 to-purple-600">
-        <div className="relative">
-          <img
-            src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30"
-            alt="Premium"
-            className="h-48 w-full object-cover opacity-30"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-blue-600/80 to-purple-600/80" />
-          <div className="absolute inset-0 p-6">
-            <div className="flex h-full flex-col justify-center">
-              <h3 className="mb-2 text-2xl font-bold text-white">Seja Premium!</h3>
-              <p className="mb-4 text-gray-200">Acesse salas exclusivas e muito mais!</p>
-              <Button 
-                onClick={() => navigate("/registro")}
-                className="w-fit bg-white text-primary hover:bg-gray-100"
-              >
-                Assinar Agora
-              </Button>
-            </div>
-          </div>
         </div>
       </div>
 
