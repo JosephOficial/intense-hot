@@ -183,9 +183,13 @@ export type Database = {
           created_at: string
           full_name: string
           id: string
+          is_couple: boolean | null
           marital_status: string
+          partner_avatar_url: string | null
+          partner_name: string | null
           state: string
           user_id: string | null
+          username: string | null
         }
         Insert: {
           age: number
@@ -194,9 +198,13 @@ export type Database = {
           created_at?: string
           full_name: string
           id?: string
+          is_couple?: boolean | null
           marital_status: string
+          partner_avatar_url?: string | null
+          partner_name?: string | null
           state: string
           user_id?: string | null
+          username?: string | null
         }
         Update: {
           age?: number
@@ -205,9 +213,13 @@ export type Database = {
           created_at?: string
           full_name?: string
           id?: string
+          is_couple?: boolean | null
           marital_status?: string
+          partner_avatar_url?: string | null
+          partner_name?: string | null
           state?: string
           user_id?: string | null
+          username?: string | null
         }
         Relationships: []
       }
