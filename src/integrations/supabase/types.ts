@@ -114,7 +114,15 @@ export type Database = {
           image_url?: string | null
           user_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "posts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       premium_subscriptions: {
         Row: {
@@ -141,6 +149,116 @@ export type Database = {
           id?: string
           payment_id?: string | null
           status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profile_photos: {
+        Row: {
+          caption: string | null
+          created_at: string
+          id: string
+          order_index: number
+          photo_url: string
+          profile_id: string | null
+        }
+        Insert: {
+          caption?: string | null
+          created_at?: string
+          id?: string
+          order_index: number
+          photo_url: string
+          profile_id?: string | null
+        }
+        Update: {
+          caption?: string | null
+          created_at?: string
+          id?: string
+          order_index?: number
+          photo_url?: string
+          profile_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profile_photos_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          age: number | null
+          avatar_url: string | null
+          city: string | null
+          created_at: string
+          full_name: string | null
+          id: string
+          is_couple: boolean | null
+          partner_age: number | null
+          partner_avatar_url: string | null
+          partner_name: string | null
+          state: string | null
+          username: string | null
+        }
+        Insert: {
+          age?: number | null
+          avatar_url?: string | null
+          city?: string | null
+          created_at?: string
+          full_name?: string | null
+          id: string
+          is_couple?: boolean | null
+          partner_age?: number | null
+          partner_avatar_url?: string | null
+          partner_name?: string | null
+          state?: string | null
+          username?: string | null
+        }
+        Update: {
+          age?: number | null
+          avatar_url?: string | null
+          city?: string | null
+          created_at?: string
+          full_name?: string | null
+          id?: string
+          is_couple?: boolean | null
+          partner_age?: number | null
+          partner_avatar_url?: string | null
+          partner_name?: string | null
+          state?: string | null
+          username?: string | null
+        }
+        Relationships: []
+      }
+      user_pins: {
+        Row: {
+          created_at: string
+          pin: string
+          recovery_answer: string | null
+          recovery_email: string | null
+          recovery_question: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          pin: string
+          recovery_answer?: string | null
+          recovery_email?: string | null
+          recovery_question?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          pin?: string
+          recovery_answer?: string | null
+          recovery_email?: string | null
+          recovery_question?: string | null
           updated_at?: string
           user_id?: string
         }
