@@ -3,18 +3,33 @@ import { Link, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@supabase/auth-helpers-react";
-import { DirectMessagesWindow } from "./chat/DirectMessagesWindow";
+import { DirectMessagesList } from "./chat/DirectMessagesList";
 
 export function BottomNav() {
   const location = useLocation();
   const user = useUser();
   const [unreadCount, setUnreadCount] = useState(0);
-  const [showDirectMessages, setShowDirectMessages] = useState(false);
+  const [showMessages, setShowMessages] = useState(false);
   
   useEffect(() => {
     if (!user) return;
 
-    // Subscribe to new direct messages
+    const fetchUnreadCount = async () => {
+      try {
+        const { count } = await supabase
+          .from('direct_messages')
+          .select('*', { count: 'exact', head: true })
+          .eq('receiver_id', user.id)
+          .is('read_at', null);
+
+        setUnreadCount(count || 0);
+      } catch (error) {
+        console.error('Error fetching unread count:', error);
+      }
+    };
+
+    fetchUnreadCount();
+
     const channel = supabase
       .channel('direct_messages_count')
       .on(
@@ -31,32 +46,18 @@ export function BottomNav() {
       )
       .subscribe();
 
-    // Initial fetch
-    fetchUnreadCount();
-
     return () => {
       supabase.removeChannel(channel);
     };
   }, [user]);
-
-  const fetchUnreadCount = async () => {
-    if (!user) return;
-
-    try {
-      const { count } = await supabase
-        .from('direct_messages')
-        .select('*', { count: 'exact', head: true })
-        .eq('receiver_id', user.id)
-        .is('read_at', null);
-
-      setUnreadCount(count || 0);
-    } catch (error) {
-      console.error('Error fetching unread count:', error);
-    }
-  };
   
   return (
     <>
+      <DirectMessagesList 
+        open={showMessages} 
+        onOpenChange={setShowMessages} 
+      />
+
       <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-gray-800 bg-dark p-2">
         <div className="mx-auto flex max-w-md justify-around">
           <Link to="/" className={`bottom-nav-item ${location.pathname === "/" ? "active" : ""}`}>
@@ -68,8 +69,8 @@ export function BottomNav() {
             <span className="text-xs">Salas</span>
           </Link>
           <button 
-            onClick={() => setShowDirectMessages(true)}
-            className="bottom-nav-item"
+            onClick={() => setShowMessages(true)}
+            className={`bottom-nav-item ${showMessages ? "active" : ""}`}
           >
             <div className="relative">
               <MessageCircle size={24} />
@@ -87,11 +88,6 @@ export function BottomNav() {
           </Link>
         </div>
       </nav>
-
-      <DirectMessagesWindow 
-        open={showDirectMessages} 
-        onOpenChange={setShowDirectMessages}
-      />
     </>
   );
 }

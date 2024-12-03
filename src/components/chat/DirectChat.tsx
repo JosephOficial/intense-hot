@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { useUser } from "@supabase/auth-helpers-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
@@ -7,9 +7,12 @@ import { Message } from "./types";
 import { ChatInput } from "./ChatInput";
 import { ChatHeader } from "./ChatHeader";
 import { MessageList } from "./MessageList";
+import { Button } from "../ui/button";
+import { ChevronLeft, Flame } from "lucide-react";
 
 export function DirectChat() {
   const { userId } = useParams();
+  const navigate = useNavigate();
   const [messages, setMessages] = useState<Message[]>([]);
   const [messageCount, setMessageCount] = useState(0);
   const [profile, setProfile] = useState<any>(null);
@@ -167,13 +170,40 @@ export function DirectChat() {
 
   return (
     <div className="flex h-screen flex-col bg-dark">
-      <ChatHeader 
-        groupName={profile.full_name || profile.username || "Chat"}
-        onlineUsers={onlineUsers}
-        messageCount={messageCount}
-        onClearMessages={async () => {}}
-        avatarUrl={profile.avatar_url}
-      />
+      <div className="fixed top-0 left-0 right-0 z-50 bg-dark-lighter">
+        <div className="flex items-center p-4">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => navigate(-1)}
+            className="mr-2"
+          >
+            <ChevronLeft className="h-6 w-6 text-white" />
+          </Button>
+
+          <div className="flex items-center flex-1">
+            <div className="relative">
+              <img
+                src={profile?.avatar_url || "/placeholder.svg"}
+                alt={profile?.username || "Usuário"}
+                className="h-10 w-10 rounded-full object-cover"
+              />
+              {profile?.is_couple && (
+                <Flame className="absolute -right-1 -bottom-1 h-4 w-4 text-primary" />
+              )}
+            </div>
+            <div className="ml-3 flex flex-col">
+              <span className="font-semibold text-white">
+                {profile?.username || "Usuário"}
+                {profile?.is_couple && " 🔥 INTENSE"}
+              </span>
+              <span className="text-sm text-gray-400">
+                {onlineUsers.has(userId || "") ? "Online" : "Offline"}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <MessageList 
         messages={messages}
@@ -183,7 +213,7 @@ export function DirectChat() {
 
       <div className="fixed bottom-0 left-0 right-0 bg-dark-lighter p-4">
         <ChatInput
-          groupId={userId}
+          groupId={userId || ""}
           onSendMessage={handleSendMessage}
         />
       </div>
