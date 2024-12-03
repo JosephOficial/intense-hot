@@ -40,10 +40,11 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate }: PhotoGallery
         .getPublicUrl(filePath);
 
       const { error: insertError } = await supabase
-        .from('gallery_photos')
+        .from('profile_photos')
         .insert({
           profile_id: profileId,
           photo_url: publicUrl,
+          order_index: photos.length,
         });
 
       if (insertError) throw insertError;
