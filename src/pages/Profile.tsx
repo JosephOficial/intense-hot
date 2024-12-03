@@ -50,10 +50,12 @@ export default function Profile() {
   const getProfile = async () => {
     try {
       setLoading(true);
+      if (!user?.id) return;
+
       const { data, error } = await supabase
         .from('profiles')
         .select('*')
-        .eq('id', user?.id)
+        .eq('id', user.id)
         .single();
 
       if (error) throw error;
@@ -72,11 +74,13 @@ export default function Profile() {
 
   const getPhotos = async () => {
     try {
+      if (!user?.id) return;
+
       const { data, error } = await supabase
-        .from('profile_photos')
+        .from('gallery_photos')
         .select('*')
-        .eq('profile_id', user?.id)
-        .order('order_index');
+        .eq('profile_id', user.id)
+        .order('created_at', { ascending: false });
 
       if (error) throw error;
       setPhotos(data || []);
