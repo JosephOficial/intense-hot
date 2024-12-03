@@ -38,45 +38,60 @@ export function DirectMessagesList({ open, onOpenChange }: {
     if (!user) return;
 
     const fetchConversations = async () => {
-      const { data, error } = await supabase
-        .from('direct_messages')
-        .select(`
-          *,
-          sender:profiles!direct_messages_sender_id_fkey(username, avatar_url, is_couple),
-          receiver:profiles!direct_messages_receiver_id_fkey(username, avatar_url, is_couple)
-        `)
-        .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`)
-        .order('created_at', { ascending: false });
+      try {
+        // First get all direct messages
+        const { data: messages, error: messagesError } = await supabase
+          .from('direct_messages')
+          .select('*')
+          .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`)
+          .order('created_at', { ascending: false });
 
-      if (error) {
-        console.error('Error fetching conversations:', error);
-        return;
-      }
+        if (messagesError) throw messagesError;
 
-      // Group messages by conversation partner and count unread messages
-      const conversationsMap = new Map();
-      
-      data.forEach(message => {
-        const partnerId = message.sender_id === user.id ? message.receiver_id : message.sender_id;
-        const partnerProfile = message.sender_id === user.id ? message.receiver : message.sender;
+        // Get unique user IDs from messages
+        const userIds = new Set<string>();
+        messages?.forEach(msg => {
+          userIds.add(msg.sender_id === user.id ? msg.receiver_id : msg.sender_id);
+        });
+
+        // Fetch profiles for all users
+        const { data: profiles, error: profilesError } = await supabase
+          .from('profiles')
+          .select('*')
+          .in('id', Array.from(userIds));
+
+        if (profilesError) throw profilesError;
+
+        // Create a map of profiles for easy lookup
+        const profileMap = new Map(profiles?.map(profile => [profile.id, profile]));
+
+        // Group messages by conversation partner and count unread messages
+        const conversationsMap = new Map();
         
-        if (!conversationsMap.has(partnerId)) {
-          conversationsMap.set(partnerId, {
-            id: message.id,
-            sender_id: message.sender_id,
-            receiver_id: message.receiver_id,
-            content: message.content,
-            created_at: message.created_at,
-            profile: partnerProfile,
-            unread_count: message.receiver_id === user.id && !message.read_at ? 1 : 0
-          });
-        } else if (message.receiver_id === user.id && !message.read_at) {
-          const conv = conversationsMap.get(partnerId);
-          conv.unread_count += 1;
-        }
-      });
+        messages?.forEach(message => {
+          const partnerId = message.sender_id === user.id ? message.receiver_id : message.sender_id;
+          const partnerProfile = profileMap.get(partnerId);
+          
+          if (!conversationsMap.has(partnerId)) {
+            conversationsMap.set(partnerId, {
+              id: message.id,
+              sender_id: message.sender_id,
+              receiver_id: message.receiver_id,
+              content: message.content,
+              created_at: message.created_at,
+              profile: partnerProfile,
+              unread_count: message.receiver_id === user.id && !message.read_at ? 1 : 0
+            });
+          } else if (message.receiver_id === user.id && !message.read_at) {
+            const conv = conversationsMap.get(partnerId);
+            conv.unread_count += 1;
+          }
+        });
 
-      setConversations(Array.from(conversationsMap.values()));
+        setConversations(Array.from(conversationsMap.values()));
+      } catch (error) {
+        console.error('Error fetching conversations:', error);
+      }
     };
 
     fetchConversations();
@@ -126,11 +141,11 @@ export function DirectMessagesList({ open, onOpenChange }: {
             >
               <div className="relative flex-shrink-0">
                 <img
-                  src={conversation.profile.avatar_url || "/placeholder.svg"}
-                  alt={conversation.profile.username}
+                  src={conversation.profile?.avatar_url || "/placeholder.svg"}
+                  alt={conversation.profile?.username}
                   className="h-12 w-12 rounded-full object-cover"
                 />
-                {conversation.profile.is_couple && (
+                {conversation.profile?.is_couple && (
                   <Flame className="absolute -right-1 -bottom-1 h-4 w-4 text-primary" />
                 )}
               </div>
@@ -138,8 +153,8 @@ export function DirectMessagesList({ open, onOpenChange }: {
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-white truncate">
-                    {conversation.profile.username}
-                    {conversation.profile.is_couple && " 🔥 INTENSE"}
+                    {conversation.profile?.username}
+                    {conversation.profile?.is_couple && " 🔥 INTENSE"}
                   </span>
                   <span className="text-xs text-gray-400">
                     {formatDistanceToNow(new Date(conversation.created_at), {
