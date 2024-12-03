@@ -39,7 +39,7 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
             sender: payload.new.user_id,
             timestamp: new Date(payload.new.created_at).toLocaleTimeString(),
             type: payload.new.type as Message["type"],
-            profile_data: payload.new.profile_data,
+            profile_data: payload.new.profile_data as Message["profile_data"],
             replyTo: payload.new.reply_to
           };
           setMessages((prev) => [...prev, newMessage]);
@@ -79,13 +79,13 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
 
       if (error) throw error;
 
-      const messagesWithProfiles = data.map(msg => ({
+      const messagesWithProfiles: Message[] = data.map(msg => ({
         id: msg.id,
         content: msg.content || msg.file_url || '',
         sender: msg.user_id,
         timestamp: new Date(msg.created_at).toLocaleTimeString(),
         type: msg.type as Message["type"],
-        profile_data: msg.profile_data,
+        profile_data: msg.profile_data as Message["profile_data"],
         replyTo: msg.reply_to
       }));
 
