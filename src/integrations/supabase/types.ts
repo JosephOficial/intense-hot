@@ -45,6 +45,35 @@ export type Database = {
         }
         Relationships: []
       }
+      gallery_photos: {
+        Row: {
+          created_at: string
+          id: string
+          photo_url: string
+          profile_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          photo_url: string
+          profile_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          photo_url?: string
+          profile_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gallery_photos_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       messages: {
         Row: {
           content: string | null
@@ -114,15 +143,7 @@ export type Database = {
           image_url?: string | null
           user_id?: string | null
         }
-        Relationships: [
-          {
-            foreignKeyName: "posts_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
       premium_subscriptions: {
         Row: {
@@ -154,113 +175,39 @@ export type Database = {
         }
         Relationships: []
       }
-      profile_photos: {
-        Row: {
-          caption: string | null
-          created_at: string
-          id: string
-          order_index: number
-          photo_url: string
-          profile_id: string | null
-        }
-        Insert: {
-          caption?: string | null
-          created_at?: string
-          id?: string
-          order_index: number
-          photo_url: string
-          profile_id?: string | null
-        }
-        Update: {
-          caption?: string | null
-          created_at?: string
-          id?: string
-          order_index?: number
-          photo_url?: string
-          profile_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "profile_photos_profile_id_fkey"
-            columns: ["profile_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       profiles: {
         Row: {
-          age: number | null
+          age: number
           avatar_url: string | null
-          city: string | null
+          city: string
           created_at: string
-          full_name: string | null
+          full_name: string
           id: string
-          is_couple: boolean | null
-          partner_age: number | null
-          partner_avatar_url: string | null
-          partner_name: string | null
-          state: string | null
-          username: string | null
+          marital_status: string
+          state: string
+          user_id: string | null
         }
         Insert: {
-          age?: number | null
+          age: number
           avatar_url?: string | null
-          city?: string | null
+          city: string
           created_at?: string
-          full_name?: string | null
-          id: string
-          is_couple?: boolean | null
-          partner_age?: number | null
-          partner_avatar_url?: string | null
-          partner_name?: string | null
-          state?: string | null
-          username?: string | null
-        }
-        Update: {
-          age?: number | null
-          avatar_url?: string | null
-          city?: string | null
-          created_at?: string
-          full_name?: string | null
+          full_name: string
           id?: string
-          is_couple?: boolean | null
-          partner_age?: number | null
-          partner_avatar_url?: string | null
-          partner_name?: string | null
-          state?: string | null
-          username?: string | null
-        }
-        Relationships: []
-      }
-      user_pins: {
-        Row: {
-          created_at: string
-          pin: string
-          recovery_answer: string | null
-          recovery_email: string | null
-          recovery_question: string | null
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          pin: string
-          recovery_answer?: string | null
-          recovery_email?: string | null
-          recovery_question?: string | null
-          updated_at?: string
-          user_id: string
+          marital_status: string
+          state: string
+          user_id?: string | null
         }
         Update: {
+          age?: number
+          avatar_url?: string | null
+          city?: string
           created_at?: string
-          pin?: string
-          recovery_answer?: string | null
-          recovery_email?: string | null
-          recovery_question?: string | null
-          updated_at?: string
-          user_id?: string
+          full_name?: string
+          id?: string
+          marital_status?: string
+          state?: string
+          user_id?: string | null
         }
         Relationships: []
       }
