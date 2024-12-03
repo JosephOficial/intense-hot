@@ -3,10 +3,9 @@ import { Message } from "./types";
 import { ImageMessage } from "./ImageMessage";
 import { AudioMessage } from "./AudioMessage";
 import { TextMessage } from "./TextMessage";
-import { Reply, Heart } from "lucide-react";
+import { Reply } from "lucide-react";
 import { Button } from "../ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
-import { useNavigate } from "react-router-dom";
 
 interface MessageBubbleProps {
   message: Message;
@@ -15,14 +14,6 @@ interface MessageBubbleProps {
 }
 
 export function MessageBubble({ message, isOwnMessage, onReply }: MessageBubbleProps) {
-  const navigate = useNavigate();
-
-  const handleProfileClick = () => {
-    if (message.profile?.id) {
-      navigate(`/perfil/${message.profile.id}`);
-    }
-  };
-
   return (
     <div
       className={cn(
@@ -30,39 +21,17 @@ export function MessageBubble({ message, isOwnMessage, onReply }: MessageBubbleP
         isOwnMessage ? "flex-row-reverse space-x-reverse" : "flex-row"
       )}
     >
-      {/* Avatar Section */}
-      <div 
-        className="relative flex-shrink-0 cursor-pointer" 
-        onClick={handleProfileClick}
-      >
-        {/* Main Avatar */}
-        <Avatar className="h-8 w-8">
-          <AvatarImage src={message.profile?.avatar_url || ''} />
-          <AvatarFallback>
-            {message.profile?.username?.[0]?.toUpperCase()}
-          </AvatarFallback>
-        </Avatar>
+      <Avatar className="h-8 w-8">
+        <AvatarImage src={message.profile_data?.avatar_url || ''} />
+        <AvatarFallback>
+          {message.profile_data?.username?.[0]?.toUpperCase() || 'A'}
+        </AvatarFallback>
+      </Avatar>
 
-        {/* Partner Avatar for Couples */}
-        {message.profile?.is_couple && message.profile?.partner_avatar_url && (
-          <div className="absolute -right-1 -bottom-1">
-            <Avatar className="h-8 w-8 border-2 border-dark">
-              <AvatarImage src={message.profile.partner_avatar_url} />
-              <AvatarFallback>
-                {message.profile.partner_name?.[0]?.toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
-            <Heart className="absolute -bottom-1 -right-1 h-3 w-3 text-red-500 fill-red-500" />
-          </div>
-        )}
-      </div>
-
-      {/* Message Content */}
       <div className={cn(
         "flex max-w-[70%] flex-col",
         isOwnMessage ? "items-end" : "items-start"
       )}>
-        {/* Message Bubble */}
         <div className={cn(
           "rounded-2xl px-3 py-2",
           isOwnMessage ? "bg-primary text-white" : "bg-dark-lighter text-white"
@@ -85,7 +54,6 @@ export function MessageBubble({ message, isOwnMessage, onReply }: MessageBubbleP
           </span>
         </div>
 
-        {/* Reply Button - Only visible on hover */}
         <Button
           variant="ghost"
           size="sm"

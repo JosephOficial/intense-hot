@@ -39,7 +39,7 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
             sender: payload.new.user_id,
             timestamp: new Date(payload.new.created_at).toLocaleTimeString(),
             type: payload.new.type as Message["type"],
-            profile: payload.new.profile_data,
+            profile_data: payload.new.profile_data,
             replyTo: payload.new.reply_to
           };
           setMessages((prev) => [...prev, newMessage]);
@@ -79,26 +79,15 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
 
       if (error) throw error;
 
-      // For each message, fetch the profile data
-      const messagesWithProfiles = await Promise.all(
-        data.map(async (msg) => {
-          const { data: profileData } = await supabase
-            .from('profiles')
-            .select('*')
-            .eq('id', msg.user_id)
-            .single();
-
-          return {
-            id: msg.id,
-            content: msg.content || msg.file_url || '',
-            sender: msg.user_id,
-            timestamp: new Date(msg.created_at).toLocaleTimeString(),
-            type: msg.type as Message["type"],
-            profile: profileData,
-            replyTo: msg.reply_to
-          };
-        })
-      );
+      const messagesWithProfiles = data.map(msg => ({
+        id: msg.id,
+        content: msg.content || msg.file_url || '',
+        sender: msg.user_id,
+        timestamp: new Date(msg.created_at).toLocaleTimeString(),
+        type: msg.type as Message["type"],
+        profile_data: msg.profile_data,
+        replyTo: msg.reply_to
+      }));
 
       setMessages(messagesWithProfiles);
       setMessageCount(messagesWithProfiles.length);
@@ -116,12 +105,6 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
     if (!user) return;
 
     try {
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', user.id)
-        .single();
-
       const { error } = await supabase
         .from('messages')
         .insert({
@@ -131,7 +114,11 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
           room_id: '1',
           user_id: user.id,
           type,
-          profile_data: profile,
+          profile_data: {
+            username: user.email?.split('@')[0] || 'Anonymous',
+            avatar_url: null,
+            is_couple: false
+          },
           reply_to: replyTo?.id || null
         });
 
