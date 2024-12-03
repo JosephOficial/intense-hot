@@ -4,13 +4,14 @@ export interface Message {
   sender: string;
   timestamp: string;
   type: "text" | "image" | "audio" | "emoji";
-  profile_data?: {
-    username?: string | null;
-    avatar_url?: string | null;
-    full_name?: string | null;
-    is_couple?: boolean;
-    partner_name?: string | null;
-    partner_avatar_url?: string | null;
-  } | null;
+  profile?: {
+    id: string;
+    username: string | null;
+    avatar_url: string | null;
+    full_name: string | null;
+    is_couple: boolean;
+    partner_name: string | null;
+    partner_avatar_url: string | null;
+  };
   replyTo?: string | null;
 }

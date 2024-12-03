@@ -45,35 +45,6 @@ export type Database = {
         }
         Relationships: []
       }
-      gallery_photos: {
-        Row: {
-          created_at: string
-          id: string
-          photo_url: string
-          profile_id: string | null
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          photo_url: string
-          profile_id?: string | null
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          photo_url?: string
-          profile_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "gallery_photos_profile_id_fkey"
-            columns: ["profile_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       messages: {
         Row: {
           content: string | null
@@ -172,42 +143,6 @@ export type Database = {
           status?: string
           updated_at?: string
           user_id?: string
-        }
-        Relationships: []
-      }
-      profiles: {
-        Row: {
-          age: number
-          avatar_url: string | null
-          city: string
-          created_at: string
-          full_name: string
-          id: string
-          marital_status: string
-          state: string
-          user_id: string | null
-        }
-        Insert: {
-          age: number
-          avatar_url?: string | null
-          city: string
-          created_at?: string
-          full_name: string
-          id?: string
-          marital_status: string
-          state: string
-          user_id?: string | null
-        }
-        Update: {
-          age?: number
-          avatar_url?: string | null
-          city?: string
-          created_at?: string
-          full_name?: string
-          id?: string
-          marital_status?: string
-          state?: string
-          user_id?: string | null
         }
         Relationships: []
       }
