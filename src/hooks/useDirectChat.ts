@@ -9,6 +9,8 @@ export function useDirectChat(userId: string | undefined) {
   const [messageCount, setMessageCount] = useState(0);
   const [profile, setProfile] = useState<any>(null);
   const [onlineUsers, setOnlineUsers] = useState<Set<string>>(new Set());
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
   const user = useUser();
   const { toast } = useToast();
 
@@ -65,32 +67,38 @@ export function useDirectChat(userId: string | undefined) {
   }, [userId, user?.id]);
 
   const fetchProfile = async () => {
+    if (!userId) return;
+    
     try {
+      setIsLoading(true);
+      setError(null);
+      
       const { data, error } = await supabase
         .from('profiles')
         .select('*')
         .eq('user_id', userId)
-        .maybeSingle(); // Changed from .single() to .maybeSingle()
+        .maybeSingle();
 
-      if (error) throw error;
-      
+      if (error) {
+        throw error;
+      }
+
       if (!data) {
-        toast({
-          title: "Profile not found",
-          description: "The user profile could not be found.",
-          variant: "destructive",
-        });
+        setError(new Error("Profile not found"));
         return;
       }
-      
+
       setProfile(data);
     } catch (error) {
       console.error('Error fetching profile:', error);
+      setError(error as Error);
       toast({
         title: "Error",
         description: "Failed to load profile",
         variant: "destructive",
       });
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -112,7 +120,7 @@ export function useDirectChat(userId: string | undefined) {
             .from('profiles')
             .select('*')
             .eq('user_id', msg.sender_id)
-            .maybeSingle(); // Changed from .single() to .maybeSingle()
+            .maybeSingle();
 
           return {
             id: msg.id,
@@ -145,7 +153,7 @@ export function useDirectChat(userId: string | undefined) {
         .from('profiles')
         .select('*')
         .eq('user_id', user.id)
-        .maybeSingle(); // Changed from .single() to .maybeSingle()
+        .maybeSingle();
 
       const { error } = await supabase
         .from('direct_messages')
@@ -175,6 +183,8 @@ export function useDirectChat(userId: string | undefined) {
     profile,
     onlineUsers,
     sendMessage,
-    user
+    user,
+    isLoading,
+    error
   };
 }
