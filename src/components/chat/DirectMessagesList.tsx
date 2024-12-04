@@ -1,8 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { useUser } from "@supabase/auth-helpers-react";
 import { supabase } from "@/integrations/supabase/client";
-import { Header } from "@/components/Header";
 import { ConversationItem } from "./ConversationItem";
 import { EmptyConversations } from "./EmptyConversations";
 import { Json } from "@/integrations/supabase/types";
@@ -12,76 +9,80 @@ interface DirectMessage {
   sender_id: string;
   receiver_id: string;
   content: string;
+  file_url: string;
+  type: string;
   created_at: string;
+  read_at: string;
   profile_data: Json;
+  group_name: string;
+  group_image_url: string;
+  is_group: boolean;
   last_message: string;
   last_message_time: string;
   unread_count: number;
-  type: string;
-  file_url: string | null;
-  group_image_url: string | null;
-  group_name: string | null;
-  is_group: boolean;
-  read_at: string | null;
 }
 
 export function DirectMessagesList() {
   const [conversations, setConversations] = useState<DirectMessage[]>([]);
-  const user = useUser();
-  const navigate = useNavigate();
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (user) {
-      fetchConversations();
-    }
-  }, [user]);
+    fetchConversations();
+  }, []);
 
   const fetchConversations = async () => {
-    if (!user) return;
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
 
-    const { data, error } = await supabase
-      .from('direct_messages')
-      .select('*')
-      .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`)
-      .order('last_message_time', { ascending: false });
+      const { data, error } = await supabase
+        .from('direct_messages')
+        .select('*')
+        .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`)
+        .order('created_at', { ascending: false });
 
-    if (error) {
+      if (error) throw error;
+
+      const uniqueConversations = data?.reduce((acc: DirectMessage[], curr) => {
+        const existingConv = acc.find(conv => 
+          (conv.sender_id === curr.sender_id && conv.receiver_id === curr.receiver_id) ||
+          (conv.sender_id === curr.receiver_id && conv.receiver_id === curr.sender_id)
+        );
+
+        if (!existingConv) {
+          acc.push({
+            ...curr,
+            unread_count: 0 // Initialize unread count
+          });
+        }
+        return acc;
+      }, []);
+
+      setConversations(uniqueConversations || []);
+    } catch (error) {
       console.error('Error fetching conversations:', error);
-      return;
+    } finally {
+      setLoading(false);
     }
-
-    const conversationsMap = new Map();
-    data?.forEach((message) => {
-      const otherId = message.sender_id === user.id ? message.receiver_id : message.sender_id;
-      if (!conversationsMap.has(otherId) || new Date(message.created_at) > new Date(conversationsMap.get(otherId).created_at)) {
-        message.unread_count = Math.floor(Math.random() * 5);
-        conversationsMap.set(otherId, message);
-      }
-    });
-
-    setConversations(Array.from(conversationsMap.values()));
   };
 
-  const handleConversationClick = (userId: string) => {
-    navigate(`/chat/direct/${userId}`);
-  };
+  if (loading) {
+    return <div>Loading...</div>;
+  }
+
+  if (!conversations.length) {
+    return <EmptyConversations />;
+  }
 
   return (
-    <div className="flex flex-col h-screen bg-dark">
-      <Header title="Mensagens" />
-      
-      <div className="flex-1 overflow-y-auto mt-16 mb-20">
-        {conversations.map((conversation) => (
-          <ConversationItem
-            key={conversation.id}
-            conversation={conversation}
-            currentUserId={user?.id}
-            onSelect={handleConversationClick}
-          />
-        ))}
-
-        {conversations.length === 0 && <EmptyConversations />}
-      </div>
+    <div className="space-y-2">
+      {conversations.map((conversation) => (
+        <ConversationItem
+          key={conversation.id}
+          conversation={conversation}
+          unreadCount={conversation.unread_count}
+        />
+      ))}
     </div>
   );
 }
