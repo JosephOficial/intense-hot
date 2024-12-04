@@ -4,6 +4,28 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
 import { Json } from "@/integrations/supabase/types";
 
+interface DirectMessage {
+  id: string;
+  sender_id: string;
+  receiver_id: string;
+  content: string | null;
+  file_url: string | null;
+  type: string;
+  created_at: string;
+  profile_data: Json | null;
+}
+
+interface GroupMessage {
+  id: string;
+  user_id: string;
+  content: string | null;
+  file_url: string | null;
+  type: string;
+  created_at: string;
+  profile_data: Json | null;
+  reply_to: string | null;
+}
+
 interface UseMessagesProps {
   tableName: 'messages' | 'direct_messages';
   conditions: Record<string, any>;
@@ -37,10 +59,8 @@ export function useMessages({ tableName, conditions }: UseMessagesProps) {
 
       if (error) throw error;
 
-      const formattedMessages = data.map(msg => {
-        const sender = tableName === 'direct_messages' 
-          ? msg.sender_id 
-          : msg.user_id;
+      const formattedMessages = data.map((msg: DirectMessage | GroupMessage) => {
+        const sender = 'sender_id' in msg ? msg.sender_id : msg.user_id;
 
         return {
           id: msg.id,
