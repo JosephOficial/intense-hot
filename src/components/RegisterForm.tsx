@@ -95,7 +95,6 @@ export function RegisterForm() {
           id: user.id,
           full_name: values.fullName,
           avatar_url: avatar,
-          username: values.fullName.toLowerCase().replace(/\s+/g, '.'),
           age: parseInt(values.age),
           city: values.city,
           state: values.state,
