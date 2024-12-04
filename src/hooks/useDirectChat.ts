@@ -72,19 +72,28 @@ export function useDirectChat(userId: string | undefined) {
     try {
       setIsLoading(true);
       setError(null);
+
+      // First check if the user exists in auth.users
+      const { data: userData, error: userError } = await supabase.auth.admin.getUserById(userId);
+      
+      if (userError || !userData) {
+        setError(new Error("User not found"));
+        return;
+      }
       
       const { data, error } = await supabase
         .from('profiles')
-        .select('*')
+        .select()
         .eq('user_id', userId)
-        .maybeSingle();
+        .single();
 
       if (error) {
-        throw error;
-      }
-
-      if (!data) {
-        setError(new Error("Profile not found"));
+        if (error.code === 'PGRST116') {
+          // Profile doesn't exist yet
+          setProfile(null);
+        } else {
+          throw error;
+        }
         return;
       }
 
@@ -108,7 +117,7 @@ export function useDirectChat(userId: string | undefined) {
     try {
       const { data, error } = await supabase
         .from('direct_messages')
-        .select('*')
+        .select()
         .or(`and(sender_id.eq.${user.id},receiver_id.eq.${userId}),and(sender_id.eq.${userId},receiver_id.eq.${user.id})`)
         .order('created_at', { ascending: true });
 
@@ -118,9 +127,9 @@ export function useDirectChat(userId: string | undefined) {
         data.map(async (msg) => {
           const { data: profileData } = await supabase
             .from('profiles')
-            .select('*')
+            .select()
             .eq('user_id', msg.sender_id)
-            .maybeSingle();
+            .single();
 
           return {
             id: msg.id,
@@ -151,9 +160,9 @@ export function useDirectChat(userId: string | undefined) {
     try {
       const { data: profile } = await supabase
         .from('profiles')
-        .select('*')
+        .select()
         .eq('user_id', user.id)
-        .maybeSingle();
+        .single();
 
       const { error } = await supabase
         .from('direct_messages')
