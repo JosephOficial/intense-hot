@@ -27,11 +27,11 @@ export function UserProfile() {
       const { data, error } = await supabase
         .from('profiles')
         .select('*')
-        .eq('id', userId)
+        .eq('user_id', userId)
         .single();
 
       if (error) throw error;
-      setProfile(data);
+      if (data) setProfile(data);
     } catch (error) {
       console.error('Error fetching profile:', error);
       toast({
@@ -60,73 +60,87 @@ export function UserProfile() {
       {/* Back Button */}
       <button 
         onClick={() => navigate(-1)} 
-        className="absolute top-4 left-4 text-white p-2"
+        className="absolute top-6 left-6 text-white p-2 z-10"
       >
-        <ChevronLeft className="h-6 w-6" />
+        <ChevronLeft className="h-8 w-8" />
       </button>
 
       {/* Profile Header */}
-      <div className="relative h-[70vh] bg-gradient-to-b from-transparent to-dark/90">
+      <div className="relative h-[60vh]">
         {profile.avatar_url && (
-          <img
-            src={profile.avatar_url}
-            alt={profile.full_name}
-            className="w-full h-full object-cover absolute inset-0 -z-10"
-          />
+          <div className="absolute inset-0">
+            <img
+              src={profile.avatar_url}
+              alt={profile.full_name}
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-dark/50 to-dark" />
+          </div>
         )}
         
         <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
-          <h1 className="text-4xl font-bold mb-2">{profile.full_name}</h1>
-          
-          {(profile.city || profile.state) && (
-            <div className="flex items-center text-gray-300 mb-4">
-              <MapPin className="h-5 w-5 mr-1" />
-              <span>
-                {profile.city}
-                {profile.state && `, ${profile.state}`}
-              </span>
+          <div className="flex justify-between items-end">
+            <div>
+              <h1 className="text-5xl font-bold mb-2">{profile.full_name}</h1>
+              
+              <div className="flex items-center text-gray-200 mb-4">
+                <MapPin className="h-5 w-5 mr-1" />
+                <span>
+                  {profile.city}
+                  {profile.state && `, ${profile.state}`}
+                </span>
+              </div>
             </div>
-          )}
 
-          {/* Rating Stars */}
-          <div className="flex items-center mb-6">
-            {[1, 2, 3, 4, 5].map((star) => (
-              <Star
-                key={star}
-                className={`h-6 w-6 ${star <= 3 ? 'text-yellow-400 fill-yellow-400' : 'text-gray-400'}`}
-              />
-            ))}
+            {isOwnProfile && (
+              <Button 
+                onClick={() => navigate('/registro')}
+                className="bg-cyan-500 hover:bg-cyan-600 text-white px-6"
+              >
+                EDITAR PERFIL
+              </Button>
+            )}
           </div>
 
-          {/* Action Buttons */}
-          {isOwnProfile ? (
-            <Button 
-              onClick={() => navigate('/registro')}
-              className="w-full bg-cyan-500 hover:bg-cyan-600 text-xl py-6"
-            >
-              EDITAR PERFIL
-            </Button>
-          ) : (
-            <Button 
-              onClick={startChat}
-              className="w-full bg-cyan-500 hover:bg-cyan-600 text-xl py-6"
-            >
-              INICIAR CONVERSA
-            </Button>
+          {/* Action Button */}
+          {!isOwnProfile && (
+            <div className="mt-6 space-y-4">
+              <Button 
+                onClick={startChat}
+                className="w-full bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-600 hover:to-cyan-700 text-white py-6 text-xl rounded-xl shadow-lg"
+              >
+                INICIAR CONVERSA
+              </Button>
+              
+              <div className="flex justify-center space-x-2">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <Star
+                    key={star}
+                    className={`h-8 w-8 ${
+                      star <= 3 
+                        ? 'text-yellow-400 fill-yellow-400' 
+                        : 'text-gray-400'
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
           )}
         </div>
       </div>
 
       {/* Photo Gallery Section */}
       <div className="p-6">
-        <h2 className="text-3xl font-bold text-white text-center mb-6">
-          Galeria Fotos
-        </h2>
-        <PhotoGallery
-          photos={[]}
-          profileId={profile.id}
-          onPhotosUpdate={() => {}}
-        />
+        <div className="bg-dark-lighter rounded-xl p-4">
+          <h2 className="text-3xl font-bold text-white text-center mb-6">
+            Galeria Fotos
+          </h2>
+          <PhotoGallery
+            photos={[]}
+            profileId={profile.id}
+            onPhotosUpdate={() => {}}
+          />
+        </div>
       </div>
     </div>
   );
