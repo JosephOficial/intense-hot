@@ -39,7 +39,7 @@ export function PinLock({ onUnlock }: { onUnlock: () => void }) {
 
   const renderPinDots = () => {
     return (
-      <div className="flex gap-2 mb-8">
+      <div className="flex gap-2 mb-6">
         {Array(PIN_LENGTH)
           .fill(0)
           .map((_, index) => (
@@ -65,9 +65,9 @@ export function PinLock({ onUnlock }: { onUnlock: () => void }) {
       }}
     >
       <div className="relative w-full h-full flex items-center justify-center backdrop-blur-sm bg-black/20">
-        <div className="w-full max-w-md space-y-8 px-4">
+        <div className="w-full max-w-md space-y-6 px-4 -mt-20">
           <div className="flex flex-col items-center justify-center space-y-4">
-            <h1 className="text-2xl font-bold text-white">Enter Passcode</h1>
+            <h1 className="text-2xl font-bold text-white">Digite sua senha</h1>
             {renderPinDots()}
           </div>
 
@@ -87,7 +87,7 @@ export function PinLock({ onUnlock }: { onUnlock: () => void }) {
               variant="ghost"
               className="w-14 h-14 rounded-full text-lg font-semibold text-white bg-white/10 hover:bg-white/20"
             >
-              Clear
+              Limpar
             </Button>
             <Button
               onClick={() => handleNumberClick("0")}
