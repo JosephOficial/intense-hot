@@ -13,7 +13,7 @@ export function useDirectChat(userId: string | undefined) {
   const user = useUser();
   const { toast } = useToast();
 
-  const { messages, messageCount, fetchMessages } = useMessages({
+  const { messages, setMessages, messageCount, setMessageCount, fetchMessages } = useMessages({
     tableName: 'direct_messages',
     conditions: { 
       userId: user?.id,
@@ -30,12 +30,12 @@ export function useDirectChat(userId: string | undefined) {
       partnerId: userId
     },
     onNewMessage: (newMessage) => {
-      messages.push(newMessage);
-      messageCount + 1;
+      setMessages(prev => [...prev, newMessage]);
+      setMessageCount(prev => prev + 1);
     },
     onDeleteMessages: () => {
-      messages.length = 0;
-      messageCount = 0;
+      setMessages([]);
+      setMessageCount(0);
     }
   });
 

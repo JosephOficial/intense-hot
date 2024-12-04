@@ -42,8 +42,8 @@ export function useMessages({ tableName, conditions }: UseMessagesProps) {
         sender: tableName === 'direct_messages' ? msg.sender_id : msg.user_id,
         timestamp: new Date(msg.created_at).toLocaleTimeString(),
         type: msg.type as Message["type"],
-        profile: msg.profile_data,
-        replyTo: msg.reply_to
+        profile: msg.profile_data as Message["profile"],
+        replyTo: 'reply_to' in msg ? msg.reply_to : undefined
       }));
 
       setMessages(formattedMessages);
@@ -60,7 +60,9 @@ export function useMessages({ tableName, conditions }: UseMessagesProps) {
 
   return {
     messages,
+    setMessages,
     messageCount,
+    setMessageCount,
     fetchMessages
   };
 }
