@@ -44,7 +44,7 @@ export function useDirectChat(userId: string | undefined) {
       if (!userId) return;
 
       try {
-        // Changed from single() to select() and handling the first result
+        setIsLoading(true);
         const { data, error } = await supabase
           .from('profiles')
           .select('*')
@@ -66,7 +66,9 @@ export function useDirectChat(userId: string | undefined) {
       }
     };
 
-    fetchProfile();
+    if (userId) {
+      fetchProfile();
+    }
   }, [userId, toast]);
 
   const sendMessage = async (content: string, type: string, fileUrl?: string) => {
