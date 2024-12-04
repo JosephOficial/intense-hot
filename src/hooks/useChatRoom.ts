@@ -7,6 +7,17 @@ import { useMessages } from "./chat/useMessages";
 import { usePresence } from "./chat/usePresence";
 import { useMessageSubscription } from "./chat/useMessageSubscription";
 
+interface Profile {
+  id: string;
+  user_id: string;
+  username: string | null;
+  avatar_url: string | null;
+  full_name: string | null;
+  is_couple: boolean;
+  partner_name: string | null;
+  partner_avatar_url: string | null;
+}
+
 export function useChatRoom(groupId: string) {
   const [replyTo, setReplyTo] = useState<Message | null>(null);
   const user = useUser();
@@ -56,6 +67,26 @@ export function useChatRoom(groupId: string) {
 
       if (profileError) throw profileError;
 
+      if (!profile) {
+        toast({
+          title: "Erro",
+          description: "Perfil não encontrado",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      const profileData: Profile = {
+        id: profile.id,
+        user_id: profile.user_id,
+        username: profile.username,
+        avatar_url: profile.avatar_url,
+        full_name: profile.full_name,
+        is_couple: profile.is_couple || false,
+        partner_name: profile.partner_name,
+        partner_avatar_url: profile.partner_avatar_url
+      };
+
       const { data: message, error: messageError } = await supabase
         .from('messages')
         .insert({
@@ -65,7 +96,7 @@ export function useChatRoom(groupId: string) {
           room_id: '1',
           user_id: user.id,
           type,
-          profile_data: profile,
+          profile_data: profileData,
           reply_to: replyTo?.id || null
         })
         .select()
@@ -84,7 +115,7 @@ export function useChatRoom(groupId: string) {
           sender: message.user_id,
           timestamp: new Date(message.created_at).toLocaleTimeString(),
           type: message.type as Message["type"],
-          profile: message.profile_data,
+          profile: message.profile_data as Profile,
           replyTo: message.reply_to
         };
         
