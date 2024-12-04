@@ -113,7 +113,7 @@ export function MessageBubble({ message, isOwnMessage, onReply }: MessageBubbleP
           )}
           
           <span className="ml-2 text-xs opacity-70 float-right">
-            {message.timestamp}
+            {new Date(message.timestamp).toLocaleTimeString()}
           </span>
         </div>
 
