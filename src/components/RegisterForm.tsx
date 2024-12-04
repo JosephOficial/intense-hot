@@ -93,6 +93,7 @@ export function RegisterForm() {
         .from('profiles')
         .upsert({
           id: user.id,
+          user_id: user.id,  // Added this line to set the user_id field
           full_name: values.fullName,
           avatar_url: avatar,
           age: parseInt(values.age),
