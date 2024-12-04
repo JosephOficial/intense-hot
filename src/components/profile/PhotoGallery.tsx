@@ -69,7 +69,7 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate }: PhotoGallery
       {photos.map((photo) => (
         <div 
           key={photo.id} 
-          className="aspect-square rounded-2xl overflow-hidden bg-dark-lighter"
+          className="aspect-square rounded-2xl overflow-hidden bg-dark-lighter shadow-lg"
         >
           <img
             src={photo.photo_url}
@@ -79,7 +79,7 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate }: PhotoGallery
         </div>
       ))}
       {photos.length < 4 && (
-        <div className="aspect-square border-2 border-dashed border-gray-600 rounded-2xl flex items-center justify-center relative bg-dark-lighter">
+        <div className="aspect-square border-2 border-dashed border-gray-600 rounded-2xl flex items-center justify-center relative bg-dark-lighter hover:border-cyan-500 transition-colors">
           <Input
             type="file"
             accept="image/*"
