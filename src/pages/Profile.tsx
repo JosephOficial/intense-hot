@@ -5,9 +5,9 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 import { BottomNav } from "@/components/BottomNav";
 import { ProfileHeader } from "@/components/profile/ProfileHeader";
-import { ProfileActions } from "@/components/profile/ProfileActions";
 import { StatusCards } from "@/components/profile/StatusCards";
 import { GallerySection } from "@/components/profile/GallerySection";
+import { Loader2 } from "lucide-react";
 
 interface Profile {
   id: string;
@@ -63,8 +63,8 @@ export default function Profile() {
     } catch (error) {
       console.error('Error fetching profile:', error);
       toast({
-        title: "Error",
-        description: "Failed to load profile",
+        title: "Erro",
+        description: "Falha ao carregar perfil",
         variant: "destructive",
       });
     } finally {
@@ -87,8 +87,8 @@ export default function Profile() {
     } catch (error) {
       console.error('Error fetching photos:', error);
       toast({
-        title: "Error",
-        description: "Failed to load photos",
+        title: "Erro",
+        description: "Falha ao carregar fotos",
         variant: "destructive",
       });
     }
@@ -99,8 +99,23 @@ export default function Profile() {
     navigate('/login');
   };
 
-  if (loading || !profile) {
-    return <div className="min-h-screen bg-dark flex items-center justify-center">Loading...</div>;
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-dark flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!profile) {
+    return (
+      <div className="min-h-screen bg-dark flex flex-col items-center justify-center text-white space-y-4">
+        <p className="text-xl">Perfil não encontrado</p>
+        <Button onClick={() => navigate('/registro')} variant="default">
+          Criar Perfil
+        </Button>
+      </div>
+    );
   }
 
   return (
@@ -110,18 +125,26 @@ export default function Profile() {
         isOwnProfile={true}
       />
       
-      <StatusCards profile={profile} />
+      <div className="max-w-4xl mx-auto px-4">
+        <div className="relative -mt-12 z-10">
+          <StatusCards profile={profile} />
+        </div>
 
-      <div className="container max-w-md p-6 space-y-6">
-        <GallerySection
-          photos={photos}
-          userId={user?.id || ""}
-          onPhotosUpdate={getPhotos}
-        />
+        <div className="mt-8 space-y-8 pb-24">
+          <GallerySection
+            photos={photos}
+            userId={user?.id || ""}
+            onPhotosUpdate={getPhotos}
+          />
 
-        <Button onClick={handleLogout} variant="destructive" className="w-full">
-          Logout
-        </Button>
+          <Button 
+            onClick={handleLogout} 
+            variant="destructive" 
+            className="w-full max-w-md mx-auto block"
+          >
+            Sair
+          </Button>
+        </div>
       </div>
       
       <BottomNav />
