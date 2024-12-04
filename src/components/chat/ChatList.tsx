@@ -37,7 +37,8 @@ export function ChatList() {
 
     const fetchChats = async () => {
       try {
-        const { data: directMessages, error } = await supabase
+        // First get all direct messages
+        const { data: directMessages, error: messagesError } = await supabase
           .from('direct_messages')
           .select(`
             id,
@@ -47,36 +48,53 @@ export function ChatList() {
             last_message_time,
             is_group,
             group_name,
-            group_image_url,
-            profiles!direct_messages_receiver_id_fkey (
-              full_name,
-              avatar_url,
-              is_couple,
-              partner_name,
-              partner_avatar_url
-            )
+            group_image_url
           `)
           .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`)
           .order('last_message_time', { ascending: false });
 
-        if (error) throw error;
+        if (messagesError) throw messagesError;
 
-        const uniqueChats = directMessages.reduce((acc: ChatItem[], curr) => {
+        // Then fetch profiles for each unique user
+        const uniqueChats = await Promise.all(
+          directMessages.map(async (msg) => {
+            const otherUserId = msg.sender_id === user.id ? msg.receiver_id : msg.sender_id;
+            
+            const { data: profileData, error: profileError } = await supabase
+              .from('profiles')
+              .select('*')
+              .eq('user_id', otherUserId)
+              .single();
+
+            if (profileError) {
+              console.error('Error fetching profile:', profileError);
+              return {
+                ...msg,
+                profiles: null
+              };
+            }
+
+            return {
+              ...msg,
+              profiles: profileData as Profile
+            };
+          })
+        );
+
+        // Remove duplicates based on the other user's ID
+        const filteredChats = uniqueChats.reduce((acc: ChatItem[], curr) => {
           const otherUserId = curr.sender_id === user.id ? curr.receiver_id : curr.sender_id;
           const existingChat = acc.find(chat => 
             (chat.sender_id === otherUserId || chat.receiver_id === otherUserId) && !chat.is_group
           );
 
           if (!existingChat) {
-            acc.push({
-              ...curr,
-              profiles: curr.profiles as Profile
-            });
+            acc.push(curr);
           }
           return acc;
         }, []);
 
-        setChats(uniqueChats);
+        setChats(filteredChats);
       } catch (error) {
         console.error('Error fetching chats:', error);
       } finally {
