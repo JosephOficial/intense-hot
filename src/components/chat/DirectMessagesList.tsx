@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Header } from "@/components/Header";
 import { ConversationItem } from "./ConversationItem";
 import { EmptyConversations } from "./EmptyConversations";
+import { Json } from "@/integrations/supabase/types";
 
 interface DirectMessage {
   id: string;
@@ -12,16 +13,16 @@ interface DirectMessage {
   receiver_id: string;
   content: string;
   created_at: string;
-  profile_data: any;
+  profile_data: Json;
   last_message: string;
   last_message_time: string;
   unread_count: number;
   type: string;
-  file_url?: string | null;
-  group_image_url?: string | null;
-  group_name?: string | null;
-  is_group?: boolean;
-  read_at?: string | null;
+  file_url: string | null;
+  group_image_url: string | null;
+  group_name: string | null;
+  is_group: boolean;
+  read_at: string | null;
 }
 
 export function DirectMessagesList() {
