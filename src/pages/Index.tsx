@@ -34,13 +34,13 @@ const Index = () => {
     <div className="min-h-screen pb-16">
       {/* Hero Section */}
       <div 
-        className="relative h-[300px] w-full bg-cover bg-center p-6"
+        className="relative h-[300px] w-full bg-cover p-6"
         style={{
           backgroundImage: "url('/lovable-uploads/56b47731-6c87-498e-ba47-ebb6826aef6e.png')",
-          backgroundColor: '#1A1F2C', // Fallback color
-          backgroundSize: 'contain',
-          backgroundRepeat: 'no-repeat',
-          backgroundPosition: 'center'
+          backgroundColor: '#1A1F2C',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat'
         }}
       >
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
