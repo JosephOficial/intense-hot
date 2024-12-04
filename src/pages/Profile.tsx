@@ -11,6 +11,7 @@ import { GallerySection } from "@/components/profile/GallerySection";
 
 interface Profile {
   id: string;
+  user_id: string;
   username: string;
   full_name: string;
   avatar_url: string;

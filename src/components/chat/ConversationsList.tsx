@@ -57,7 +57,8 @@ export function ConversationsList() {
         }
       });
 
-      setConversations(Array.from(conversationsMap.values()));
+      const conversationsArray = Array.from(conversationsMap.values());
+      setConversations(conversationsArray);
     };
 
     fetchConversations();
@@ -84,8 +85,9 @@ export function ConversationsList() {
     };
   }, [user]);
 
-  const handleConversationClick = (userId: string) => {
-    navigate(`/chat/direct/${userId}`);
+  const handleConversationClick = (conversation: Conversation) => {
+    const otherId = conversation.sender_id === user?.id ? conversation.receiver_id : conversation.sender_id;
+    navigate(`/chat/direct/${otherId}`);
   };
 
   return (
@@ -102,7 +104,7 @@ export function ConversationsList() {
         {conversations.map((conversation) => (
           <div
             key={conversation.id}
-            onClick={() => handleConversationClick(conversation.otherId)}
+            onClick={() => handleConversationClick(conversation)}
             className="flex items-center space-x-3 p-4 hover:bg-dark-lighter cursor-pointer transition-colors"
           >
             <div className="relative">
