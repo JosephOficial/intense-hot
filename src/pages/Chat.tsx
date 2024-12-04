@@ -1,15 +1,13 @@
-import { ConversationsList } from "@/components/chat/ConversationsList";
-import { BottomNav } from "@/components/BottomNav";
-import { Header } from "@/components/Header";
+import { useParams } from "react-router-dom";
+import { ChatRoom } from "@/components/ChatRoom";
 
-export default function Chat() {
-  return (
-    <div className="flex flex-col h-screen bg-dark">
-      <Header title="Conversas" />
-      <div className="flex-1 mt-16 mb-16">
-        <ConversationsList />
-      </div>
-      <BottomNav />
-    </div>
-  );
-}
+const Chat = () => {
+  const { roomId, groupId } = useParams();
+  
+  // This would typically come from your data/API
+  const groupName = "Chat Group";
+
+  return <ChatRoom groupId={groupId || ""} groupName={groupName} />;
+};
+
+export default Chat;
