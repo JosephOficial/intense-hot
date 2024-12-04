@@ -34,7 +34,6 @@ export function useChatRoom(groupId: string) {
     tableName: 'messages',
     conditions: { group_id: groupId },
     onNewMessage: (newMessage) => {
-      // Ensure we don't add duplicate messages
       setMessages(prev => {
         const messageExists = prev.some(msg => msg.id === newMessage.id);
         if (messageExists) return prev;
@@ -76,7 +75,6 @@ export function useChatRoom(groupId: string) {
         return;
       }
 
-      // Create a plain object that can be safely serialized to JSON
       const profileData = {
         id: profile.id,
         user_id: profile.user_id,
@@ -88,43 +86,45 @@ export function useChatRoom(groupId: string) {
         partner_avatar_url: profile.partner_avatar_url
       };
 
+      const messageData = {
+        content: type === 'text' || type === 'emoji' ? content : null,
+        file_url: fileUrl || null,
+        group_id: groupId,
+        room_id: '1',
+        user_id: user.id,
+        type,
+        profile_data: profileData,
+        reply_to: replyTo?.id || null
+      };
+
       const { data: message, error: messageError } = await supabase
         .from('messages')
-        .insert({
-          content: type === 'text' || type === 'emoji' ? content : null,
-          file_url: fileUrl || null,
-          group_id: groupId,
-          room_id: '1',
-          user_id: user.id,
-          type,
-          profile_data: profileData as any, // Type assertion needed for Supabase's JSON column
-          reply_to: replyTo?.id || null
-        })
+        .insert(messageData)
         .select()
         .single();
 
       if (messageError) throw messageError;
 
       // Only add the message locally if it wasn't added by the subscription
+      const newMessage: Message = {
+        id: message.id,
+        content: message.content || message.file_url || '',
+        sender: message.user_id,
+        timestamp: new Date(message.created_at).toISOString(),
+        type: message.type as Message["type"],
+        profile: message.profile_data as Profile,
+        replyTo: message.reply_to
+      };
+
       setMessages(prev => {
         const messageExists = prev.some(msg => msg.id === message.id);
         if (messageExists) return prev;
-        
-        const newMessage: Message = {
-          id: message.id,
-          content: message.content || message.file_url || '',
-          sender: message.user_id,
-          timestamp: new Date(message.created_at).toLocaleTimeString(),
-          type: message.type as Message["type"],
-          profile: message.profile_data as unknown as Profile, // First cast to unknown, then to Profile
-          replyTo: message.reply_to
-        };
-        
         return [...prev, newMessage];
       });
       
       setMessageCount(prev => prev + 1);
       setReplyTo(null);
+
     } catch (error) {
       console.error('Error sending message:', error);
       toast({
