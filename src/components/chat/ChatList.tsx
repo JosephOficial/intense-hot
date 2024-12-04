@@ -6,6 +6,14 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { formatDistanceToNow } from "date-fns";
 import { Heart } from "lucide-react";
 
+interface Profile {
+  full_name: string;
+  avatar_url: string | null;
+  is_couple: boolean;
+  partner_name: string | null;
+  partner_avatar_url: string | null;
+}
+
 interface ChatItem {
   id: string;
   sender_id: string;
@@ -15,13 +23,7 @@ interface ChatItem {
   is_group: boolean;
   group_name: string | null;
   group_image_url: string | null;
-  profile?: {
-    full_name: string;
-    avatar_url: string | null;
-    is_couple: boolean;
-    partner_name: string | null;
-    partner_avatar_url: string | null;
-  };
+  profiles?: Profile;
 }
 
 export function ChatList() {
@@ -68,7 +70,7 @@ export function ChatList() {
           if (!existingChat) {
             acc.push({
               ...curr,
-              profile: curr.profiles
+              profiles: curr.profiles as Profile
             });
           }
           return acc;
@@ -137,21 +139,21 @@ export function ChatList() {
               {chat.is_group ? (
                 <AvatarImage src={chat.group_image_url || ''} />
               ) : (
-                <AvatarImage src={chat.profile?.avatar_url || ''} />
+                <AvatarImage src={chat.profiles?.avatar_url || ''} />
               )}
               <AvatarFallback>
                 {chat.is_group 
                   ? chat.group_name?.[0]?.toUpperCase() 
-                  : chat.profile?.full_name?.[0]?.toUpperCase()}
+                  : chat.profiles?.full_name?.[0]?.toUpperCase()}
               </AvatarFallback>
             </Avatar>
 
-            {!chat.is_group && chat.profile?.is_couple && chat.profile?.partner_avatar_url && (
+            {!chat.is_group && chat.profiles?.is_couple && chat.profiles?.partner_avatar_url && (
               <div className="absolute -right-2 -bottom-1">
                 <Avatar className="h-8 w-8 border-2 border-dark">
-                  <AvatarImage src={chat.profile.partner_avatar_url} />
+                  <AvatarImage src={chat.profiles.partner_avatar_url} />
                   <AvatarFallback>
-                    {chat.profile.partner_name?.[0]?.toUpperCase()}
+                    {chat.profiles.partner_name?.[0]?.toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
                 <Heart className="absolute -bottom-1 -right-1 h-3 w-3 text-red-500 fill-red-500" />
@@ -162,9 +164,9 @@ export function ChatList() {
           <div className="flex-1 min-w-0">
             <div className="flex justify-between items-baseline">
               <h3 className="text-sm font-semibold truncate">
-                {chat.is_group ? chat.group_name : chat.profile?.full_name}
-                {!chat.is_group && chat.profile?.is_couple && chat.profile?.partner_name && (
-                  <span className="text-gray-400"> & {chat.profile.partner_name}</span>
+                {chat.is_group ? chat.group_name : chat.profiles?.full_name}
+                {!chat.is_group && chat.profiles?.is_couple && chat.profiles?.partner_name && (
+                  <span className="text-gray-400"> & {chat.profiles.partner_name}</span>
                 )}
               </h3>
               {chat.last_message_time && (
