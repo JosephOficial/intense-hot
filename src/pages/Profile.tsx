@@ -1,36 +1,14 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSupabaseClient, useUser } from "@supabase/auth-helpers-react";
-import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 import { BottomNav } from "@/components/BottomNav";
-import { ProfileHeader } from "@/components/profile/ProfileHeader";
+import { ProfileCover } from "@/components/profile/ProfileCover";
 import { ProfileActions } from "@/components/profile/ProfileActions";
-import { StatusCards } from "@/components/profile/StatusCards";
 import { GallerySection } from "@/components/profile/GallerySection";
-
-interface Profile {
-  id: string;
-  user_id: string; // Added this field
-  username: string;
-  full_name: string;
-  avatar_url: string;
-  age: number;
-  city: string;
-  state: string;
-  is_couple: boolean;
-  partner_name: string | null;
-  partner_age: number | null;
-  partner_avatar_url: string | null;
-  is_premium?: boolean;
-}
-
-interface Photo {
-  id: string;
-  photo_url: string;
-  caption: string | null;
-  created_at: string;
-}
+import { StatusCards } from "@/components/profile/StatusCards";
+import { Button } from "@/components/ui/button";
+import { Profile } from "@/components/profile/types";
 
 export default function Profile() {
   const supabase = useSupabaseClient();
@@ -39,7 +17,7 @@ export default function Profile() {
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [photos, setPhotos] = useState<Photo[]>([]);
+  const [photos, setPhotos] = useState<any[]>([]);
 
   useEffect(() => {
     if (user) {
@@ -60,7 +38,7 @@ export default function Profile() {
         .single();
 
       if (error) throw error;
-      if (data) setProfile(data);
+      if (data) setProfile(data as Profile);
     } catch (error) {
       console.error('Error fetching profile:', error);
       toast({
@@ -106,21 +84,25 @@ export default function Profile() {
 
   return (
     <div className="min-h-screen bg-dark">
-      <ProfileHeader 
+      <ProfileCover 
         profile={profile}
         isOwnProfile={true}
       />
       
       <StatusCards profile={profile} />
 
-      <div className="container max-w-md p-6 space-y-6">
-        <GallerySection
-          photos={photos}
-          userId={user?.id || ""}
-          onPhotosUpdate={getPhotos}
-        />
+      <GallerySection
+        photos={photos}
+        userId={user?.id || ""}
+        onPhotosUpdate={getPhotos}
+      />
 
-        <Button onClick={handleLogout} variant="destructive" className="w-full">
+      <div className="p-4">
+        <Button 
+          onClick={handleLogout} 
+          variant="destructive" 
+          className="w-full"
+        >
           Logout
         </Button>
       </div>
