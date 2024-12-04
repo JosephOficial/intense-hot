@@ -64,7 +64,7 @@ export function PinLock({ onUnlock }: { onUnlock: () => void }) {
         backgroundRepeat: "no-repeat"
       }}
     >
-      <div className="relative w-full h-full flex items-center justify-center backdrop-blur-sm bg-black/50">
+      <div className="relative w-full h-full flex items-center justify-center backdrop-blur-sm bg-black/30">
         <div className="w-full max-w-md space-y-8 px-4">
           <div className="flex flex-col items-center justify-center space-y-4">
             <h1 className="text-2xl font-bold text-white">Enter Passcode</h1>
