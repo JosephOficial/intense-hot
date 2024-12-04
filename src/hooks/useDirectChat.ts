@@ -57,6 +57,51 @@ export function useDirectChat(userId: string | undefined) {
     }
   };
 
+  const sendMessage = async (content: string, type: string, fileUrl?: string) => {
+    if (!user || !userId) return;
+
+    try {
+      const { data: profileData } = await supabase
+        .from('profiles')
+        .select()
+        .eq('user_id', user.id)
+        .single();
+
+      const messageData = {
+        sender_id: user.id,
+        receiver_id: userId,
+        content: content,
+        type: type,
+        file_url: fileUrl,
+        profile_data: profileData
+      };
+
+      const { error } = await supabase
+        .from('direct_messages')
+        .insert(messageData);
+
+      if (error) throw error;
+
+      // Atualiza a última mensagem
+      await supabase
+        .from('direct_messages')
+        .update({
+          last_message: content,
+          last_message_time: new Date().toISOString()
+        })
+        .eq('sender_id', user.id)
+        .eq('receiver_id', userId);
+
+    } catch (error) {
+      console.error('Error sending message:', error);
+      toast({
+        title: "Erro",
+        description: "Falha ao enviar mensagem",
+        variant: "destructive",
+      });
+    }
+  };
+
   useEffect(() => {
     if (userId) {
       fetchProfile();
@@ -154,6 +199,6 @@ export function useDirectChat(userId: string | undefined) {
     user,
     isLoading,
     error,
-    refetchMessages: fetchMessages // Adicionando a função de recarregar mensagens
+    refetchMessages: fetchMessages
   };
 }
