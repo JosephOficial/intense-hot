@@ -45,7 +45,7 @@ const Index = () => {
       >
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
         <div className="relative z-10 mt-auto flex h-full flex-col justify-end">
-          <h1 className="mb-2 text-4xl font-bold text-white">
+          <h1 className="mb-2 text-3xl font-bold text-white">
             Bem-vindo ao INTENSE HOT
           </h1>
           <p className="text-lg text-gray-200">
