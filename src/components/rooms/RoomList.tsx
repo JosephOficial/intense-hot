@@ -36,7 +36,11 @@ export function RoomList({ rooms, onGroupClick, groupMessageCounts }: RoomListPr
       {rooms.map((room) => (
         <div key={room.id} className="space-y-4">
           <div onClick={() => handleRoomClick(room.id)} className="cursor-pointer">
-            <ChatRoomCard {...room} roomId={room.id} />
+            <ChatRoomCard 
+              {...room} 
+              roomId={room.id} 
+              isSelected={selectedRoom === room.id}
+            />
           </div>
           
           {selectedRoom === room.id && (
