@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useUser } from "@supabase/auth-helpers-react";
-import { ChevronLeft, MapPin } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { PhotoGallery } from "./PhotoGallery";
+import { ProfileHeader } from "./ProfileHeader";
+import { GallerySection } from "./GallerySection";
 import { ProfileRating } from "./ProfileRating";
 
 export function UserProfile() {
@@ -81,7 +82,7 @@ export function UserProfile() {
   const isOwnProfile = currentUser?.id === profile.user_id;
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-dark to-dark-lighter">
+    <div className="min-h-screen bg-dark">
       {/* Back Button */}
       <button 
         onClick={() => navigate(-1)} 
@@ -90,73 +91,33 @@ export function UserProfile() {
         <ChevronLeft className="h-8 w-8" />
       </button>
 
-      {/* Profile Header */}
-      <div className="relative h-[60vh]">
-        {profile.avatar_url ? (
-          <div className="absolute inset-0">
-            <img
-              src={profile.avatar_url}
-              alt={profile.full_name}
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-dark/50 to-dark" />
-          </div>
-        ) : (
-          <div className="absolute inset-0 bg-gradient-to-b from-dark-lighter to-dark" />
-        )}
-        
-        <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
-          <div className="flex justify-between items-end">
-            <div>
-              <h1 className="text-5xl font-bold mb-2">{profile.full_name}</h1>
-              <div className="flex items-center text-gray-200 mb-4">
-                <MapPin className="h-5 w-5 mr-1" />
-                <span>
-                  {profile.city}
-                  {profile.state && `, ${profile.state}`}
-                </span>
-              </div>
-            </div>
+      <ProfileHeader 
+        profile={profile}
+        isOwnProfile={isOwnProfile}
+      />
 
-            {isOwnProfile && (
-              <Button 
-                onClick={() => navigate('/registro')}
-                className="bg-cyan-500 hover:bg-cyan-600 text-white px-6"
-              >
-                EDITAR PERFIL
-              </Button>
-            )}
+      {/* Action Buttons */}
+      {!isOwnProfile && (
+        <div className="px-4 -mt-4 relative z-10 space-y-4">
+          <Button 
+            onClick={startChat}
+            className="w-full bg-gradient-to-r from-cyan-500 to-cyan-400 hover:from-cyan-600 hover:to-cyan-500 text-white py-6 text-xl rounded-2xl shadow-lg"
+          >
+            INICIAR CONVERSA
+          </Button>
+          
+          <div className="flex justify-center">
+            <ProfileRating rating={3} />
           </div>
-
-          {/* Action Button */}
-          {!isOwnProfile && (
-            <div className="mt-6 space-y-4">
-              <Button 
-                onClick={startChat}
-                className="w-full bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-600 hover:to-cyan-700 text-white py-6 text-xl rounded-xl shadow-lg"
-              >
-                INICIAR CONVERSA
-              </Button>
-              
-              <ProfileRating rating={3} />
-            </div>
-          )}
         </div>
-      </div>
+      )}
 
       {/* Photo Gallery Section */}
-      <div className="p-6">
-        <div className="bg-dark-lighter rounded-xl p-4">
-          <h2 className="text-4xl font-bold text-white text-center mb-6">
-            Galeria Fotos
-          </h2>
-          <PhotoGallery
-            photos={photos}
-            profileId={userId || ""}
-            onPhotosUpdate={getPhotos}
-          />
-        </div>
-      </div>
+      <GallerySection
+        photos={photos}
+        userId={userId || ""}
+        onPhotosUpdate={getPhotos}
+      />
     </div>
   );
 }

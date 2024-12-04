@@ -57,9 +57,9 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate }: PhotoGallery
   };
 
   return (
-    <div className="grid grid-cols-2 gap-4">
+    <div className="grid grid-cols-2 gap-3">
       {photos.map((photo) => (
-        <div key={photo.id} className="aspect-square rounded-xl overflow-hidden">
+        <div key={photo.id} className="aspect-square rounded-2xl overflow-hidden border border-gray-700/50">
           <img
             src={photo.photo_url}
             alt="Gallery"
@@ -68,7 +68,7 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate }: PhotoGallery
         </div>
       ))}
       {isOwnProfile && (
-        <label className="aspect-square rounded-xl border-2 border-dashed border-gray-600 flex items-center justify-center cursor-pointer hover:border-primary transition-colors">
+        <label className="aspect-square rounded-2xl border-2 border-dashed border-gray-600 flex items-center justify-center cursor-pointer hover:border-cyan-500 transition-colors">
           <input
             type="file"
             accept="image/*"
