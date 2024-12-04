@@ -17,6 +17,7 @@ interface RoomListProps {
       members: number;
       image: string;
       isHot?: boolean;
+      description?: string;
     }>;
   }>;
   onGroupClick: (roomId: string, groupId: string, groupName: string) => void;

@@ -1,4 +1,4 @@
-import { MessageCircle, Users } from "lucide-react";
+import { Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 interface GroupListProps {
@@ -8,50 +8,59 @@ interface GroupListProps {
     members: number;
     image: string;
     isHot?: boolean;
+    description?: string;
   }>;
   messageCount: number;
   onGroupClick: (groupId: string) => void;
 }
 
-export function GroupList({ groups, messageCount, onGroupClick }: GroupListProps) {
+export function GroupList({ groups, onGroupClick }: GroupListProps) {
   return (
     <div className="space-y-4">
       {groups.map((group) => (
         <div
           key={group.id}
           onClick={() => onGroupClick(group.id)}
-          className="flex items-center space-x-4 bg-dark-lighter/80 backdrop-blur-sm rounded-xl p-4 cursor-pointer hover:bg-dark-lighter transition-all"
+          className="relative overflow-hidden rounded-xl cursor-pointer transition-all hover:scale-[1.02] duration-300"
         >
-          {/* Imagem de destaque */}
-          <div className="relative w-24 h-24 flex-shrink-0">
+          {/* Background Image */}
+          <div className="relative h-[160px] w-full">
             <img
               src={group.image}
               alt={group.name}
-              className="w-full h-full object-cover rounded-lg"
+              className="w-full h-full object-cover"
             />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
           </div>
 
-          {/* Informações do grupo */}
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center space-x-2">
-              <h3 className="text-lg font-semibold text-white truncate">
-                {group.name}
-              </h3>
+          {/* Content Overlay */}
+          <div className="absolute inset-0 p-4 flex flex-col justify-between">
+            <div className="flex justify-between items-start">
               {group.isHot && (
                 <Badge variant="secondary" className="bg-primary text-white">
                   Premium
                 </Badge>
               )}
+              {/* Price tag - only show for premium groups */}
+              {group.isHot && (
+                <span className="text-white font-semibold bg-black/50 px-2 py-1 rounded">
+                  R$ {group.name.includes('HOT') ? '49,90' : '29,90'}/mês
+                </span>
+              )}
             </div>
 
-            <div className="flex items-center space-x-4 mt-2 text-gray-300">
-              <div className="flex items-center space-x-1">
+            <div className="space-y-2">
+              <h3 className="text-xl font-bold text-white">
+                {group.name}
+              </h3>
+              
+              <p className="text-sm text-gray-200">
+                {group.description || "Grupo exclusivo para usuários verificados"}
+              </p>
+
+              <div className="flex items-center space-x-2 text-gray-300">
                 <Users className="w-4 h-4" />
-                <span>{group.members} membros</span>
-              </div>
-              <div className="flex items-center space-x-1">
-                <MessageCircle className="w-4 h-4" />
-                <span>{messageCount} mensagens</span>
+                <span className="text-sm">{group.members} online</span>
               </div>
             </div>
           </div>
