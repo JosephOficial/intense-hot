@@ -1,19 +1,18 @@
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Smile, Image, Mic, Send, Paperclip } from "lucide-react";
+import { Smile, Mic, Send, Paperclip } from "lucide-react";
 import data from '@emoji-mart/data';
 import Picker from '@emoji-mart/react';
 import { cn } from "@/lib/utils";
 import { Message } from "./types";
+import { MediaUploadHandler } from "./MediaUploadHandler";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { useToast } from "@/components/ui/use-toast";
-import { supabase } from "@/integrations/supabase/client";
-import { RealtimeChannel } from "@supabase/supabase-js";
+import { usePresence } from "./usePresence";
 
 interface ChatInputProps {
   groupId: string;
@@ -25,46 +24,8 @@ export function ChatInput({ groupId, onSendMessage, replyTo }: ChatInputProps) {
   const [message, setMessage] = useState("");
   const [isRecording, setIsRecording] = useState(false);
   const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
-  const { toast } = useToast();
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const typingTimeoutRef = useRef<NodeJS.Timeout>();
-  const presenceChannel = useRef<RealtimeChannel>();
-
-  useEffect(() => {
-    presenceChannel.current = supabase.channel(`room_${groupId}`)
-      .subscribe(async (status) => {
-        if (status === 'SUBSCRIBED') {
-          await presenceChannel.current?.track({
-            user_id: (await supabase.auth.getUser()).data.user?.id,
-            online_at: new Date().toISOString(),
-            isTyping: false,
-            isRecording: false
-          });
-        }
-      });
-
-    return () => {
-      presenceChannel.current?.unsubscribe();
-    };
-  }, [groupId]);
-
-  const updateTypingStatus = async (isTyping: boolean) => {
-    await presenceChannel.current?.track({
-      user_id: (await supabase.auth.getUser()).data.user?.id,
-      online_at: new Date().toISOString(),
-      isTyping,
-      isRecording: false
-    });
-  };
-
-  const updateRecordingStatus = async (isRecording: boolean) => {
-    await presenceChannel.current?.track({
-      user_id: (await supabase.auth.getUser()).data.user?.id,
-      online_at: new Date().toISOString(),
-      isTyping: false,
-      isRecording
-    });
-  };
+  const { updateTypingStatus, updateRecordingStatus } = usePresence(groupId);
 
   const handleMessageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setMessage(e.target.value);
@@ -80,55 +41,6 @@ export function ChatInput({ groupId, onSendMessage, replyTo }: ChatInputProps) {
     }, 1500);
   };
 
-  const startRecording = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const recorder = new MediaRecorder(stream);
-      const chunks: BlobPart[] = [];
-
-      recorder.ondataavailable = (e) => chunks.push(e.data);
-      recorder.onstop = async () => {
-        const audioBlob = new Blob(chunks, { type: 'audio/webm' });
-        const file = new File([audioBlob], 'audio-message.webm', { type: 'audio/webm' });
-        
-        const filePath = `${groupId}/${crypto.randomUUID()}.webm`;
-        
-        const { error: uploadError } = await supabase.storage
-          .from('chat-media')
-          .upload(filePath, file);
-
-        if (uploadError) throw uploadError;
-
-        const { data: { publicUrl } } = supabase.storage
-          .from('chat-media')
-          .getPublicUrl(filePath);
-
-        await onSendMessage(publicUrl, "audio");
-        updateRecordingStatus(false);
-      };
-
-      recorder.start();
-      setMediaRecorder(recorder);
-      setIsRecording(true);
-      updateRecordingStatus(true);
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to start recording",
-        variant: "destructive",
-      });
-    }
-  };
-
-  const stopRecording = () => {
-    if (mediaRecorder) {
-      mediaRecorder.stop();
-      setIsRecording(false);
-      updateRecordingStatus(false);
-      setMediaRecorder(null);
-    }
-  };
-
   const handleSendMessage = async () => {
     if (!message.trim()) return;
     await onSendMessage(message, "text");
@@ -140,31 +52,48 @@ export function ChatInput({ groupId, onSendMessage, replyTo }: ChatInputProps) {
     setMessage(prev => prev + emoji.native);
   };
 
-  const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
+  const handleVoiceRecording = async (action: 'start' | 'stop') => {
+    if (action === 'start') {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const recorder = new MediaRecorder(stream);
+        const chunks: BlobPart[] = [];
 
-    try {
-      const fileExt = file.name.split('.').pop();
-      const filePath = `${groupId}/${crypto.randomUUID()}.${fileExt}`;
+        recorder.ondataavailable = (e) => chunks.push(e.data);
+        recorder.onstop = async () => {
+          const audioBlob = new Blob(chunks, { type: 'audio/webm' });
+          const file = new File([audioBlob], 'audio-message.webm', { type: 'audio/webm' });
+          
+          const filePath = `${groupId}/${crypto.randomUUID()}.webm`;
+          
+          const { error: uploadError } = await supabase.storage
+            .from('chat-media')
+            .upload(filePath, file);
 
-      const { error: uploadError, data } = await supabase.storage
-        .from('chat-media')
-        .upload(filePath, file);
+          if (uploadError) throw uploadError;
 
-      if (uploadError) throw uploadError;
+          const { data: { publicUrl } } = supabase.storage
+            .from('chat-media')
+            .getPublicUrl(filePath);
 
-      const { data: { publicUrl } } = supabase.storage
-        .from('chat-media')
-        .getPublicUrl(filePath);
+          await onSendMessage(publicUrl, "audio");
+          updateRecordingStatus(false);
+        };
 
-      await onSendMessage(publicUrl, "image");
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to upload image",
-        variant: "destructive",
-      });
+        recorder.start();
+        setMediaRecorder(recorder);
+        setIsRecording(true);
+        updateRecordingStatus(true);
+      } catch (error) {
+        console.error('Error starting recording:', error);
+      }
+    } else {
+      if (mediaRecorder) {
+        mediaRecorder.stop();
+        setIsRecording(false);
+        updateRecordingStatus(false);
+        setMediaRecorder(null);
+      }
     }
   };
 
@@ -185,6 +114,11 @@ export function ChatInput({ groupId, onSendMessage, replyTo }: ChatInputProps) {
             <Picker data={data} onEmojiSelect={handleEmojiSelect} />
           </PopoverContent>
         </Popover>
+
+        <MediaUploadHandler 
+          groupId={groupId}
+          onSendMessage={onSendMessage}
+        />
 
         <Button
           variant="ghost"
@@ -223,10 +157,10 @@ export function ChatInput({ groupId, onSendMessage, replyTo }: ChatInputProps) {
               "chat-action-button rounded-full",
               isRecording ? "bg-primary text-white" : "text-gray-400"
             )}
-            onMouseDown={startRecording}
-            onMouseUp={stopRecording}
-            onTouchStart={startRecording}
-            onTouchEnd={stopRecording}
+            onMouseDown={() => handleVoiceRecording('start')}
+            onMouseUp={() => handleVoiceRecording('stop')}
+            onTouchStart={() => handleVoiceRecording('start')}
+            onTouchEnd={() => handleVoiceRecording('stop')}
           >
             <Mic className="h-6 w-6" />
           </Button>
