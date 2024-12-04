@@ -15,6 +15,14 @@ interface UserStatus {
   isRecording: boolean;
 }
 
+interface PresenceState {
+  presence_ref: string;
+  user_id: string;
+  online_at: string;
+  isTyping: boolean;
+  isRecording: boolean;
+}
+
 export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
   const {
     messages,
@@ -38,10 +46,10 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
     channel
       .on('presence', { event: 'sync' }, () => {
         const state = channel.presenceState();
-        const presences = Object.values(state).flat();
+        const presences = Object.values(state).flat() as PresenceState[];
         
         // Find the first user that is either typing or recording
-        const activeUser = presences.find((presence: any) => 
+        const activeUser = presences.find((presence) => 
           presence.isTyping || presence.isRecording
         );
 
