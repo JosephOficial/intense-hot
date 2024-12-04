@@ -4,11 +4,10 @@ import { useSupabaseClient, useUser } from "@supabase/auth-helpers-react";
 import { useToast } from "@/components/ui/use-toast";
 import { BottomNav } from "@/components/BottomNav";
 import { ProfileCover } from "@/components/profile/ProfileCover";
-import { ProfileActions } from "@/components/profile/ProfileActions";
 import { GallerySection } from "@/components/profile/GallerySection";
 import { StatusCards } from "@/components/profile/StatusCards";
 import { Button } from "@/components/ui/button";
-import { Profile } from "@/components/profile/types";
+import type { Profile as ProfileType } from "@/components/profile/types";
 
 export default function Profile() {
   const supabase = useSupabaseClient();
@@ -16,7 +15,7 @@ export default function Profile() {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
-  const [profile, setProfile] = useState<Profile | null>(null);
+  const [profile, setProfile] = useState<ProfileType | null>(null);
   const [photos, setPhotos] = useState<any[]>([]);
 
   useEffect(() => {
@@ -38,7 +37,7 @@ export default function Profile() {
         .single();
 
       if (error) throw error;
-      if (data) setProfile(data as Profile);
+      if (data) setProfile(data as ProfileType);
     } catch (error) {
       console.error('Error fetching profile:', error);
       toast({

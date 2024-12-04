@@ -1,15 +1,14 @@
 export interface Profile {
   id: string;
-  user_id: string;
+  user_id: string | null;
   username: string | null;
   full_name: string;
   avatar_url: string | null;
   age: number;
-  city: string | null;
-  state: string | null;
-  is_couple: boolean;
+  city: string;
+  state: string;
+  is_couple: boolean | null;
   partner_name: string | null;
-  partner_age: number | null;
   partner_avatar_url: string | null;
   is_premium?: boolean;
   average_rating?: number;
