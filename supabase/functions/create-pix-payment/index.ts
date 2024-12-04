@@ -12,15 +12,20 @@ const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
 const supabase = createClient(supabaseUrl!, supabaseServiceKey!)
 
 serve(async (req) => {
+  // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders })
   }
 
   try {
     const { user_id } = await req.json()
+    console.log('Creating PIX payment for user:', user_id)
+
+    // Convert base64 cert to Uint8Array for fetch
+    const certBuffer = Uint8Array.from(atob(GN_CERT), c => c.charCodeAt(0))
     
     // Get Gerencianet access token
-    const authResponse = await fetch('https://api-pix.gerencianet.com.br/oauth/token', {
+    const authResponse = await fetch('https://api-pix-h.gerencianet.com.br/oauth/token', {
       method: 'POST',
       headers: {
         'Authorization': `Basic ${btoa(`${GN_CLIENT_ID}:${GN_CLIENT_SECRET}`)}`,
@@ -28,13 +33,21 @@ serve(async (req) => {
       },
       body: JSON.stringify({
         grant_type: 'client_credentials'
-      })
+      }),
+      // Add certificate to request
+      cert: certBuffer
     })
     
+    if (!authResponse.ok) {
+      console.error('Auth Error:', await authResponse.text())
+      throw new Error('Failed to authenticate with Gerencianet')
+    }
+
     const { access_token } = await authResponse.json()
+    console.log('Got access token from Gerencianet')
 
     // Create PIX charge
-    const chargeResponse = await fetch('https://api-pix.gerencianet.com.br/v2/cob', {
+    const chargeResponse = await fetch('https://api-pix-h.gerencianet.com.br/v2/cob', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${access_token}`,
@@ -47,15 +60,23 @@ serve(async (req) => {
         valor: {
           original: '9.00'
         },
-        chave: 'sua_chave_pix', // Replace with your PIX key
+        chave: GN_PIX_KEY,
         solicitacaoPagador: 'Assinatura Premium Lovable'
-      })
+      }),
+      // Add certificate to request
+      cert: certBuffer
     })
 
+    if (!chargeResponse.ok) {
+      console.error('Charge Error:', await chargeResponse.text())
+      throw new Error('Failed to create PIX charge')
+    }
+
     const charge = await chargeResponse.json()
+    console.log('Created PIX charge:', charge.txid)
 
     // Create subscription record
-    const { data: subscription, error } = await supabase
+    const { data: subscription, error: dbError } = await supabase
       .from('premium_subscriptions')
       .insert({
         user_id,
@@ -65,7 +86,12 @@ serve(async (req) => {
       .select()
       .single()
 
-    if (error) throw error
+    if (dbError) {
+      console.error('Database Error:', dbError)
+      throw dbError
+    }
+
+    console.log('Created subscription record:', subscription.id)
 
     return new Response(
       JSON.stringify({ 
