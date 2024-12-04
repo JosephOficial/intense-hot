@@ -1,5 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { Crown } from "lucide-react";
+import { GroupStats } from "./GroupStats";
 
 interface GroupCardProps {
   name: string;
