@@ -71,7 +71,7 @@ export function PinLock({ onUnlock }: { onUnlock: () => void }) {
             {renderPinDots()}
           </div>
 
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-3 gap-4 place-items-center mx-auto max-w-[280px]">
             {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((number) => (
               <Button
                 key={number}
