@@ -116,7 +116,7 @@ export function useChatRoom(groupId: string) {
           sender: message.user_id,
           timestamp: new Date(message.created_at).toLocaleTimeString(),
           type: message.type as Message["type"],
-          profile: message.profile_data as Profile, // Safe to cast here since we know the structure
+          profile: message.profile_data as unknown as Profile, // First cast to unknown, then to Profile
           replyTo: message.reply_to
         };
         
