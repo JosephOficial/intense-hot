@@ -1,5 +1,6 @@
 import { Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 interface GroupListProps {
   groups: Array<{
@@ -17,32 +18,17 @@ interface GroupListProps {
 export function GroupList({ groups, onGroupClick }: GroupListProps) {
   const getGroupImage = (groupName: string) => {
     const name = groupName.toLowerCase();
-    if (name.includes('hot') || name.includes('intense')) {
-      return "https://images.unsplash.com/photo-1545128485-c400e7702796?auto=format&fit=crop&q=80";
+    if (name.includes('anime') || name.includes('k-drama') || name.includes('dorama')) {
+      return "https://images.unsplash.com/photo-1612531822963-2f5cc87295c1?auto=format&fit=crop&q=80";
     }
-    if (name.includes('zone')) {
-      return "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&q=80";
-    }
-    if (name.includes('party') || name.includes('festa')) {
-      return "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&q=80";
-    }
-    if (name.includes('after')) {
-      return "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&q=80";
-    }
-    if (name.includes('vip')) {
+    if (name.includes('cabaré')) {
       return "https://images.unsplash.com/photo-1517263904808-5dc91e3e7044?auto=format&fit=crop&q=80";
     }
-    if (name.includes('encontro')) {
-      return "https://images.unsplash.com/photo-1529333166437-7750a6dd5a70?auto=format&fit=crop&q=80";
+    if (name.includes('meditar')) {
+      return "https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&q=80";
     }
-    if (name.includes('amizade')) {
+    if (name.includes('amizade') || name.includes('são paulo')) {
       return "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&q=80";
-    }
-    if (name.includes('lgbt')) {
-      return "https://images.unsplash.com/photo-1561612217-e5147162fd31?auto=format&fit=crop&q=80";
-    }
-    if (name.includes('bate-papo') || name.includes('chat')) {
-      return "https://images.unsplash.com/photo-1573164713714-d95e436ab8d6?auto=format&fit=crop&q=80";
     }
     // Default image for other groups
     return "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&q=80";
@@ -54,52 +40,59 @@ export function GroupList({ groups, onGroupClick }: GroupListProps) {
         <div
           key={group.id}
           onClick={() => onGroupClick(group.id)}
-          className="relative overflow-hidden rounded-lg cursor-pointer transition-all hover:bg-gray-800/50 border-2 border-primary"
+          className="relative overflow-hidden rounded-xl bg-gray-900/50 cursor-pointer transition-all hover:bg-gray-800/50"
         >
           {/* Background Image */}
-          <div className="relative h-[72px] w-full flex items-center">
+          <div className="relative h-[120px] w-full">
             <div className="absolute inset-0">
               <img
                 src={getGroupImage(group.name)}
                 alt={group.name}
                 className="w-full h-full object-cover opacity-50"
               />
-              <div className="absolute inset-0 bg-gradient-to-r from-black/50 to-black/30" />
+              <div className="absolute inset-0 bg-gradient-to-b from-black/30 to-black/80" />
             </div>
             
             {/* Content */}
-            <div className="relative z-10 flex-1 px-4">
-              <div className="flex justify-between items-start">
-                <div className="space-y-0.5">
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-sm font-medium text-white line-clamp-1">
-                      {group.name}
-                    </h3>
-                    {group.isHot && (
-                      <Badge variant="secondary" className="bg-primary text-[10px] py-0 px-1.5 text-white">
-                        Premium
-                      </Badge>
-                    )}
-                  </div>
-                  
-                  <p className="text-[11px] text-gray-300 line-clamp-1">
-                    {group.description || "Grupo exclusivo para usuários verificados"}
-                  </p>
-
-                  <div className="flex items-center space-x-1 text-gray-300">
-                    <Users className="w-3 h-3" />
-                    <span className="text-[11px]">{group.members} online</span>
-                  </div>
+            <div className="relative z-10 h-full p-4 flex flex-col justify-between">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-lg font-semibold text-white">
+                    {group.name}
+                  </h3>
+                  {group.isHot && (
+                    <Badge variant="secondary" className="bg-primary text-white">
+                      HOT
+                    </Badge>
+                  )}
                 </div>
+                
+                <p className="text-sm text-gray-300">
+                  {group.members.toLocaleString()} participantes
+                </p>
+              </div>
 
-                {group.isHot && (
-                  <span className="text-[10px] text-gray-300 whitespace-nowrap">
-                    R$ {group.name.includes('HOT') ? '49,90' : '29,90'}/mês
-                  </span>
-                )}
+              {/* Avatar Stack */}
+              <div className="flex items-center -space-x-2">
+                {Array(6).fill(0).map((_, index) => (
+                  <Avatar key={index} className="border-2 border-gray-900 h-8 w-8">
+                    <AvatarImage src={`https://i.pravatar.cc/150?img=${index + 10}`} />
+                    <AvatarFallback>U</AvatarFallback>
+                  </Avatar>
+                ))}
+                <div className="ml-2 flex items-center justify-center rounded-full border-2 border-gray-900 bg-gray-800 h-8 w-8">
+                  <span className="text-xs text-white">+{group.members > 6 ? group.members - 6 : 0}</span>
+                </div>
               </div>
             </div>
           </div>
+
+          {/* Messages Badge - Only show if there are new messages */}
+          {group.name.toLowerCase().includes('cabaré') && (
+            <div className="absolute top-4 right-4 px-2 py-1 rounded-full bg-primary/90 text-white text-xs">
+              99+ novas mensagens
+            </div>
+          )}
         </div>
       ))}
     </div>
