@@ -76,7 +76,8 @@ export function useChatRoom(groupId: string) {
         return;
       }
 
-      const profileData: Profile = {
+      // Create a plain object that can be safely serialized to JSON
+      const profileData = {
         id: profile.id,
         user_id: profile.user_id,
         username: profile.username,
@@ -96,7 +97,7 @@ export function useChatRoom(groupId: string) {
           room_id: '1',
           user_id: user.id,
           type,
-          profile_data: profileData,
+          profile_data: profileData as any, // Type assertion needed for Supabase's JSON column
           reply_to: replyTo?.id || null
         })
         .select()
@@ -115,7 +116,7 @@ export function useChatRoom(groupId: string) {
           sender: message.user_id,
           timestamp: new Date(message.created_at).toLocaleTimeString(),
           type: message.type as Message["type"],
-          profile: message.profile_data as Profile,
+          profile: message.profile_data as Profile, // Safe to cast here since we know the structure
           replyTo: message.reply_to
         };
         
