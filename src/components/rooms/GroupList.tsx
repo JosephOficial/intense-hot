@@ -1,6 +1,4 @@
-import { Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 interface GroupListProps {
   groups: Array<{
@@ -71,28 +69,13 @@ export function GroupList({ groups, onGroupClick }: GroupListProps) {
                   {group.members.toLocaleString()} participantes
                 </p>
               </div>
-
-              {/* Avatar Stack */}
-              <div className="flex items-center -space-x-2">
-                {Array(6).fill(0).map((_, index) => (
-                  <Avatar key={index} className="border-2 border-gray-900 h-8 w-8">
-                    <AvatarImage src={`https://i.pravatar.cc/150?img=${index + 10}`} />
-                    <AvatarFallback>U</AvatarFallback>
-                  </Avatar>
-                ))}
-                <div className="ml-2 flex items-center justify-center rounded-full border-2 border-gray-900 bg-gray-800 h-8 w-8">
-                  <span className="text-xs text-white">+{group.members > 6 ? group.members - 6 : 0}</span>
-                </div>
-              </div>
             </div>
           </div>
 
-          {/* Messages Badge - Only show if there are new messages */}
-          {group.name.toLowerCase().includes('cabaré') && (
-            <div className="absolute top-4 right-4 px-2 py-1 rounded-full bg-primary/90 text-white text-xs">
-              99+ novas mensagens
-            </div>
-          )}
+          {/* Messages Badge - Show for all groups */}
+          <div className="absolute top-4 right-4 px-2 py-1 rounded-full bg-primary/90 text-white text-xs">
+            {group.name.toLowerCase().includes('cabaré') ? '99+' : '0'} novas mensagens
+          </div>
         </div>
       ))}
     </div>
