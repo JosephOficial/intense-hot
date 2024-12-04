@@ -47,8 +47,41 @@
     --input: 240 3.7% 15.9%;
     --ring: 346 84% 56%;
   }
+
+  .message-preview {
+    @apply line-clamp-1 text-sm text-gray-400;
+  }
+
+  .unread-indicator {
+    @apply absolute -top-1 -right-1 h-2 w-2 rounded-full bg-primary;
+  }
+
+  .conversation-item {
+    @apply flex items-center space-x-3 p-4 hover:bg-dark-lighter cursor-pointer transition-colors;
+    @apply border-b border-gray-800;
+  }
+
+  .conversation-item:last-child {
+    @apply border-b-0;
+  }
+
+  .conversation-meta {
+    @apply flex flex-col flex-1 min-w-0;
+  }
+
+  .conversation-header {
+    @apply flex justify-between items-center;
+  }
+
+  .conversation-name {
+    @apply font-medium text-white truncate;
+  }
+
+  .conversation-time {
+    @apply text-xs text-gray-400;
+  }
 }
- 
+
 @layer base {
   * {
     @apply border-border transition-colors duration-200;
