@@ -23,11 +23,11 @@ interface Profile {
   is_premium?: boolean;
 }
 
-interface ProfilePhoto {
+interface Photo {
   id: string;
   photo_url: string;
   caption: string | null;
-  order_index: number;
+  created_at: string;
 }
 
 export default function Profile() {
@@ -37,7 +37,7 @@ export default function Profile() {
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [photos, setPhotos] = useState<ProfilePhoto[]>([]);
+  const [photos, setPhotos] = useState<Photo[]>([]);
   const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
@@ -50,14 +50,16 @@ export default function Profile() {
   const getProfile = async () => {
     try {
       setLoading(true);
+      if (!user) return;
+
       const { data, error } = await supabase
         .from('profiles')
         .select('*')
-        .eq('id', user?.id)
+        .eq('user_id', user.id)
         .single();
 
       if (error) throw error;
-      setProfile(data);
+      if (data) setProfile(data);
     } catch (error) {
       console.error('Error fetching profile:', error);
       toast({
@@ -72,11 +74,13 @@ export default function Profile() {
 
   const getPhotos = async () => {
     try {
+      if (!user) return;
+      
       const { data, error } = await supabase
-        .from('profile_photos')
+        .from('gallery_photos')
         .select('*')
-        .eq('profile_id', user?.id)
-        .order('order_index');
+        .eq('profile_id', user.id)
+        .order('created_at', { ascending: true });
 
       if (error) throw error;
       setPhotos(data || []);
@@ -122,13 +126,13 @@ export default function Profile() {
 
       getProfile();
       toast({
-        title: "Sucesso",
-        description: "Foto de perfil atualizada com sucesso",
+        title: "Success",
+        description: "Profile photo updated successfully",
       });
     } catch (error) {
       toast({
-        title: "Erro",
-        description: "Falha ao fazer upload da imagem",
+        title: "Error",
+        description: "Failed to upload image",
         variant: "destructive",
       });
     } finally {
@@ -158,7 +162,7 @@ export default function Profile() {
       <div className="container max-w-md p-6 space-y-6">
         <div className="rounded-lg bg-dark-lighter p-4">
           <h3 className="text-lg font-medium mb-4 text-white">
-            Galeria de Fotos
+            Photo Gallery
           </h3>
           <PhotoGallery
             photos={photos}
