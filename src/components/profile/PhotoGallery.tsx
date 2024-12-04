@@ -7,7 +7,7 @@ interface Photo {
   id: string;
   photo_url: string;
   caption: string | null;
-  order_index: number;
+  created_at: string;
 }
 
 interface PhotoGalleryProps {
@@ -40,11 +40,10 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate }: PhotoGallery
         .getPublicUrl(filePath);
 
       const { error: insertError } = await supabase
-        .from('profile_photos')
+        .from('gallery_photos')
         .insert({
           profile_id: profileId,
           photo_url: publicUrl,
-          order_index: photos.length,
         });
 
       if (insertError) throw insertError;
