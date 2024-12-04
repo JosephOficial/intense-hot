@@ -64,37 +64,39 @@ export function PinLock({ onUnlock }: { onUnlock: () => void }) {
         backgroundRepeat: "no-repeat"
       }}
     >
-      <div className="relative w-full max-w-md space-y-8 px-4 backdrop-blur-sm bg-black/50 rounded-xl p-8">
-        <div className="flex flex-col items-center justify-center space-y-4">
-          <h1 className="text-2xl font-bold text-white">Enter Passcode</h1>
-          {renderPinDots()}
-        </div>
+      <div className="relative w-full h-full flex items-center justify-center backdrop-blur-sm bg-black/50">
+        <div className="w-full max-w-md space-y-8 px-4">
+          <div className="flex flex-col items-center justify-center space-y-4">
+            <h1 className="text-2xl font-bold text-white">Enter Passcode</h1>
+            {renderPinDots()}
+          </div>
 
-        <div className="grid grid-cols-3 gap-4">
-          {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((number) => (
+          <div className="grid grid-cols-3 gap-4">
+            {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((number) => (
+              <Button
+                key={number}
+                onClick={() => handleNumberClick(number.toString())}
+                variant="ghost"
+                className="w-16 h-16 rounded-full text-2xl font-semibold text-white bg-white/10 hover:bg-white/20"
+              >
+                {number}
+              </Button>
+            ))}
             <Button
-              key={number}
-              onClick={() => handleNumberClick(number.toString())}
+              onClick={handleClear}
+              variant="ghost"
+              className="w-16 h-16 rounded-full text-lg font-semibold text-white bg-white/10 hover:bg-white/20"
+            >
+              Clear
+            </Button>
+            <Button
+              onClick={() => handleNumberClick("0")}
               variant="ghost"
               className="w-16 h-16 rounded-full text-2xl font-semibold text-white bg-white/10 hover:bg-white/20"
             >
-              {number}
+              0
             </Button>
-          ))}
-          <Button
-            onClick={handleClear}
-            variant="ghost"
-            className="w-16 h-16 rounded-full text-lg font-semibold text-white bg-white/10 hover:bg-white/20"
-          >
-            Clear
-          </Button>
-          <Button
-            onClick={() => handleNumberClick("0")}
-            variant="ghost"
-            className="w-16 h-16 rounded-full text-2xl font-semibold text-white bg-white/10 hover:bg-white/20"
-          >
-            0
-          </Button>
+          </div>
         </div>
       </div>
     </div>
