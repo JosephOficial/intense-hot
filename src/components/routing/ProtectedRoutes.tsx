@@ -1,7 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useSession } from '@supabase/auth-helpers-react';
 import Index from "@/pages/Index";
-import Register from "@/pages/Register";
 import Rooms from "@/pages/Rooms";
 import Chat from "@/pages/Chat";
 import Profile from "@/pages/Profile";
@@ -37,10 +36,6 @@ export function ProtectedRoutes() {
       <Route 
         path="/perfil/:userId" 
         element={session ? <UserProfile /> : <Navigate to="/login" />} 
-      />
-      <Route 
-        path="/registro" 
-        element={session ? <Register /> : <Navigate to="/login" />} 
       />
       <Route 
         path="/login" 

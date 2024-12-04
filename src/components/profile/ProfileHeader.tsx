@@ -1,6 +1,4 @@
 import { MapPin, Settings } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { useNavigate } from "react-router-dom";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -18,7 +16,6 @@ interface ProfileHeaderProps {
 }
 
 export function ProfileHeader({ profile, isOwnProfile }: ProfileHeaderProps) {
-  const navigate = useNavigate();
   const { toast } = useToast();
 
   const handleAvatarChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -118,15 +115,6 @@ export function ProfileHeader({ profile, isOwnProfile }: ProfileHeaderProps) {
               </span>
             </div>
           </div>
-
-          {isOwnProfile && (
-            <Button 
-              onClick={() => navigate('/registro')}
-              className="bg-cyan-500 hover:bg-cyan-600 text-white px-6 rounded-full text-sm"
-            >
-              EDITAR PERFIL
-            </Button>
-          )}
         </div>
       </div>
     </div>
