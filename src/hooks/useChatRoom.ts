@@ -94,8 +94,8 @@ export function useChatRoom(groupId: string) {
     } catch (error) {
       console.error('Error fetching messages:', error);
       toast({
-        title: "Error",
-        description: "Failed to load messages",
+        title: "Erro",
+        description: "Falha ao carregar mensagens",
         variant: "destructive",
       });
     }
@@ -129,8 +129,8 @@ export function useChatRoom(groupId: string) {
     } catch (error) {
       console.error('Error sending message:', error);
       toast({
-        title: "Error",
-        description: "Failed to send message",
+        title: "Erro",
+        description: "Falha ao enviar mensagem",
         variant: "destructive",
       });
     }

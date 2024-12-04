@@ -73,14 +73,6 @@ export function useDirectChat(userId: string | undefined) {
       setIsLoading(true);
       setError(null);
 
-      // First check if the user exists in auth.users
-      const { data: userData, error: userError } = await supabase.auth.admin.getUserById(userId);
-      
-      if (userError || !userData) {
-        setError(new Error("User not found"));
-        return;
-      }
-      
       const { data, error } = await supabase
         .from('profiles')
         .select()
@@ -89,7 +81,6 @@ export function useDirectChat(userId: string | undefined) {
 
       if (error) {
         if (error.code === 'PGRST116') {
-          // Profile doesn't exist yet
           setProfile(null);
         } else {
           throw error;
@@ -102,8 +93,8 @@ export function useDirectChat(userId: string | undefined) {
       console.error('Error fetching profile:', error);
       setError(error as Error);
       toast({
-        title: "Error",
-        description: "Failed to load profile",
+        title: "Erro",
+        description: "Falha ao carregar perfil",
         variant: "destructive",
       });
     } finally {
@@ -147,8 +138,8 @@ export function useDirectChat(userId: string | undefined) {
     } catch (error) {
       console.error('Error fetching messages:', error);
       toast({
-        title: "Error",
-        description: "Failed to load messages",
+        title: "Erro",
+        description: "Falha ao carregar mensagens",
         variant: "destructive",
       });
     }
@@ -179,8 +170,8 @@ export function useDirectChat(userId: string | undefined) {
     } catch (error) {
       console.error('Error sending message:', error);
       toast({
-        title: "Error",
-        description: "Failed to send message",
+        title: "Erro",
+        description: "Falha ao enviar mensagem",
         variant: "destructive",
       });
     }
