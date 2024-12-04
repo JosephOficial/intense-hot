@@ -16,6 +16,7 @@ interface DirectMessage {
   profile_data: any;
   last_message: string;
   last_message_time: string;
+  unread_count?: number;
 }
 
 export function DirectMessagesList() {
@@ -47,6 +48,8 @@ export function DirectMessagesList() {
     data?.forEach((message) => {
       const otherId = message.sender_id === user.id ? message.receiver_id : message.sender_id;
       if (!conversationsMap.has(otherId) || new Date(message.created_at) > new Date(conversationsMap.get(otherId).created_at)) {
+        // Add mock unread count for demonstration
+        message.unread_count = Math.floor(Math.random() * 5);
         conversationsMap.set(otherId, message);
       }
     });
