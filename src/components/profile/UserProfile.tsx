@@ -1,12 +1,12 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useUser } from "@supabase/auth-helpers-react";
-import { ChevronLeft, MapPin, Star } from "lucide-react";
+import { ChevronLeft, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { PhotoGallery } from "./PhotoGallery";
-import { StatusCards } from "./StatusCards";
+import { ProfileRating } from "./ProfileRating";
 
 export function UserProfile() {
   const { userId } = useParams();
@@ -109,10 +109,6 @@ export function UserProfile() {
           <div className="flex justify-between items-end">
             <div>
               <h1 className="text-5xl font-bold mb-2">{profile.full_name}</h1>
-              {profile.is_couple && profile.partner_name && (
-                <h2 className="text-2xl text-gray-200 mb-2">& {profile.partner_name}</h2>
-              )}
-              
               <div className="flex items-center text-gray-200 mb-4">
                 <MapPin className="h-5 w-5 mr-1" />
                 <span>
@@ -142,30 +138,16 @@ export function UserProfile() {
                 INICIAR CONVERSA
               </Button>
               
-              <div className="flex justify-center space-x-2">
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <Star
-                    key={star}
-                    className={`h-8 w-8 ${
-                      star <= 3 
-                        ? 'text-yellow-400 fill-yellow-400' 
-                        : 'text-gray-400'
-                    }`}
-                  />
-                ))}
-              </div>
+              <ProfileRating rating={3} />
             </div>
           )}
         </div>
       </div>
 
-      {/* Status Cards */}
-      <StatusCards profile={profile} />
-
       {/* Photo Gallery Section */}
       <div className="p-6">
         <div className="bg-dark-lighter rounded-xl p-4">
-          <h2 className="text-3xl font-bold text-white text-center mb-6">
+          <h2 className="text-4xl font-bold text-white text-center mb-6">
             Galeria Fotos
           </h2>
           <PhotoGallery
