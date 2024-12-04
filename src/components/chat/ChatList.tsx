@@ -6,14 +6,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { formatDistanceToNow } from "date-fns";
 import { Heart } from "lucide-react";
 
-interface Profile {
-  full_name: string;
-  avatar_url: string | null;
-  is_couple: boolean;
-  partner_name: string | null;
-  partner_avatar_url: string | null;
-}
-
 interface ChatItem {
   id: string;
   sender_id: string;
@@ -23,7 +15,13 @@ interface ChatItem {
   is_group: boolean;
   group_name: string | null;
   group_image_url: string | null;
-  profiles?: Profile;
+  profile?: {
+    full_name: string;
+    avatar_url: string | null;
+    is_couple: boolean;
+    partner_name: string | null;
+    partner_avatar_url: string | null;
+  };
 }
 
 export function ChatList() {
@@ -37,8 +35,7 @@ export function ChatList() {
 
     const fetchChats = async () => {
       try {
-        // First get all direct messages
-        const { data: directMessages, error: messagesError } = await supabase
+        const { data: directMessages, error } = await supabase
           .from('direct_messages')
           .select(`
             id,
@@ -48,53 +45,36 @@ export function ChatList() {
             last_message_time,
             is_group,
             group_name,
-            group_image_url
+            group_image_url,
+            profiles!direct_messages_receiver_id_fkey (
+              full_name,
+              avatar_url,
+              is_couple,
+              partner_name,
+              partner_avatar_url
+            )
           `)
           .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`)
           .order('last_message_time', { ascending: false });
 
-        if (messagesError) throw messagesError;
+        if (error) throw error;
 
-        // Then fetch profiles for each unique user
-        const uniqueChats = await Promise.all(
-          directMessages.map(async (msg) => {
-            const otherUserId = msg.sender_id === user.id ? msg.receiver_id : msg.sender_id;
-            
-            const { data: profileData, error: profileError } = await supabase
-              .from('profiles')
-              .select('*')
-              .eq('user_id', otherUserId)
-              .single();
-
-            if (profileError) {
-              console.error('Error fetching profile:', profileError);
-              return {
-                ...msg,
-                profiles: null
-              };
-            }
-
-            return {
-              ...msg,
-              profiles: profileData as Profile
-            };
-          })
-        );
-
-        // Remove duplicates based on the other user's ID
-        const filteredChats = uniqueChats.reduce((acc: ChatItem[], curr) => {
+        const uniqueChats = directMessages.reduce((acc: ChatItem[], curr) => {
           const otherUserId = curr.sender_id === user.id ? curr.receiver_id : curr.sender_id;
           const existingChat = acc.find(chat => 
             (chat.sender_id === otherUserId || chat.receiver_id === otherUserId) && !chat.is_group
           );
 
           if (!existingChat) {
-            acc.push(curr);
+            acc.push({
+              ...curr,
+              profile: curr.profiles
+            });
           }
           return acc;
         }, []);
 
-        setChats(filteredChats);
+        setChats(uniqueChats);
       } catch (error) {
         console.error('Error fetching chats:', error);
       } finally {
@@ -157,21 +137,21 @@ export function ChatList() {
               {chat.is_group ? (
                 <AvatarImage src={chat.group_image_url || ''} />
               ) : (
-                <AvatarImage src={chat.profiles?.avatar_url || ''} />
+                <AvatarImage src={chat.profile?.avatar_url || ''} />
               )}
               <AvatarFallback>
                 {chat.is_group 
                   ? chat.group_name?.[0]?.toUpperCase() 
-                  : chat.profiles?.full_name?.[0]?.toUpperCase()}
+                  : chat.profile?.full_name?.[0]?.toUpperCase()}
               </AvatarFallback>
             </Avatar>
 
-            {!chat.is_group && chat.profiles?.is_couple && chat.profiles?.partner_avatar_url && (
+            {!chat.is_group && chat.profile?.is_couple && chat.profile?.partner_avatar_url && (
               <div className="absolute -right-2 -bottom-1">
                 <Avatar className="h-8 w-8 border-2 border-dark">
-                  <AvatarImage src={chat.profiles.partner_avatar_url} />
+                  <AvatarImage src={chat.profile.partner_avatar_url} />
                   <AvatarFallback>
-                    {chat.profiles.partner_name?.[0]?.toUpperCase()}
+                    {chat.profile.partner_name?.[0]?.toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
                 <Heart className="absolute -bottom-1 -right-1 h-3 w-3 text-red-500 fill-red-500" />
@@ -182,9 +162,9 @@ export function ChatList() {
           <div className="flex-1 min-w-0">
             <div className="flex justify-between items-baseline">
               <h3 className="text-sm font-semibold truncate">
-                {chat.is_group ? chat.group_name : chat.profiles?.full_name}
-                {!chat.is_group && chat.profiles?.is_couple && chat.profiles?.partner_name && (
-                  <span className="text-gray-400"> & {chat.profiles.partner_name}</span>
+                {chat.is_group ? chat.group_name : chat.profile?.full_name}
+                {!chat.is_group && chat.profile?.is_couple && chat.profile?.partner_name && (
+                  <span className="text-gray-400"> & {chat.profile.partner_name}</span>
                 )}
               </h3>
               {chat.last_message_time && (
