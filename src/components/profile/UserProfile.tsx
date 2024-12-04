@@ -2,12 +2,12 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useUser } from "@supabase/auth-helpers-react";
 import { ChevronLeft } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { ProfileHeader } from "./ProfileHeader";
+import { ProfileActions } from "./ProfileActions";
 import { GallerySection } from "./GallerySection";
-import { ProfileRating } from "./ProfileRating";
+import { ProfileStats } from "./ProfileStats";
 
 export function UserProfile() {
   const { userId } = useParams();
@@ -83,7 +83,6 @@ export function UserProfile() {
 
   return (
     <div className="min-h-screen bg-dark">
-      {/* Back Button */}
       <button 
         onClick={() => navigate(-1)} 
         className="absolute top-6 left-6 text-white p-2 z-10"
@@ -96,23 +95,13 @@ export function UserProfile() {
         isOwnProfile={isOwnProfile}
       />
 
-      {/* Action Buttons */}
       {!isOwnProfile && (
-        <div className="px-4 -mt-4 relative z-10 space-y-4">
-          <Button 
-            onClick={startChat}
-            className="w-full bg-gradient-to-r from-cyan-500 to-cyan-400 hover:from-cyan-600 hover:to-cyan-500 text-white py-6 text-xl rounded-2xl shadow-lg"
-          >
-            INICIAR CONVERSA
-          </Button>
-          
-          <div className="flex justify-center">
-            <ProfileRating rating={3} />
-          </div>
+        <div className="px-4 -mt-4 relative z-10">
+          <ProfileActions onStartChat={startChat} />
+          <ProfileStats />
         </div>
       )}
 
-      {/* Photo Gallery Section */}
       <GallerySection
         photos={photos}
         userId={userId || ""}
