@@ -12,6 +12,7 @@ interface ChatRoomCardProps {
   members: Array<{ avatar: string }>;
   newMessages: number;
   roomId: string;
+  isSelected?: boolean;
 }
 
 interface PresenceState {
@@ -31,12 +32,19 @@ export function ChatRoomCard({
   isPremium,
   members,
   newMessages,
-  roomId
+  roomId,
+  isSelected = false
 }: ChatRoomCardProps) {
   const [onlineUsers, setOnlineUsers] = useState<number>(0);
   const [activeUsers, setActiveUsers] = useState<PresenceState[]>([]);
 
   useEffect(() => {
+    if (!isSelected) {
+      setActiveUsers([]);
+      setOnlineUsers(0);
+      return;
+    }
+
     const channel = supabase.channel(`room:${roomId}`)
       .on('presence', { event: 'sync' }, () => {
         const state = channel.presenceState();
@@ -66,7 +74,7 @@ export function ChatRoomCard({
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [roomId]);
+  }, [roomId, isSelected]);
 
   return (
     <div className="relative overflow-hidden rounded-xl p-4">
@@ -79,7 +87,11 @@ export function ChatRoomCard({
         <div className="flex items-center justify-between">
           <div>
             <h3 className="text-xl font-bold text-white">{name}</h3>
-            <p className="text-sm text-gray-300">{onlineUsers} perfis online</p>
+            {isSelected ? (
+              <p className="text-sm text-gray-300">{onlineUsers} perfis online</p>
+            ) : (
+              <p className="text-sm text-gray-300">Clique para ver perfis online</p>
+            )}
           </div>
           {isPremium && (
             <Badge variant="secondary" className="bg-primary text-white">
@@ -88,30 +100,32 @@ export function ChatRoomCard({
           )}
         </div>
 
-        <div className="flex -space-x-2">
-          {activeUsers.map((presence) => (
-            <Avatar key={presence.presence_ref} className="border-2 border-dark h-8 w-8">
-              <AvatarImage 
-                src={presence.profile_data?.avatar_url || '/placeholder.svg'} 
-                alt={presence.profile_data?.full_name || 'User'} 
-              />
-              <AvatarFallback>
-                {presence.profile_data?.full_name?.[0] || 'U'}
-              </AvatarFallback>
-            </Avatar>
-          ))}
-          {activeUsers.length === 0 && members.slice(0, 6).map((member, index) => (
-            <Avatar key={index} className="border-2 border-dark h-8 w-8">
-              <AvatarImage src={member.avatar} alt="member" />
-              <AvatarFallback>U</AvatarFallback>
-            </Avatar>
-          ))}
-          {activeUsers.length === 0 && members.length > 6 && (
-            <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-dark bg-dark-lighter text-sm text-white">
-              +{members.length - 6}
-            </div>
-          )}
-        </div>
+        {isSelected && (
+          <div className="flex -space-x-2">
+            {activeUsers.map((presence) => (
+              <Avatar key={presence.presence_ref} className="border-2 border-dark h-8 w-8">
+                <AvatarImage 
+                  src={presence.profile_data?.avatar_url || '/placeholder.svg'} 
+                  alt={presence.profile_data?.full_name || 'User'} 
+                />
+                <AvatarFallback>
+                  {presence.profile_data?.full_name?.[0] || 'U'}
+                </AvatarFallback>
+              </Avatar>
+            ))}
+            {activeUsers.length === 0 && members.slice(0, 6).map((member, index) => (
+              <Avatar key={index} className="border-2 border-dark h-8 w-8">
+                <AvatarImage src={member.avatar} alt="member" />
+                <AvatarFallback>U</AvatarFallback>
+              </Avatar>
+            ))}
+            {activeUsers.length === 0 && members.length > 6 && (
+              <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-dark bg-dark-lighter text-sm text-white">
+                +{members.length - 6}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
