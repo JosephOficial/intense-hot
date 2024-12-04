@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Smile, Image, Mic, Send } from "lucide-react";
+import { Smile, Image, Mic, Send, Paperclip } from "lucide-react";
 import data from '@emoji-mart/data';
 import Picker from '@emoji-mart/react';
 import { cn } from "@/lib/utils";
@@ -169,14 +169,14 @@ export function ChatInput({ groupId, onSendMessage, replyTo }: ChatInputProps) {
   };
 
   return (
-    <div className="space-y-2">
-      <div className="flex items-center space-x-2 chat-input">
+    <div className="fixed bottom-0 left-0 right-0 bg-dark p-2">
+      <div className="flex items-center space-x-2 rounded-full bg-dark-lighter p-1">
         <Popover>
           <PopoverTrigger asChild>
             <Button
               variant="ghost"
               size="icon"
-              className="chat-action-button text-gray-400"
+              className="chat-action-button text-gray-400 rounded-full"
             >
               <Smile className="h-6 w-6" />
             </Button>
@@ -189,36 +189,16 @@ export function ChatInput({ groupId, onSendMessage, replyTo }: ChatInputProps) {
         <Button
           variant="ghost"
           size="icon"
-          className="chat-action-button text-gray-400"
-          onClick={() => fileInputRef.current?.click()}
+          className="chat-action-button text-gray-400 rounded-full"
         >
-          <Image className="h-6 w-6" />
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={handleImageUpload}
-          />
-        </Button>
-
-        <Button
-          variant="ghost"
-          size="icon"
-          className="chat-action-button text-gray-400"
-          onMouseDown={startRecording}
-          onMouseUp={stopRecording}
-          onTouchStart={startRecording}
-          onTouchEnd={stopRecording}
-        >
-          <Mic className={cn("h-6 w-6", isRecording && "text-primary animate-pulse")} />
+          <Paperclip className="h-6 w-6" />
         </Button>
 
         <Input
           value={message}
           onChange={handleMessageChange}
-          placeholder={replyTo ? "Type your reply..." : "Type a message..."}
-          className="flex-1 bg-dark text-white transition-all duration-200 focus:scale-[1.02]"
+          placeholder={replyTo ? "Type your reply..." : "Message"}
+          className="flex-1 bg-transparent text-white border-0 focus:ring-0"
           onKeyPress={(e) => {
             if (e.key === "Enter") {
               handleSendMessage();
@@ -226,14 +206,31 @@ export function ChatInput({ groupId, onSendMessage, replyTo }: ChatInputProps) {
           }}
         />
 
-        <Button
-          onClick={handleSendMessage}
-          variant="ghost"
-          size="icon"
-          className="chat-action-button text-gray-400"
-        >
-          <Send className="h-6 w-6" />
-        </Button>
+        {message.trim() ? (
+          <Button
+            onClick={handleSendMessage}
+            variant="ghost"
+            size="icon"
+            className="chat-action-button text-gray-400 rounded-full"
+          >
+            <Send className="h-6 w-6" />
+          </Button>
+        ) : (
+          <Button
+            variant="ghost"
+            size="icon"
+            className={cn(
+              "chat-action-button rounded-full",
+              isRecording ? "bg-primary text-white" : "text-gray-400"
+            )}
+            onMouseDown={startRecording}
+            onMouseUp={stopRecording}
+            onTouchStart={startRecording}
+            onTouchEnd={stopRecording}
+          >
+            <Mic className="h-6 w-6" />
+          </Button>
+        )}
       </div>
     </div>
   );

@@ -87,6 +87,26 @@
   @apply scale-105;
 }
 
+.chat-input {
+  @apply transition-all duration-200;
+  @apply focus-within:scale-[1.02];
+  @apply hover:border-primary/50;
+  @apply rounded-full bg-dark-lighter;
+}
+
+.chat-action-button {
+  @apply transition-all duration-200;
+  @apply hover:scale-110 hover:text-primary;
+  @apply active:scale-95;
+}
+
+/* Message Bubble Animations */
+.message-bubble {
+  @apply transition-all duration-200;
+  @apply hover:scale-[1.02];
+  @apply active:scale-[0.98];
+}
+
 /* Auth UI Custom Styles */
 .auth-container {
   @apply space-y-4;
@@ -130,25 +150,4 @@
   @apply text-primary hover:text-primary-hover;
   @apply transition-all duration-200;
   @apply hover:scale-105;
-}
-
-/* Message Bubble Animations */
-.message-bubble {
-  @apply transition-all duration-200;
-  @apply hover:scale-[1.02];
-  @apply active:scale-[0.98];
-}
-
-/* Chat Input Animations */
-.chat-input {
-  @apply transition-all duration-200;
-  @apply focus-within:scale-[1.02];
-  @apply hover:border-primary/50;
-}
-
-/* Chat Action Buttons */
-.chat-action-button {
-  @apply transition-all duration-200;
-  @apply hover:scale-110 hover:text-primary;
-  @apply active:scale-95;
 }
