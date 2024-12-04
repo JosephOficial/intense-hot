@@ -14,6 +14,49 @@ export function useDirectChat(userId: string | undefined) {
   const user = useUser();
   const { toast } = useToast();
 
+  const fetchMessages = async () => {
+    if (!user || !userId) return;
+
+    try {
+      const { data, error } = await supabase
+        .from('direct_messages')
+        .select()
+        .or(`and(sender_id.eq.${user.id},receiver_id.eq.${userId}),and(sender_id.eq.${userId},receiver_id.eq.${user.id})`)
+        .order('created_at', { ascending: true });
+
+      if (error) throw error;
+
+      const messagesWithProfiles = await Promise.all(
+        data.map(async (msg) => {
+          const { data: profileData } = await supabase
+            .from('profiles')
+            .select()
+            .eq('user_id', msg.sender_id)
+            .single();
+
+          return {
+            id: msg.id,
+            content: msg.content || msg.file_url || '',
+            sender: msg.sender_id,
+            timestamp: new Date(msg.created_at).toLocaleTimeString(),
+            type: msg.type as Message["type"],
+            profile: profileData || null,
+          };
+        })
+      );
+
+      setMessages(messagesWithProfiles);
+      setMessageCount(messagesWithProfiles.length);
+    } catch (error) {
+      console.error('Error fetching messages:', error);
+      toast({
+        title: "Erro",
+        description: "Falha ao carregar mensagens",
+        variant: "destructive",
+      });
+    }
+  };
+
   useEffect(() => {
     if (userId) {
       fetchProfile();
@@ -102,81 +145,6 @@ export function useDirectChat(userId: string | undefined) {
     }
   };
 
-  const fetchMessages = async () => {
-    if (!user || !userId) return;
-
-    try {
-      const { data, error } = await supabase
-        .from('direct_messages')
-        .select()
-        .or(`and(sender_id.eq.${user.id},receiver_id.eq.${userId}),and(sender_id.eq.${userId},receiver_id.eq.${user.id})`)
-        .order('created_at', { ascending: true });
-
-      if (error) throw error;
-
-      const messagesWithProfiles = await Promise.all(
-        data.map(async (msg) => {
-          const { data: profileData } = await supabase
-            .from('profiles')
-            .select()
-            .eq('user_id', msg.sender_id)
-            .single();
-
-          return {
-            id: msg.id,
-            content: msg.content || msg.file_url || '',
-            sender: msg.sender_id,
-            timestamp: new Date(msg.created_at).toLocaleTimeString(),
-            type: msg.type as Message["type"],
-            profile: profileData || null,
-          };
-        })
-      );
-
-      setMessages(messagesWithProfiles);
-      setMessageCount(messagesWithProfiles.length);
-    } catch (error) {
-      console.error('Error fetching messages:', error);
-      toast({
-        title: "Erro",
-        description: "Falha ao carregar mensagens",
-        variant: "destructive",
-      });
-    }
-  };
-
-  const sendMessage = async (content: string, type: string, fileUrl?: string) => {
-    if (!user || !userId) return;
-
-    try {
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select()
-        .eq('user_id', user.id)
-        .single();
-
-      const { error } = await supabase
-        .from('direct_messages')
-        .insert({
-          content: type === 'text' || type === 'emoji' ? content : null,
-          file_url: fileUrl || null,
-          sender_id: user.id,
-          receiver_id: userId,
-          type,
-          profile_data: profile || null,
-        });
-
-      if (error) throw error;
-    } catch (error) {
-      console.error('Error sending message:', error);
-      toast({
-        title: "Erro",
-        description: "Falha ao enviar mensagem",
-        variant: "destructive",
-      });
-    }
-  };
-
   return {
     messages,
     messageCount,
@@ -185,6 +153,7 @@ export function useDirectChat(userId: string | undefined) {
     sendMessage,
     user,
     isLoading,
-    error
+    error,
+    refetchMessages: fetchMessages // Adicionando a função de recarregar mensagens
   };
 }

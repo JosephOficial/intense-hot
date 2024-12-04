@@ -68,15 +68,15 @@ export function ChatHeader({
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Clear all messages?</AlertDialogTitle>
+            <AlertDialogTitle>Limpar todas as mensagens?</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. All messages in this chat will be permanently deleted.
+              Esta ação não pode ser desfeita. Todas as mensagens neste chat serão permanentemente excluídas.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
             <AlertDialogAction onClick={onClearMessages}>
-              Clear Messages
+              Limpar Mensagens
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
