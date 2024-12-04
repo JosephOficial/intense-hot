@@ -105,14 +105,13 @@ export function useChatRoom(groupId: string) {
 
       if (messageError) throw messageError;
 
-      // Only add the message locally if it wasn't added by the subscription
       const newMessage: Message = {
         id: message.id,
         content: message.content || message.file_url || '',
         sender: message.user_id,
         timestamp: new Date(message.created_at).toISOString(),
         type: message.type as Message["type"],
-        profile: message.profile_data as Profile,
+        profile: message.profile_data as unknown as Profile,
         replyTo: message.reply_to
       };
 
