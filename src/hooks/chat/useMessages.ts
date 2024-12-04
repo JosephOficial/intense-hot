@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Message } from "@/components/chat/types";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
+import { Json } from "@/integrations/supabase/types";
 
 interface UseMessagesProps {
   tableName: 'messages' | 'direct_messages';
@@ -36,15 +37,21 @@ export function useMessages({ tableName, conditions }: UseMessagesProps) {
 
       if (error) throw error;
 
-      const formattedMessages = data.map(msg => ({
-        id: msg.id,
-        content: msg.content || msg.file_url || '',
-        sender: tableName === 'direct_messages' ? msg.sender_id : msg.user_id,
-        timestamp: new Date(msg.created_at).toLocaleTimeString(),
-        type: msg.type as Message["type"],
-        profile: msg.profile_data as Message["profile"],
-        replyTo: 'reply_to' in msg ? msg.reply_to : undefined
-      }));
+      const formattedMessages = data.map(msg => {
+        const sender = tableName === 'direct_messages' 
+          ? msg.sender_id 
+          : msg.user_id;
+
+        return {
+          id: msg.id,
+          content: msg.content || msg.file_url || '',
+          sender,
+          timestamp: new Date(msg.created_at).toLocaleTimeString(),
+          type: msg.type as Message["type"],
+          profile: msg.profile_data as Message["profile"],
+          replyTo: 'reply_to' in msg ? msg.reply_to : undefined
+        };
+      });
 
       setMessages(formattedMessages);
       setMessageCount(formattedMessages.length);
