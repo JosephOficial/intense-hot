@@ -1,6 +1,6 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, MoreVertical, TextCursor, Mic } from "lucide-react";
+import { ChevronLeft, MoreVertical, Phone, Video, Mic, TextCursor } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 interface ChatHeaderProps {
@@ -60,6 +60,12 @@ export function ChatHeader({
       </div>
 
       <div className="flex items-center space-x-2">
+        <Button variant="ghost" size="icon" className="text-gray-400">
+          <Video className="h-5 w-5" />
+        </Button>
+        <Button variant="ghost" size="icon" className="text-gray-400">
+          <Phone className="h-5 w-5" />
+        </Button>
         <Button variant="ghost" size="icon" className="text-gray-400">
           <MoreVertical className="h-5 w-5" />
         </Button>
