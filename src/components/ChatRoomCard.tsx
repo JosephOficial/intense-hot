@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
-import { Avatar } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { supabase } from "@/integrations/supabase/client";
 
 interface ChatRoomCardProps {
@@ -14,8 +14,10 @@ interface ChatRoomCardProps {
   roomId: string;
 }
 
-interface ActiveUser {
+interface PresenceState {
+  presence_ref: string;
   user_id: string;
+  online_at: string;
   profile_data?: {
     avatar_url?: string;
     full_name?: string;
@@ -32,13 +34,13 @@ export function ChatRoomCard({
   roomId
 }: ChatRoomCardProps) {
   const [onlineUsers, setOnlineUsers] = useState<number>(0);
-  const [activeUsers, setActiveUsers] = useState<ActiveUser[]>([]);
+  const [activeUsers, setActiveUsers] = useState<PresenceState[]>([]);
 
   useEffect(() => {
     const channel = supabase.channel(`room:${roomId}`)
       .on('presence', { event: 'sync' }, () => {
         const state = channel.presenceState();
-        const presences = Object.values(state).flat() as ActiveUser[];
+        const presences = Object.values(state).flat() as PresenceState[];
         setActiveUsers(presences);
         setOnlineUsers(presences.length);
       })
@@ -87,18 +89,21 @@ export function ChatRoomCard({
         </div>
 
         <div className="flex -space-x-2">
-          {activeUsers.map((user, index) => (
-            <Avatar key={user.user_id} className="border-2 border-dark h-8 w-8">
-              <img 
-                src={user.profile_data?.avatar_url || '/placeholder.svg'} 
-                alt={user.profile_data?.full_name || 'User'} 
-                className="object-cover" 
+          {activeUsers.map((presence) => (
+            <Avatar key={presence.presence_ref} className="border-2 border-dark h-8 w-8">
+              <AvatarImage 
+                src={presence.profile_data?.avatar_url || '/placeholder.svg'} 
+                alt={presence.profile_data?.full_name || 'User'} 
               />
+              <AvatarFallback>
+                {presence.profile_data?.full_name?.[0] || 'U'}
+              </AvatarFallback>
             </Avatar>
           ))}
           {activeUsers.length === 0 && members.slice(0, 6).map((member, index) => (
             <Avatar key={index} className="border-2 border-dark h-8 w-8">
-              <img src={member.avatar} alt="member" className="object-cover" />
+              <AvatarImage src={member.avatar} alt="member" />
+              <AvatarFallback>U</AvatarFallback>
             </Avatar>
           ))}
           {activeUsers.length === 0 && members.length > 6 && (
