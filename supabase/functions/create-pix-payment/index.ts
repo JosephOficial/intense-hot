@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { GN_CLIENT_ID, GN_CLIENT_SECRET, GN_CERT } from '../_shared/constants.ts'
+import { GN_CLIENT_ID, GN_CLIENT_SECRET, GN_CERT, GN_PIX_KEY } from '../_shared/constants.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
