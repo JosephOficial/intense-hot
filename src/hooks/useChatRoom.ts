@@ -1,110 +1,36 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useUser } from "@supabase/auth-helpers-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
 import { Message } from "@/components/chat/types";
+import { useMessages } from "./chat/useMessages";
+import { usePresence } from "./chat/usePresence";
+import { useMessageSubscription } from "./chat/useMessageSubscription";
 
 export function useChatRoom(groupId: string) {
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [messageCount, setMessageCount] = useState(0);
-  const [onlineUsers, setOnlineUsers] = useState<Set<string>>(new Set());
   const [replyTo, setReplyTo] = useState<Message | null>(null);
   const user = useUser();
   const { toast } = useToast();
 
-  const fetchMessages = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('messages')
-        .select('*')
-        .eq('group_id', groupId)
-        .order('created_at', { ascending: true });
+  const { messages, messageCount, fetchMessages } = useMessages({
+    tableName: 'messages',
+    conditions: { group_id: groupId }
+  });
 
-      if (error) throw error;
+  const { onlineUsers } = usePresence('online_users');
 
-      const messagesWithProfiles = await Promise.all(
-        data.map(async (msg) => {
-          const { data: profileData } = await supabase
-            .from('profiles')
-            .select('*')
-            .eq('user_id', msg.user_id)
-            .single();
-
-          return {
-            id: msg.id,
-            content: msg.content || msg.file_url || '',
-            sender: msg.user_id,
-            timestamp: new Date(msg.created_at).toLocaleTimeString(),
-            type: msg.type as Message["type"],
-            profile: profileData,
-            replyTo: msg.reply_to
-          };
-        })
-      );
-
-      setMessages(messagesWithProfiles);
-      setMessageCount(messagesWithProfiles.length);
-    } catch (error) {
-      console.error('Error fetching messages:', error);
-      toast({
-        title: "Erro",
-        description: "Falha ao carregar mensagens",
-        variant: "destructive",
-      });
+  useMessageSubscription({
+    tableName: 'messages',
+    conditions: { group_id: groupId },
+    onNewMessage: (newMessage) => {
+      messages.push(newMessage);
+      messageCount + 1;
+    },
+    onDeleteMessages: () => {
+      messages.length = 0;
+      messageCount = 0;
     }
-  };
-
-  useEffect(() => {
-    const channel = supabase
-      .channel('messages')
-      .on(
-        'postgres_changes',
-        {
-          event: '*', // Listen to all events (INSERT, UPDATE, DELETE)
-          schema: 'public',
-          table: 'messages',
-          filter: `group_id=eq.${groupId}`,
-        },
-        (payload) => {
-          if (payload.eventType === 'DELETE') {
-            setMessages([]);
-            setMessageCount(0);
-          } else if (payload.eventType === 'INSERT') {
-            const newMessage: Message = {
-              id: payload.new.id,
-              content: payload.new.content || payload.new.file_url || '',
-              sender: payload.new.user_id,
-              timestamp: new Date(payload.new.created_at).toLocaleTimeString(),
-              type: payload.new.type as Message["type"],
-              profile: payload.new.profile_data,
-              replyTo: payload.new.reply_to
-            };
-            setMessages((prev) => [...prev, newMessage]);
-            setMessageCount(prev => prev + 1);
-          }
-        }
-      )
-      .subscribe();
-
-    const presenceChannel = supabase.channel('online_users')
-      .on('presence', { event: 'sync' }, () => {
-        const state = presenceChannel.presenceState();
-        const online = new Set(Object.keys(state));
-        setOnlineUsers(online);
-      })
-      .subscribe(async (status) => {
-        if (status === 'SUBSCRIBED' && user) {
-          await presenceChannel.track({ user_id: user.id });
-        }
-      });
-
-    fetchMessages();
-
-    return () => {
-      supabase.removeChannel(channel);
-      supabase.removeChannel(presenceChannel);
-    };
-  }, [groupId]);
+  });
 
   const handleSendMessage = async (content: string, type: string, fileUrl?: string) => {
     if (!user) return;
