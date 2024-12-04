@@ -16,7 +16,13 @@ interface DirectMessage {
   profile_data: any;
   last_message: string;
   last_message_time: string;
-  unread_count?: number; // Changed back to unread_count
+  unread_count?: number;
+  type: string;
+  file_url?: string | null;
+  group_image_url?: string | null;
+  group_name?: string | null;
+  is_group?: boolean;
+  read_at?: string | null;
 }
 
 export function DirectMessagesList() {

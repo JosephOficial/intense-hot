@@ -32,11 +32,13 @@ export function UserProfile() {
   const getProfile = async () => {
     try {
       setLoading(true);
+      if (!userId) return;
+
       const { data, error } = await supabase
         .from('profiles')
         .select('*')
         .eq('user_id', userId)
-        .maybeSingle(); // Changed from single() to maybeSingle()
+        .maybeSingle();
 
       if (error) {
         if (error.code === 'PGRST116') {
@@ -71,7 +73,7 @@ export function UserProfile() {
         .select('rating')
         .eq('profile_id', userId)
         .eq('rater_id', currentUser?.id)
-        .maybeSingle(); // Changed from single() to maybeSingle()
+        .maybeSingle();
 
       if (error && error.code !== 'PGRST116') throw error;
       if (data) setUserRating(data.rating);
