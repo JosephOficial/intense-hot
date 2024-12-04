@@ -2,7 +2,13 @@
 
 import * as React from "react";
 import { ThemeProvider as NextThemesProvider } from "next-themes";
-import { type ThemeProviderProps } from "next-themes/dist/types";
+
+type ThemeProviderProps = {
+  children: React.ReactNode;
+  attribute?: string;
+  defaultTheme?: string;
+  enableSystem?: boolean;
+};
 
 export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
   return <NextThemesProvider {...props}>{children}</NextThemesProvider>;
@@ -10,15 +16,29 @@ export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
 
 export const useTheme = () => {
   const [mounted, setMounted] = React.useState(false);
-  const { theme, setTheme } = React.useContext(NextThemesProvider.Context);
+  const [theme, setTheme] = React.useState<string>("dark");
 
   React.useEffect(() => {
+    // Get theme from localStorage or system preference
+    const savedTheme = localStorage.getItem("theme") || 
+      (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    setTheme(savedTheme);
     setMounted(true);
   }, []);
 
+  const updateTheme = (newTheme: string) => {
+    setTheme(newTheme);
+    localStorage.setItem("theme", newTheme);
+    if (newTheme === "dark") {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+  };
+
   return {
     theme,
-    setTheme,
+    setTheme: updateTheme,
     mounted,
   };
 };
