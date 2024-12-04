@@ -32,13 +32,13 @@ export function DirectChat() {
 
       if (error) throw error;
       
+      // Refresh messages after clearing
+      await refetchMessages();
+      
       toast({
         title: "Sucesso",
         description: "Todas as mensagens foram apagadas",
       });
-
-      // Recarrega as mensagens após limpar
-      refetchMessages();
     } catch (error) {
       console.error('Error clearing messages:', error);
       toast({
