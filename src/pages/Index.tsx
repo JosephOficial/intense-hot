@@ -36,13 +36,17 @@ const Index = () => {
       <div 
         className="relative h-[300px] w-full bg-cover bg-center p-6"
         style={{
-          backgroundImage: "url('https://images.unsplash.com/photo-1485827404703-89b55fcc595e')",
+          backgroundImage: "url('/lovable-uploads/56b47731-6c87-498e-ba47-ebb6826aef6e.png')",
+          backgroundColor: '#1A1F2C', // Fallback color
+          backgroundSize: 'contain',
+          backgroundRepeat: 'no-repeat',
+          backgroundPosition: 'center'
         }}
       >
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
         <div className="relative z-10 mt-auto flex h-full flex-col justify-end">
           <h1 className="mb-2 text-4xl font-bold text-white">
-            Bem-vindo ao BrasilChat
+            Bem-vindo ao INTENSE HOT
           </h1>
           <p className="text-lg text-gray-200">
             Conecte-se com pessoas incríveis de todo o Brasil
