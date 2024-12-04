@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { Home, Users2, User, MessageSquare } from "lucide-react";
+import { Home, Users2, User, MessageSquare, History } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { DirectMessagesModal } from "./chat/DirectMessagesModal";
@@ -31,6 +31,17 @@ export function BottomNav() {
         >
           <Users2 className="h-6 w-6" />
           <span className="text-xs">Salas</span>
+        </Link>
+
+        <Link
+          to="/status"
+          className={cn(
+            "flex flex-col items-center",
+            location.pathname === "/status" && "text-primary"
+          )}
+        >
+          <History className="h-6 w-6" />
+          <span className="text-xs">Status</span>
         </Link>
 
         <button

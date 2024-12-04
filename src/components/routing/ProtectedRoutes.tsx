@@ -4,6 +4,7 @@ import Index from "@/pages/Index";
 import Rooms from "@/pages/Rooms";
 import Chat from "@/pages/Chat";
 import Profile from "@/pages/Profile";
+import Status from "@/pages/Status";
 import Login from "@/pages/Login";
 import { UserProfile } from "../profile/UserProfile";
 
@@ -19,6 +20,10 @@ export function ProtectedRoutes() {
       <Route 
         path="/salas" 
         element={session ? <Rooms /> : <Navigate to="/login" />} 
+      />
+      <Route 
+        path="/status" 
+        element={session ? <Status /> : <Navigate to="/login" />} 
       />
       <Route 
         path="/chat/:roomId/:groupId" 
