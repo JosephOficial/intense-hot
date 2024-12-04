@@ -45,31 +45,38 @@ export function ChatList() {
             last_message_time,
             is_group,
             group_name,
-            group_image_url,
-            profiles!direct_messages_receiver_id_fkey (
-              full_name,
-              avatar_url,
-              is_couple,
-              partner_name,
-              partner_avatar_url
-            )
+            group_image_url
           `)
           .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`)
           .order('last_message_time', { ascending: false });
 
         if (error) throw error;
 
-        const uniqueChats = directMessages.reduce((acc: ChatItem[], curr) => {
+        // Fetch profiles for each chat
+        const chatsWithProfiles = await Promise.all(
+          directMessages.map(async (chat) => {
+            const otherUserId = chat.sender_id === user.id ? chat.receiver_id : chat.sender_id;
+            const { data: profileData } = await supabase
+              .from('profiles')
+              .select('full_name, avatar_url, is_couple, partner_name, partner_avatar_url')
+              .eq('id', otherUserId)
+              .single();
+
+            return {
+              ...chat,
+              profile: profileData || null
+            };
+          })
+        );
+
+        const uniqueChats = chatsWithProfiles.reduce((acc: ChatItem[], curr) => {
           const otherUserId = curr.sender_id === user.id ? curr.receiver_id : curr.sender_id;
           const existingChat = acc.find(chat => 
             (chat.sender_id === otherUserId || chat.receiver_id === otherUserId) && !chat.is_group
           );
 
           if (!existingChat) {
-            acc.push({
-              ...curr,
-              profile: curr.profiles
-            });
+            acc.push(curr);
           }
           return acc;
         }, []);
@@ -108,7 +115,6 @@ export function ChatList() {
 
   const handleChatClick = (chat: ChatItem) => {
     if (chat.is_group) {
-      // Handle group chat navigation
       navigate(`/chat/${chat.id}`);
     } else {
       const otherUserId = chat.sender_id === user?.id ? chat.receiver_id : chat.sender_id;
