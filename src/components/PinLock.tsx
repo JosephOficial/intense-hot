@@ -77,7 +77,7 @@ export function PinLock({ onUnlock }: { onUnlock: () => void }) {
                 key={number}
                 onClick={() => handleNumberClick(number.toString())}
                 variant="ghost"
-                className="w-16 h-16 rounded-full text-2xl font-semibold text-white bg-white/10 hover:bg-white/20"
+                className="w-14 h-14 rounded-full text-2xl font-semibold text-white bg-white/10 hover:bg-white/20"
               >
                 {number}
               </Button>
@@ -85,14 +85,14 @@ export function PinLock({ onUnlock }: { onUnlock: () => void }) {
             <Button
               onClick={handleClear}
               variant="ghost"
-              className="w-16 h-16 rounded-full text-lg font-semibold text-white bg-white/10 hover:bg-white/20"
+              className="w-14 h-14 rounded-full text-lg font-semibold text-white bg-white/10 hover:bg-white/20"
             >
               Clear
             </Button>
             <Button
               onClick={() => handleNumberClick("0")}
               variant="ghost"
-              className="w-16 h-16 rounded-full text-2xl font-semibold text-white bg-white/10 hover:bg-white/20"
+              className="w-14 h-14 rounded-full text-2xl font-semibold text-white bg-white/10 hover:bg-white/20"
             >
               0
             </Button>
