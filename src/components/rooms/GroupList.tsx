@@ -145,15 +145,13 @@ export function GroupList({ groups, onGroupClick }: GroupListProps) {
                   <h3 className="text-lg font-semibold text-white">
                     {group.name}
                   </h3>
-                  {group.isHot && (
-                    <Badge 
-                      variant="secondary" 
-                      className="bg-yellow-500 text-dark font-semibold flex items-center gap-1 px-2"
-                    >
-                      <Crown className="h-3 w-3" />
-                      PREMIUM
-                    </Badge>
-                  )}
+                  <Badge 
+                    variant="secondary" 
+                    className="bg-yellow-500 text-dark font-semibold flex items-center gap-1 px-2"
+                  >
+                    <Crown className="h-3 w-3" />
+                    PREMIUM
+                  </Badge>
                 </div>
                 
                 <div className="space-y-1">
