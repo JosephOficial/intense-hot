@@ -15,8 +15,15 @@ interface GroupListProps {
   onGroupClick: (groupId: string) => void;
 }
 
+interface PresenceState {
+  presence_ref: string;
+  user_id: string;
+  online_at: string;
+}
+
 export function GroupList({ groups, onGroupClick }: GroupListProps) {
   const [messageCounts, setMessageCounts] = useState<Record<string, number>>({});
+  const [onlineUsers, setOnlineUsers] = useState<Record<string, number>>({});
 
   useEffect(() => {
     // Initial fetch of message counts per group
@@ -72,6 +79,30 @@ export function GroupList({ groups, onGroupClick }: GroupListProps) {
     };
   }, []);
 
+  // Subscribe to presence for each group
+  useEffect(() => {
+    const channels = groups.map(group => {
+      const channel = supabase.channel(`room_${group.id}`)
+        .on('presence', { event: 'sync' }, () => {
+          const state = channel.presenceState();
+          const presences = Object.values(state).flat() as PresenceState[];
+          setOnlineUsers(prev => ({
+            ...prev,
+            [group.id]: presences.length
+          }));
+        })
+        .subscribe();
+
+      return channel;
+    });
+
+    return () => {
+      channels.forEach(channel => {
+        supabase.removeChannel(channel);
+      });
+    };
+  }, [groups]);
+
   const getGroupImage = (groupName: string) => {
     const name = groupName.toLowerCase();
     if (name.includes('anime') || name.includes('k-drama') || name.includes('dorama')) {
@@ -86,7 +117,6 @@ export function GroupList({ groups, onGroupClick }: GroupListProps) {
     if (name.includes('amizade') || name.includes('são paulo')) {
       return "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&q=80";
     }
-    // Default image for other groups
     return "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&q=80";
   };
 
@@ -98,7 +128,6 @@ export function GroupList({ groups, onGroupClick }: GroupListProps) {
           onClick={() => onGroupClick(group.id)}
           className="relative overflow-hidden rounded-xl bg-gray-900/50 cursor-pointer transition-all hover:bg-gray-800/50"
         >
-          {/* Background Image */}
           <div className="relative h-[120px] w-full">
             <div className="absolute inset-0">
               <img
@@ -109,7 +138,6 @@ export function GroupList({ groups, onGroupClick }: GroupListProps) {
               <div className="absolute inset-0 bg-gradient-to-b from-black/30 to-black/80" />
             </div>
             
-            {/* Content */}
             <div className="relative z-10 h-full p-4 flex flex-col justify-between">
               <div className="space-y-1">
                 <div className="flex items-center justify-between">
@@ -125,7 +153,7 @@ export function GroupList({ groups, onGroupClick }: GroupListProps) {
                 
                 <div className="space-y-1">
                   <p className="text-sm text-gray-300">
-                    {group.members.toLocaleString()} participantes
+                    {onlineUsers[group.id] || 0} participantes online
                   </p>
                   <p className="text-sm text-gray-300">
                     {messageCounts[group.id] || 0} mensagens
