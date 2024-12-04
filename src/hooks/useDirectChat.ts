@@ -70,12 +70,27 @@ export function useDirectChat(userId: string | undefined) {
         .from('profiles')
         .select('*')
         .eq('user_id', userId)
-        .single();
+        .maybeSingle(); // Changed from .single() to .maybeSingle()
 
       if (error) throw error;
+      
+      if (!data) {
+        toast({
+          title: "Profile not found",
+          description: "The user profile could not be found.",
+          variant: "destructive",
+        });
+        return;
+      }
+      
       setProfile(data);
     } catch (error) {
       console.error('Error fetching profile:', error);
+      toast({
+        title: "Error",
+        description: "Failed to load profile",
+        variant: "destructive",
+      });
     }
   };
 
@@ -97,7 +112,7 @@ export function useDirectChat(userId: string | undefined) {
             .from('profiles')
             .select('*')
             .eq('user_id', msg.sender_id)
-            .single();
+            .maybeSingle(); // Changed from .single() to .maybeSingle()
 
           return {
             id: msg.id,
@@ -105,7 +120,7 @@ export function useDirectChat(userId: string | undefined) {
             sender: msg.sender_id,
             timestamp: new Date(msg.created_at).toLocaleTimeString(),
             type: msg.type as Message["type"],
-            profile: profileData,
+            profile: profileData || null,
           };
         })
       );
@@ -130,7 +145,7 @@ export function useDirectChat(userId: string | undefined) {
         .from('profiles')
         .select('*')
         .eq('user_id', user.id)
-        .single();
+        .maybeSingle(); // Changed from .single() to .maybeSingle()
 
       const { error } = await supabase
         .from('direct_messages')
@@ -140,7 +155,7 @@ export function useDirectChat(userId: string | undefined) {
           sender_id: user.id,
           receiver_id: userId,
           type,
-          profile_data: profile,
+          profile_data: profile || null,
         });
 
       if (error) throw error;
