@@ -3,10 +3,11 @@ import { useNavigate } from "react-router-dom";
 import { useSupabaseClient, useUser } from "@supabase/auth-helpers-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
-import { PhotoGallery } from "@/components/profile/PhotoGallery";
-import { ProfileHeader } from "@/components/profile/ProfileHeader";
-import { StatusCards } from "@/components/profile/StatusCards";
 import { BottomNav } from "@/components/BottomNav";
+import { ProfileHeader } from "@/components/profile/ProfileHeader";
+import { ProfileActions } from "@/components/profile/ProfileActions";
+import { StatusCards } from "@/components/profile/StatusCards";
+import { GallerySection } from "@/components/profile/GallerySection";
 
 interface Profile {
   id: string;
@@ -38,7 +39,6 @@ export default function Profile() {
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [photos, setPhotos] = useState<Photo[]>([]);
-  const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -94,52 +94,6 @@ export default function Profile() {
     }
   };
 
-  const handleAvatarChange = async (event: React.ChangeEvent<HTMLInputElement>, isPartner = false) => {
-    try {
-      setUploading(true);
-      const file = event.target.files?.[0];
-      if (!file || !user) return;
-
-      const fileExt = file.name.split('.').pop();
-      const filePath = `${user.id}/${crypto.randomUUID()}.${fileExt}`;
-
-      const { error: uploadError } = await supabase.storage
-        .from('user-content')
-        .upload(filePath, file);
-
-      if (uploadError) throw uploadError;
-
-      const { data: { publicUrl } } = supabase.storage
-        .from('user-content')
-        .getPublicUrl(filePath);
-
-      const updateData = isPartner
-        ? { partner_avatar_url: publicUrl }
-        : { avatar_url: publicUrl };
-
-      const { error: updateError } = await supabase
-        .from('profiles')
-        .update(updateData)
-        .eq('id', user.id);
-
-      if (updateError) throw updateError;
-
-      getProfile();
-      toast({
-        title: "Success",
-        description: "Profile photo updated successfully",
-      });
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to upload image",
-        variant: "destructive",
-      });
-    } finally {
-      setUploading(false);
-    }
-  };
-
   const handleLogout = async () => {
     await supabase.auth.signOut();
     navigate('/login');
@@ -153,23 +107,17 @@ export default function Profile() {
     <div className="min-h-screen bg-dark">
       <ProfileHeader 
         profile={profile}
-        onAvatarChange={handleAvatarChange}
-        uploading={uploading}
+        isOwnProfile={true}
       />
       
       <StatusCards profile={profile} />
 
       <div className="container max-w-md p-6 space-y-6">
-        <div className="rounded-lg bg-dark-lighter p-4">
-          <h3 className="text-lg font-medium mb-4 text-white">
-            Photo Gallery
-          </h3>
-          <PhotoGallery
-            photos={photos}
-            profileId={user?.id || ""}
-            onPhotosUpdate={getPhotos}
-          />
-        </div>
+        <GallerySection
+          photos={photos}
+          userId={user?.id || ""}
+          onPhotosUpdate={getPhotos}
+        />
 
         <Button onClick={handleLogout} variant="destructive" className="w-full">
           Logout
