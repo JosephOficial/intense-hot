@@ -25,16 +25,17 @@ export function GroupList({ groups, onGroupClick }: GroupListProps) {
         >
           {/* Background Image */}
           <div className="relative h-[72px] w-full flex items-center">
-            <div className="absolute left-3 h-12 w-12 rounded-full overflow-hidden">
+            <div className="absolute inset-0">
               <img
                 src={group.image}
                 alt={group.name}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover opacity-50"
               />
+              <div className="absolute inset-0 bg-gradient-to-r from-black/50 to-black/30" />
             </div>
             
             {/* Content */}
-            <div className="ml-20 flex-1 pr-3">
+            <div className="relative z-10 flex-1 px-4">
               <div className="flex justify-between items-start">
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
@@ -48,18 +49,18 @@ export function GroupList({ groups, onGroupClick }: GroupListProps) {
                     )}
                   </div>
                   
-                  <p className="text-[11px] text-gray-400 line-clamp-1">
+                  <p className="text-[11px] text-gray-300 line-clamp-1">
                     {group.description || "Grupo exclusivo para usuários verificados"}
                   </p>
 
-                  <div className="flex items-center space-x-1 text-gray-400">
+                  <div className="flex items-center space-x-1 text-gray-300">
                     <Users className="w-3 h-3" />
                     <span className="text-[11px]">{group.members} online</span>
                   </div>
                 </div>
 
                 {group.isHot && (
-                  <span className="text-[10px] text-gray-400 whitespace-nowrap">
+                  <span className="text-[10px] text-gray-300 whitespace-nowrap">
                     R$ {group.name.includes('HOT') ? '49,90' : '29,90'}/mês
                   </span>
                 )}
