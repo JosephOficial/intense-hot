@@ -54,6 +54,7 @@ export function AudioMessage({ message }: { message: Message }) {
         src={message.content}
         onTimeUpdate={handleTimeUpdate}
         onEnded={handleEnded}
+        preload="metadata"
       />
     </div>
   );

@@ -7,6 +7,7 @@ import Picker from '@emoji-mart/react';
 import { cn } from "@/lib/utils";
 import { Message } from "./types";
 import { MediaUploadHandler } from "./MediaUploadHandler";
+import { supabase } from "@/integrations/supabase/client";
 import {
   Popover,
   PopoverContent,
