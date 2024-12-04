@@ -20,7 +20,8 @@ export function AudioMessage({ message }: { message: Message }) {
         setIsLoading(false);
       });
 
-      audioRef.current.addEventListener('error', () => {
+      audioRef.current.addEventListener('error', (e) => {
+        console.error('Audio loading error:', e);
         toast({
           title: "Erro",
           description: "Não foi possível carregar o áudio",
@@ -28,28 +29,54 @@ export function AudioMessage({ message }: { message: Message }) {
         });
         setIsLoading(false);
       });
+
+      // Preload the audio
+      audioRef.current.load();
     }
-  }, [toast]);
+
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.src = '';
+      }
+    };
+  }, [toast, message.content]);
 
   const togglePlayback = (e: React.MouseEvent) => {
     e.stopPropagation(); // Prevent navigation when clicking play/pause
-    if (audioRef.current) {
+    
+    if (!audioRef.current || isLoading) return;
+
+    try {
       if (isPlaying) {
         audioRef.current.pause();
+        setIsPlaying(false);
       } else {
         const playPromise = audioRef.current.play();
         if (playPromise !== undefined) {
-          playPromise.catch(error => {
-            console.error("Error playing audio:", error);
-            toast({
-              title: "Erro",
-              description: "Não foi possível reproduzir o áudio",
-              variant: "destructive",
+          playPromise
+            .then(() => {
+              setIsPlaying(true);
+            })
+            .catch(error => {
+              console.error("Error playing audio:", error);
+              toast({
+                title: "Erro",
+                description: "Não foi possível reproduzir o áudio",
+                variant: "destructive",
+              });
+              setIsPlaying(false);
             });
-          });
         }
       }
-      setIsPlaying(!isPlaying);
+    } catch (error) {
+      console.error("Playback error:", error);
+      toast({
+        title: "Erro",
+        description: "Erro ao reproduzir o áudio",
+        variant: "destructive",
+      });
+      setIsPlaying(false);
     }
   };
 
