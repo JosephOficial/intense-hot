@@ -44,9 +44,7 @@ export function ProfileRating({
         .upsert({
           rater_id: user.id,
           profile_id: profileId,
-          rating
-        }, {
-          onConflict: 'rater_id,profile_id'
+          rating: rating
         });
 
       if (error) throw error;
