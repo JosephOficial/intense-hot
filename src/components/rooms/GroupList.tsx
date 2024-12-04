@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
+import { Crown } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 interface GroupListProps {
@@ -145,8 +146,12 @@ export function GroupList({ groups, onGroupClick }: GroupListProps) {
                     {group.name}
                   </h3>
                   {group.isHot && (
-                    <Badge variant="secondary" className="bg-primary text-white">
-                      HOT
+                    <Badge 
+                      variant="secondary" 
+                      className="bg-yellow-500 text-dark font-semibold flex items-center gap-1 px-2"
+                    >
+                      <Crown className="h-3 w-3" />
+                      PREMIUM
                     </Badge>
                   )}
                 </div>
