@@ -12,53 +12,6 @@ export function useChatRoom(groupId: string) {
   const user = useUser();
   const { toast } = useToast();
 
-  useEffect(() => {
-    const channel = supabase
-      .channel('messages')
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'messages',
-          filter: `group_id=eq.${groupId}`,
-        },
-        (payload) => {
-          const newMessage: Message = {
-            id: payload.new.id,
-            content: payload.new.content || payload.new.file_url || '',
-            sender: payload.new.user_id,
-            timestamp: new Date(payload.new.created_at).toLocaleTimeString(),
-            type: payload.new.type as Message["type"],
-            profile: payload.new.profile_data,
-            replyTo: payload.new.reply_to
-          };
-          setMessages((prev) => [...prev, newMessage]);
-          setMessageCount(prev => prev + 1);
-        }
-      )
-      .subscribe();
-
-    const presenceChannel = supabase.channel('online_users')
-      .on('presence', { event: 'sync' }, () => {
-        const state = presenceChannel.presenceState();
-        const online = new Set(Object.keys(state));
-        setOnlineUsers(online);
-      })
-      .subscribe(async (status) => {
-        if (status === 'SUBSCRIBED' && user) {
-          await presenceChannel.track({ user_id: user.id });
-        }
-      });
-
-    fetchMessages();
-
-    return () => {
-      supabase.removeChannel(channel);
-      supabase.removeChannel(presenceChannel);
-    };
-  }, [groupId]);
-
   const fetchMessages = async () => {
     try {
       const { data, error } = await supabase
@@ -100,6 +53,58 @@ export function useChatRoom(groupId: string) {
       });
     }
   };
+
+  useEffect(() => {
+    const channel = supabase
+      .channel('messages')
+      .on(
+        'postgres_changes',
+        {
+          event: '*', // Listen to all events (INSERT, UPDATE, DELETE)
+          schema: 'public',
+          table: 'messages',
+          filter: `group_id=eq.${groupId}`,
+        },
+        (payload) => {
+          if (payload.eventType === 'DELETE') {
+            setMessages([]);
+            setMessageCount(0);
+          } else if (payload.eventType === 'INSERT') {
+            const newMessage: Message = {
+              id: payload.new.id,
+              content: payload.new.content || payload.new.file_url || '',
+              sender: payload.new.user_id,
+              timestamp: new Date(payload.new.created_at).toLocaleTimeString(),
+              type: payload.new.type as Message["type"],
+              profile: payload.new.profile_data,
+              replyTo: payload.new.reply_to
+            };
+            setMessages((prev) => [...prev, newMessage]);
+            setMessageCount(prev => prev + 1);
+          }
+        }
+      )
+      .subscribe();
+
+    const presenceChannel = supabase.channel('online_users')
+      .on('presence', { event: 'sync' }, () => {
+        const state = presenceChannel.presenceState();
+        const online = new Set(Object.keys(state));
+        setOnlineUsers(online);
+      })
+      .subscribe(async (status) => {
+        if (status === 'SUBSCRIBED' && user) {
+          await presenceChannel.track({ user_id: user.id });
+        }
+      });
+
+    fetchMessages();
+
+    return () => {
+      supabase.removeChannel(channel);
+      supabase.removeChannel(presenceChannel);
+    };
+  }, [groupId]);
 
   const handleSendMessage = async (content: string, type: string, fileUrl?: string) => {
     if (!user) return;
@@ -143,6 +148,7 @@ export function useChatRoom(groupId: string) {
     replyTo,
     setReplyTo,
     handleSendMessage,
+    refetchMessages: fetchMessages,
     user
   };
 }

@@ -31,7 +31,8 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
     replyTo,
     setReplyTo,
     handleSendMessage,
-    user
+    user,
+    refetchMessages
   } = useChatRoom(groupId);
   
   const { toast } = useToast();
@@ -48,7 +49,6 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
         const state = channel.presenceState();
         const presences = Object.values(state).flat() as PresenceState[];
         
-        // Find the first user that is either typing or recording
         const activeUser = presences.find((presence) => 
           presence.isTyping || presence.isRecording
         );
@@ -81,15 +81,18 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
 
       if (error) throw error;
       
+      // Refresh messages after clearing
+      await refetchMessages();
+      
       toast({
-        title: "Success",
-        description: "All messages have been cleared",
+        title: "Sucesso",
+        description: "Todas as mensagens foram apagadas",
       });
     } catch (error) {
       console.error('Error clearing messages:', error);
       toast({
-        title: "Error",
-        description: "Failed to clear messages",
+        title: "Erro",
+        description: "Falha ao limpar mensagens",
         variant: "destructive",
       });
     }
