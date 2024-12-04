@@ -31,7 +31,6 @@ export function ChatInput({ groupId, onSendMessage, replyTo }: ChatInputProps) {
   const presenceChannel = useRef<RealtimeChannel>();
 
   useEffect(() => {
-    // Initialize presence channel
     presenceChannel.current = supabase.channel(`room_${groupId}`)
       .subscribe(async (status) => {
         if (status === 'SUBSCRIBED') {
@@ -70,15 +69,12 @@ export function ChatInput({ groupId, onSendMessage, replyTo }: ChatInputProps) {
   const handleMessageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setMessage(e.target.value);
     
-    // Clear existing timeout
     if (typingTimeoutRef.current) {
       clearTimeout(typingTimeoutRef.current);
     }
 
-    // Set typing status to true
     updateTypingStatus(true);
 
-    // Set a timeout to clear typing status after 1.5 seconds of no typing
     typingTimeoutRef.current = setTimeout(() => {
       updateTypingStatus(false);
     }, 1500);
@@ -174,13 +170,13 @@ export function ChatInput({ groupId, onSendMessage, replyTo }: ChatInputProps) {
 
   return (
     <div className="space-y-2">
-      <div className="flex items-center space-x-2">
+      <div className="flex items-center space-x-2 chat-input">
         <Popover>
           <PopoverTrigger asChild>
             <Button
               variant="ghost"
               size="icon"
-              className="text-gray-400 hover:text-primary"
+              className="chat-action-button text-gray-400"
             >
               <Smile className="h-6 w-6" />
             </Button>
@@ -193,7 +189,7 @@ export function ChatInput({ groupId, onSendMessage, replyTo }: ChatInputProps) {
         <Button
           variant="ghost"
           size="icon"
-          className="text-gray-400 hover:text-primary"
+          className="chat-action-button text-gray-400"
           onClick={() => fileInputRef.current?.click()}
         >
           <Image className="h-6 w-6" />
@@ -209,20 +205,20 @@ export function ChatInput({ groupId, onSendMessage, replyTo }: ChatInputProps) {
         <Button
           variant="ghost"
           size="icon"
-          className="text-gray-400 hover:text-primary"
+          className="chat-action-button text-gray-400"
           onMouseDown={startRecording}
           onMouseUp={stopRecording}
           onTouchStart={startRecording}
           onTouchEnd={stopRecording}
         >
-          <Mic className={cn("h-6 w-6", isRecording && "text-primary")} />
+          <Mic className={cn("h-6 w-6", isRecording && "text-primary animate-pulse")} />
         </Button>
 
         <Input
           value={message}
           onChange={handleMessageChange}
           placeholder={replyTo ? "Type your reply..." : "Type a message..."}
-          className="flex-1 bg-dark text-white"
+          className="flex-1 bg-dark text-white transition-all duration-200 focus:scale-[1.02]"
           onKeyPress={(e) => {
             if (e.key === "Enter") {
               handleSendMessage();
@@ -234,7 +230,7 @@ export function ChatInput({ groupId, onSendMessage, replyTo }: ChatInputProps) {
           onClick={handleSendMessage}
           variant="ghost"
           size="icon"
-          className="text-gray-400 hover:text-primary"
+          className="chat-action-button text-gray-400"
         >
           <Send className="h-6 w-6" />
         </Button>
