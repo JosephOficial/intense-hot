@@ -14,12 +14,7 @@ export type Database = {
           content: string | null
           created_at: string
           file_url: string | null
-          group_image_url: string | null
-          group_name: string | null
           id: string
-          is_group: boolean | null
-          last_message: string | null
-          last_message_time: string | null
           profile_data: Json | null
           read_at: string | null
           receiver_id: string
@@ -30,12 +25,7 @@ export type Database = {
           content?: string | null
           created_at?: string
           file_url?: string | null
-          group_image_url?: string | null
-          group_name?: string | null
           id?: string
-          is_group?: boolean | null
-          last_message?: string | null
-          last_message_time?: string | null
           profile_data?: Json | null
           read_at?: string | null
           receiver_id: string
@@ -46,12 +36,7 @@ export type Database = {
           content?: string | null
           created_at?: string
           file_url?: string | null
-          group_image_url?: string | null
-          group_name?: string | null
           id?: string
-          is_group?: boolean | null
-          last_message?: string | null
-          last_message_time?: string | null
           profile_data?: Json | null
           read_at?: string | null
           receiver_id?: string
