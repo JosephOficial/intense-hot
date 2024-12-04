@@ -22,7 +22,7 @@ const Rooms = () => {
       id: "1",
       name: "SÃO PAULO",
       description: "Encontre sua companhia",
-      image: "https://images.unsplash.com/photo-1554168848-228452c09d60?auto=format&fit=crop&q=80&w=2832",
+      image: "https://images.unsplash.com/photo-1578002573559-689b0abc4148?q=80&w=3387&auto=format&fit=crop",
       activeUsers: 1795,
       newMessages: groupMessageCounts["1"] || 0,
       members: Array(7).fill({ avatar: "https://i.pravatar.cc/150?img=" }).map((m, i) => ({
@@ -67,7 +67,7 @@ const Rooms = () => {
       id: "2",
       name: "RIO DE JANEIRO",
       description: "A festa não pode parar",
-      image: "https://images.unsplash.com/photo-1483729558449-99ef09a8c325?auto=format&fit=crop&q=80&w=2070",
+      image: "https://images.unsplash.com/photo-1483729558449-99ef09a8c325?q=80&w=3870&auto=format&fit=crop",
       activeUsers: 499,
       newMessages: groupMessageCounts["2"] || 0,
       members: Array(7).fill({ avatar: "https://i.pravatar.cc/150?img=" }).map((m, i) => ({
@@ -115,7 +115,7 @@ const Rooms = () => {
       id: "3",
       name: "MINAS GERAIS",
       description: "Encontros e amizades",
-      image: "https://images.unsplash.com/photo-1599768793949-2da217e9f093?auto=format&fit=crop&q=80&w=2070",
+      image: "https://images.unsplash.com/photo-1585373683920-671438c82bfa?q=80&w=3871&auto=format&fit=crop",
       activeUsers: 1948,
       newMessages: groupMessageCounts["3"] || 0,
       members: Array(7).fill({ avatar: "https://i.pravatar.cc/150?img=" }).map((m, i) => ({
