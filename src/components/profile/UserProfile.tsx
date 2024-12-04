@@ -30,7 +30,7 @@ export function UserProfile() {
       const { data, error } = await supabase
         .from('profiles')
         .select('*')
-        .eq('user_id', userId)
+        .eq('user_id', userId)  // Changed from id to user_id
         .single();
 
       if (error) throw error;
@@ -78,7 +78,7 @@ export function UserProfile() {
     return <div className="min-h-screen bg-dark flex items-center justify-center">Loading...</div>;
   }
 
-  const isOwnProfile = currentUser?.id === profile.id;
+  const isOwnProfile = currentUser?.id === profile.user_id;  // Changed from profile.id
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-dark to-dark-lighter">

@@ -76,7 +76,7 @@ export function DirectChat() {
       const { data, error } = await supabase
         .from('profiles')
         .select('*')
-        .eq('id', userId)
+        .eq('user_id', userId)  // Changed from id to user_id
         .single();
 
       if (error) throw error;
