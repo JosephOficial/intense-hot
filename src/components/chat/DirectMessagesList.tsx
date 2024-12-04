@@ -16,7 +16,7 @@ interface DirectMessage {
   profile_data: any;
   last_message: string;
   last_message_time: string;
-  unread_messages?: number; // Changed from unread_count to unread_messages
+  unread_count?: number; // Changed back to unread_count
 }
 
 export function DirectMessagesList() {
@@ -48,8 +48,8 @@ export function DirectMessagesList() {
     data?.forEach((message) => {
       const otherId = message.sender_id === user.id ? message.receiver_id : message.sender_id;
       if (!conversationsMap.has(otherId) || new Date(message.created_at) > new Date(conversationsMap.get(otherId).created_at)) {
-        // Add mock unread messages for demonstration
-        message.unread_messages = Math.floor(Math.random() * 5);
+        // Add mock unread count for demonstration
+        message.unread_count = Math.floor(Math.random() * 5);
         conversationsMap.set(otherId, message);
       }
     });
@@ -109,9 +109,9 @@ export function DirectMessagesList() {
               </div>
             </div>
 
-            {conversation.unread_messages > 0 && (
+            {conversation.unread_count > 0 && (
               <div className="ml-2 bg-primary rounded-full h-5 w-5 flex items-center justify-center">
-                <span className="text-xs text-white">{conversation.unread_messages}</span>
+                <span className="text-xs text-white">{conversation.unread_count}</span>
               </div>
             )}
           </div>
