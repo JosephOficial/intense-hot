@@ -3,6 +3,16 @@ import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { Profile } from "../types";
 
+interface ContactInfo {
+  email?: string;
+  phone?: string;
+  social?: {
+    instagram?: string;
+    twitter?: string;
+    facebook?: string;
+  };
+}
+
 export function useProfileData(userId: string | undefined) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -33,16 +43,8 @@ export function useProfileData(userId: string | undefined) {
           interests: ((data.privacy_settings as any)?.interests === 'private' ? 'private' : 'public') as 'public' | 'private'
         };
 
-        // Ensure contact_info has the correct structure
-        const contactInfo = typeof data.contact_info === 'object' ? {
-          email: data.contact_info?.email || undefined,
-          phone: data.contact_info?.phone || undefined,
-          social: {
-            instagram: data.contact_info?.social?.instagram || undefined,
-            twitter: data.contact_info?.social?.twitter || undefined,
-            facebook: data.contact_info?.social?.facebook || undefined
-          }
-        } : {
+        // Parse and validate contact_info
+        let contactInfo: ContactInfo = {
           email: undefined,
           phone: undefined,
           social: {
@@ -51,6 +53,19 @@ export function useProfileData(userId: string | undefined) {
             facebook: undefined
           }
         };
+
+        if (data.contact_info && typeof data.contact_info === 'object' && !Array.isArray(data.contact_info)) {
+          const contactData = data.contact_info as Record<string, any>;
+          contactInfo = {
+            email: contactData.email as string | undefined,
+            phone: contactData.phone as string | undefined,
+            social: {
+              instagram: contactData.social?.instagram as string | undefined,
+              twitter: contactData.social?.twitter as string | undefined,
+              facebook: contactData.social?.facebook as string | undefined
+            }
+          };
+        }
 
         const profileData: Profile = {
           ...data,
