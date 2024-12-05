@@ -12,7 +12,7 @@ export const usePremiumAccess = () => {
   const [pendingNavigation, setPendingNavigation] = useState<{roomId: string, groupId: string} | null>(null);
 
   const isPremiumGroup = (groupName: string) => {
-    return groupName.includes("HOT") || groupName.includes("VIP");
+    return groupName.includes("PREMIUM") || groupName.includes("HOT") || groupName.includes("VIP");
   };
 
   const handleGroupAccess = async (roomId: string, groupId: string, groupName: string) => {
