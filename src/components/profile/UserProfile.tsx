@@ -39,17 +39,11 @@ export function UserProfile() {
       if (error) throw error;
       if (data) {
         // Validate and transform privacy_settings to ensure correct type
-        const privacySettings = typeof data.privacy_settings === 'object' && data.privacy_settings
-          ? {
-              bio: (data.privacy_settings as any)?.bio === 'private' ? 'private' : 'public',
-              contact: (data.privacy_settings as any)?.contact === 'private' ? 'private' : 'public',
-              interests: (data.privacy_settings as any)?.interests === 'private' ? 'private' : 'public'
-            }
-          : {
-              bio: 'public',
-              contact: 'private',
-              interests: 'public'
-            };
+        const privacySettings = {
+          bio: ((data.privacy_settings as any)?.bio === 'private' ? 'private' : 'public') as 'public' | 'private',
+          contact: ((data.privacy_settings as any)?.contact === 'private' ? 'private' : 'public') as 'public' | 'private',
+          interests: ((data.privacy_settings as any)?.interests === 'private' ? 'private' : 'public') as 'public' | 'private'
+        };
 
         const profileData: Profile = {
           ...data,
