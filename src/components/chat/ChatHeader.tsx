@@ -1,7 +1,13 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, MoreVertical, Phone, Video, Mic, TextCursor } from "lucide-react";
+import { ChevronLeft, MoreVertical } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { ChatSettings } from "./ChatSettings";
+import {
+  Sheet,
+  SheetContent,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 
 interface ChatHeaderProps {
   groupName: string;
@@ -43,33 +49,20 @@ export function ChatHeader({
             <span className="text-xs text-gray-400">
               {onlineUsers.size} online
             </span>
-            {userStatus?.isTyping && (
-              <div className="flex items-center text-primary">
-                <TextCursor className="h-3 w-3 mr-1" />
-                <span className="text-xs">typing...</span>
-              </div>
-            )}
-            {userStatus?.isRecording && (
-              <div className="flex items-center text-primary">
-                <Mic className="h-3 w-3 mr-1" />
-                <span className="text-xs">recording...</span>
-              </div>
-            )}
           </div>
         </div>
       </div>
 
-      <div className="flex items-center space-x-2">
-        <Button variant="ghost" size="icon" className="text-gray-400">
-          <Video className="h-5 w-5" />
-        </Button>
-        <Button variant="ghost" size="icon" className="text-gray-400">
-          <Phone className="h-5 w-5" />
-        </Button>
-        <Button variant="ghost" size="icon" className="text-gray-400">
-          <MoreVertical className="h-5 w-5" />
-        </Button>
-      </div>
+      <Sheet>
+        <SheetTrigger asChild>
+          <Button variant="ghost" size="icon" className="text-gray-400">
+            <MoreVertical className="h-5 w-5" />
+          </Button>
+        </SheetTrigger>
+        <SheetContent>
+          <ChatSettings />
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }
