@@ -3,16 +3,6 @@ import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { Profile } from "../types";
 
-interface ContactInfo {
-  email?: string;
-  phone?: string;
-  social?: {
-    instagram?: string;
-    twitter?: string;
-    facebook?: string;
-  };
-}
-
 export function useProfileData(userId: string | undefined) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -43,7 +33,7 @@ export function useProfileData(userId: string | undefined) {
           interests: ((data.privacy_settings as any)?.interests === 'private' ? 'private' : 'public') as 'public' | 'private'
         };
 
-        const contactInfo: ContactInfo = typeof data.contact_info === 'object' ? data.contact_info : {
+        const contactInfo = data.contact_info ? data.contact_info : {
           email: undefined,
           phone: undefined,
           social: {
@@ -56,7 +46,7 @@ export function useProfileData(userId: string | undefined) {
         const profileData: Profile = {
           ...data,
           privacy_settings: privacySettings,
-          contact_info: contactInfo
+          contact_info: contactInfo,
         };
         
         setProfile(profileData);

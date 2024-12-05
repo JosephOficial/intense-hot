@@ -7,15 +7,13 @@ import { supabase } from "@/integrations/supabase/client";
 interface ProfileRatingProps {
   profileId: string;
   initialRating?: number;
-  userRating?: number;
-  onRatingUpdate?: (newRating: number) => void;
+  onRatingUpdate?: () => void;
   className?: string;
 }
 
 export function ProfileRating({ 
   profileId, 
   initialRating = 0,
-  userRating,
   onRatingUpdate,
   className = ""
 }: ProfileRatingProps) {
@@ -49,7 +47,7 @@ export function ProfileRating({
 
       if (error) throw error;
 
-      onRatingUpdate?.(rating);
+      onRatingUpdate?.();
 
       toast({
         title: "Avaliação enviada",
@@ -80,7 +78,7 @@ export function ProfileRating({
         >
           <Star
             className={`h-8 w-8 transition-colors ${
-              rating <= (hoveredRating || userRating || initialRating)
+              rating <= (hoveredRating || initialRating)
                 ? 'text-yellow-400 fill-yellow-400'
                 : 'text-gray-400'
             }`}
