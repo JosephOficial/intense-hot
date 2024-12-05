@@ -11,20 +11,23 @@ export const chatRooms = [
         name: "CASAIS VERIFICADOS", 
         members: 450,
         image: "https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=800&q=80",
-        isHot: true 
+        isHot: true,
+        description: "Encontros exclusivos para casais verificados"
       },
       { 
         id: "2", 
         name: "SÓ DA MENINAS", 
         members: 380,
         image: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=800&q=80",
-        isHot: true 
+        isHot: true,
+        description: "Espaço exclusivo para mulheres"
       },
       { 
         id: "3", 
         name: "RECADOS E INFORMAÇÕES", 
         members: 290,
-        image: "https://images.unsplash.com/photo-1487252665478-c0c7904f3b02?auto=format&fit=crop&w=800&q=80"
+        image: "https://images.unsplash.com/photo-1487252665478-c0c7904f3b02?auto=format&fit=crop&w=800&q=80",
+        description: "Avisos importantes e informações do grupo"
       },
       { 
         id: "4", 
@@ -54,19 +57,22 @@ export const chatRooms = [
         id: "5", 
         name: "CASAIS VERIFICADOS", 
         members: 250,
-        image: "https://images.unsplash.com/photo-1517022812141-c3971b4b1ff2?auto=format&fit=crop&w=800&q=80"
+        image: "https://images.unsplash.com/photo-1517022812141-c3971b4b1ff2?auto=format&fit=crop&w=800&q=80",
+        description: "Encontros exclusivos para casais verificados"
       },
       { 
         id: "6", 
         name: "SÓ DA MENINAS", 
         members: 180,
-        image: "https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=800&q=80"
+        image: "https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=800&q=80",
+        description: "Espaço exclusivo para mulheres"
       },
       { 
         id: "7", 
         name: "RECADOS E INFORMAÇÕES", 
         members: 220,
-        image: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=800&q=80"
+        image: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=800&q=80",
+        description: "Avisos importantes e informações do grupo"
       },
       { 
         id: "8", 
@@ -87,19 +93,22 @@ export const chatRooms = [
         id: "9", 
         name: "CASAIS VERIFICADOS", 
         members: 420,
-        image: "https://images.unsplash.com/photo-1452378174528-4d19a1c77c63?auto=format&fit=crop&w=800&q=80"
+        image: "https://images.unsplash.com/photo-1452378174528-4d19a1c77c63?auto=format&fit=crop&w=800&q=80",
+        description: "Encontros exclusivos para casais verificados"
       },
       { 
         id: "10", 
         name: "SÓ DA MENINAS", 
         members: 380,
-        image: "https://images.unsplash.com/photo-1517022812141-c3971b4b1ff2?auto=format&fit=crop&w=800&q=80"
+        image: "https://images.unsplash.com/photo-1517022812141-c3971b4b1ff2?auto=format&fit=crop&w=800&q=80",
+        description: "Espaço exclusivo para mulheres"
       },
       { 
         id: "11", 
         name: "RECADOS E INFORMAÇÕES", 
         members: 350,
-        image: "https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=800&q=80"
+        image: "https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=800&q=80",
+        description: "Avisos importantes e informações do grupo"
       },
       { 
         id: "12", 
