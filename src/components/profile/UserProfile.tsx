@@ -1,90 +1,18 @@
-import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useUser } from "@supabase/auth-helpers-react";
-import { useToast } from "@/components/ui/use-toast";
-import { supabase } from "@/integrations/supabase/client";
 import { BottomNav } from "@/components/BottomNav";
 import { ProfileCover } from "./ProfileCover";
 import { ProfileActions } from "./ProfileActions";
 import { ProfileGallery } from "./ProfileGallery";
-import { Profile, Photo } from "./types";
+import { useProfileData } from "./hooks/useProfileData";
+import { useGalleryPhotos } from "./hooks/useGalleryPhotos";
 
 export function UserProfile() {
   const { userId } = useParams();
   const navigate = useNavigate();
-  const { toast } = useToast();
   const currentUser = useUser();
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [photos, setPhotos] = useState<Photo[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (userId) {
-      getProfile();
-      getPhotos();
-    }
-  }, [userId]);
-
-  const getProfile = async () => {
-    try {
-      setLoading(true);
-      if (!userId) return;
-
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('user_id', userId)
-        .single();
-
-      if (error) throw error;
-      if (data) {
-        // Validate and transform privacy_settings to ensure correct type
-        const privacySettings = {
-          bio: ((data.privacy_settings as any)?.bio === 'private' ? 'private' : 'public') as 'public' | 'private',
-          contact: ((data.privacy_settings as any)?.contact === 'private' ? 'private' : 'public') as 'public' | 'private',
-          interests: ((data.privacy_settings as any)?.interests === 'private' ? 'private' : 'public') as 'public' | 'private'
-        };
-
-        const profileData: Profile = {
-          ...data,
-          privacy_settings: privacySettings
-        };
-        
-        setProfile(profileData);
-      }
-    } catch (error) {
-      console.error('Error fetching profile:', error);
-      toast({
-        title: "Error",
-        description: "Failed to load profile",
-        variant: "destructive",
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const getPhotos = async () => {
-    try {
-      if (!userId) return;
-      
-      const { data, error } = await supabase
-        .from('gallery_photos')
-        .select('*')
-        .eq('profile_id', userId)
-        .order('created_at', { ascending: true });
-
-      if (error) throw error;
-      setPhotos(data as Photo[] || []);
-    } catch (error) {
-      console.error('Error fetching photos:', error);
-      toast({
-        title: "Error",
-        description: "Failed to load photos",
-        variant: "destructive",
-      });
-    }
-  };
+  const { profile, loading } = useProfileData(userId);
+  const { photos } = useGalleryPhotos(userId);
 
   if (loading || !profile) {
     return <div className="min-h-screen bg-dark flex items-center justify-center">Loading...</div>;
