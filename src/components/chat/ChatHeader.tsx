@@ -9,6 +9,7 @@ import {
   SheetContent,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { useToast } from "../ui/use-toast";
 
 interface ChatHeaderProps {
   groupName: string;
@@ -36,6 +37,7 @@ export function ChatHeader({
   backgroundImage
 }: ChatHeaderProps) {
   const navigate = useNavigate();
+  const { toast } = useToast();
   
   // Default background image if none is provided
   const defaultBgImage = "https://images.unsplash.com/photo-1605810230434-7631ac76ec81";
@@ -47,12 +49,12 @@ export function ChatHeader({
   const handleImageSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file && onBackgroundChange) {
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${Math.random()}.${fileExt}`;
-      const filePath = `chat-backgrounds/${fileName}`;
-
       try {
-        const { error: uploadError } = await supabase.storage
+        const fileExt = file.name.split('.').pop();
+        const fileName = `${Math.random()}.${fileExt}`;
+        const filePath = `chat-backgrounds/${fileName}`;
+
+        const { error: uploadError, data } = await supabase.storage
           .from('chat-media')
           .upload(filePath, file);
 
@@ -62,9 +64,20 @@ export function ChatHeader({
           .from('chat-media')
           .getPublicUrl(filePath);
 
+        console.log("Uploaded image URL:", publicUrl);
         onBackgroundChange(publicUrl);
+        
+        toast({
+          title: "Sucesso",
+          description: "Imagem de fundo atualizada com sucesso!",
+        });
       } catch (error) {
         console.error('Error uploading background:', error);
+        toast({
+          title: "Erro",
+          description: "Falha ao atualizar imagem de fundo",
+          variant: "destructive",
+        });
       }
     }
   };

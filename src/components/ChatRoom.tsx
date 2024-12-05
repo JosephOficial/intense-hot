@@ -119,7 +119,12 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
   };
 
   const handleBackgroundChange = async (url: string) => {
+    console.log("Changing background to:", url);
     setBackgroundImage(url);
+    toast({
+      title: "Sucesso",
+      description: "Imagem de fundo atualizada com sucesso!",
+    });
   };
 
   return (
