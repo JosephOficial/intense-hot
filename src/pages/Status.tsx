@@ -3,10 +3,13 @@ import { useSupabaseClient } from "@supabase/auth-helpers-react";
 import { BottomNav } from "@/components/BottomNav";
 import { Header } from "@/components/Header";
 import { Profile } from "@/components/profile/types";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { X } from "lucide-react";
 
 export default function Status() {
   const supabase = useSupabaseClient();
   const [profiles, setProfiles] = useState<Profile[]>([]);
+  const [selectedProfile, setSelectedProfile] = useState<Profile | null>(null);
 
   useEffect(() => {
     fetchRecentProfiles();
@@ -24,7 +27,7 @@ export default function Status() {
           const newProfile = payload.new as Profile;
           setProfiles((current) => {
             const updatedProfiles = [newProfile, ...current];
-            return updatedProfiles.slice(0, 3); // Limit to 3 profiles
+            return updatedProfiles.slice(0, 3);
           });
         }
       )
@@ -40,7 +43,7 @@ export default function Status() {
       .from('profiles')
       .select('*')
       .order('created_at', { ascending: false })
-      .limit(3); // Limit to 3 most recent profiles
+      .limit(3);
 
     if (!error && data) {
       setProfiles(data);
@@ -58,12 +61,13 @@ export default function Status() {
           {profiles.map((profile) => (
             <div
               key={profile.id}
-              className="aspect-[9/16] rounded-2xl overflow-hidden relative group"
+              className="aspect-[9/16] rounded-2xl overflow-hidden relative group cursor-pointer"
+              onClick={() => setSelectedProfile(profile)}
             >
               <img
                 src={profile.avatar_url || "/placeholder.svg"}
                 alt={profile.full_name}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/80">
                 <div className="absolute top-2 left-2">
@@ -88,6 +92,24 @@ export default function Status() {
           ))}
         </div>
       </div>
+
+      <Dialog open={!!selectedProfile} onOpenChange={() => setSelectedProfile(null)}>
+        <DialogContent className="max-w-3xl p-0 overflow-hidden bg-transparent border-none">
+          <button
+            onClick={() => setSelectedProfile(null)}
+            className="absolute top-2 right-2 z-50 rounded-full bg-black/50 p-2 text-white hover:bg-black/70 transition-colors"
+          >
+            <X className="h-6 w-6" />
+          </button>
+          {selectedProfile && (
+            <img
+              src={selectedProfile.avatar_url || "/placeholder.svg"}
+              alt={selectedProfile.full_name}
+              className="w-full h-full object-contain rounded-lg"
+            />
+          )}
+        </DialogContent>
+      </Dialog>
 
       <BottomNav />
     </div>
