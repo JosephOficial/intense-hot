@@ -25,6 +25,13 @@ export const chatRooms = [
         name: "RECADOS E INFORMAÇÕES", 
         members: 290,
         image: "https://images.unsplash.com/photo-1487252665478-c0c7904f3b02?auto=format&fit=crop&w=800&q=80"
+      },
+      { 
+        id: "4", 
+        name: "TODAS AS REGIÕES", 
+        members: 375,
+        image: "https://images.unsplash.com/photo-1469041797191-d5978b7c3f87?auto=format&fit=crop&w=800&q=80",
+        isHot: true
       }
     ]
   },
@@ -36,22 +43,28 @@ export const chatRooms = [
     activeUsers: 499,
     groups: [
       { 
-        id: "4", 
+        id: "5", 
         name: "CASAIS VERIFICADOS", 
         members: 250,
         image: "https://images.unsplash.com/photo-1517022812141-c3971b4b1ff2?auto=format&fit=crop&w=800&q=80"
       },
       { 
-        id: "5", 
+        id: "6", 
         name: "SÓ DA MENINAS", 
         members: 180,
         image: "https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=800&q=80"
       },
       { 
-        id: "6", 
+        id: "7", 
         name: "RECADOS E INFORMAÇÕES", 
         members: 220,
         image: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=800&q=80"
+      },
+      { 
+        id: "8", 
+        name: "TODAS AS REGIÕES", 
+        members: 190,
+        image: "https://images.unsplash.com/photo-1487252665478-c0c7904f3b02?auto=format&fit=crop&w=800&q=80"
       }
     ]
   },
@@ -63,22 +76,28 @@ export const chatRooms = [
     activeUsers: 1948,
     groups: [
       { 
-        id: "7", 
+        id: "9", 
         name: "CASAIS VERIFICADOS", 
         members: 420,
         image: "https://images.unsplash.com/photo-1452378174528-4d19a1c77c63?auto=format&fit=crop&w=800&q=80"
       },
       { 
-        id: "8", 
+        id: "10", 
         name: "SÓ DA MENINAS", 
         members: 380,
         image: "https://images.unsplash.com/photo-1517022812141-c3971b4b1ff2?auto=format&fit=crop&w=800&q=80"
       },
       { 
-        id: "9", 
+        id: "11", 
         name: "RECADOS E INFORMAÇÕES", 
         members: 350,
         image: "https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=800&q=80"
+      },
+      { 
+        id: "12", 
+        name: "TODAS AS REGIÕES", 
+        members: 450,
+        image: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=800&q=80"
       }
     ]
   }
