@@ -132,8 +132,7 @@ export default function Profile() {
     }
   };
 
-  const handleRatingUpdate = (newRating: number) => {
-    setUserRating(newRating);
+  const handleRatingUpdate = () => {
     getProfile(); // Refresh profile to get updated average rating
   };
 
@@ -160,7 +159,6 @@ export default function Profile() {
             <ProfileRating
               profileId={profile.id}
               initialRating={profile.average_rating}
-              userRating={userRating}
               onRatingUpdate={handleRatingUpdate}
               className="mb-4"
             />

@@ -33,7 +33,16 @@ export function useProfileData(userId: string | undefined) {
           interests: ((data.privacy_settings as any)?.interests === 'private' ? 'private' : 'public') as 'public' | 'private'
         };
 
-        const contactInfo = data.contact_info ? data.contact_info : {
+        // Ensure contact_info has the correct structure
+        const contactInfo = typeof data.contact_info === 'object' ? {
+          email: data.contact_info?.email || undefined,
+          phone: data.contact_info?.phone || undefined,
+          social: {
+            instagram: data.contact_info?.social?.instagram || undefined,
+            twitter: data.contact_info?.social?.twitter || undefined,
+            facebook: data.contact_info?.social?.facebook || undefined
+          }
+        } : {
           email: undefined,
           phone: undefined,
           social: {
