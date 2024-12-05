@@ -3,7 +3,6 @@ import { useSupabaseClient } from "@supabase/auth-helpers-react";
 import { BottomNav } from "@/components/BottomNav";
 import { Header } from "@/components/Header";
 import { Profile } from "@/components/profile/types";
-import { PlusCircle } from "lucide-react";
 
 export default function Status() {
   const supabase = useSupabaseClient();
@@ -53,17 +52,6 @@ export default function Status() {
         <h1 className="text-2xl font-bold text-white mb-6">Status</h1>
         
         <div className="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory">
-          {/* Add Status Button */}
-          <div className="snap-start shrink-0 w-32 aspect-[9/16] rounded-2xl bg-dark-lighter border border-gray-800 flex flex-col items-center justify-center">
-            <div className="relative mb-2">
-              <div className="w-14 h-14 rounded-full bg-dark-lighter border-2 border-gray-700 overflow-hidden">
-                <div className="w-full h-full flex items-center justify-center">
-                  <PlusCircle className="w-8 h-8 text-gray-400" />
-                </div>
-              </div>
-            </div>
-          </div>
-
           {/* Status Items */}
           {profiles.map((profile) => (
             <div
