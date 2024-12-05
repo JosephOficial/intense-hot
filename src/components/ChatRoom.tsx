@@ -129,7 +129,6 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
 
   return (
     <div className="flex flex-col h-[100dvh] bg-dark relative">
-      {/* Background Image */}
       <div 
         className="absolute inset-0 z-0 opacity-20"
         style={{ 
@@ -140,7 +139,6 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
         }}
       />
       
-      {/* Content */}
       <div className="relative z-10 flex flex-col h-full">
         <ChatHeader 
           groupName={groupName}
@@ -151,6 +149,7 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
           onlineProfiles={onlineProfiles}
           onBackgroundChange={handleBackgroundChange}
           backgroundImage={backgroundImage}
+          groupId={groupId}
         />
 
         <ChatRoomContent 

@@ -10,6 +10,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { useToast } from "../ui/use-toast";
+import { useEffect, useState } from "react";
 
 interface ChatHeaderProps {
   groupName: string;
@@ -25,6 +26,14 @@ interface ChatHeaderProps {
   }>;
   onBackgroundChange?: (url: string) => void;
   backgroundImage?: string;
+  groupId: string;
+}
+
+interface RecentMember {
+  id: string;
+  avatar_url: string | null;
+  full_name: string;
+  joined_at: string;
 }
 
 export function ChatHeader({ 
@@ -34,17 +43,45 @@ export function ChatHeader({
   avatarUrl,
   onlineProfiles = [],
   onBackgroundChange,
-  backgroundImage
+  backgroundImage,
+  groupId
 }: ChatHeaderProps) {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [recentMembers, setRecentMembers] = useState<RecentMember[]>([]);
   
   // Default background image if none is provided
   const defaultBgImage = "https://images.unsplash.com/photo-1605810230434-7631ac76ec81";
   const currentBackgroundImage = backgroundImage || defaultBgImage;
 
-  // Limit to 7 profiles
-  const displayedProfiles = onlineProfiles.slice(0, 7);
+  useEffect(() => {
+    // Subscribe to presence changes for the current group
+    const channel = supabase.channel(`presence_${groupId}`)
+      .on('presence', { event: 'sync' }, () => {
+        const state = channel.presenceState();
+        const presences = Object.values(state).flat();
+        
+        // Transform presence data into member format
+        const members = presences.map((presence: any) => ({
+          id: presence.user_id,
+          avatar_url: presence.profile?.avatar_url,
+          full_name: presence.profile?.full_name || 'Anonymous',
+          joined_at: presence.online_at
+        }));
+
+        // Sort by joined_at timestamp and take the 7 most recent
+        const sortedMembers = members
+          .sort((a, b) => new Date(b.joined_at).getTime() - new Date(a.joined_at).getTime())
+          .slice(0, 7);
+
+        setRecentMembers(sortedMembers);
+      })
+      .subscribe();
+
+    return () => {
+      channel.unsubscribe();
+    };
+  }, [groupId]);
 
   const handleImageSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -84,16 +121,13 @@ export function ChatHeader({
 
   return (
     <div className="relative fixed top-0 left-0 right-0 z-10 h-16">
-      {/* Background Image */}
       <div 
         className="absolute inset-0 bg-cover bg-center"
         style={{ backgroundImage: `url(${currentBackgroundImage})` }}
       >
-        {/* Overlay for better text readability */}
         <div className="absolute inset-0 bg-gradient-to-b from-black/70 to-black/70" />
       </div>
 
-      {/* Header Content */}
       <div className="relative z-10 flex h-full items-center justify-between p-2">
         <div className="flex items-center space-x-3">
           <Button 
@@ -105,27 +139,27 @@ export function ChatHeader({
             <ChevronLeft className="h-6 w-6" />
           </Button>
 
-          <Avatar className="h-10 w-10 ring-2 ring-white/50" onClick={() => navigate(`/profile/${groupName}`)}>
+          <Avatar className="h-10 w-10 ring-2 ring-white/50">
             <AvatarImage src={avatarUrl || ''} />
             <AvatarFallback>{groupName[0]?.toUpperCase()}</AvatarFallback>
           </Avatar>
           
           <div className="flex flex-col">
             <h2 className="text-base font-semibold text-white">{groupName}</h2>
-            <div className="flex items-center space-x-1">
+            <div className="flex items-center space-x-2">
               <div className="flex -space-x-2">
-                {displayedProfiles.map((profile) => (
+                {recentMembers.map((member) => (
                   <Avatar 
-                    key={profile.id} 
+                    key={member.id} 
                     className="h-5 w-5 border border-dark hover:z-10 transition-all cursor-pointer"
-                    onClick={() => navigate(`/profile/${profile.id}`)}
+                    onClick={() => navigate(`/profile/${member.id}`)}
                   >
-                    <AvatarImage src={profile.avatar_url || ''} />
-                    <AvatarFallback>{profile.full_name[0]?.toUpperCase()}</AvatarFallback>
+                    <AvatarImage src={member.avatar_url || ''} />
+                    <AvatarFallback>{member.full_name[0]?.toUpperCase()}</AvatarFallback>
                   </Avatar>
                 ))}
               </div>
-              <span className="text-xs text-gray-200 ml-2">
+              <span className="text-xs text-gray-200">
                 {onlineUsers.size} online
               </span>
             </div>
