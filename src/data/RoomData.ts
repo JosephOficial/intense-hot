@@ -32,6 +32,14 @@ export const chatRooms = [
         members: 375,
         image: "https://images.unsplash.com/photo-1469041797191-d5978b7c3f87?auto=format&fit=crop&w=800&q=80",
         isHot: true
+      },
+      { 
+        id: "13", 
+        name: "HOT VIDEO", 
+        members: 520,
+        image: "https://images.unsplash.com/photo-1492619375914-88005aa9e8fb?auto=format&fit=crop&w=800&q=80",
+        isHot: true,
+        description: "Compartilhe momentos especiais"
       }
     ]
   },
