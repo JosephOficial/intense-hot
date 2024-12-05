@@ -25,44 +25,60 @@ export function ChatHeader({
   avatarUrl
 }: ChatHeaderProps) {
   const navigate = useNavigate();
+  
+  // Default background image if none is provided
+  const defaultBgImage = "https://images.unsplash.com/photo-1605810230434-7631ac76ec81";
+  const backgroundImage = avatarUrl || defaultBgImage;
 
   return (
-    <div className="fixed top-0 left-0 right-0 z-10 flex items-center justify-between bg-dark p-2 shadow-md">
-      <div className="flex items-center space-x-3">
-        <Button 
-          variant="ghost" 
-          size="icon"
-          className="text-gray-400"
-          onClick={() => navigate(-1)}
-        >
-          <ChevronLeft className="h-6 w-6" />
-        </Button>
-
-        <Avatar className="h-10 w-10" onClick={() => navigate(`/profile/${groupName}`)}>
-          <AvatarImage src={avatarUrl || ''} />
-          <AvatarFallback>{groupName[0]?.toUpperCase()}</AvatarFallback>
-        </Avatar>
-        
-        <div>
-          <h2 className="text-base font-semibold text-white">{groupName}</h2>
-          <div className="flex items-center space-x-2">
-            <span className="text-xs text-gray-400">
-              {onlineUsers.size} online
-            </span>
-          </div>
-        </div>
+    <div className="relative fixed top-0 left-0 right-0 z-10 h-16">
+      {/* Background Image */}
+      <div 
+        className="absolute inset-0 bg-cover bg-center"
+        style={{ backgroundImage: `url(${backgroundImage})` }}
+      >
+        {/* Overlay for better text readability */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/70 to-black/70" />
       </div>
 
-      <Sheet>
-        <SheetTrigger asChild>
-          <Button variant="ghost" size="icon" className="text-gray-400">
-            <MoreVertical className="h-5 w-5" />
+      {/* Header Content */}
+      <div className="relative z-10 flex h-full items-center justify-between p-2">
+        <div className="flex items-center space-x-3">
+          <Button 
+            variant="ghost" 
+            size="icon"
+            className="text-white hover:bg-white/20"
+            onClick={() => navigate(-1)}
+          >
+            <ChevronLeft className="h-6 w-6" />
           </Button>
-        </SheetTrigger>
-        <SheetContent>
-          <ChatSettings />
-        </SheetContent>
-      </Sheet>
+
+          <Avatar className="h-10 w-10 ring-2 ring-white/50" onClick={() => navigate(`/profile/${groupName}`)}>
+            <AvatarImage src={avatarUrl || ''} />
+            <AvatarFallback>{groupName[0]?.toUpperCase()}</AvatarFallback>
+          </Avatar>
+          
+          <div>
+            <h2 className="text-base font-semibold text-white">{groupName}</h2>
+            <div className="flex items-center space-x-2">
+              <span className="text-xs text-gray-200">
+                {onlineUsers.size} online
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <Sheet>
+          <SheetTrigger asChild>
+            <Button variant="ghost" size="icon" className="text-white hover:bg-white/20">
+              <MoreVertical className="h-5 w-5" />
+            </Button>
+          </SheetTrigger>
+          <SheetContent>
+            <ChatSettings />
+          </SheetContent>
+        </Sheet>
+      </div>
     </div>
   );
 }
