@@ -52,7 +52,7 @@ export function BottomNav() {
           )}
         >
           <MessageSquare className="h-6 w-6" />
-          <span className="text-xs">PV</span>
+          <span className="text-xs">Chat</span>
         </button>
 
         <Link
