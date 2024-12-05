@@ -91,6 +91,7 @@ export type Database = {
       }
       messages: {
         Row: {
+          background_image: string | null
           content: string | null
           created_at: string
           file_url: string | null
@@ -103,6 +104,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          background_image?: string | null
           content?: string | null
           created_at?: string
           file_url?: string | null
@@ -115,6 +117,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          background_image?: string | null
           content?: string | null
           created_at?: string
           file_url?: string | null
