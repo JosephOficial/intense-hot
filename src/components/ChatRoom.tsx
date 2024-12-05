@@ -99,7 +99,7 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
   };
 
   return (
-    <div className="flex h-screen flex-col bg-dark">
+    <div className="flex flex-col h-[100dvh] bg-dark">
       <ChatHeader 
         groupName={groupName}
         onlineUsers={onlineUsers}

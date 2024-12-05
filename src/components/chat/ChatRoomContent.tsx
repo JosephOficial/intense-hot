@@ -23,7 +23,7 @@ export function ChatRoomContent({
   groupId
 }: ChatRoomContentProps) {
   return (
-    <div className="flex flex-col h-[calc(100vh-4rem)]">
+    <div className="flex-1 flex flex-col min-h-0">
       <div className="flex-1 overflow-y-auto">
         <MessageList 
           messages={messages}
@@ -32,7 +32,7 @@ export function ChatRoomContent({
         />
       </div>
 
-      <div className="bg-dark-lighter p-4">
+      <div className="bg-dark-lighter p-4 border-t border-gray-800">
         {replyTo && (
           <div className="mb-2 p-2 bg-dark rounded-lg flex items-center justify-between">
             <span className="text-sm text-gray-400">
