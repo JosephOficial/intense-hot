@@ -62,7 +62,6 @@ export default function Status() {
                 </div>
               </div>
             </div>
-            <span className="text-sm text-gray-400">Adicionar status</span>
           </div>
 
           {/* Status Items */}
