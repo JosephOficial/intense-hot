@@ -4,6 +4,7 @@ import { useSupabaseClient, useUser } from "@supabase/auth-helpers-react";
 import { useToast } from "@/components/ui/use-toast";
 import { BottomNav } from "@/components/BottomNav";
 import { ProfileCover } from "@/components/profile/ProfileCover";
+import { ProfileInfo } from "@/components/profile/ProfileInfo";
 import { GallerySection } from "@/components/profile/GallerySection";
 import { StatusCards } from "@/components/profile/StatusCards";
 import { Button } from "@/components/ui/button";
@@ -22,8 +23,24 @@ export default function Profile() {
     if (user) {
       getProfile();
       getPhotos();
+      updateAvailabilityStatus();
     }
   }, [user]);
+
+  const updateAvailabilityStatus = async () => {
+    if (!user) return;
+
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update({ availability_status: 'online' })
+        .eq('user_id', user.id);
+
+      if (error) throw error;
+    } catch (error) {
+      console.error('Error updating availability status:', error);
+    }
+  };
 
   const getProfile = async () => {
     try {
@@ -73,8 +90,24 @@ export default function Profile() {
   };
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
-    navigate('/login');
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update({ availability_status: 'offline' })
+        .eq('user_id', user?.id);
+
+      if (error) throw error;
+
+      await supabase.auth.signOut();
+      navigate('/login');
+    } catch (error) {
+      console.error('Error during logout:', error);
+      toast({
+        title: "Error",
+        description: "Failed to logout properly",
+        variant: "destructive",
+      });
+    }
   };
 
   if (loading || !profile) {
@@ -89,6 +122,12 @@ export default function Profile() {
       />
       
       <StatusCards profile={profile} />
+
+      <ProfileInfo 
+        profile={profile}
+        isOwnProfile={true}
+        onProfileUpdate={getProfile}
+      />
 
       <GallerySection
         photos={photos}

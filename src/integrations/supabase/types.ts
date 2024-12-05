@@ -225,16 +225,21 @@ export type Database = {
       profiles: {
         Row: {
           age: number
+          availability_status: string | null
           avatar_url: string | null
           average_rating: number | null
+          bio: string | null
           city: string
+          contact_info: Json | null
           created_at: string
           full_name: string
           id: string
+          interests: string[] | null
           is_couple: boolean | null
           marital_status: string
           partner_avatar_url: string | null
           partner_name: string | null
+          privacy_settings: Json | null
           rating_count: number | null
           rating_sum: number | null
           state: string
@@ -243,16 +248,21 @@ export type Database = {
         }
         Insert: {
           age: number
+          availability_status?: string | null
           avatar_url?: string | null
           average_rating?: number | null
+          bio?: string | null
           city: string
+          contact_info?: Json | null
           created_at?: string
           full_name: string
           id?: string
+          interests?: string[] | null
           is_couple?: boolean | null
           marital_status: string
           partner_avatar_url?: string | null
           partner_name?: string | null
+          privacy_settings?: Json | null
           rating_count?: number | null
           rating_sum?: number | null
           state: string
@@ -261,16 +271,21 @@ export type Database = {
         }
         Update: {
           age?: number
+          availability_status?: string | null
           avatar_url?: string | null
           average_rating?: number | null
+          bio?: string | null
           city?: string
+          contact_info?: Json | null
           created_at?: string
           full_name?: string
           id?: string
+          interests?: string[] | null
           is_couple?: boolean | null
           marital_status?: string
           partner_avatar_url?: string | null
           partner_name?: string | null
+          privacy_settings?: Json | null
           rating_count?: number | null
           rating_sum?: number | null
           state?: string

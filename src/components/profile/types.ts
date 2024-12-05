@@ -14,6 +14,23 @@ export interface Profile {
   average_rating?: number;
   marital_status: string;
   created_at: string;
+  bio: string | null;
+  contact_info: {
+    email?: string;
+    phone?: string;
+    social?: {
+      instagram?: string;
+      twitter?: string;
+      facebook?: string;
+    };
+  } | null;
+  interests: string[] | null;
+  availability_status: string | null;
+  privacy_settings: {
+    bio: 'public' | 'private';
+    contact: 'public' | 'private';
+    interests: 'public' | 'private';
+  } | null;
 }
 
 export interface Photo {
