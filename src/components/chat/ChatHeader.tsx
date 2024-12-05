@@ -10,7 +10,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { useToast } from "../ui/use-toast";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 
 interface ChatHeaderProps {
   groupName: string;
@@ -49,37 +49,46 @@ export function ChatHeader({
   const navigate = useNavigate();
   const { toast } = useToast();
   const [recentMembers, setRecentMembers] = useState<RecentMember[]>([]);
+  const channelRef = useRef<any>(null);
   
   // Default background image if none is provided
   const defaultBgImage = "https://images.unsplash.com/photo-1605810230434-7631ac76ec81";
   const currentBackgroundImage = backgroundImage || defaultBgImage;
 
   useEffect(() => {
-    // Subscribe to presence changes for the current group
-    const channel = supabase.channel(`presence_${groupId}`)
-      .on('presence', { event: 'sync' }, () => {
-        const state = channel.presenceState();
-        const presences = Object.values(state).flat();
-        
-        // Transform presence data into member format
-        const members = presences.map((presence: any) => ({
-          id: presence.user_id,
-          avatar_url: presence.profile?.avatar_url,
-          full_name: presence.profile?.full_name || 'Anonymous',
-          joined_at: presence.online_at
-        }));
+    // Only create and subscribe to the channel once
+    if (!channelRef.current) {
+      channelRef.current = supabase.channel(`presence_${groupId}`);
+      
+      channelRef.current
+        .on('presence', { event: 'sync' }, () => {
+          const state = channelRef.current.presenceState();
+          const presences = Object.values(state).flat();
+          
+          // Transform presence data into member format
+          const members = presences.map((presence: any) => ({
+            id: presence.user_id,
+            avatar_url: presence.profile?.avatar_url,
+            full_name: presence.profile?.full_name || 'Anonymous',
+            joined_at: presence.online_at
+          }));
 
-        // Sort by joined_at timestamp and take the 7 most recent
-        const sortedMembers = members
-          .sort((a, b) => new Date(b.joined_at).getTime() - new Date(a.joined_at).getTime())
-          .slice(0, 7);
+          // Sort by joined_at timestamp and take the 7 most recent
+          const sortedMembers = members
+            .sort((a, b) => new Date(b.joined_at).getTime() - new Date(a.joined_at).getTime())
+            .slice(0, 7);
 
-        setRecentMembers(sortedMembers);
-      })
-      .subscribe();
+          setRecentMembers(sortedMembers);
+        })
+        .subscribe();
+    }
 
+    // Cleanup function
     return () => {
-      channel.unsubscribe();
+      if (channelRef.current) {
+        channelRef.current.unsubscribe();
+        channelRef.current = null;
+      }
     };
   }, [groupId]);
 
