@@ -27,13 +27,15 @@ export function GroupCard({ name, onlineUsers, messageCount, imageUrl }: GroupCa
             <h3 className="text-lg font-semibold text-white">
               {name}
             </h3>
-            <Badge 
-              variant="secondary" 
-              className="bg-yellow-500 text-dark font-semibold flex items-center gap-1 px-2"
-            >
-              <Crown className="h-3 w-3" />
-              PREMIUM
-            </Badge>
+            {!name.includes("TODAS AS REGIÕES") && (
+              <Badge 
+                variant="secondary" 
+                className="bg-yellow-500 text-dark font-semibold flex items-center gap-1 px-2"
+              >
+                <Crown className="h-3 w-3" />
+                PREMIUM
+              </Badge>
+            )}
           </div>
           
           <GroupStats 
