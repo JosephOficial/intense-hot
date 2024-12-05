@@ -37,7 +37,18 @@ export function UserProfile() {
         .single();
 
       if (error) throw error;
-      if (data) setProfile(data as Profile);
+      if (data) {
+        // Ensure privacy_settings has the correct shape
+        const profileData: Profile = {
+          ...data,
+          privacy_settings: data.privacy_settings || {
+            bio: 'public',
+            contact: 'private',
+            interests: 'public'
+          }
+        };
+        setProfile(profileData);
+      }
     } catch (error) {
       console.error('Error fetching profile:', error);
       toast({
@@ -72,11 +83,6 @@ export function UserProfile() {
     }
   };
 
-  const handleStartChat = () => {
-    if (!currentUser || !profile) return;
-    navigate(`/chat/${profile.user_id}`);
-  };
-
   if (loading || !profile) {
     return <div className="min-h-screen bg-dark flex items-center justify-center">Loading...</div>;
   }
@@ -93,7 +99,7 @@ export function UserProfile() {
       {!isOwnProfile && (
         <ProfileActions
           rating={profile.average_rating}
-          onStartChat={handleStartChat}
+          onStartChat={() => navigate(`/chat/${profile.user_id}`)}
         />
       )}
 

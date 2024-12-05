@@ -165,7 +165,7 @@ export function ProfileInfo({ profile, isOwnProfile, onProfileUpdate }: ProfileI
             <div>
               <h3 className="text-sm text-gray-400">Status</h3>
               <Badge
-                variant={profile.availability_status === "online" ? "success" : "secondary"}
+                variant={profile.availability_status === "online" ? "secondary" : "outline"}
                 className="mt-1"
               >
                 {profile.availability_status === "online" ? "Online" : "Offline"}
