@@ -21,6 +21,11 @@ interface PresenceState {
   online_at: string;
   isTyping: boolean;
   isRecording: boolean;
+  profile?: {
+    id: string;
+    avatar_url?: string | null;
+    full_name: string;
+  };
 }
 
 export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
@@ -40,6 +45,11 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
     isTyping: false,
     isRecording: false
   });
+  const [onlineProfiles, setOnlineProfiles] = useState<Array<{
+    id: string;
+    avatar_url?: string | null;
+    full_name: string;
+  }>>([]);
 
   useEffect(() => {
     const channel = supabase.channel(`room_${groupId}`);
@@ -64,6 +74,16 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
             isRecording: false
           });
         }
+
+        // Update online profiles
+        const profiles = presences
+          .filter(presence => presence.profile)
+          .map(presence => presence.profile!)
+          .filter((profile, index, self) => 
+            index === self.findIndex((p) => p.id === profile.id)
+          );
+        
+        setOnlineProfiles(profiles);
       })
       .subscribe();
 
@@ -81,7 +101,6 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
 
       if (error) throw error;
       
-      // Refresh messages after clearing
       await refetchMessages();
       
       toast({
@@ -106,6 +125,7 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
         messageCount={messageCount}
         onClearMessages={handleClearMessages}
         userStatus={userStatus}
+        onlineProfiles={onlineProfiles}
       />
 
       <ChatRoomContent 

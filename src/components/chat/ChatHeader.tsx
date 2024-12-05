@@ -16,19 +16,28 @@ interface ChatHeaderProps {
   onClearMessages: () => void;
   avatarUrl?: string | null;
   userStatus?: { isTyping?: boolean; isRecording?: boolean };
+  onlineProfiles?: Array<{
+    id: string;
+    avatar_url?: string | null;
+    full_name: string;
+  }>;
 }
 
 export function ChatHeader({ 
   groupName, 
   onlineUsers,
   userStatus,
-  avatarUrl
+  avatarUrl,
+  onlineProfiles = []
 }: ChatHeaderProps) {
   const navigate = useNavigate();
   
   // Default background image if none is provided
   const defaultBgImage = "https://images.unsplash.com/photo-1605810230434-7631ac76ec81";
   const backgroundImage = avatarUrl || defaultBgImage;
+
+  // Limit to 7 profiles
+  const displayedProfiles = onlineProfiles.slice(0, 7);
 
   return (
     <div className="relative fixed top-0 left-0 right-0 z-10 h-16">
@@ -58,10 +67,22 @@ export function ChatHeader({
             <AvatarFallback>{groupName[0]?.toUpperCase()}</AvatarFallback>
           </Avatar>
           
-          <div>
+          <div className="flex flex-col">
             <h2 className="text-base font-semibold text-white">{groupName}</h2>
-            <div className="flex items-center space-x-2">
-              <span className="text-xs text-gray-200">
+            <div className="flex items-center space-x-1">
+              <div className="flex -space-x-2">
+                {displayedProfiles.map((profile) => (
+                  <Avatar 
+                    key={profile.id} 
+                    className="h-5 w-5 border border-dark hover:z-10 transition-all cursor-pointer"
+                    onClick={() => navigate(`/profile/${profile.id}`)}
+                  >
+                    <AvatarImage src={profile.avatar_url || ''} />
+                    <AvatarFallback>{profile.full_name[0]?.toUpperCase()}</AvatarFallback>
+                  </Avatar>
+                ))}
+              </div>
+              <span className="text-xs text-gray-200 ml-2">
                 {onlineUsers.size} online
               </span>
             </div>
