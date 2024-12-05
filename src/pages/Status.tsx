@@ -22,7 +22,10 @@ export default function Status() {
         },
         (payload) => {
           const newProfile = payload.new as Profile;
-          setProfiles((current) => [newProfile, ...current]);
+          setProfiles((current) => {
+            const updatedProfiles = [newProfile, ...current];
+            return updatedProfiles.slice(0, 3); // Limit to 3 profiles
+          });
         }
       )
       .subscribe();
@@ -37,7 +40,7 @@ export default function Status() {
       .from('profiles')
       .select('*')
       .order('created_at', { ascending: false })
-      .limit(20);
+      .limit(3); // Limit to 3 most recent profiles
 
     if (!error && data) {
       setProfiles(data);
@@ -51,12 +54,11 @@ export default function Status() {
       <div className="mt-16 p-4">
         <h1 className="text-2xl font-bold text-white mb-6">Status</h1>
         
-        <div className="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory">
-          {/* Status Items */}
+        <div className="grid grid-cols-3 gap-4">
           {profiles.map((profile) => (
             <div
               key={profile.id}
-              className="snap-start shrink-0 w-32 aspect-[9/16] rounded-2xl overflow-hidden relative group"
+              className="aspect-[9/16] rounded-2xl overflow-hidden relative group"
             >
               <img
                 src={profile.avatar_url || "/placeholder.svg"}
