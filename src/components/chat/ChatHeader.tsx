@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { ChevronLeft, Image, MoreVertical } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { ChatSettings } from "./ChatSettings";
+import { supabase } from "@/integrations/supabase/client";
 import {
   Sheet,
   SheetContent,
