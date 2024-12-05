@@ -38,15 +38,24 @@ export function UserProfile() {
 
       if (error) throw error;
       if (data) {
-        // Ensure privacy_settings has the correct shape
+        // Validate and transform privacy_settings to ensure correct type
+        const privacySettings = typeof data.privacy_settings === 'object' && data.privacy_settings
+          ? {
+              bio: (data.privacy_settings as any)?.bio === 'private' ? 'private' : 'public',
+              contact: (data.privacy_settings as any)?.contact === 'private' ? 'private' : 'public',
+              interests: (data.privacy_settings as any)?.interests === 'private' ? 'private' : 'public'
+            }
+          : {
+              bio: 'public',
+              contact: 'private',
+              interests: 'public'
+            };
+
         const profileData: Profile = {
           ...data,
-          privacy_settings: data.privacy_settings || {
-            bio: 'public',
-            contact: 'private',
-            interests: 'public'
-          }
+          privacy_settings: privacySettings
         };
+        
         setProfile(profileData);
       }
     } catch (error) {
