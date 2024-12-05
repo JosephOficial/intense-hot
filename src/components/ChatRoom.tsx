@@ -50,6 +50,7 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
     avatar_url?: string | null;
     full_name: string;
   }>>([]);
+  const [backgroundImage, setBackgroundImage] = useState<string>("https://images.unsplash.com/photo-1605810230434-7631ac76ec81");
 
   useEffect(() => {
     const channel = supabase.channel(`room_${groupId}`);
@@ -117,26 +118,46 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
     }
   };
 
-  return (
-    <div className="flex flex-col h-[100dvh] bg-dark">
-      <ChatHeader 
-        groupName={groupName}
-        onlineUsers={onlineUsers}
-        messageCount={messageCount}
-        onClearMessages={handleClearMessages}
-        userStatus={userStatus}
-        onlineProfiles={onlineProfiles}
-      />
+  const handleBackgroundChange = async (url: string) => {
+    setBackgroundImage(url);
+  };
 
-      <ChatRoomContent 
-        messages={messages}
-        userId={user?.id}
-        replyTo={replyTo}
-        onReply={setReplyTo}
-        onSendMessage={handleSendMessage}
-        onCancelReply={() => setReplyTo(null)}
-        groupId={groupId}
+  return (
+    <div className="flex flex-col h-[100dvh] bg-dark relative">
+      {/* Background Image */}
+      <div 
+        className="absolute inset-0 z-0 opacity-20"
+        style={{ 
+          backgroundImage: `url(${backgroundImage})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat'
+        }}
       />
+      
+      {/* Content */}
+      <div className="relative z-10 flex flex-col h-full">
+        <ChatHeader 
+          groupName={groupName}
+          onlineUsers={onlineUsers}
+          messageCount={messageCount}
+          onClearMessages={handleClearMessages}
+          userStatus={userStatus}
+          onlineProfiles={onlineProfiles}
+          onBackgroundChange={handleBackgroundChange}
+          backgroundImage={backgroundImage}
+        />
+
+        <ChatRoomContent 
+          messages={messages}
+          userId={user?.id}
+          replyTo={replyTo}
+          onReply={setReplyTo}
+          onSendMessage={handleSendMessage}
+          onCancelReply={() => setReplyTo(null)}
+          groupId={groupId}
+        />
+      </div>
     </div>
   );
 }

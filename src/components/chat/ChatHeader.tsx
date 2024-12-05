@@ -1,6 +1,6 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, MoreVertical } from "lucide-react";
+import { ChevronLeft, Image, MoreVertical } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { ChatSettings } from "./ChatSettings";
 import {
@@ -21,6 +21,8 @@ interface ChatHeaderProps {
     avatar_url?: string | null;
     full_name: string;
   }>;
+  onBackgroundChange?: (url: string) => void;
+  backgroundImage?: string;
 }
 
 export function ChatHeader({ 
@@ -28,23 +30,50 @@ export function ChatHeader({
   onlineUsers,
   userStatus,
   avatarUrl,
-  onlineProfiles = []
+  onlineProfiles = [],
+  onBackgroundChange,
+  backgroundImage
 }: ChatHeaderProps) {
   const navigate = useNavigate();
   
   // Default background image if none is provided
   const defaultBgImage = "https://images.unsplash.com/photo-1605810230434-7631ac76ec81";
-  const backgroundImage = avatarUrl || defaultBgImage;
+  const currentBackgroundImage = backgroundImage || defaultBgImage;
 
   // Limit to 7 profiles
   const displayedProfiles = onlineProfiles.slice(0, 7);
+
+  const handleImageSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file && onBackgroundChange) {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Math.random()}.${fileExt}`;
+      const filePath = `chat-backgrounds/${fileName}`;
+
+      try {
+        const { error: uploadError } = await supabase.storage
+          .from('chat-media')
+          .upload(filePath, file);
+
+        if (uploadError) throw uploadError;
+
+        const { data: { publicUrl } } = supabase.storage
+          .from('chat-media')
+          .getPublicUrl(filePath);
+
+        onBackgroundChange(publicUrl);
+      } catch (error) {
+        console.error('Error uploading background:', error);
+      }
+    }
+  };
 
   return (
     <div className="relative fixed top-0 left-0 right-0 z-10 h-16">
       {/* Background Image */}
       <div 
         className="absolute inset-0 bg-cover bg-center"
-        style={{ backgroundImage: `url(${backgroundImage})` }}
+        style={{ backgroundImage: `url(${currentBackgroundImage})` }}
       >
         {/* Overlay for better text readability */}
         <div className="absolute inset-0 bg-gradient-to-b from-black/70 to-black/70" />
@@ -89,16 +118,33 @@ export function ChatHeader({
           </div>
         </div>
 
-        <Sheet>
-          <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className="text-white hover:bg-white/20">
-              <MoreVertical className="h-5 w-5" />
-            </Button>
-          </SheetTrigger>
-          <SheetContent>
-            <ChatSettings />
-          </SheetContent>
-        </Sheet>
+        <div className="flex items-center space-x-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="text-white hover:bg-white/20"
+            onClick={() => document.getElementById('bg-upload')?.click()}
+          >
+            <Image className="h-5 w-5" />
+          </Button>
+          <input
+            id="bg-upload"
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={handleImageSelect}
+          />
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon" className="text-white hover:bg-white/20">
+                <MoreVertical className="h-5 w-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent>
+              <ChatSettings />
+            </SheetContent>
+          </Sheet>
+        </div>
       </div>
     </div>
   );
