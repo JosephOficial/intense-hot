@@ -23,14 +23,16 @@ export function ChatRoomContent({
   groupId
 }: ChatRoomContentProps) {
   return (
-    <div className="pb-32"> {/* Added padding bottom to account for both ChatInput and BottomNav */}
-      <MessageList 
-        messages={messages}
-        userId={userId}
-        onReply={onReply}
-      />
+    <div className="flex flex-col h-[calc(100vh-4rem)]">
+      <div className="flex-1 overflow-y-auto">
+        <MessageList 
+          messages={messages}
+          userId={userId}
+          onReply={onReply}
+        />
+      </div>
 
-      <div className="fixed bottom-16 left-0 right-0 bg-dark-lighter p-4"> {/* Adjusted bottom position */}
+      <div className="bg-dark-lighter p-4">
         {replyTo && (
           <div className="mb-2 p-2 bg-dark rounded-lg flex items-center justify-between">
             <span className="text-sm text-gray-400">

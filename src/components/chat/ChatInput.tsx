@@ -99,8 +99,8 @@ export function ChatInput({ groupId, onSendMessage, replyTo }: ChatInputProps) {
   };
 
   return (
-    <div className="bg-dark">
-      <div className="flex items-center space-x-2 rounded-full bg-dark-lighter p-1">
+    <div className="bg-dark-lighter">
+      <div className="flex items-center space-x-2 rounded-full bg-dark p-1">
         <Popover>
           <PopoverTrigger asChild>
             <Button
