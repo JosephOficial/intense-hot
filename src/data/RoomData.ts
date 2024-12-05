@@ -8,36 +8,23 @@ export const chatRooms = [
     groups: [
       { 
         id: "1", 
-        name: "CASAIS - PREMIUM 🔰", 
+        name: "CASAIS VERIFICADOS", 
         members: 450,
         image: "https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=800&q=80",
         isHot: true 
       },
       { 
         id: "2", 
-        name: "MENINAS - PREMIUM", 
+        name: "SÓ DA MENINAS", 
         members: 380,
         image: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=800&q=80",
         isHot: true 
       },
       { 
         id: "3", 
-        name: "CASAIS - PREMIUM", 
+        name: "RECADOS E INFORMAÇÕES", 
         members: 290,
         image: "https://images.unsplash.com/photo-1487252665478-c0c7904f3b02?auto=format&fit=crop&w=800&q=80"
-      },
-      { 
-        id: "4", 
-        name: "MENINAS - PREMIUM", 
-        members: 375,
-        image: "https://images.unsplash.com/photo-1469041797191-d5978b7c3f87?auto=format&fit=crop&w=800&q=80",
-        isHot: true
-      },
-      { 
-        id: "5", 
-        name: "CASAIS - PREMIUM", 
-        members: 300,
-        image: "https://images.unsplash.com/photo-1452378174528-4d19a1c77c63?auto=format&fit=crop&w=800&q=80"
       }
     ]
   },
@@ -49,39 +36,22 @@ export const chatRooms = [
     activeUsers: 499,
     groups: [
       { 
-        id: "6", 
-        name: "CASAIS - PREMIUM", 
-        members: 250, 
-        lastMessage: "Bora!",
+        id: "4", 
+        name: "CASAIS VERIFICADOS", 
+        members: 250,
         image: "https://images.unsplash.com/photo-1517022812141-c3971b4b1ff2?auto=format&fit=crop&w=800&q=80"
       },
       { 
-        id: "7", 
-        name: "MENINAS - PREMIUM", 
-        members: 180, 
-        lastMessage: "Qual a boa?",
+        id: "5", 
+        name: "SÓ DA MENINAS", 
+        members: 180,
         image: "https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=800&q=80"
       },
       { 
-        id: "8", 
-        name: "CASAIS - PREMIUM", 
-        members: 220, 
-        lastMessage: "To indo",
+        id: "6", 
+        name: "RECADOS E INFORMAÇÕES", 
+        members: 220,
         image: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=800&q=80"
-      },
-      { 
-        id: "9", 
-        name: "MENINAS - PREMIUM", 
-        members: 190, 
-        lastMessage: "Happy hour?",
-        image: "https://images.unsplash.com/photo-1487252665478-c0c7904f3b02?auto=format&fit=crop&w=800&q=80"
-      },
-      { 
-        id: "10", 
-        name: "CASAIS - PREMIUM", 
-        members: 160, 
-        lastMessage: "Fantasias!",
-        image: "https://images.unsplash.com/photo-1469041797191-d5978b7c3f87?auto=format&fit=crop&w=800&q=80"
       }
     ]
   },
@@ -93,39 +63,22 @@ export const chatRooms = [
     activeUsers: 1948,
     groups: [
       { 
-        id: "11", 
-        name: "CASAIS - PREMIUM", 
-        members: 420, 
-        lastMessage: "Oi meninas!",
+        id: "7", 
+        name: "CASAIS VERIFICADOS", 
+        members: 420,
         image: "https://images.unsplash.com/photo-1452378174528-4d19a1c77c63?auto=format&fit=crop&w=800&q=80"
       },
       { 
-        id: "12", 
-        name: "MENINAS - PREMIUM", 
-        members: 380, 
-        lastMessage: "Vamos marcar?",
+        id: "8", 
+        name: "SÓ DA MENINAS", 
+        members: 380,
         image: "https://images.unsplash.com/photo-1517022812141-c3971b4b1ff2?auto=format&fit=crop&w=800&q=80"
       },
       { 
-        id: "13", 
-        name: "CASAIS - PREMIUM", 
-        members: 350, 
-        lastMessage: "Próxima parada:",
+        id: "9", 
+        name: "RECADOS E INFORMAÇÕES", 
+        members: 350,
         image: "https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=800&q=80"
-      },
-      { 
-        id: "14", 
-        name: "MENINAS - PREMIUM", 
-        members: 450, 
-        lastMessage: "Alguém online?",
-        image: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=800&q=80"
-      },
-      { 
-        id: "15", 
-        name: "CASAIS - PREMIUM", 
-        members: 348, 
-        lastMessage: "Bora sair!",
-        image: "https://images.unsplash.com/photo-1487252665478-c0c7904f3b02?auto=format&fit=crop&w=800&q=80"
       }
     ]
   }
