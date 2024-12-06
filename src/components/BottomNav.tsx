@@ -14,7 +14,7 @@ export function BottomNav() {
         <Link
           to="/"
           className={cn(
-            "flex flex-col items-center",
+            "flex flex-col items-center transition-colors duration-200",
             location.pathname === "/" && "text-primary"
           )}
         >
@@ -25,7 +25,7 @@ export function BottomNav() {
         <Link
           to="/salas"
           className={cn(
-            "flex flex-col items-center",
+            "flex flex-col items-center transition-colors duration-200",
             location.pathname === "/salas" && "text-primary"
           )}
         >
@@ -36,7 +36,7 @@ export function BottomNav() {
         <Link
           to="/status"
           className={cn(
-            "flex flex-col items-center",
+            "flex flex-col items-center transition-colors duration-200",
             location.pathname === "/status" && "text-primary"
           )}
         >
@@ -47,7 +47,7 @@ export function BottomNav() {
         <button
           onClick={() => setShowMessages(true)}
           className={cn(
-            "flex flex-col items-center",
+            "flex flex-col items-center transition-colors duration-200",
             showMessages && "text-primary"
           )}
         >
@@ -58,7 +58,7 @@ export function BottomNav() {
         <Link
           to="/perfil"
           className={cn(
-            "flex flex-col items-center",
+            "flex flex-col items-center transition-colors duration-200",
             location.pathname === "/perfil" && "text-primary"
           )}
         >
