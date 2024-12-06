@@ -1,0 +1,110 @@
+import { useState } from "react";
+import { Search, MoreVertical, Mic } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+interface ChatLayoutProps {
+  children: React.ReactNode;
+}
+
+export function ChatLayout({ children }: ChatLayoutProps) {
+  const [activeTab, setActiveTab] = useState<'all' | 'unread' | 'favorites' | 'groups'>('all');
+
+  return (
+    <div className="flex h-screen bg-[#0E1621]">
+      {/* Sidebar */}
+      <div className="w-[350px] border-r border-[#232E3C] flex flex-col">
+        {/* Search Header */}
+        <div className="p-3 border-b border-[#232E3C]">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-[#6C7883] h-5 w-5" />
+            <input
+              type="text"
+              placeholder="Pesquisar"
+              className="w-full bg-[#242F3D] text-white pl-10 pr-4 py-2 rounded-lg placeholder-[#6C7883] focus:outline-none focus:ring-1 focus:ring-[#6C7883]"
+            />
+          </div>
+        </div>
+
+        {/* Tabs */}
+        <div className="flex p-2 space-x-2 text-sm text-[#6C7883]">
+          <button
+            onClick={() => setActiveTab('all')}
+            className={cn(
+              "px-3 py-1 rounded-lg transition-colors",
+              activeTab === 'all' ? "bg-[#2B5278] text-white" : "hover:bg-[#242F3D]"
+            )}
+          >
+            Tudo
+          </button>
+          <button
+            onClick={() => setActiveTab('unread')}
+            className={cn(
+              "px-3 py-1 rounded-lg transition-colors",
+              activeTab === 'unread' ? "bg-[#2B5278] text-white" : "hover:bg-[#242F3D]"
+            )}
+          >
+            Não lidas
+          </button>
+          <button
+            onClick={() => setActiveTab('favorites')}
+            className={cn(
+              "px-3 py-1 rounded-lg transition-colors",
+              activeTab === 'favorites' ? "bg-[#2B5278] text-white" : "hover:bg-[#242F3D]"
+            )}
+          >
+            Favoritas
+          </button>
+          <button
+            onClick={() => setActiveTab('groups')}
+            className={cn(
+              "px-3 py-1 rounded-lg transition-colors",
+              activeTab === 'groups' ? "bg-[#2B5278] text-white" : "hover:bg-[#242F3D]"
+            )}
+          >
+            Grupos
+          </button>
+        </div>
+
+        {/* Chat List */}
+        <div className="flex-1 overflow-y-auto">
+          {children}
+        </div>
+      </div>
+
+      {/* Empty State or Chat Window */}
+      <div className="flex-1 bg-[#0E1621] flex flex-col">
+        {/* Chat Header */}
+        <div className="h-16 border-b border-[#232E3C] flex items-center justify-between px-4">
+          <div className="flex items-center space-x-3">
+            <div className="text-white">
+              <h2 className="font-medium">Selecione um chat para começar</h2>
+              <p className="text-sm text-[#6C7883]">Nenhuma conversa selecionada</p>
+            </div>
+          </div>
+          <button className="text-[#6C7883] hover:text-white transition-colors">
+            <MoreVertical className="h-5 w-5" />
+          </button>
+        </div>
+
+        {/* Messages Area */}
+        <div className="flex-1 overflow-y-auto p-4">
+          {/* Messages will be rendered here */}
+        </div>
+
+        {/* Message Input */}
+        <div className="border-t border-[#232E3C] p-4">
+          <div className="flex items-center space-x-2">
+            <input
+              type="text"
+              placeholder="Digite uma mensagem"
+              className="flex-1 bg-[#242F3D] text-white px-4 py-2 rounded-lg placeholder-[#6C7883] focus:outline-none focus:ring-1 focus:ring-[#6C7883]"
+            />
+            <button className="text-[#6C7883] hover:text-white transition-colors">
+              <Mic className="h-5 w-5" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
