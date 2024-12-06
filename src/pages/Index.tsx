@@ -11,21 +11,21 @@ const Index = () => {
       id: 1,
       title: "Mais Ativos",
       users: "15.2k",
-      icon: <Flame className="h-6 w-6 text-red-500" />,
+      icon: <Flame className="h-5 w-5 text-red-500" />,
       image: "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3",
     },
     {
       id: 2,
       title: "Premium",
       users: "8.7k",
-      icon: <Crown className="h-6 w-6 text-yellow-500" />,
+      icon: <Crown className="h-5 w-5 text-yellow-500" />,
       image: "https://images.unsplash.com/photo-1516571748831-5d81767b788d",
     },
     {
       id: 3,
       title: "Festas",
       users: "12.4k",
-      icon: <Music className="h-6 w-6 text-purple-500" />,
+      icon: <Music className="h-5 w-5 text-purple-500" />,
       image: "https://images.unsplash.com/photo-1607748862156-7c548e7e98f4",
     },
   ];
@@ -58,14 +58,14 @@ const Index = () => {
         {/* Categories Section */}
         <section className="home-section col-span-full">
           <h2 className="text-xl font-semibold text-white mb-6">Categorias</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 px-4">
+          <div className="grid grid-cols-2 gap-4 px-4 max-w-2xl mx-auto">
             {categories.map((category) => (
               <div
                 key={category.id}
                 onClick={() => navigate("/salas")}
-                className="group relative cursor-pointer overflow-hidden rounded-xl transition-transform hover:scale-105 shadow-lg"
+                className="group relative cursor-pointer overflow-hidden rounded-lg transition-transform hover:scale-105 shadow-lg"
               >
-                <div className="aspect-[16/9]">
+                <div className="aspect-[4/3]">
                   <img
                     src={category.image}
                     alt={category.title}
@@ -73,15 +73,15 @@ const Index = () => {
                   />
                 </div>
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/50 to-transparent" />
-                <div className="absolute bottom-0 left-0 right-0 p-4">
+                <div className="absolute bottom-0 left-0 right-0 p-3">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-3">
+                    <div className="flex items-center space-x-2">
                       {category.icon}
-                      <span className="text-lg font-medium text-white">
+                      <span className="text-base font-medium text-white">
                         {category.title}
                       </span>
                     </div>
-                    <span className="text-sm text-gray-300">{category.users}</span>
+                    <span className="text-xs text-gray-300">{category.users}</span>
                   </div>
                 </div>
               </div>
