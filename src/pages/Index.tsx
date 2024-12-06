@@ -57,13 +57,13 @@ const Index = () => {
       <div className="home-grid">
         {/* Categories Section */}
         <section className="home-section col-span-full">
-          <h2 className="text-xl font-semibold text-white">Categorias</h2>
-          <div className="categories-grid">
+          <h2 className="text-xl font-semibold text-white mb-6">Categorias</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 px-4">
             {categories.map((category) => (
               <div
                 key={category.id}
                 onClick={() => navigate("/salas")}
-                className="group relative cursor-pointer overflow-hidden rounded-xl transition-transform hover:scale-105"
+                className="group relative cursor-pointer overflow-hidden rounded-xl transition-transform hover:scale-105 shadow-lg"
               >
                 <div className="aspect-[16/9]">
                   <img
@@ -75,7 +75,7 @@ const Index = () => {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/50 to-transparent" />
                 <div className="absolute bottom-0 left-0 right-0 p-4">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-2">
+                    <div className="flex items-center space-x-3">
                       {category.icon}
                       <span className="text-lg font-medium text-white">
                         {category.title}
