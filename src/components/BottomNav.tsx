@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { Home, Users2, User, History } from "lucide-react";
+import { Home, Users2, User, MessageSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function BottomNav() {
@@ -30,14 +30,14 @@ export function BottomNav() {
       </Link>
 
       <Link
-        to="/status"
+        to="/chat"
         className={cn(
           "flex flex-col items-center transition-colors duration-200",
-          location.pathname === "/status" && "text-primary"
+          location.pathname === "/chat" && "text-primary"
         )}
       >
-        <History className="h-6 w-6" />
-        <span className="text-xs">Status</span>
+        <MessageSquare className="h-6 w-6" />
+        <span className="text-xs">Chat</span>
       </Link>
 
       <Link
