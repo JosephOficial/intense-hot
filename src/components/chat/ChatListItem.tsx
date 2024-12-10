@@ -9,8 +9,12 @@ interface ChatListItemProps {
 export function ChatListItem({ name, avatar, lastMessage, time, unread }: ChatListItemProps) {
   return (
     <div className="flex items-center gap-3 p-3 hover:bg-[#242F3D] cursor-pointer border-b border-[#232E3C] transition-colors">
-      <div className="w-12 h-12 rounded-full bg-[#2B5278] flex items-center justify-center text-white font-medium">
-        {avatar}
+      <div className="w-12 h-12 rounded-full bg-[#2B5278] flex items-center justify-center text-white font-medium overflow-hidden">
+        {typeof avatar === 'string' && avatar.startsWith('http') ? (
+          <img src={avatar} alt={name} className="w-full h-full object-cover" />
+        ) : (
+          <span>{avatar[0].toUpperCase()}</span>
+        )}
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex justify-between items-center">

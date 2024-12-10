@@ -1,13 +1,22 @@
 import { useState } from "react";
-import { Search, MoreVertical, Mic } from "lucide-react";
+import { Search, MoreVertical, Mic, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Button } from "../ui/button";
 
 interface ChatLayoutProps {
   children: React.ReactNode;
 }
 
 export function ChatLayout({ children }: ChatLayoutProps) {
-  const [activeTab, setActiveTab] = useState<'all' | 'unread' | 'favorites' | 'groups'>('all');
+  const [message, setMessage] = useState("");
+  const [activeTab, setActiveTab] = useState<'all' | 'unread'>('all');
+
+  const handleSendMessage = () => {
+    if (message.trim()) {
+      // Implement send message logic here
+      setMessage("");
+    }
+  };
 
   return (
     <div className="flex h-[calc(100vh-4rem)] bg-[#0E1621]">
@@ -26,11 +35,11 @@ export function ChatLayout({ children }: ChatLayoutProps) {
         </div>
 
         {/* Tabs */}
-        <div className="flex p-2 space-x-2 text-sm text-[#6C7883] overflow-x-auto">
+        <div className="flex p-2 space-x-2 text-sm text-[#6C7883]">
           <button
             onClick={() => setActiveTab('all')}
             className={cn(
-              "px-3 py-1 rounded-lg transition-colors whitespace-nowrap",
+              "px-3 py-1 rounded-lg transition-colors",
               activeTab === 'all' ? "bg-[#2B5278] text-white" : "hover:bg-[#242F3D]"
             )}
           >
@@ -39,29 +48,11 @@ export function ChatLayout({ children }: ChatLayoutProps) {
           <button
             onClick={() => setActiveTab('unread')}
             className={cn(
-              "px-3 py-1 rounded-lg transition-colors whitespace-nowrap",
+              "px-3 py-1 rounded-lg transition-colors",
               activeTab === 'unread' ? "bg-[#2B5278] text-white" : "hover:bg-[#242F3D]"
             )}
           >
             Não lidas
-          </button>
-          <button
-            onClick={() => setActiveTab('favorites')}
-            className={cn(
-              "px-3 py-1 rounded-lg transition-colors whitespace-nowrap",
-              activeTab === 'favorites' ? "bg-[#2B5278] text-white" : "hover:bg-[#242F3D]"
-            )}
-          >
-            Favoritas
-          </button>
-          <button
-            onClick={() => setActiveTab('groups')}
-            className={cn(
-              "px-3 py-1 rounded-lg transition-colors whitespace-nowrap",
-              activeTab === 'groups' ? "bg-[#2B5278] text-white" : "hover:bg-[#242F3D]"
-            )}
-          >
-            Grupos
           </button>
         </div>
 
@@ -81,9 +72,9 @@ export function ChatLayout({ children }: ChatLayoutProps) {
               <p className="text-sm text-[#6C7883]">Nenhuma conversa selecionada</p>
             </div>
           </div>
-          <button className="text-[#6C7883] hover:text-white transition-colors">
+          <Button variant="ghost" size="icon" className="text-[#6C7883] hover:text-white">
             <MoreVertical className="h-5 w-5" />
-          </button>
+          </Button>
         </div>
 
         {/* Messages Area */}
@@ -96,12 +87,31 @@ export function ChatLayout({ children }: ChatLayoutProps) {
           <div className="flex items-center space-x-2">
             <input
               type="text"
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
               placeholder="Digite uma mensagem"
               className="flex-1 bg-[#242F3D] text-white px-4 py-2 rounded-lg placeholder-[#6C7883] focus:outline-none focus:ring-1 focus:ring-[#6C7883]"
+              onKeyPress={(e) => {
+                if (e.key === 'Enter') {
+                  handleSendMessage();
+                }
+              }}
             />
-            <button className="text-[#6C7883] hover:text-white transition-colors">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="text-[#6C7883] hover:text-white"
+              onClick={handleSendMessage}
+            >
+              <Send className="h-5 w-5" />
+            </Button>
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="text-[#6C7883] hover:text-white"
+            >
               <Mic className="h-5 w-5" />
-            </button>
+            </Button>
           </div>
         </div>
       </div>
