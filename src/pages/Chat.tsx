@@ -4,6 +4,12 @@ import { ChatListItem } from "@/components/chat/ChatListItem";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
+import { Json } from "@/integrations/supabase/types";
+
+interface ProfileData {
+  full_name: string;
+  avatar_url: string | null;
+}
 
 interface DirectMessage {
   id: string;
@@ -11,12 +17,14 @@ interface DirectMessage {
   receiver_id: string;
   content: string;
   created_at: string;
-  profile_data: {
-    full_name: string;
-    avatar_url: string | null;
-  };
+  profile_data: ProfileData;
   last_message: string;
   last_message_time: string;
+  file_url: string | null;
+  group_image_url: string | null;
+  group_name: string | null;
+  is_group: boolean;
+  read_at: string | null;
 }
 
 const Chat = () => {
@@ -38,7 +46,13 @@ const Chat = () => {
 
         if (error) throw error;
 
-        setDirectMessages(data || []);
+        // Transform the data to match our DirectMessage type
+        const transformedData: DirectMessage[] = (data || []).map(message => ({
+          ...message,
+          profile_data: message.profile_data as ProfileData,
+        }));
+
+        setDirectMessages(transformedData);
       } catch (error) {
         console.error('Error fetching direct messages:', error);
         toast({
