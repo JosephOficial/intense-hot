@@ -10,9 +10,9 @@ export function ChatLayout({ children }: ChatLayoutProps) {
   const [activeTab, setActiveTab] = useState<'all' | 'unread' | 'favorites' | 'groups'>('all');
 
   return (
-    <div className="flex h-screen bg-[#0E1621]">
+    <div className="flex h-[calc(100vh-4rem)] bg-[#0E1621]">
       {/* Sidebar */}
-      <div className="w-[350px] border-r border-[#232E3C] flex flex-col">
+      <div className="w-full md:w-[350px] border-r border-[#232E3C] flex flex-col">
         {/* Search Header */}
         <div className="p-3 border-b border-[#232E3C]">
           <div className="relative">
@@ -26,20 +26,20 @@ export function ChatLayout({ children }: ChatLayoutProps) {
         </div>
 
         {/* Tabs */}
-        <div className="flex p-2 space-x-2 text-sm text-[#6C7883]">
+        <div className="flex p-2 space-x-2 text-sm text-[#6C7883] overflow-x-auto">
           <button
             onClick={() => setActiveTab('all')}
             className={cn(
-              "px-3 py-1 rounded-lg transition-colors",
+              "px-3 py-1 rounded-lg transition-colors whitespace-nowrap",
               activeTab === 'all' ? "bg-[#2B5278] text-white" : "hover:bg-[#242F3D]"
             )}
           >
-            Tudo
+            Todas
           </button>
           <button
             onClick={() => setActiveTab('unread')}
             className={cn(
-              "px-3 py-1 rounded-lg transition-colors",
+              "px-3 py-1 rounded-lg transition-colors whitespace-nowrap",
               activeTab === 'unread' ? "bg-[#2B5278] text-white" : "hover:bg-[#242F3D]"
             )}
           >
@@ -48,7 +48,7 @@ export function ChatLayout({ children }: ChatLayoutProps) {
           <button
             onClick={() => setActiveTab('favorites')}
             className={cn(
-              "px-3 py-1 rounded-lg transition-colors",
+              "px-3 py-1 rounded-lg transition-colors whitespace-nowrap",
               activeTab === 'favorites' ? "bg-[#2B5278] text-white" : "hover:bg-[#242F3D]"
             )}
           >
@@ -57,7 +57,7 @@ export function ChatLayout({ children }: ChatLayoutProps) {
           <button
             onClick={() => setActiveTab('groups')}
             className={cn(
-              "px-3 py-1 rounded-lg transition-colors",
+              "px-3 py-1 rounded-lg transition-colors whitespace-nowrap",
               activeTab === 'groups' ? "bg-[#2B5278] text-white" : "hover:bg-[#242F3D]"
             )}
           >
@@ -71,8 +71,8 @@ export function ChatLayout({ children }: ChatLayoutProps) {
         </div>
       </div>
 
-      {/* Empty State or Chat Window */}
-      <div className="flex-1 bg-[#0E1621] flex flex-col">
+      {/* Empty State or Chat Window - Only visible on larger screens */}
+      <div className="hidden md:flex flex-1 bg-[#0E1621] flex-col">
         {/* Chat Header */}
         <div className="h-16 border-b border-[#232E3C] flex items-center justify-between px-4">
           <div className="flex items-center space-x-3">
