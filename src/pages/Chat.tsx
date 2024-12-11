@@ -1,13 +1,162 @@
+import { useState, useEffect } from "react";
+import { useUser } from "@supabase/auth-helpers-react";
+import { supabase } from "@/integrations/supabase/client";
+import { ChatLayout } from "@/components/chat/ChatLayout";
+import { Message } from "@/components/chat/types";
+import { useToast } from "@/components/ui/use-toast";
 import { BottomNav } from "@/components/BottomNav";
+import { chatRooms } from "@/data/RoomData";
+
+interface DirectMessage {
+  id: string;
+  sender_id: string;
+  receiver_id: string;
+  content: string | null;
+  created_at: string;
+  profile_data: {
+    full_name: string;
+    avatar_url: string;
+  };
+  read_at: string | null;
+}
 
 const Chat = () => {
+  const [activeTab, setActiveTab] = useState<'groups' | 'direct'>('groups');
+  const [selectedChat, setSelectedChat] = useState<string | null>(null);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [directMessages, setDirectMessages] = useState<DirectMessage[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const user = useUser();
+  const { toast } = useToast();
+
+  // Reorder rooms to put "TODAS AS REGIÕES" first
+  const orderedRooms = chatRooms.map(room => ({
+    ...room,
+    groups: [...room.groups].sort((a, b) => {
+      if (a.name.includes("TODAS AS REGIÕES")) return -1;
+      if (b.name.includes("TODAS AS REGIÕES")) return 1;
+      return 0;
+    })
+  }));
+
+  useEffect(() => {
+    if (!user) return;
+
+    const fetchDirectMessages = async () => {
+      const { data, error } = await supabase
+        .from('direct_messages')
+        .select('*')
+        .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`)
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error('Error fetching direct messages:', error);
+        toast({
+          title: "Erro",
+          description: "Falha ao carregar mensagens diretas",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      setDirectMessages(data);
+    };
+
+    fetchDirectMessages();
+
+    // Subscribe to new direct messages
+    const channel = supabase
+      .channel('direct_messages')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'direct_messages',
+          filter: `or(sender_id=eq.${user.id},receiver_id=eq.${user.id})`
+        },
+        (payload) => {
+          if (payload.eventType === 'INSERT') {
+            setDirectMessages(prev => [payload.new as DirectMessage, ...prev]);
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [user]);
+
+  const handleSendMessage = async (content: string, type: string = 'text') => {
+    if (!user || !content.trim()) return;
+
+    try {
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('user_id', user.id)
+        .single();
+
+      if (!profile) {
+        toast({
+          title: "Erro",
+          description: "Perfil não encontrado",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      const messageData = {
+        content,
+        type,
+        sender_id: user.id,
+        receiver_id: selectedChat,
+        profile_data: {
+          full_name: profile.full_name,
+          avatar_url: profile.avatar_url
+        }
+      };
+
+      const { error } = await supabase
+        .from('direct_messages')
+        .insert(messageData);
+
+      if (error) throw error;
+
+    } catch (error) {
+      console.error('Error sending message:', error);
+      toast({
+        title: "Erro",
+        description: "Falha ao enviar mensagem",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const filteredRooms = orderedRooms.filter(room =>
+    room.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const filteredDirectMessages = directMessages.filter(dm =>
+    dm.profile_data.full_name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
   return (
     <div className="min-h-screen bg-dark pb-16">
-      <div className="flex h-[calc(100vh-4rem)] flex-col">
-        <div className="flex flex-1 items-center justify-center text-gray-400">
-          Chat interface is being rebuilt
-        </div>
-      </div>
+      <ChatLayout
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        rooms={filteredRooms}
+        directMessages={filteredDirectMessages}
+        selectedChat={selectedChat}
+        onChatSelect={setSelectedChat}
+        onSendMessage={handleSendMessage}
+        messages={messages}
+        currentUser={user}
+      />
       <BottomNav />
     </div>
   );

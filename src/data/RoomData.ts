@@ -7,6 +7,13 @@ export const chatRooms = [
     activeUsers: 1795,
     groups: [
       { 
+        id: "4", 
+        name: "TODAS AS REGIÕES", 
+        members: 375,
+        image: "https://images.unsplash.com/photo-1469041797191-d5978b7c3f87?auto=format&fit=crop&w=800&q=80",
+        isHot: true
+      },
+      { 
         id: "1", 
         name: "CASAIS VERIFICADOS", 
         members: 450,
@@ -28,13 +35,6 @@ export const chatRooms = [
         members: 290,
         image: "https://images.unsplash.com/photo-1487252665478-c0c7904f3b02?auto=format&fit=crop&w=800&q=80",
         description: "Avisos importantes e informações do grupo"
-      },
-      { 
-        id: "4", 
-        name: "TODAS AS REGIÕES", 
-        members: 375,
-        image: "https://images.unsplash.com/photo-1469041797191-d5978b7c3f87?auto=format&fit=crop&w=800&q=80",
-        isHot: true
       },
       { 
         id: "13", 
