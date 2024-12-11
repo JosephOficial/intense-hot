@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/components/ui/use-toast";
 
 interface ChatRoomCardProps {
   name: string;
@@ -37,6 +38,7 @@ export function ChatRoomCard({
 }: ChatRoomCardProps) {
   const [onlineUsers, setOnlineUsers] = useState<number>(0);
   const [activeUsers, setActiveUsers] = useState<PresenceState[]>([]);
+  const { toast } = useToast();
 
   useEffect(() => {
     if (!isSelected) {
@@ -54,27 +56,51 @@ export function ChatRoomCard({
       })
       .subscribe(async (status) => {
         if (status === 'SUBSCRIBED') {
-          const { data: { user } } = await supabase.auth.getUser();
-          if (!user) return;
+          try {
+            const { data: { user } } = await supabase.auth.getUser();
+            if (!user) return;
 
-          const { data: profile } = await supabase
-            .from('profiles')
-            .select('*')
-            .eq('user_id', user.id)
-            .single();
+            const { data: profile, error } = await supabase
+              .from('profiles')
+              .select('*')
+              .eq('user_id', user.id)
+              .maybeSingle();
 
-          await channel.track({
-            user_id: user.id,
-            profile_data: profile,
-            online_at: new Date().toISOString()
-          });
+            if (error) {
+              console.error('Error fetching profile:', error);
+              toast({
+                title: "Error",
+                description: "Failed to fetch profile data",
+                variant: "destructive",
+              });
+              return;
+            }
+
+            if (!profile) {
+              console.warn('No profile found for user');
+              return;
+            }
+
+            await channel.track({
+              user_id: user.id,
+              profile_data: profile,
+              online_at: new Date().toISOString()
+            });
+          } catch (error) {
+            console.error('Error in subscription:', error);
+            toast({
+              title: "Error",
+              description: "Failed to update presence",
+              variant: "destructive",
+            });
+          }
         }
       });
 
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [roomId, isSelected]);
+  }, [roomId, isSelected, toast]);
 
   return (
     <div className="relative overflow-hidden rounded-xl p-4">
