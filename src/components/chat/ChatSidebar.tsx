@@ -3,8 +3,8 @@ import { ChatTabs } from "./ChatTabs";
 import { ChatListItem } from "./ChatListItem";
 
 interface ChatSidebarProps {
-  activeTab: 'direct';
-  onTabChange: (tab: 'direct') => void;
+  activeTab: 'direct' | 'groups';
+  onTabChange: (tab: 'direct' | 'groups') => void;
   searchQuery: string;
   onSearchChange: (query: string) => void;
   directMessages: any[];
@@ -28,7 +28,7 @@ export function ChatSidebar({
       
       <div className="flex-1 overflow-y-auto">
         <div className="space-y-2 p-4">
-          {directMessages.map((dm) => (
+          {activeTab === 'direct' && directMessages.map((dm) => (
             <ChatListItem
               key={dm.id}
               id={dm.id}
