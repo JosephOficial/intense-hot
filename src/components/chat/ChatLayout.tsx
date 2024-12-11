@@ -2,17 +2,15 @@ import { useState } from "react";
 import { Message } from "./types";
 import { MessageList } from "./MessageList";
 import { User } from "@supabase/supabase-js";
-import { chatRooms } from "@/data/RoomData";
 import { ChatSidebar } from "./ChatSidebar";
 import { ChatHeader } from "./ChatHeader";
 import { MessageInput } from "./MessageInput";
 
 interface ChatLayoutProps {
-  activeTab: 'groups' | 'direct';
-  onTabChange: (tab: 'groups' | 'direct') => void;
+  activeTab: 'direct';
+  onTabChange: (tab: 'direct') => void;
   searchQuery: string;
   onSearchChange: (query: string) => void;
-  rooms: typeof chatRooms;
   directMessages: any[];
   selectedChat: string | null;
   onChatSelect: (chatId: string) => void;
@@ -26,7 +24,6 @@ export function ChatLayout({
   onTabChange,
   searchQuery,
   onSearchChange,
-  rooms,
   directMessages,
   selectedChat,
   onChatSelect,
@@ -50,7 +47,6 @@ export function ChatLayout({
         onTabChange={onTabChange}
         searchQuery={searchQuery}
         onSearchChange={onSearchChange}
-        rooms={rooms}
         directMessages={directMessages}
         selectedChat={selectedChat}
         onChatSelect={onChatSelect}
