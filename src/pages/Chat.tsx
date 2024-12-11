@@ -6,7 +6,6 @@ import { Message } from "@/components/chat/types";
 import { useToast } from "@/components/ui/use-toast";
 import { BottomNav } from "@/components/BottomNav";
 import { chatRooms } from "@/data/RoomData";
-import { Json } from "@/integrations/supabase/types";
 
 interface DirectMessage {
   id: string;
@@ -67,7 +66,6 @@ const Chat = () => {
         return;
       }
 
-      // Transform the data to ensure it matches the DirectMessage type
       const transformedData: DirectMessage[] = data.map((msg: any) => ({
         ...msg,
         profile_data: {
@@ -81,7 +79,6 @@ const Chat = () => {
 
     fetchDirectMessages();
 
-    // Subscribe to new direct messages
     const channel = supabase
       .channel('direct_messages')
       .on(
@@ -114,7 +111,7 @@ const Chat = () => {
   }, [user]);
 
   const handleSendMessage = async (content: string, type: string = 'text') => {
-    if (!user || !content.trim()) return;
+    if (!user || !content.trim() || !selectedChat) return;
 
     try {
       const { data: profile } = await supabase
@@ -132,22 +129,60 @@ const Chat = () => {
         return;
       }
 
-      const messageData = {
-        content,
-        type,
-        sender_id: user.id,
-        receiver_id: selectedChat,
-        profile_data: {
-          full_name: profile.full_name,
-          avatar_url: profile.avatar_url
+      // Check if we're in direct messages tab
+      if (activeTab === 'direct') {
+        // For direct messages, verify the receiver exists
+        const { data: receiverProfile, error: receiverError } = await supabase
+          .from('profiles')
+          .select('user_id')
+          .eq('id', selectedChat)
+          .single();
+
+        if (receiverError || !receiverProfile?.user_id) {
+          toast({
+            title: "Erro",
+            description: "Destinatário não encontrado",
+            variant: "destructive",
+          });
+          return;
         }
-      };
 
-      const { error } = await supabase
-        .from('direct_messages')
-        .insert(messageData);
+        const messageData = {
+          content,
+          type,
+          sender_id: user.id,
+          receiver_id: receiverProfile.user_id, // Use the user_id from the profile
+          profile_data: {
+            full_name: profile.full_name,
+            avatar_url: profile.avatar_url
+          }
+        };
 
-      if (error) throw error;
+        const { error } = await supabase
+          .from('direct_messages')
+          .insert(messageData);
+
+        if (error) throw error;
+      } else {
+        // Handle group messages
+        const messageData = {
+          content,
+          type,
+          group_id: selectedChat,
+          room_id: '1', // You might want to make this dynamic
+          user_id: user.id,
+          profile_data: {
+            full_name: profile.full_name,
+            avatar_url: profile.avatar_url
+          }
+        };
+
+        const { error } = await supabase
+          .from('messages')
+          .insert(messageData);
+
+        if (error) throw error;
+      }
 
     } catch (error) {
       console.error('Error sending message:', error);
