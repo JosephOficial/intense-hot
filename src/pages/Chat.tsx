@@ -6,6 +6,7 @@ import { Message } from "@/components/chat/types";
 import { useToast } from "@/components/ui/use-toast";
 import { BottomNav } from "@/components/BottomNav";
 import { chatRooms } from "@/data/RoomData";
+import { Json } from "@/integrations/supabase/types";
 
 interface DirectMessage {
   id: string;
@@ -18,6 +19,13 @@ interface DirectMessage {
     avatar_url: string;
   };
   read_at: string | null;
+  file_url: string | null;
+  type: string;
+  group_name: string | null;
+  group_image_url: string | null;
+  is_group: boolean;
+  last_message: string | null;
+  last_message_time: string | null;
 }
 
 const Chat = () => {
@@ -59,7 +67,16 @@ const Chat = () => {
         return;
       }
 
-      setDirectMessages(data);
+      // Transform the data to ensure it matches the DirectMessage type
+      const transformedData: DirectMessage[] = data.map((msg: any) => ({
+        ...msg,
+        profile_data: {
+          full_name: msg.profile_data?.full_name || 'Unknown',
+          avatar_url: msg.profile_data?.avatar_url || null
+        }
+      }));
+
+      setDirectMessages(transformedData);
     };
 
     fetchDirectMessages();
@@ -77,7 +94,15 @@ const Chat = () => {
         },
         (payload) => {
           if (payload.eventType === 'INSERT') {
-            setDirectMessages(prev => [payload.new as DirectMessage, ...prev]);
+            const newMessage = payload.new as any;
+            const transformedMessage: DirectMessage = {
+              ...newMessage,
+              profile_data: {
+                full_name: newMessage.profile_data?.full_name || 'Unknown',
+                avatar_url: newMessage.profile_data?.avatar_url || null
+              }
+            };
+            setDirectMessages(prev => [transformedMessage, ...prev]);
           }
         }
       )
