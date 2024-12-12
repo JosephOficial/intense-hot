@@ -1,8 +1,8 @@
 import { cn } from "@/lib/utils";
 
 interface ChatTabsProps {
-  activeTab: 'direct' | 'groups';
-  onTabChange: (tab: 'direct' | 'groups') => void;
+  activeTab: 'direct';
+  onTabChange: (tab: 'direct') => void;
 }
 
 export function ChatTabs({ activeTab, onTabChange }: ChatTabsProps) {
@@ -11,20 +11,10 @@ export function ChatTabs({ activeTab, onTabChange }: ChatTabsProps) {
       <button
         onClick={() => onTabChange('direct')}
         className={cn(
-          "px-3 py-1 rounded-lg transition-colors",
-          activeTab === 'direct' ? "bg-[#2B5278] text-white" : "hover:bg-[#242F3D]"
+          "px-3 py-1 rounded-lg transition-colors bg-[#2B5278] text-white"
         )}
       >
         Diretas
-      </button>
-      <button
-        onClick={() => onTabChange('groups')}
-        className={cn(
-          "px-3 py-1 rounded-lg transition-colors",
-          activeTab === 'groups' ? "bg-[#2B5278] text-white" : "hover:bg-[#242F3D]"
-        )}
-      >
-        Grupos
       </button>
     </div>
   );

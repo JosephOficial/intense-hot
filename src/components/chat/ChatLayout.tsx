@@ -7,8 +7,8 @@ import { ChatHeader } from "./ChatHeader";
 import { MessageInput } from "./MessageInput";
 
 interface ChatLayoutProps {
-  activeTab: 'direct' | 'groups';
-  onTabChange: (tab: 'direct' | 'groups') => void;
+  activeTab: 'direct';
+  onTabChange: (tab: 'direct') => void;
   searchQuery: string;
   onSearchChange: (query: string) => void;
   directMessages: any[];

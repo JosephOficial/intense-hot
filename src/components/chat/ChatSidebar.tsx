@@ -1,10 +1,10 @@
-import { SearchHeader } from "./SearchHeader";
 import { ChatTabs } from "./ChatTabs";
 import { ChatListItem } from "./ChatListItem";
+import { SearchHeader } from "./SearchHeader";
 
 interface ChatSidebarProps {
-  activeTab: 'direct' | 'groups';
-  onTabChange: (tab: 'direct' | 'groups') => void;
+  activeTab: 'direct';
+  onTabChange: (tab: 'direct') => void;
   searchQuery: string;
   onSearchChange: (query: string) => void;
   directMessages: any[];
@@ -22,19 +22,23 @@ export function ChatSidebar({
   onChatSelect,
 }: ChatSidebarProps) {
   return (
-    <div className="w-[350px] border-r border-[#232E3C] flex flex-col">
-      <SearchHeader searchQuery={searchQuery} onSearchChange={onSearchChange} />
+    <div className="w-80 border-r border-[#182533] flex flex-col">
+      <SearchHeader 
+        searchQuery={searchQuery}
+        onSearchChange={onSearchChange}
+      />
+      
       <ChatTabs activeTab={activeTab} onTabChange={onTabChange} />
       
       <div className="flex-1 overflow-y-auto">
         <div className="space-y-2 p-4">
-          {activeTab === 'direct' && directMessages.map((dm) => (
+          {directMessages.map((dm) => (
             <ChatListItem
               key={dm.id}
               id={dm.id}
               name={dm.profile_data.full_name}
-              avatar={dm.profile_data.avatar_url || "/placeholder.svg"}
-              lastMessage={dm.content}
+              avatar={dm.profile_data.avatar_url}
+              lastMessage={dm.last_message}
               isSelected={selectedChat === dm.id}
               onClick={() => onChatSelect(dm.id)}
             />
