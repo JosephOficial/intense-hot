@@ -4,7 +4,6 @@ import { ChatLayout } from "@/components/chat/ChatLayout";
 import { Message } from "@/components/chat/types";
 import { BottomNav } from "@/components/BottomNav";
 import { useDirectMessages } from "@/hooks/chat/useDirectMessages";
-import { useMessageSender } from "@/hooks/chat/useMessageSender";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
 
@@ -33,13 +32,14 @@ const Chat = () => {
           filter: `group_id=eq.${selectedChat}`
         },
         (payload) => {
-          const newMessage = {
+          const profileData = payload.new.profile_data as Message["profile"];
+          const newMessage: Message = {
             id: payload.new.id,
             content: payload.new.content || payload.new.file_url || '',
             sender: payload.new.user_id,
             timestamp: new Date(payload.new.created_at).toLocaleTimeString(),
             type: payload.new.type as Message["type"],
-            profile: payload.new.profile_data,
+            profile: profileData,
           };
           setMessages(prev => [...prev, newMessage]);
         }
@@ -65,13 +65,13 @@ const Chat = () => {
 
         if (error) throw error;
 
-        const formattedMessages = data.map(msg => ({
+        const formattedMessages: Message[] = data.map(msg => ({
           id: msg.id,
           content: msg.content || msg.file_url || '',
           sender: msg.user_id,
           timestamp: new Date(msg.created_at).toLocaleTimeString(),
           type: msg.type as Message["type"],
-          profile: msg.profile_data,
+          profile: msg.profile_data as Message["profile"],
         }));
 
         setMessages(formattedMessages);
