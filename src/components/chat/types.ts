@@ -15,6 +15,10 @@ export interface Message {
     partner_avatar_url: string | null;
   };
   replyTo?: string | null;
+  metadata?: {
+    group_name?: string;
+    [key: string]: any;
+  };
 }
 
 export interface DirectMessage {

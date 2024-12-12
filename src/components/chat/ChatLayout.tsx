@@ -14,6 +14,13 @@ export function ChatLayout() {
   const { updateTypingStatus } = usePresence(groupId || '');
   const { userStatus } = usePresenceChannel(groupId || '');
   const { messages, handleSendMessage, user } = useChatRoom(groupId || '');
+  const [groupName, setGroupName] = useState("Chat");
+
+  useEffect(() => {
+    if (messages.length > 0 && messages[0].metadata?.group_name) {
+      setGroupName(messages[0].metadata.group_name);
+    }
+  }, [messages]);
 
   const handleReply = (message: Message) => {
     setReplyingTo(message);
@@ -24,7 +31,7 @@ export function ChatLayout() {
       <ChatHeader 
         isTyping={userStatus.isTyping} 
         onlineCount={userStatus.onlineCount}
-        groupName={messages[0]?.group_name || "Chat"}
+        groupName={groupName}
       />
       
       <div className="flex-1 overflow-y-auto">
