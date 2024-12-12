@@ -7,6 +7,14 @@ interface UserStatus {
   onlineCount: number;
 }
 
+interface PresenceState {
+  presence_ref: string;
+  user_id: string;
+  online_at: string;
+  isTyping: boolean;
+  isRecording: boolean;
+}
+
 export function usePresenceChannel(groupId: string) {
   const [userStatus, setUserStatus] = useState<UserStatus>({
     isTyping: false,
@@ -15,12 +23,14 @@ export function usePresenceChannel(groupId: string) {
   });
 
   useEffect(() => {
-    const channel = supabase.channel(`room_${groupId}`)
+    const channel = supabase.channel(`room_${groupId}`);
+
+    channel
       .on('presence', { event: 'sync' }, () => {
         const state = channel.presenceState();
-        const presences = Object.values(state).flat();
+        const presences = Object.values(state).flat() as PresenceState[];
         
-        const activeUser = presences.find((presence: any) => 
+        const activeUser = presences.find(presence => 
           presence.isTyping || presence.isRecording
         );
 

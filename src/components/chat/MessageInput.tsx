@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Send, Mic } from "lucide-react";
 
 interface MessageInputProps {

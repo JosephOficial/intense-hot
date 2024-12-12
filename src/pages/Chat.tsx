@@ -7,10 +7,9 @@ import { useDirectMessages } from "@/hooks/chat/useDirectMessages";
 import { useMessageSender } from "@/hooks/chat/useMessageSender";
 
 const Chat = () => {
-  const [activeTab] = useState<'direct'>('direct');
+  const [searchQuery, setSearchQuery] = useState("");
   const [selectedChat, setSelectedChat] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
-  const [searchQuery, setSearchQuery] = useState("");
   const user = useUser();
 
   const { directMessages } = useDirectMessages(user);
@@ -21,14 +20,12 @@ const Chat = () => {
   );
 
   const onSendMessage = (content: string, type: string = 'text') => {
-    handleSendMessage(content, type, selectedChat, activeTab);
+    handleSendMessage(content, type, selectedChat, 'direct');
   };
 
   return (
     <div className="min-h-screen bg-dark pb-16">
       <ChatLayout
-        activeTab={activeTab}
-        onTabChange={() => {}}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         directMessages={filteredDirectMessages}
