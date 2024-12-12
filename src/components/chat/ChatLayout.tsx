@@ -5,7 +5,6 @@ import { MessageInput } from "./MessageInput";
 import { ChatHeader } from "./ChatHeader";
 import { usePresence } from "@/hooks/chat/usePresence";
 import { usePresenceChannel } from "@/hooks/chat/usePresenceChannel";
-import { useChatRoom } from "@/hooks/useChatRoom";
 import { Message, DirectMessage } from "./types";
 import { User } from "@supabase/supabase-js";
 
@@ -15,7 +14,7 @@ interface ChatLayoutProps {
   directMessages: DirectMessage[];
   selectedChat: string | null;
   onChatSelect: (chatId: string) => void;
-  onSendMessage: (content: string, type?: string) => void;
+  onSendMessage: (content: string, type?: string, fileUrl?: string) => Promise<void>;
   messages: Message[];
   currentUser: User | null;
 }
