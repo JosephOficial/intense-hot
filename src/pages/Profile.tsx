@@ -69,19 +69,32 @@ export default function Profile() {
       setLoading(true);
       if (!user) return;
 
-      const { data, error } = await supabase
+      // First check if profile exists
+      const { data: profiles, error: queryError } = await supabase
         .from('profiles')
         .select('*')
-        .eq('user_id', user.id)
-        .single();
+        .eq('user_id', user.id);
 
-      if (error) throw error;
-      if (data) setProfile(data as ProfileType);
-    } catch (error) {
+      if (queryError) throw queryError;
+
+      // If no profile exists, redirect to registration
+      if (!profiles || profiles.length === 0) {
+        toast({
+          title: "Perfil não encontrado",
+          description: "Por favor, complete seu cadastro",
+          variant: "destructive",
+        });
+        navigate('/register');
+        return;
+      }
+
+      // If profile exists, set it
+      setProfile(profiles[0] as ProfileType);
+    } catch (error: any) {
       console.error('Error fetching profile:', error);
       toast({
-        title: "Error",
-        description: "Failed to load profile",
+        title: "Erro",
+        description: error.message || "Falha ao carregar perfil",
         variant: "destructive",
       });
     } finally {
@@ -133,11 +146,22 @@ export default function Profile() {
   };
 
   const handleRatingUpdate = () => {
-    getProfile(); // Refresh profile to get updated average rating
+    getProfile();
   };
 
-  if (loading || !profile) {
+  if (loading) {
     return <div className="min-h-screen bg-dark flex items-center justify-center">Loading...</div>;
+  }
+
+  if (!profile) {
+    return <div className="min-h-screen bg-dark flex items-center justify-center">
+      <div className="text-center">
+        <h2 className="text-xl text-white mb-4">Perfil não encontrado</h2>
+        <Button onClick={() => navigate('/register')}>
+          Completar Cadastro
+        </Button>
+      </div>
+    </div>;
   }
 
   const isOwnProfile = user?.id === profile.user_id;
