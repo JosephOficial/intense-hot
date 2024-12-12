@@ -1,9 +1,26 @@
 import { Auth } from '@supabase/auth-ui-react';
 import { ThemeSupa } from '@supabase/auth-ui-shared';
 import { supabase } from '@/integrations/supabase/client';
-import { RegisterForm } from '@/components/RegisterForm';
+import { useToast } from "@/components/ui/use-toast";
+import { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const Login = () => {
+  const { toast } = useToast();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_IN' && session) {
+        navigate('/');
+      }
+    });
+
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, [navigate]);
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-dark to-dark-lighter p-4">
       <div className="w-full max-w-xl bg-dark-lighter/80 backdrop-blur-sm p-8 rounded-xl shadow-2xl border border-gray-800">
@@ -18,7 +35,6 @@ const Login = () => {
           </div>
 
           <div className="grid grid-cols-1 gap-8">
-            {/* Login Section */}
             <div className="space-y-4">
               <div className="relative">
                 <div className="absolute inset-0 flex items-center">
@@ -84,7 +100,7 @@ const Login = () => {
                   },
                 }}
                 providers={['google']}
-                redirectTo={`${window.location.origin}/registro`}
+                redirectTo={window.location.origin}
               />
             </div>
           </div>
