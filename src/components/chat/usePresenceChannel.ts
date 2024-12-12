@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 interface UserStatus {
   isTyping: boolean;
   isRecording: boolean;
+  onlineCount: number;
 }
 
 interface PresenceState {
@@ -22,13 +23,9 @@ interface PresenceState {
 export function usePresenceChannel(groupId: string) {
   const [userStatus, setUserStatus] = useState<UserStatus>({
     isTyping: false,
-    isRecording: false
+    isRecording: false,
+    onlineCount: 0
   });
-  const [onlineProfiles, setOnlineProfiles] = useState<Array<{
-    id: string;
-    avatar_url?: string | null;
-    full_name: string;
-  }>>([]);
 
   useEffect(() => {
     const channel = supabase.channel(`room_${groupId}`);
@@ -42,34 +39,18 @@ export function usePresenceChannel(groupId: string) {
           presence.isTyping || presence.isRecording
         );
 
-        if (activeUser) {
-          setUserStatus({
-            isTyping: activeUser.isTyping || false,
-            isRecording: activeUser.isRecording || false
-          });
-        } else {
-          setUserStatus({
-            isTyping: false,
-            isRecording: false
-          });
-        }
-
-        // Update online profiles
-        const profiles = presences
-          .filter(presence => presence.profile)
-          .map(presence => presence.profile!)
-          .filter((profile, index, self) => 
-            index === self.findIndex((p) => p.id === profile.id)
-          );
-        
-        setOnlineProfiles(profiles);
+        setUserStatus({
+          isTyping: activeUser?.isTyping || false,
+          isRecording: activeUser?.isRecording || false,
+          onlineCount: presences.length
+        });
       })
       .subscribe();
 
     return () => {
-      channel.unsubscribe();
+      supabase.removeChannel(channel);
     };
   }, [groupId]);
 
-  return { userStatus, onlineProfiles };
+  return { userStatus };
 }
