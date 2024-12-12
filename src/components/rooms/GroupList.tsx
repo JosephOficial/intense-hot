@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { GroupCard } from "./GroupCard";
+import { useToast } from "@/components/ui/use-toast";
 
 interface GroupListProps {
   groups: Array<{
@@ -23,24 +24,31 @@ interface PresenceState {
 export function GroupList({ groups, onGroupClick, messageCount }: GroupListProps) {
   const [messageCounts, setMessageCounts] = useState<Record<string, number>>({});
   const [onlineUsers, setOnlineUsers] = useState<Record<string, number>>({});
+  const { toast } = useToast();
 
   useEffect(() => {
     const fetchMessageCounts = async () => {
-      const { data, error } = await supabase
-        .from('messages')
-        .select('group_id, id')
-        .order('created_at', { ascending: false });
+      try {
+        const { data, error } = await supabase
+          .from('messages')
+          .select('group_id, id')
+          .order('created_at', { ascending: false });
 
-      if (error) {
+        if (error) throw error;
+
+        const counts: Record<string, number> = {};
+        data.forEach(message => {
+          counts[message.group_id] = (counts[message.group_id] || 0) + 1;
+        });
+        setMessageCounts(counts);
+      } catch (error) {
         console.error('Error fetching message counts:', error);
-        return;
+        toast({
+          title: "Error",
+          description: "Failed to fetch message counts",
+          variant: "destructive",
+        });
       }
-
-      const counts: Record<string, number> = {};
-      data.forEach(message => {
-        counts[message.group_id] = (counts[message.group_id] || 0) + 1;
-      });
-      setMessageCounts(counts);
     };
 
     fetchMessageCounts();
@@ -73,7 +81,7 @@ export function GroupList({ groups, onGroupClick, messageCount }: GroupListProps
     return () => {
       supabase.removeChannel(channel);
     };
-  }, []);
+  }, [toast]);
 
   useEffect(() => {
     const channels = groups.map(group => {
@@ -86,7 +94,26 @@ export function GroupList({ groups, onGroupClick, messageCount }: GroupListProps
             [group.id]: presences.length
           }));
         })
-        .subscribe();
+        .subscribe(async (status) => {
+          if (status === 'SUBSCRIBED') {
+            const { data: { user } } = await supabase.auth.getUser();
+            if (!user) return;
+
+            try {
+              await channel.track({
+                user_id: user.id,
+                online_at: new Date().toISOString(),
+              });
+            } catch (error) {
+              console.error('Error tracking presence:', error);
+              toast({
+                title: "Error",
+                description: "Failed to update presence",
+                variant: "destructive",
+              });
+            }
+          }
+        });
 
       return channel;
     });
@@ -96,7 +123,7 @@ export function GroupList({ groups, onGroupClick, messageCount }: GroupListProps
         supabase.removeChannel(channel);
       });
     };
-  }, [groups]);
+  }, [groups, toast]);
 
   return (
     <div className="space-y-4">

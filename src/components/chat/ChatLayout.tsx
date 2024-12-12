@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Message } from "./types";
 import { MessageList } from "./MessageList";
 import { User } from "@supabase/supabase-js";
 import { ChatSidebar } from "./ChatSidebar";
 import { ChatHeader } from "./ChatHeader";
 import { MessageInput } from "./MessageInput";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/components/ui/use-toast";
 
 interface ChatLayoutProps {
   activeTab: 'direct';
@@ -32,11 +34,61 @@ export function ChatLayout({
   currentUser
 }: ChatLayoutProps) {
   const [messageInput, setMessageInput] = useState("");
+  const { toast } = useToast();
+  const [isTyping, setIsTyping] = useState(false);
 
-  const handleSend = () => {
+  useEffect(() => {
+    if (!selectedChat) return;
+
+    const channel = supabase.channel(`room:${selectedChat}`)
+      .on('presence', { event: 'sync' }, () => {
+        const state = channel.presenceState();
+        console.log('Presence state:', state);
+      })
+      .subscribe(async (status) => {
+        if (status === 'SUBSCRIBED') {
+          try {
+            await channel.track({
+              user_id: currentUser?.id,
+              online_at: new Date().toISOString(),
+              isTyping: false
+            });
+          } catch (error) {
+            console.error('Error tracking presence:', error);
+            toast({
+              title: "Error",
+              description: "Failed to update presence",
+              variant: "destructive",
+            });
+          }
+        }
+      });
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [selectedChat, currentUser, toast]);
+
+  const handleSend = async () => {
     if (messageInput.trim()) {
-      onSendMessage(messageInput);
+      await onSendMessage(messageInput);
       setMessageInput("");
+    }
+  };
+
+  const handleTyping = async (value: string) => {
+    setMessageInput(value);
+    if (!selectedChat || !currentUser) return;
+
+    const channel = supabase.channel(`room:${selectedChat}`);
+    try {
+      await channel.track({
+        user_id: currentUser.id,
+        online_at: new Date().toISOString(),
+        isTyping: value.length > 0
+      });
+    } catch (error) {
+      console.error('Error updating typing status:', error);
     }
   };
 
@@ -55,7 +107,7 @@ export function ChatLayout({
       <div className="flex-1 flex flex-col">
         {selectedChat ? (
           <>
-            <ChatHeader />
+            <ChatHeader isTyping={isTyping} />
             <div className="flex-1 overflow-y-auto p-4">
               <MessageList
                 messages={messages}
@@ -65,7 +117,7 @@ export function ChatLayout({
             </div>
             <MessageInput
               messageInput={messageInput}
-              setMessageInput={setMessageInput}
+              setMessageInput={handleTyping}
               handleSend={handleSend}
             />
           </>
