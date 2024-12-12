@@ -6,21 +6,41 @@ import { ChatHeader } from "./ChatHeader";
 import { usePresence } from "@/hooks/chat/usePresence";
 import { usePresenceChannel } from "@/hooks/chat/usePresenceChannel";
 import { useChatRoom } from "@/hooks/useChatRoom";
-import { Message } from "./types";
+import { Message, DirectMessage } from "./types";
+import { User } from "@supabase/supabase-js";
 
-export function ChatLayout() {
+interface ChatLayoutProps {
+  searchQuery: string;
+  onSearchChange: (query: string) => void;
+  directMessages: DirectMessage[];
+  selectedChat: string | null;
+  onChatSelect: (chatId: string) => void;
+  onSendMessage: (content: string, type?: string) => void;
+  messages: Message[];
+  currentUser: User | null;
+}
+
+export function ChatLayout({
+  searchQuery,
+  onSearchChange,
+  directMessages,
+  selectedChat,
+  onChatSelect,
+  onSendMessage,
+  messages: externalMessages,
+  currentUser
+}: ChatLayoutProps) {
   const { roomId, groupId } = useParams();
   const [replyingTo, setReplyingTo] = useState<Message | null>(null);
   const { updateTypingStatus } = usePresence(groupId || '');
   const { userStatus } = usePresenceChannel(groupId || '');
-  const { messages, handleSendMessage, user } = useChatRoom(groupId || '');
   const [groupName, setGroupName] = useState("Chat");
 
   useEffect(() => {
-    if (messages.length > 0 && messages[0].metadata?.group_name) {
-      setGroupName(messages[0].metadata.group_name);
+    if (externalMessages.length > 0 && externalMessages[0].metadata?.group_name) {
+      setGroupName(externalMessages[0].metadata.group_name);
     }
-  }, [messages]);
+  }, [externalMessages]);
 
   const handleReply = (message: Message) => {
     setReplyingTo(message);
@@ -36,14 +56,14 @@ export function ChatLayout() {
       
       <div className="flex-1 overflow-y-auto">
         <MessageList
-          messages={messages}
-          userId={user?.id}
+          messages={externalMessages}
+          userId={currentUser?.id}
           onReply={handleReply}
         />
       </div>
 
       <MessageInput
-        onSendMessage={handleSendMessage}
+        onSendMessage={onSendMessage}
         onTyping={updateTypingStatus}
         replyTo={replyingTo}
         onCancelReply={() => setReplyingTo(null)}
