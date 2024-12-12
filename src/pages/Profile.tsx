@@ -73,26 +73,15 @@ export default function Profile() {
         .from('profiles')
         .select('*')
         .eq('user_id', user.id)
-        .maybeSingle(); // Using maybeSingle() instead of single()
+        .single();
 
       if (error) throw error;
-      
-      if (!data) {
-        // If no profile exists, redirect to register
-        toast({
-          title: "Perfil não encontrado",
-          description: "Por favor, complete seu cadastro",
-        });
-        navigate('/register');
-        return;
-      }
-
-      setProfile(data as ProfileType);
-    } catch (error: any) {
+      if (data) setProfile(data as ProfileType);
+    } catch (error) {
       console.error('Error fetching profile:', error);
       toast({
-        title: "Erro",
-        description: error.message || "Falha ao carregar perfil",
+        title: "Error",
+        description: "Failed to load profile",
         variant: "destructive",
       });
     } finally {
@@ -147,12 +136,8 @@ export default function Profile() {
     getProfile(); // Refresh profile to get updated average rating
   };
 
-  if (loading) {
+  if (loading || !profile) {
     return <div className="min-h-screen bg-dark flex items-center justify-center">Loading...</div>;
-  }
-
-  if (!profile) {
-    return null;
   }
 
   const isOwnProfile = user?.id === profile.user_id;

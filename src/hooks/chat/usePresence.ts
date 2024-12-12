@@ -1,43 +1,28 @@
-import { useEffect, useRef, useState } from "react";
+import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { RealtimeChannel } from "@supabase/supabase-js";
+import { useUser } from "@supabase/auth-helpers-react";
 
-export function usePresence(groupId: string) {
-  const presenceChannel = useRef<RealtimeChannel>();
+export function usePresence(channelName: string) {
   const [onlineUsers, setOnlineUsers] = useState<Set<string>>(new Set());
+  const user = useUser();
 
   useEffect(() => {
-    presenceChannel.current = supabase.channel(`room_${groupId}`)
+    const presenceChannel = supabase.channel(channelName)
+      .on('presence', { event: 'sync' }, () => {
+        const state = presenceChannel.presenceState();
+        const online = new Set(Object.keys(state));
+        setOnlineUsers(online);
+      })
       .subscribe(async (status) => {
-        if (status === 'SUBSCRIBED') {
-          await presenceChannel.current?.track({
-            user_id: (await supabase.auth.getUser()).data.user?.id,
-            online_at: new Date().toISOString(),
-            isTyping: false,
-            isRecording: false
-          });
+        if (status === 'SUBSCRIBED' && user) {
+          await presenceChannel.track({ user_id: user.id });
         }
       });
 
     return () => {
-      presenceChannel.current?.unsubscribe();
+      supabase.removeChannel(presenceChannel);
     };
-  }, [groupId]);
+  }, [channelName, user]);
 
-  const updateTypingStatus = async (isTyping: boolean) => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
-
-    await presenceChannel.current?.track({
-      user_id: user.id,
-      online_at: new Date().toISOString(),
-      isTyping,
-      isRecording: false
-    });
-  };
-
-  return {
-    onlineUsers,
-    updateTypingStatus
-  };
+  return { onlineUsers };
 }

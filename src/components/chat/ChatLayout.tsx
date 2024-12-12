@@ -1,72 +1,80 @@
-import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useState } from "react";
+import { Message } from "./types";
 import { MessageList } from "./MessageList";
-import { MessageInput } from "./MessageInput";
-import { ChatHeader } from "./ChatHeader";
-import { usePresence } from "@/hooks/chat/usePresence";
-import { usePresenceChannel } from "@/hooks/chat/usePresenceChannel";
-import { Message, DirectMessage } from "./types";
 import { User } from "@supabase/supabase-js";
+import { ChatSidebar } from "./ChatSidebar";
+import { ChatHeader } from "./ChatHeader";
+import { MessageInput } from "./MessageInput";
 
 interface ChatLayoutProps {
+  activeTab: 'direct';
+  onTabChange: (tab: 'direct') => void;
   searchQuery: string;
   onSearchChange: (query: string) => void;
-  directMessages: DirectMessage[];
+  directMessages: any[];
   selectedChat: string | null;
   onChatSelect: (chatId: string) => void;
-  onSendMessage: (content: string, type?: string, fileUrl?: string) => Promise<void>;
+  onSendMessage: (content: string, type?: string) => void;
   messages: Message[];
   currentUser: User | null;
 }
 
 export function ChatLayout({
+  activeTab,
+  onTabChange,
   searchQuery,
   onSearchChange,
   directMessages,
   selectedChat,
   onChatSelect,
   onSendMessage,
-  messages: externalMessages,
+  messages,
   currentUser
 }: ChatLayoutProps) {
-  const { roomId, groupId } = useParams();
-  const [replyingTo, setReplyingTo] = useState<Message | null>(null);
-  const { updateTypingStatus } = usePresence(groupId || '');
-  const { userStatus } = usePresenceChannel(groupId || '');
-  const [groupName, setGroupName] = useState("Chat");
+  const [messageInput, setMessageInput] = useState("");
 
-  useEffect(() => {
-    if (externalMessages.length > 0 && externalMessages[0].metadata?.group_name) {
-      setGroupName(externalMessages[0].metadata.group_name);
+  const handleSend = () => {
+    if (messageInput.trim()) {
+      onSendMessage(messageInput);
+      setMessageInput("");
     }
-  }, [externalMessages]);
-
-  const handleReply = (message: Message) => {
-    setReplyingTo(message);
   };
 
   return (
-    <div className="flex h-screen flex-col bg-dark">
-      <ChatHeader 
-        isTyping={userStatus.isTyping} 
-        onlineCount={userStatus.onlineCount}
-        groupName={groupName}
+    <div className="flex h-[calc(100vh-4rem)] bg-[#0E1621]">
+      <ChatSidebar
+        activeTab={activeTab}
+        onTabChange={onTabChange}
+        searchQuery={searchQuery}
+        onSearchChange={onSearchChange}
+        directMessages={directMessages}
+        selectedChat={selectedChat}
+        onChatSelect={onChatSelect}
       />
-      
-      <div className="flex-1 overflow-y-auto">
-        <MessageList
-          messages={externalMessages}
-          userId={currentUser?.id}
-          onReply={handleReply}
-        />
-      </div>
 
-      <MessageInput
-        onSendMessage={onSendMessage}
-        onTyping={updateTypingStatus}
-        replyTo={replyingTo}
-        onCancelReply={() => setReplyingTo(null)}
-      />
+      <div className="flex-1 flex flex-col">
+        {selectedChat ? (
+          <>
+            <ChatHeader />
+            <div className="flex-1 overflow-y-auto p-4">
+              <MessageList
+                messages={messages}
+                userId={currentUser?.id}
+                onReply={() => {}}
+              />
+            </div>
+            <MessageInput
+              messageInput={messageInput}
+              setMessageInput={setMessageInput}
+              handleSend={handleSend}
+            />
+          </>
+        ) : (
+          <div className="flex-1 flex items-center justify-center text-[#6C7883]">
+            Selecione um chat para começar
+          </div>
+        )}
+      </div>
     </div>
   );
 }

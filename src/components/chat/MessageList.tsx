@@ -1,4 +1,3 @@
-import { useEffect, useRef } from "react";
 import { Message } from "./types";
 import { MessageBubble } from "./MessageBubble";
 
@@ -9,19 +8,11 @@ interface MessageListProps {
 }
 
 export function MessageList({ messages, userId, onReply }: MessageListProps) {
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
+  const reversedMessages = [...messages].reverse();
 
   return (
-    <div className="flex flex-col p-4 space-y-4 min-h-0">
-      {messages.map((message) => (
+    <div className="flex flex-col-reverse p-4 space-y-reverse space-y-1">
+      {reversedMessages.map((message) => (
         <MessageBubble
           key={message.id}
           message={message}
@@ -29,7 +20,6 @@ export function MessageList({ messages, userId, onReply }: MessageListProps) {
           onReply={() => onReply(message)}
         />
       ))}
-      <div ref={messagesEndRef} />
     </div>
   );
 }
