@@ -9,42 +9,6 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
-      direct_messages: {
-        Row: {
-          content: string | null
-          created_at: string
-          file_url: string | null
-          id: string
-          profile_data: Json | null
-          read_at: string | null
-          receiver_id: string
-          sender_id: string
-          type: string
-        }
-        Insert: {
-          content?: string | null
-          created_at?: string
-          file_url?: string | null
-          id?: string
-          profile_data?: Json | null
-          read_at?: string | null
-          receiver_id: string
-          sender_id: string
-          type: string
-        }
-        Update: {
-          content?: string | null
-          created_at?: string
-          file_url?: string | null
-          id?: string
-          profile_data?: Json | null
-          read_at?: string | null
-          receiver_id?: string
-          sender_id?: string
-          type?: string
-        }
-        Relationships: []
-      }
       messages: {
         Row: {
           content: string | null

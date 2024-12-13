@@ -3,10 +3,10 @@ import { Message } from "./types";
 import { ImageMessage } from "./ImageMessage";
 import { AudioMessage } from "./AudioMessage";
 import { TextMessage } from "./TextMessage";
-import { Reply, Heart } from "lucide-react";
+import { Reply } from "lucide-react";
 import { Button } from "../ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
-import { useNavigate } from "react-router-dom";
+import { Heart } from "lucide-react";
 
 interface MessageBubbleProps {
   message: Message;
@@ -15,14 +15,6 @@ interface MessageBubbleProps {
 }
 
 export function MessageBubble({ message, isOwnMessage, onReply }: MessageBubbleProps) {
-  const navigate = useNavigate();
-
-  const handleProfileClick = () => {
-    if (message.profile?.id) {
-      navigate(`/perfil/${message.profile.id}`);
-    }
-  };
-
   return (
     <div
       className={cn(
@@ -31,10 +23,7 @@ export function MessageBubble({ message, isOwnMessage, onReply }: MessageBubbleP
       )}
     >
       {/* Avatar Section */}
-      <div 
-        className="relative flex-shrink-0 cursor-pointer" 
-        onClick={handleProfileClick}
-      >
+      <div className="relative flex-shrink-0">
         {/* Main Avatar */}
         <Avatar className="h-8 w-8">
           <AvatarImage src={message.profile?.avatar_url || ''} />
