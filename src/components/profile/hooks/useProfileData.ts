@@ -45,23 +45,12 @@ export function useProfileData(userId: string | undefined) {
           interests: 'public'
         };
 
-        // Ensure contact_info has the correct shape
-        const contactInfo = data.contact_info ? {
-          email: (data.contact_info as any)?.email as string | undefined,
-          phone: (data.contact_info as any)?.phone as string | undefined,
-          social: {
-            instagram: (data.contact_info as any)?.social?.instagram as string | undefined,
-            twitter: (data.contact_info as any)?.social?.twitter as string | undefined,
-            facebook: (data.contact_info as any)?.social?.facebook as string | undefined,
-          }
-        } : null;
-
         // Create a properly typed profile object
         const typedProfile: Profile = {
           ...data,
           privacy_settings: privacySettings,
           interests: data.interests || [],
-          contact_info: contactInfo,
+          contact_info: data.contact_info || null,
         };
 
         setProfile(typedProfile);
