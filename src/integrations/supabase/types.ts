@@ -14,12 +14,7 @@ export type Database = {
           content: string | null
           created_at: string
           file_url: string | null
-          group_image_url: string | null
-          group_name: string | null
           id: string
-          is_group: boolean | null
-          last_message: string | null
-          last_message_time: string | null
           profile_data: Json | null
           read_at: string | null
           receiver_id: string
@@ -30,12 +25,7 @@ export type Database = {
           content?: string | null
           created_at?: string
           file_url?: string | null
-          group_image_url?: string | null
-          group_name?: string | null
           id?: string
-          is_group?: boolean | null
-          last_message?: string | null
-          last_message_time?: string | null
           profile_data?: Json | null
           read_at?: string | null
           receiver_id: string
@@ -46,12 +36,7 @@ export type Database = {
           content?: string | null
           created_at?: string
           file_url?: string | null
-          group_image_url?: string | null
-          group_name?: string | null
           id?: string
-          is_group?: boolean | null
-          last_message?: string | null
-          last_message_time?: string | null
           profile_data?: Json | null
           read_at?: string | null
           receiver_id?: string
@@ -59,35 +44,6 @@ export type Database = {
           type?: string
         }
         Relationships: []
-      }
-      gallery_photos: {
-        Row: {
-          created_at: string
-          id: string
-          photo_url: string
-          profile_id: string | null
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          photo_url: string
-          profile_id?: string | null
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          photo_url?: string
-          profile_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "gallery_photos_profile_id_fkey"
-            columns: ["profile_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       messages: {
         Row: {
@@ -158,7 +114,15 @@ export type Database = {
           image_url?: string | null
           user_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "posts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       premium_subscriptions: {
         Row: {
@@ -190,31 +154,34 @@ export type Database = {
         }
         Relationships: []
       }
-      profile_ratings: {
+      profile_photos: {
         Row: {
-          created_at: string | null
+          caption: string | null
+          created_at: string
           id: string
-          profile_id: string
-          rater_id: string
-          rating: number
+          order_index: number
+          photo_url: string
+          profile_id: string | null
         }
         Insert: {
-          created_at?: string | null
+          caption?: string | null
+          created_at?: string
           id?: string
-          profile_id: string
-          rater_id: string
-          rating: number
+          order_index: number
+          photo_url: string
+          profile_id?: string | null
         }
         Update: {
-          created_at?: string | null
+          caption?: string | null
+          created_at?: string
           id?: string
-          profile_id?: string
-          rater_id?: string
-          rating?: number
+          order_index?: number
+          photo_url?: string
+          profile_id?: string | null
         }
         Relationships: [
           {
-            foreignKeyName: "profile_ratings_profile_id_fkey"
+            foreignKeyName: "profile_photos_profile_id_fkey"
             columns: ["profile_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -224,58 +191,76 @@ export type Database = {
       }
       profiles: {
         Row: {
-          age: number
+          age: number | null
           avatar_url: string | null
-          average_rating: number | null
-          city: string
+          city: string | null
           created_at: string
-          full_name: string
+          full_name: string | null
           id: string
           is_couple: boolean | null
-          marital_status: string
+          partner_age: number | null
           partner_avatar_url: string | null
           partner_name: string | null
-          rating_count: number | null
-          rating_sum: number | null
-          state: string
-          user_id: string | null
+          state: string | null
           username: string | null
         }
         Insert: {
-          age: number
+          age?: number | null
           avatar_url?: string | null
-          average_rating?: number | null
-          city: string
+          city?: string | null
           created_at?: string
-          full_name: string
-          id?: string
+          full_name?: string | null
+          id: string
           is_couple?: boolean | null
-          marital_status: string
+          partner_age?: number | null
           partner_avatar_url?: string | null
           partner_name?: string | null
-          rating_count?: number | null
-          rating_sum?: number | null
-          state: string
-          user_id?: string | null
+          state?: string | null
           username?: string | null
         }
         Update: {
-          age?: number
+          age?: number | null
           avatar_url?: string | null
-          average_rating?: number | null
-          city?: string
+          city?: string | null
           created_at?: string
-          full_name?: string
+          full_name?: string | null
           id?: string
           is_couple?: boolean | null
-          marital_status?: string
+          partner_age?: number | null
           partner_avatar_url?: string | null
           partner_name?: string | null
-          rating_count?: number | null
-          rating_sum?: number | null
-          state?: string
-          user_id?: string | null
+          state?: string | null
           username?: string | null
+        }
+        Relationships: []
+      }
+      user_pins: {
+        Row: {
+          created_at: string
+          pin: string
+          recovery_answer: string | null
+          recovery_email: string | null
+          recovery_question: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          pin: string
+          recovery_answer?: string | null
+          recovery_email?: string | null
+          recovery_question?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          pin?: string
+          recovery_answer?: string | null
+          recovery_email?: string | null
+          recovery_question?: string | null
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }

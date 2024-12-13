@@ -6,7 +6,6 @@ export interface Message {
   type: "text" | "image" | "audio" | "emoji";
   profile?: {
     id: string;
-    user_id: string;
     username: string | null;
     avatar_url: string | null;
     full_name: string | null;

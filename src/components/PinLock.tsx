@@ -1,10 +1,9 @@
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
-import { PinDots } from "./pin/PinDots";
-import { PinPad } from "./pin/PinPad";
 
 const PIN_LENGTH = 4;
-const CORRECT_PIN = "1234"; // Em uma aplicação real, isso viria do backend/storage
+const CORRECT_PIN = "1234"; // In a real app, this would come from backend/storage
 
 export function PinLock({ onUnlock }: { onUnlock: () => void }) {
   const [pin, setPin] = useState("");
@@ -38,6 +37,23 @@ export function PinLock({ onUnlock }: { onUnlock: () => void }) {
     setPin("");
   };
 
+  const renderPinDots = () => {
+    return (
+      <div className="flex gap-2 mb-8">
+        {Array(PIN_LENGTH)
+          .fill(0)
+          .map((_, index) => (
+            <div
+              key={index}
+              className={`w-3 h-3 rounded-full ${
+                pin.length > index ? "bg-primary" : "bg-gray-600"
+              }`}
+            />
+          ))}
+      </div>
+    );
+  };
+
   return (
     <div 
       className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-dark"
@@ -48,14 +64,37 @@ export function PinLock({ onUnlock }: { onUnlock: () => void }) {
         backgroundRepeat: "no-repeat"
       }}
     >
-      <div className="relative w-full h-full flex items-center justify-center backdrop-blur-sm bg-black/20">
-        <div className="w-full max-w-md space-y-6 px-4 -mt-40"> {/* Aumentei o valor de -mt-20 para -mt-40 */}
-          <div className="flex flex-col items-center justify-center space-y-4">
-            <h1 className="text-2xl font-bold text-white">Digite sua senha</h1>
-            <PinDots pinLength={PIN_LENGTH} currentLength={pin.length} />
-          </div>
+      <div className="relative w-full max-w-md space-y-8 px-4 backdrop-blur-sm bg-black/50 rounded-xl p-8">
+        <div className="flex flex-col items-center justify-center space-y-4">
+          <h1 className="text-2xl font-bold text-white">Enter Passcode</h1>
+          {renderPinDots()}
+        </div>
 
-          <PinPad onNumberClick={handleNumberClick} onClear={handleClear} />
+        <div className="grid grid-cols-3 gap-4">
+          {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((number) => (
+            <Button
+              key={number}
+              onClick={() => handleNumberClick(number.toString())}
+              variant="ghost"
+              className="w-16 h-16 rounded-full text-2xl font-semibold text-white bg-white/10 hover:bg-white/20"
+            >
+              {number}
+            </Button>
+          ))}
+          <Button
+            onClick={handleClear}
+            variant="ghost"
+            className="w-16 h-16 rounded-full text-lg font-semibold text-white bg-white/10 hover:bg-white/20"
+          >
+            Clear
+          </Button>
+          <Button
+            onClick={() => handleNumberClick("0")}
+            variant="ghost"
+            className="w-16 h-16 rounded-full text-2xl font-semibold text-white bg-white/10 hover:bg-white/20"
+          >
+            0
+          </Button>
         </div>
       </div>
     </div>

@@ -15,10 +15,10 @@ export function ImageMessage({ message }: { message: Message }) {
         <img
           src={message.content}
           alt="Shared image"
-          className="max-w-[200px] h-auto rounded-lg cursor-pointer hover:opacity-90 transition-opacity"
+          className="max-w-full rounded cursor-pointer hover:opacity-90 transition-opacity"
         />
       </DialogTrigger>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-auto p-0">
+      <DialogContent className="max-w-4xl">
         <img
           src={message.content}
           alt="Shared image"
