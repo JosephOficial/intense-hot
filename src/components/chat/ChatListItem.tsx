@@ -21,19 +21,19 @@ export function ChatListItem({
     <div
       onClick={onClick}
       className={cn(
-        "p-3 rounded-lg cursor-pointer",
-        isSelected ? "bg-[#2B5278]" : "hover:bg-[#242F3D]"
+        "p-3 rounded-lg cursor-pointer transition-colors",
+        isSelected ? "bg-[#2A3942]" : "hover:bg-[#202C33]"
       )}
     >
       <div className="flex items-center space-x-3">
         <img
           src={avatar}
           alt={name}
-          className="w-10 h-10 rounded-full object-cover"
+          className="w-12 h-12 rounded-full object-cover"
         />
-        <div>
-          <h4 className="text-white font-medium">{name}</h4>
-          <p className="text-sm text-[#6C7883] truncate">
+        <div className="flex-1 min-w-0">
+          <h4 className="text-[#E9EDEF] font-medium truncate">{name}</h4>
+          <p className="text-sm text-[#8696A0] truncate">
             {lastMessage || "Nova conversa"}
           </p>
         </div>

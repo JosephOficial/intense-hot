@@ -22,7 +22,7 @@ export function ChatSidebar({
   onChatSelect,
 }: ChatSidebarProps) {
   return (
-    <div className="w-80 border-r border-[#182533] flex flex-col">
+    <div className="w-80 border-r border-[#374045] flex flex-col bg-[#111B21]">
       <SearchHeader 
         searchQuery={searchQuery}
         onSearchChange={onSearchChange}
@@ -31,7 +31,7 @@ export function ChatSidebar({
       <ChatTabs activeTab={activeTab} onTabChange={onTabChange} />
       
       <div className="flex-1 overflow-y-auto">
-        <div className="space-y-2 p-4">
+        <div className="space-y-1 p-3">
           {directMessages.map((dm) => (
             <ChatListItem
               key={dm.id}
