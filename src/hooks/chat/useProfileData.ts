@@ -19,7 +19,7 @@ export function useProfileData(userId: string | undefined) {
     try {
       const initialProfile = {
         user_id: userId,
-        full_name: "New User",
+        full_name: "Novo Usuário",
         age: 18,
         marital_status: "single",
         city: "",
@@ -35,12 +35,12 @@ export function useProfileData(userId: string | undefined) {
         .from('profiles')
         .insert(initialProfile)
         .select()
-        .single();
+        .maybeSingle();
 
       if (error) throw error;
       return newProfile;
     } catch (error) {
-      console.error('Error creating initial profile:', error);
+      console.error('Erro ao criar perfil inicial:', error);
       throw error;
     }
   };
@@ -59,15 +59,15 @@ export function useProfileData(userId: string | undefined) {
       if (error) throw error;
       
       if (!data) {
-        // Create initial profile if none exists
+        // Criar perfil inicial se não existir
         const newProfile = await createInitialProfile(userId);
         
         toast({
-          title: "Welcome!",
-          description: "Please complete your profile information.",
+          title: "Bem-vindo!",
+          description: "Por favor, complete suas informações de perfil.",
         });
 
-        // Parse and set the new profile
+        // Parse e define o novo perfil
         const privacySettings: PrivacySettings = {
           bio: "public",
           contact: "private",
@@ -85,14 +85,14 @@ export function useProfileData(userId: string | undefined) {
         return;
       }
 
-      // Parse privacy settings with proper type checking
+      // Parse privacy settings com verificação de tipo adequada
       const privacySettings: PrivacySettings = {
         bio: (data.privacy_settings as any)?.bio === 'private' ? 'private' : 'public',
         contact: (data.privacy_settings as any)?.contact === 'private' ? 'private' : 'public',
         interests: (data.privacy_settings as any)?.interests === 'private' ? 'private' : 'public'
       };
 
-      // Create a properly typed Profile object
+      // Cria um objeto Profile com tipagem correta
       const typedProfile: Profile = {
         ...data,
         privacy_settings: privacySettings,
@@ -102,10 +102,10 @@ export function useProfileData(userId: string | undefined) {
 
       setProfile(typedProfile);
     } catch (error) {
-      console.error('Error fetching profile:', error);
+      console.error('Erro ao buscar perfil:', error);
       toast({
-        title: "Error",
-        description: "Failed to load profile",
+        title: "Erro",
+        description: "Falha ao carregar perfil",
         variant: "destructive",
       });
     } finally {
