@@ -1,4 +1,4 @@
-import { Home, MessageSquare, User, MessageCircle } from "lucide-react";
+import { Home, MessageSquare, User } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 
 export function BottomNav() {
@@ -14,15 +14,6 @@ export function BottomNav() {
         <Link to="/salas" className={`bottom-nav-item ${location.pathname === "/salas" ? "active" : ""}`}>
           <MessageSquare size={24} />
           <span className="text-xs">Salas</span>
-        </Link>
-        <Link to="/chat" className={`bottom-nav-item ${location.pathname === "/chat" ? "active" : ""}`}>
-          <div className="relative">
-            <MessageCircle size={24} />
-            <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] text-white">
-              3
-            </span>
-          </div>
-          <span className="text-xs">Chat</span>
         </Link>
         <Link to="/perfil" className={`bottom-nav-item ${location.pathname === "/perfil" ? "active" : ""}`}>
           <User size={24} />

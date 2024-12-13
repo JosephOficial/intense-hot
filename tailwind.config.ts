@@ -35,10 +35,6 @@ export default {
         chat: {
           active: "#4CAF50",
           inactive: "#9e9e9e",
-          bubble: {
-            own: "#ea384c",
-            other: "#2A2F3C",
-          }
         }
       },
       backgroundImage: {
