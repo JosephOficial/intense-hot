@@ -15,6 +15,36 @@ export function useProfileData(userId: string | undefined) {
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 
+  const createInitialProfile = async (userId: string) => {
+    try {
+      const initialProfile = {
+        user_id: userId,
+        full_name: "New User",
+        age: 18,
+        marital_status: "single",
+        city: "",
+        state: "",
+        privacy_settings: {
+          bio: "public",
+          contact: "private",
+          interests: "public"
+        }
+      };
+
+      const { data: newProfile, error } = await supabase
+        .from('profiles')
+        .insert(initialProfile)
+        .select()
+        .single();
+
+      if (error) throw error;
+      return newProfile;
+    } catch (error) {
+      console.error('Error creating initial profile:', error);
+      throw error;
+    }
+  };
+
   const getProfile = async () => {
     try {
       setLoading(true);
@@ -29,11 +59,29 @@ export function useProfileData(userId: string | undefined) {
       if (error) throw error;
       
       if (!data) {
+        // Create initial profile if none exists
+        const newProfile = await createInitialProfile(userId);
+        
         toast({
-          title: "Perfil não encontrado",
-          description: "O perfil que você está procurando não existe",
-          variant: "destructive",
+          title: "Welcome!",
+          description: "Please complete your profile information.",
         });
+
+        // Parse and set the new profile
+        const privacySettings: PrivacySettings = {
+          bio: "public",
+          contact: "private",
+          interests: "public"
+        };
+
+        const typedProfile: Profile = {
+          ...newProfile,
+          privacy_settings: privacySettings,
+          contact_info: null,
+          interests: []
+        };
+
+        setProfile(typedProfile);
         return;
       }
 
@@ -56,8 +104,8 @@ export function useProfileData(userId: string | undefined) {
     } catch (error) {
       console.error('Error fetching profile:', error);
       toast({
-        title: "Erro",
-        description: "Falha ao carregar perfil",
+        title: "Error",
+        description: "Failed to load profile",
         variant: "destructive",
       });
     } finally {
