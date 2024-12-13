@@ -38,7 +38,22 @@ export function useProfileData(userId: string | undefined) {
       }
 
       if (data) {
-        setProfile(data as Profile);
+        // Ensure privacy_settings has the correct shape
+        const privacySettings = data.privacy_settings as Profile['privacy_settings'] || {
+          bio: 'public',
+          contact: 'private',
+          interests: 'public'
+        };
+
+        // Create a properly typed profile object
+        const typedProfile: Profile = {
+          ...data,
+          privacy_settings: privacySettings,
+          interests: data.interests || [],
+          contact_info: data.contact_info || null,
+        };
+
+        setProfile(typedProfile);
       }
     } catch (error: any) {
       console.error('Error fetching profile:', error);
