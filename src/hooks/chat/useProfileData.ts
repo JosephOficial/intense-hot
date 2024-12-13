@@ -2,6 +2,13 @@ import { useState, useEffect } from "react";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { Profile } from "@/components/profile/types";
+import { Json } from "@/integrations/supabase/types";
+
+interface PrivacySettings {
+  bio: "public" | "private";
+  contact: "public" | "private";
+  interests: "public" | "private";
+}
 
 export function useProfileData(userId: string | undefined) {
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -30,7 +37,22 @@ export function useProfileData(userId: string | undefined) {
         return;
       }
 
-      setProfile(data as Profile);
+      // Parse privacy settings with proper type checking
+      const privacySettings: PrivacySettings = {
+        bio: (data.privacy_settings as any)?.bio === 'private' ? 'private' : 'public',
+        contact: (data.privacy_settings as any)?.contact === 'private' ? 'private' : 'public',
+        interests: (data.privacy_settings as any)?.interests === 'private' ? 'private' : 'public'
+      };
+
+      // Create a properly typed Profile object
+      const typedProfile: Profile = {
+        ...data,
+        privacy_settings: privacySettings,
+        contact_info: data.contact_info as Profile['contact_info'],
+        interests: Array.isArray(data.interests) ? data.interests : []
+      };
+
+      setProfile(typedProfile);
     } catch (error) {
       console.error('Error fetching profile:', error);
       toast({
