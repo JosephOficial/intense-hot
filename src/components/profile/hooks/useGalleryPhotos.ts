@@ -3,28 +3,28 @@ import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { Photo } from "../types";
 
-export function useGalleryPhotos(userId: string | undefined) {
+export function useGalleryPhotos(profileId: string | undefined) {
   const [photos, setPhotos] = useState<Photo[]>([]);
   const { toast } = useToast();
 
   useEffect(() => {
-    if (userId) {
+    if (profileId) {
       getPhotos();
     }
-  }, [userId]);
+  }, [profileId]);
 
   const getPhotos = async () => {
     try {
-      if (!userId) return;
+      if (!profileId) return;
       
       const { data, error } = await supabase
         .from('gallery_photos')
         .select('*')
-        .eq('profile_id', userId)
+        .eq('profile_id', profileId)
         .order('created_at', { ascending: true });
 
       if (error) throw error;
-      setPhotos(data as Photo[] || []);
+      setPhotos(data || []);
     } catch (error) {
       console.error('Error fetching photos:', error);
       toast({

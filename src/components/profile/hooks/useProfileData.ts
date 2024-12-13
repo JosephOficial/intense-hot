@@ -3,16 +3,6 @@ import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { Profile } from "../types";
 
-interface ContactInfo {
-  email?: string;
-  phone?: string;
-  social?: {
-    instagram?: string;
-    twitter?: string;
-    facebook?: string;
-  };
-}
-
 export function useProfileData(userId: string | undefined) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -35,51 +25,26 @@ export function useProfileData(userId: string | undefined) {
         .eq('user_id', userId)
         .single();
 
-      if (error) throw error;
-      if (data) {
-        const privacySettings = {
-          bio: ((data.privacy_settings as any)?.bio === 'private' ? 'private' : 'public') as 'public' | 'private',
-          contact: ((data.privacy_settings as any)?.contact === 'private' ? 'private' : 'public') as 'public' | 'private',
-          interests: ((data.privacy_settings as any)?.interests === 'private' ? 'private' : 'public') as 'public' | 'private'
-        };
-
-        // Parse and validate contact_info
-        let contactInfo: ContactInfo = {
-          email: undefined,
-          phone: undefined,
-          social: {
-            instagram: undefined,
-            twitter: undefined,
-            facebook: undefined
-          }
-        };
-
-        if (data.contact_info && typeof data.contact_info === 'object' && !Array.isArray(data.contact_info)) {
-          const contactData = data.contact_info as Record<string, any>;
-          contactInfo = {
-            email: contactData.email as string | undefined,
-            phone: contactData.phone as string | undefined,
-            social: {
-              instagram: contactData.social?.instagram as string | undefined,
-              twitter: contactData.social?.twitter as string | undefined,
-              facebook: contactData.social?.facebook as string | undefined
-            }
-          };
+      if (error) {
+        if (error.code === 'PGRST116') {
+          toast({
+            title: "Perfil não encontrado",
+            description: "O perfil que você procura não existe",
+            variant: "destructive",
+          });
+          return;
         }
-
-        const profileData: Profile = {
-          ...data,
-          privacy_settings: privacySettings,
-          contact_info: contactInfo,
-        };
-        
-        setProfile(profileData);
+        throw error;
       }
-    } catch (error) {
+
+      if (data) {
+        setProfile(data as Profile);
+      }
+    } catch (error: any) {
       console.error('Error fetching profile:', error);
       toast({
-        title: "Error",
-        description: "Failed to load profile",
+        title: "Erro",
+        description: error.message || "Falha ao carregar perfil",
         variant: "destructive",
       });
     } finally {
