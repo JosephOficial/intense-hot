@@ -31,6 +31,36 @@ export default function Profile() {
     }
   }, [user]);
 
+  const createInitialProfile = async () => {
+    try {
+      const initialProfile = {
+        user_id: user?.id,
+        full_name: "Novo Usuário",
+        age: 18,
+        marital_status: "single",
+        city: "",
+        state: "",
+        privacy_settings: {
+          bio: "public",
+          contact: "private",
+          interests: "public"
+        }
+      };
+
+      const { data: newProfile, error } = await supabase
+        .from('profiles')
+        .insert(initialProfile)
+        .select()
+        .single();
+
+      if (error) throw error;
+      return newProfile;
+    } catch (error) {
+      console.error('Error creating initial profile:', error);
+      throw error;
+    }
+  };
+
   const getUserRating = async () => {
     if (!user || !profile) return;
 
@@ -73,10 +103,23 @@ export default function Profile() {
         .from('profiles')
         .select('*')
         .eq('user_id', user.id)
-        .single();
+        .maybeSingle();
 
       if (error) throw error;
-      if (data) setProfile(data as ProfileType);
+      
+      if (!data) {
+        // Create initial profile if none exists
+        const newProfile = await createInitialProfile();
+        setProfile(newProfile as ProfileType);
+        
+        toast({
+          title: "Bem-vindo!",
+          description: "Por favor, complete suas informações de perfil.",
+        });
+        return;
+      }
+
+      setProfile(data as ProfileType);
     } catch (error) {
       console.error('Error fetching profile:', error);
       toast({
@@ -133,7 +176,7 @@ export default function Profile() {
   };
 
   const handleRatingUpdate = () => {
-    getProfile(); // Refresh profile to get updated average rating
+    getProfile();
   };
 
   if (loading || !profile) {
