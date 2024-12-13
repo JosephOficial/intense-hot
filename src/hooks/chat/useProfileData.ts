@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { Profile } from "../types";
+import { Profile } from "@/components/profile/types";
 
 export function useProfileData(userId: string | undefined) {
   const [profile, setProfile] = useState<Profile | null>(null);
