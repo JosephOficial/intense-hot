@@ -70,7 +70,7 @@ export default function Profile() {
         .select('rating')
         .eq('rater_id', user.id)
         .eq('profile_id', profile.id)
-        .single();
+        .maybeSingle();
 
       if (error) throw error;
       if (data) setUserRating(data.rating);
