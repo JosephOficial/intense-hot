@@ -1,81 +1,20 @@
-import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useUser } from "@supabase/auth-helpers-react";
-import { useToast } from "@/components/ui/use-toast";
-import { supabase } from "@/integrations/supabase/client";
 import { BottomNav } from "@/components/BottomNav";
 import { ProfileCover } from "./ProfileCover";
 import { ProfileActions } from "./ProfileActions";
-import { ProfileGallery } from "./ProfileGallery";
-import { Profile, Photo } from "./types";
+import { GallerySection } from "./GallerySection";
+import { ProfileInfo } from "./ProfileInfo";
+import { ProfileRating } from "./ProfileRating";
+import { useProfileData } from "./hooks/useProfileData";
+import { useGalleryPhotos } from "./hooks/useGalleryPhotos";
 
 export function UserProfile() {
   const { userId } = useParams();
   const navigate = useNavigate();
-  const { toast } = useToast();
   const currentUser = useUser();
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [photos, setPhotos] = useState<Photo[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (userId) {
-      getProfile();
-      getPhotos();
-    }
-  }, [userId]);
-
-  const getProfile = async () => {
-    try {
-      setLoading(true);
-      if (!userId) return;
-
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('user_id', userId)
-        .single();
-
-      if (error) throw error;
-      if (data) setProfile(data as Profile);
-    } catch (error) {
-      console.error('Error fetching profile:', error);
-      toast({
-        title: "Error",
-        description: "Failed to load profile",
-        variant: "destructive",
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const getPhotos = async () => {
-    try {
-      if (!userId) return;
-      
-      const { data, error } = await supabase
-        .from('gallery_photos')
-        .select('*')
-        .eq('profile_id', userId)
-        .order('created_at', { ascending: true });
-
-      if (error) throw error;
-      setPhotos(data as Photo[] || []);
-    } catch (error) {
-      console.error('Error fetching photos:', error);
-      toast({
-        title: "Error",
-        description: "Failed to load photos",
-        variant: "destructive",
-      });
-    }
-  };
-
-  const handleStartChat = () => {
-    if (!currentUser || !profile) return;
-    navigate(`/chat/${profile.user_id}`);
-  };
+  const { profile, loading, refreshProfile } = useProfileData(userId);
+  const { photos } = useGalleryPhotos(userId);
 
   if (loading || !profile) {
     return <div className="min-h-screen bg-dark flex items-center justify-center">Loading...</div>;
@@ -91,13 +30,33 @@ export function UserProfile() {
       />
       
       {!isOwnProfile && (
-        <ProfileActions
-          rating={profile.average_rating}
-          onStartChat={handleStartChat}
-        />
+        <>
+          <ProfileActions
+            rating={profile.average_rating}
+            onStartChat={() => navigate(`/chat/${profile.user_id}`)}
+          />
+          <div className="p-4">
+            <ProfileRating
+              profileId={profile.id}
+              initialRating={profile.average_rating}
+              onRatingUpdate={refreshProfile}
+              className="mb-4"
+            />
+          </div>
+        </>
       )}
 
-      <ProfileGallery photos={photos} />
+      <ProfileInfo 
+        profile={profile}
+        isOwnProfile={isOwnProfile}
+        onProfileUpdate={refreshProfile}
+      />
+
+      <GallerySection
+        photos={photos}
+        userId={profile.user_id || ""}
+        onPhotosUpdate={refreshProfile}
+      />
       
       <BottomNav />
     </div>

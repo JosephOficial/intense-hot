@@ -1,31 +1,21 @@
 import { Button } from "@/components/ui/button";
-import { Star } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 
 interface ProfileActionsProps {
   rating?: number;
   onStartChat: () => void;
 }
 
-export function ProfileActions({ rating = 0, onStartChat }: ProfileActionsProps) {
-  const stars = Array.from({ length: 5 }, (_, i) => i < Math.round(rating));
-
+export function ProfileActions({ onStartChat }: ProfileActionsProps) {
   return (
-    <div className="p-4 space-y-4">
+    <div className="p-4">
       <Button 
         onClick={onStartChat}
-        className="w-full bg-cyan-500 hover:bg-cyan-600 text-white py-6 text-xl font-bold rounded-xl shadow-lg"
+        className="w-full bg-cyan-500 hover:bg-cyan-600 text-white py-6 text-xl font-bold rounded-xl shadow-lg flex items-center justify-center gap-2"
       >
-        Iniciar Conversa
+        <MessageCircle className="h-6 w-6" />
+        INICIAR CONVERSA
       </Button>
-
-      <div className="flex justify-center space-x-1">
-        {stars.map((filled, index) => (
-          <Star 
-            key={index}
-            className={`h-6 w-6 ${filled ? 'text-yellow-400 fill-yellow-400' : 'text-gray-400'}`}
-          />
-        ))}
-      </div>
     </div>
   );
 }

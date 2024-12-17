@@ -7,10 +7,60 @@ interface AuthProviderProps {
   children: React.ReactNode;
 }
 
+const INACTIVITY_TIMEOUT = 3 * 60 * 1000; // 3 minutes in milliseconds
+
 export function AuthProvider({ children }: AuthProviderProps) {
   const [isLocked, setIsLocked] = useState(true);
   const [session, setSession] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [lastActivity, setLastActivity] = useState(Date.now());
+  const [timeoutId, setTimeoutId] = useState<NodeJS.Timeout | null>(null);
+
+  // Reset activity timer
+  const resetActivityTimer = () => {
+    setLastActivity(Date.now());
+    
+    // Clear existing timeout
+    if (timeoutId) {
+      clearTimeout(timeoutId);
+    }
+
+    // Set new timeout
+    const newTimeoutId = setTimeout(() => {
+      setIsLocked(true);
+    }, INACTIVITY_TIMEOUT);
+
+    setTimeoutId(newTimeoutId);
+  };
+
+  // Setup activity listeners
+  useEffect(() => {
+    if (!isLocked) {
+      // Add event listeners for user activity
+      const activityEvents = ['mousedown', 'keydown', 'touchstart', 'scroll'];
+      
+      const handleActivity = () => {
+        resetActivityTimer();
+      };
+
+      activityEvents.forEach(event => {
+        document.addEventListener(event, handleActivity);
+      });
+
+      // Initial timer
+      resetActivityTimer();
+
+      // Cleanup
+      return () => {
+        if (timeoutId) {
+          clearTimeout(timeoutId);
+        }
+        activityEvents.forEach(event => {
+          document.removeEventListener(event, handleActivity);
+        });
+      };
+    }
+  }, [isLocked]);
 
   useEffect(() => {
     const initSession = async () => {
@@ -41,7 +91,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }
 
   if (isLocked) {
-    return <PinLock onUnlock={() => setIsLocked(false)} />;
+    return <PinLock onUnlock={() => {
+      setIsLocked(false);
+      resetActivityTimer();
+    }} />;
   }
 
   return (
