@@ -8,14 +8,14 @@ export function useGalleryPhotos(userId: string | undefined) {
   const { toast } = useToast();
 
   useEffect(() => {
-    if (userId) {
+    if (userId && userId !== ':userId') {
       getPhotos();
     }
   }, [userId]);
 
   const getPhotos = async () => {
     try {
-      if (!userId) return;
+      if (!userId || userId === ':userId') return;
       
       const { data, error } = await supabase
         .from('gallery_photos')
