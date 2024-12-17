@@ -21,7 +21,7 @@ export function GroupList({ groups, onGroupClick }: GroupListProps) {
         <div
           key={group.id}
           onClick={() => onGroupClick(group.id)}
-          className="relative overflow-hidden rounded-lg cursor-pointer transition-all hover:bg-gray-800/50"
+          className="relative overflow-hidden rounded-lg cursor-pointer transition-all hover:bg-gray-800/50 border-2 border-primary"
         >
           {/* Background Image */}
           <div className="relative h-[72px] w-full flex items-center">
