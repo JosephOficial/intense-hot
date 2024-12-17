@@ -10,17 +10,11 @@ import { useProfileData } from "./hooks/useProfileData";
 import { useGalleryPhotos } from "./hooks/useGalleryPhotos";
 
 export function UserProfile() {
-  const { userId } = useParams<{ userId: string }>();
+  const { userId } = useParams();
   const navigate = useNavigate();
   const currentUser = useUser();
-  
-  // Only proceed with queries if we have a valid userId
-  const { profile, loading, refreshProfile } = useProfileData(userId || null);
-  const { photos } = useGalleryPhotos(profile?.id || null);
-
-  if (!userId) {
-    return <div className="min-h-screen bg-dark flex items-center justify-center">Invalid user profile</div>;
-  }
+  const { profile, loading, refreshProfile } = useProfileData(userId);
+  const { photos } = useGalleryPhotos(userId);
 
   if (loading || !profile) {
     return <div className="min-h-screen bg-dark flex items-center justify-center">Loading...</div>;

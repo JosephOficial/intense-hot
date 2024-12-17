@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { Profile } from "@/components/profile/types";
+import { Json } from "@/integrations/supabase/types";
 
 interface PrivacySettings {
   bio: "public" | "private";
@@ -14,10 +15,10 @@ export function useProfileData(userId: string | undefined) {
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 
-  const createInitialProfile = async (uid: string) => {
+  const createInitialProfile = async (userId: string) => {
     try {
       const initialProfile = {
-        user_id: uid,
+        user_id: userId,
         full_name: "Novo Usuário",
         age: 18,
         marital_status: "single",
@@ -47,10 +48,7 @@ export function useProfileData(userId: string | undefined) {
   const getProfile = async () => {
     try {
       setLoading(true);
-      if (!userId) {
-        setProfile(null);
-        return;
-      }
+      if (!userId) return;
 
       const { data, error } = await supabase
         .from('profiles')
@@ -61,7 +59,7 @@ export function useProfileData(userId: string | undefined) {
       if (error) throw error;
       
       if (!data) {
-        // Create initial profile if none exists
+        // Criar perfil inicial se não existir
         const newProfile = await createInitialProfile(userId);
         
         toast({
@@ -69,7 +67,7 @@ export function useProfileData(userId: string | undefined) {
           description: "Por favor, complete suas informações de perfil.",
         });
 
-        // Parse and set the new profile
+        // Parse e define o novo perfil
         const privacySettings: PrivacySettings = {
           bio: "public",
           contact: "private",
@@ -87,14 +85,14 @@ export function useProfileData(userId: string | undefined) {
         return;
       }
 
-      // Parse privacy settings with proper type checking
+      // Parse privacy settings com verificação de tipo adequada
       const privacySettings: PrivacySettings = {
         bio: (data.privacy_settings as any)?.bio === 'private' ? 'private' : 'public',
         contact: (data.privacy_settings as any)?.contact === 'private' ? 'private' : 'public',
         interests: (data.privacy_settings as any)?.interests === 'private' ? 'private' : 'public'
       };
 
-      // Create a Profile object with correct typing
+      // Cria um objeto Profile com tipagem correta
       const typedProfile: Profile = {
         ...data,
         privacy_settings: privacySettings,
@@ -116,7 +114,9 @@ export function useProfileData(userId: string | undefined) {
   };
 
   useEffect(() => {
-    getProfile();
+    if (userId) {
+      getProfile();
+    }
   }, [userId]);
 
   return { profile, loading, refreshProfile: getProfile };

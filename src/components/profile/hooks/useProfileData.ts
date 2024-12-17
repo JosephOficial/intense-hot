@@ -3,13 +3,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { Profile } from "../types";
 
-type PrivacySettings = {
-  bio: "public" | "private";
-  contact: "public" | "private";
-  interests: "public" | "private";
-};
-
-type ContactInfo = {
+interface ContactInfo {
   email?: string;
   phone?: string;
   social?: {
@@ -17,98 +11,24 @@ type ContactInfo = {
     twitter?: string;
     facebook?: string;
   };
-};
+}
 
-const defaultPrivacySettings: PrivacySettings = {
-  bio: "public",
-  contact: "private",
-  interests: "public",
-};
-
-export function useProfileData(userId: string | null) {
+export function useProfileData(userId: string | undefined) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 
-  const transformContactInfo = (rawContactInfo: any): ContactInfo | null => {
-    if (!rawContactInfo) return null;
-    
-    try {
-      const contactInfo: ContactInfo = {
-        email: typeof rawContactInfo.email === 'string' ? rawContactInfo.email : undefined,
-        phone: typeof rawContactInfo.phone === 'string' ? rawContactInfo.phone : undefined,
-        social: {
-          instagram: typeof rawContactInfo.social?.instagram === 'string' ? rawContactInfo.social.instagram : undefined,
-          twitter: typeof rawContactInfo.social?.twitter === 'string' ? rawContactInfo.social.twitter : undefined,
-          facebook: typeof rawContactInfo.social?.facebook === 'string' ? rawContactInfo.social.facebook : undefined,
-        }
-      };
-      return contactInfo;
-    } catch (error) {
-      console.error('Error transforming contact info:', error);
-      return null;
-    }
-  };
-
   useEffect(() => {
-    const getProfile = async () => {
-      try {
-        setLoading(true);
-        if (!userId) {
-          setProfile(null);
-          return;
-        }
-
-        const { data, error } = await supabase
-          .from('profiles')
-          .select('*')
-          .eq('user_id', userId)
-          .single();
-
-        if (error) throw error;
-        
-        if (data) {
-          // Transform the raw data into a properly typed Profile
-          const privacySettings = data.privacy_settings as Record<string, string> || defaultPrivacySettings;
-          
-          const transformedProfile: Profile = {
-            ...data,
-            privacy_settings: {
-              bio: (privacySettings.bio || defaultPrivacySettings.bio) as "public" | "private",
-              contact: (privacySettings.contact || defaultPrivacySettings.contact) as "public" | "private",
-              interests: (privacySettings.interests || defaultPrivacySettings.interests) as "public" | "private"
-            },
-            interests: Array.isArray(data.interests) ? data.interests : [],
-            contact_info: transformContactInfo(data.contact_info),
-            availability_status: data.availability_status || null,
-            avatar_url: data.avatar_url || null,
-            partner_avatar_url: data.partner_avatar_url || null,
-            partner_name: data.partner_name || null,
-            is_couple: data.is_couple || false,
-            username: data.username || null,
-          };
-
-          setProfile(transformedProfile);
-        }
-      } catch (error) {
-        console.error('Error fetching profile:', error);
-        toast({
-          title: "Error",
-          description: "Failed to load profile",
-          variant: "destructive",
-        });
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    getProfile();
+    if (userId) {
+      getProfile();
+    }
   }, [userId]);
 
-  const refreshProfile = async () => {
-    if (!userId) return;
-    
+  const getProfile = async () => {
     try {
+      setLoading(true);
+      if (!userId) return;
+
       const { data, error } = await supabase
         .from('profiles')
         .select('*')
@@ -116,39 +36,56 @@ export function useProfileData(userId: string | null) {
         .single();
 
       if (error) throw error;
-
       if (data) {
-        // Use the same transformation logic as above
-        const privacySettings = data.privacy_settings as Record<string, string> || defaultPrivacySettings;
-        
-        const transformedProfile: Profile = {
-          ...data,
-          privacy_settings: {
-            bio: (privacySettings.bio || defaultPrivacySettings.bio) as "public" | "private",
-            contact: (privacySettings.contact || defaultPrivacySettings.contact) as "public" | "private",
-            interests: (privacySettings.interests || defaultPrivacySettings.interests) as "public" | "private"
-          },
-          interests: Array.isArray(data.interests) ? data.interests : [],
-          contact_info: transformContactInfo(data.contact_info),
-          availability_status: data.availability_status || null,
-          avatar_url: data.avatar_url || null,
-          partner_avatar_url: data.partner_avatar_url || null,
-          partner_name: data.partner_name || null,
-          is_couple: data.is_couple || false,
-          username: data.username || null,
+        const privacySettings = {
+          bio: ((data.privacy_settings as any)?.bio === 'private' ? 'private' : 'public') as 'public' | 'private',
+          contact: ((data.privacy_settings as any)?.contact === 'private' ? 'private' : 'public') as 'public' | 'private',
+          interests: ((data.privacy_settings as any)?.interests === 'private' ? 'private' : 'public') as 'public' | 'private'
         };
 
-        setProfile(transformedProfile);
+        // Parse and validate contact_info
+        let contactInfo: ContactInfo = {
+          email: undefined,
+          phone: undefined,
+          social: {
+            instagram: undefined,
+            twitter: undefined,
+            facebook: undefined
+          }
+        };
+
+        if (data.contact_info && typeof data.contact_info === 'object' && !Array.isArray(data.contact_info)) {
+          const contactData = data.contact_info as Record<string, any>;
+          contactInfo = {
+            email: contactData.email as string | undefined,
+            phone: contactData.phone as string | undefined,
+            social: {
+              instagram: contactData.social?.instagram as string | undefined,
+              twitter: contactData.social?.twitter as string | undefined,
+              facebook: contactData.social?.facebook as string | undefined
+            }
+          };
+        }
+
+        const profileData: Profile = {
+          ...data,
+          privacy_settings: privacySettings,
+          contact_info: contactInfo,
+        };
+        
+        setProfile(profileData);
       }
     } catch (error) {
-      console.error('Error refreshing profile:', error);
+      console.error('Error fetching profile:', error);
       toast({
         title: "Error",
-        description: "Failed to refresh profile",
+        description: "Failed to load profile",
         variant: "destructive",
       });
+    } finally {
+      setLoading(false);
     }
   };
 
-  return { profile, loading, refreshProfile };
+  return { profile, loading, refreshProfile: getProfile };
 }
