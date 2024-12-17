@@ -13,7 +13,7 @@ export function useDirectChat(userId: string | undefined) {
   const user = useUser();
   const { toast } = useToast();
 
-  const { messages, messageCount, fetchMessages } = useMessages({
+  const { messages, setMessages, messageCount, setMessageCount, fetchMessages } = useMessages({
     tableName: 'direct_messages',
     conditions: { 
       userId: user?.id,
@@ -30,12 +30,12 @@ export function useDirectChat(userId: string | undefined) {
       partnerId: userId
     },
     onNewMessage: (newMessage) => {
-      messages.push(newMessage);
-      messageCount + 1;
+      setMessages(prev => [...prev, newMessage]);
+      setMessageCount(prev => prev + 1);
     },
     onDeleteMessages: () => {
-      messages.length = 0;
-      messageCount = 0;
+      setMessages([]);
+      setMessageCount(0);
     }
   });
 
@@ -44,23 +44,30 @@ export function useDirectChat(userId: string | undefined) {
       if (!userId) return;
 
       try {
+        // Changed from single() to select() and handling the first result
         const { data, error } = await supabase
           .from('profiles')
           .select('*')
-          .eq('user_id', userId)
-          .single();
+          .eq('user_id', userId);
 
         if (error) throw error;
-        setProfile(data);
+        
+        // Set the first profile found or null if none exists
+        setProfile(data && data.length > 0 ? data[0] : null);
       } catch (error) {
         setError(error as Error);
+        toast({
+          title: "Error",
+          description: "Failed to load profile",
+          variant: "destructive",
+        });
       } finally {
         setIsLoading(false);
       }
     };
 
     fetchProfile();
-  }, [userId]);
+  }, [userId, toast]);
 
   const sendMessage = async (content: string, type: string, fileUrl?: string) => {
     if (!user || !userId) return;

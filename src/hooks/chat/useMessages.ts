@@ -2,6 +2,29 @@ import { useState } from "react";
 import { Message } from "@/components/chat/types";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
+import { Json } from "@/integrations/supabase/types";
+
+interface DirectMessage {
+  id: string;
+  sender_id: string;
+  receiver_id: string;
+  content: string | null;
+  file_url: string | null;
+  type: string;
+  created_at: string;
+  profile_data: Json | null;
+}
+
+interface GroupMessage {
+  id: string;
+  user_id: string;
+  content: string | null;
+  file_url: string | null;
+  type: string;
+  created_at: string;
+  profile_data: Json | null;
+  reply_to: string | null;
+}
 
 interface UseMessagesProps {
   tableName: 'messages' | 'direct_messages';
@@ -36,15 +59,19 @@ export function useMessages({ tableName, conditions }: UseMessagesProps) {
 
       if (error) throw error;
 
-      const formattedMessages = data.map(msg => ({
-        id: msg.id,
-        content: msg.content || msg.file_url || '',
-        sender: tableName === 'direct_messages' ? msg.sender_id : msg.user_id,
-        timestamp: new Date(msg.created_at).toLocaleTimeString(),
-        type: msg.type as Message["type"],
-        profile: msg.profile_data,
-        replyTo: msg.reply_to
-      }));
+      const formattedMessages = data.map((msg: DirectMessage | GroupMessage) => {
+        const sender = 'sender_id' in msg ? msg.sender_id : msg.user_id;
+
+        return {
+          id: msg.id,
+          content: msg.content || msg.file_url || '',
+          sender,
+          timestamp: new Date(msg.created_at).toLocaleTimeString(),
+          type: msg.type as Message["type"],
+          profile: msg.profile_data as Message["profile"],
+          replyTo: 'reply_to' in msg ? msg.reply_to : undefined
+        };
+      });
 
       setMessages(formattedMessages);
       setMessageCount(formattedMessages.length);
@@ -60,7 +87,9 @@ export function useMessages({ tableName, conditions }: UseMessagesProps) {
 
   return {
     messages,
+    setMessages,
     messageCount,
+    setMessageCount,
     fetchMessages
   };
 }

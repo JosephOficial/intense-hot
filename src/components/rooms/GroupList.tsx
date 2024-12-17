@@ -16,7 +16,7 @@ interface GroupListProps {
 
 export function GroupList({ groups, onGroupClick }: GroupListProps) {
   return (
-    <div className="space-y-2">
+    <div className="space-y-4">
       {groups.map((group) => (
         <div
           key={group.id}

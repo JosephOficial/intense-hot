@@ -12,7 +12,7 @@ export function useChatRoom(groupId: string) {
   const user = useUser();
   const { toast } = useToast();
 
-  const { messages, messageCount, fetchMessages } = useMessages({
+  const { messages, setMessages, messageCount, setMessageCount, fetchMessages } = useMessages({
     tableName: 'messages',
     conditions: { group_id: groupId }
   });
@@ -23,12 +23,12 @@ export function useChatRoom(groupId: string) {
     tableName: 'messages',
     conditions: { group_id: groupId },
     onNewMessage: (newMessage) => {
-      messages.push(newMessage);
-      messageCount + 1;
+      setMessages(prev => [...prev, newMessage]);
+      setMessageCount(prev => prev + 1);
     },
     onDeleteMessages: () => {
-      messages.length = 0;
-      messageCount = 0;
+      setMessages([]);
+      setMessageCount(0);
     }
   });
 
