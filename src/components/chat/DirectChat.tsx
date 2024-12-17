@@ -12,7 +12,6 @@ import { ChevronLeft, Flame } from "lucide-react";
 
 export function DirectChat() {
   const { userId } = useParams();
-  const navigate = useNavigate();
   const [messages, setMessages] = useState<Message[]>([]);
   const [messageCount, setMessageCount] = useState(0);
   const [profile, setProfile] = useState<any>(null);
