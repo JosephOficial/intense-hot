@@ -7,7 +7,7 @@ interface Photo {
   id: string;
   photo_url: string;
   caption: string | null;
-  order_index: number;
+  created_at: string;
 }
 
 interface PhotoGalleryProps {
@@ -67,7 +67,10 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate }: PhotoGallery
   return (
     <div className="grid grid-cols-2 gap-4">
       {photos.map((photo) => (
-        <div key={photo.id} className="aspect-square rounded-2xl overflow-hidden">
+        <div 
+          key={photo.id} 
+          className="aspect-square rounded-2xl overflow-hidden bg-dark-lighter shadow-lg"
+        >
           <img
             src={photo.photo_url}
             alt={photo.caption || "Gallery photo"}
@@ -76,7 +79,7 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate }: PhotoGallery
         </div>
       ))}
       {photos.length < 4 && (
-        <div className="aspect-square border-2 border-dashed border-gray-600 rounded-2xl flex items-center justify-center relative">
+        <div className="aspect-square border-2 border-dashed border-gray-600 rounded-2xl flex items-center justify-center relative bg-dark-lighter hover:border-cyan-500 transition-colors">
           <Input
             type="file"
             accept="image/*"

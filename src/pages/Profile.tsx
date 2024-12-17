@@ -3,10 +3,11 @@ import { useNavigate } from "react-router-dom";
 import { useSupabaseClient, useUser } from "@supabase/auth-helpers-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
-import { PhotoGallery } from "@/components/profile/PhotoGallery";
-import { ProfileHeader } from "@/components/profile/ProfileHeader";
-import { StatusCards } from "@/components/profile/StatusCards";
 import { BottomNav } from "@/components/BottomNav";
+import { ProfileHeader } from "@/components/profile/ProfileHeader";
+import { ProfileActions } from "@/components/profile/ProfileActions";
+import { StatusCards } from "@/components/profile/StatusCards";
+import { GallerySection } from "@/components/profile/GallerySection";
 
 interface Profile {
   id: string;
@@ -23,11 +24,11 @@ interface Profile {
   is_premium?: boolean;
 }
 
-interface ProfilePhoto {
+interface Photo {
   id: string;
   photo_url: string;
   caption: string | null;
-  order_index: number;
+  created_at: string;
 }
 
 export default function Profile() {
@@ -37,8 +38,7 @@ export default function Profile() {
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [photos, setPhotos] = useState<ProfilePhoto[]>([]);
-  const [uploading, setUploading] = useState(false);
+  const [photos, setPhotos] = useState<Photo[]>([]);
 
   useEffect(() => {
     if (user) {
@@ -50,14 +50,16 @@ export default function Profile() {
   const getProfile = async () => {
     try {
       setLoading(true);
+      if (!user) return;
+
       const { data, error } = await supabase
         .from('profiles')
         .select('*')
-        .eq('id', user?.id)
+        .eq('user_id', user.id)
         .single();
 
       if (error) throw error;
-      setProfile(data);
+      if (data) setProfile(data);
     } catch (error) {
       console.error('Error fetching profile:', error);
       toast({
@@ -72,11 +74,13 @@ export default function Profile() {
 
   const getPhotos = async () => {
     try {
+      if (!user) return;
+      
       const { data, error } = await supabase
-        .from('profile_photos')
+        .from('gallery_photos')
         .select('*')
-        .eq('profile_id', user?.id)
-        .order('order_index');
+        .eq('profile_id', user.id)
+        .order('created_at', { ascending: true });
 
       if (error) throw error;
       setPhotos(data || []);
@@ -87,52 +91,6 @@ export default function Profile() {
         description: "Failed to load photos",
         variant: "destructive",
       });
-    }
-  };
-
-  const handleAvatarChange = async (event: React.ChangeEvent<HTMLInputElement>, isPartner = false) => {
-    try {
-      setUploading(true);
-      const file = event.target.files?.[0];
-      if (!file || !user) return;
-
-      const fileExt = file.name.split('.').pop();
-      const filePath = `${user.id}/${crypto.randomUUID()}.${fileExt}`;
-
-      const { error: uploadError } = await supabase.storage
-        .from('user-content')
-        .upload(filePath, file);
-
-      if (uploadError) throw uploadError;
-
-      const { data: { publicUrl } } = supabase.storage
-        .from('user-content')
-        .getPublicUrl(filePath);
-
-      const updateData = isPartner
-        ? { partner_avatar_url: publicUrl }
-        : { avatar_url: publicUrl };
-
-      const { error: updateError } = await supabase
-        .from('profiles')
-        .update(updateData)
-        .eq('id', user.id);
-
-      if (updateError) throw updateError;
-
-      getProfile();
-      toast({
-        title: "Sucesso",
-        description: "Foto de perfil atualizada com sucesso",
-      });
-    } catch (error) {
-      toast({
-        title: "Erro",
-        description: "Falha ao fazer upload da imagem",
-        variant: "destructive",
-      });
-    } finally {
-      setUploading(false);
     }
   };
 
@@ -149,23 +107,17 @@ export default function Profile() {
     <div className="min-h-screen bg-dark">
       <ProfileHeader 
         profile={profile}
-        onAvatarChange={handleAvatarChange}
-        uploading={uploading}
+        isOwnProfile={true}
       />
       
       <StatusCards profile={profile} />
 
       <div className="container max-w-md p-6 space-y-6">
-        <div className="rounded-lg bg-dark-lighter p-4">
-          <h3 className="text-lg font-medium mb-4 text-white">
-            Galeria de Fotos
-          </h3>
-          <PhotoGallery
-            photos={photos}
-            profileId={user?.id || ""}
-            onPhotosUpdate={getPhotos}
-          />
-        </div>
+        <GallerySection
+          photos={photos}
+          userId={user?.id || ""}
+          onPhotosUpdate={getPhotos}
+        />
 
         <Button onClick={handleLogout} variant="destructive" className="w-full">
           Logout

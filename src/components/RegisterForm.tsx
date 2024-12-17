@@ -1,36 +1,22 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
 import { useNavigate } from "react-router-dom";
 import { useUser } from "@supabase/auth-helpers-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   Form,
-  FormControl,
   FormField,
   FormItem,
   FormLabel,
-  FormMessage,
+  FormControl,
 } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/use-toast";
 import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
-
-const formSchema = z.object({
-  fullName: z.string().min(3, "Nome deve ter pelo menos 3 caracteres"),
-  age: z.string().refine((val) => {
-    const age = parseInt(val);
-    return age >= 18 && age <= 100;
-  }, "Idade deve ser entre 18 e 100 anos"),
-  city: z.string().min(2, "Cidade é obrigatória"),
-  state: z.string().min(2, "Estado é obrigatório"),
-  isCouple: z.boolean().default(false),
-  partnerName: z.string().optional(),
-  partnerAge: z.string().optional(),
-});
+import { AvatarUpload } from "./register/AvatarUpload";
+import { PersonalInfoFields, formSchema } from "./register/PersonalInfoFields";
+import { z } from "zod";
 
 export function RegisterForm() {
   const [avatar, setAvatar] = useState<string | null>(null);
@@ -49,7 +35,6 @@ export function RegisterForm() {
       state: "",
       isCouple: false,
       partnerName: "",
-      partnerAge: "",
     },
   });
 
@@ -116,8 +101,8 @@ export function RegisterForm() {
           state: values.state,
           is_couple: values.isCouple,
           partner_name: values.partnerName,
-          partner_age: values.partnerAge ? parseInt(values.partnerAge) : null,
           partner_avatar_url: partnerAvatar,
+          marital_status: values.isCouple ? 'couple' : 'single'
         });
 
       if (error) throw error;
@@ -144,33 +129,18 @@ export function RegisterForm() {
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
         <div className="flex justify-center">
           <div className="flex space-x-4">
-            <div className="relative">
-              <Avatar className="h-24 w-24">
-                <AvatarImage src={avatar || ""} />
-                <AvatarFallback>Foto</AvatarFallback>
-              </Avatar>
-              <Input
-                type="file"
-                accept="image/*"
-                onChange={(e) => handleAvatarChange(e, false)}
-                disabled={uploading}
-                className="absolute inset-0 opacity-0 cursor-pointer"
-              />
-            </div>
+            <AvatarUpload
+              avatar={avatar}
+              uploading={uploading}
+              onAvatarChange={handleAvatarChange}
+            />
             {isCouple && (
-              <div className="relative">
-                <Avatar className="h-24 w-24">
-                  <AvatarImage src={partnerAvatar || ""} />
-                  <AvatarFallback>Foto</AvatarFallback>
-                </Avatar>
-                <Input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => handleAvatarChange(e, true)}
-                  disabled={uploading}
-                  className="absolute inset-0 opacity-0 cursor-pointer"
-                />
-              </div>
+              <AvatarUpload
+                avatar={partnerAvatar}
+                isPartner
+                uploading={uploading}
+                onAvatarChange={handleAvatarChange}
+              />
             )}
           </div>
         </div>
@@ -195,95 +165,7 @@ export function RegisterForm() {
           )}
         />
 
-        <FormField
-          control={form.control}
-          name="fullName"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Nome Completo</FormLabel>
-              <FormControl>
-                <Input placeholder="Seu nome completo" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={form.control}
-          name="age"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Idade</FormLabel>
-              <FormControl>
-                <Input type="number" placeholder="Sua idade" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        {isCouple && (
-          <>
-            <FormField
-              control={form.control}
-              name="partnerName"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Nome do(a) Parceiro(a)</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Nome do(a) parceiro(a)" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="partnerAge"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Idade do(a) Parceiro(a)</FormLabel>
-                  <FormControl>
-                    <Input type="number" placeholder="Idade do(a) parceiro(a)" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </>
-        )}
-
-        <div className="grid grid-cols-2 gap-4">
-          <FormField
-            control={form.control}
-            name="city"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Cidade</FormLabel>
-                <FormControl>
-                  <Input placeholder="Sua cidade" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="state"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Estado</FormLabel>
-                <FormControl>
-                  <Input placeholder="Seu estado" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
+        <PersonalInfoFields form={form} isCouple={isCouple} />
 
         <Button type="submit" className="w-full" disabled={uploading}>
           {uploading ? "Enviando..." : "Atualizar Perfil"}

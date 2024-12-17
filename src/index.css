@@ -53,3 +53,36 @@
 .bottom-nav-item.active {
   @apply text-primary;
 }
+
+/* Auth UI Custom Styles */
+.auth-container {
+  @apply space-y-4;
+}
+
+.auth-button {
+  @apply w-full rounded-lg py-3 font-medium transition-colors duration-200;
+}
+
+.auth-input {
+  @apply w-full rounded-lg border bg-dark px-4 py-3 text-white placeholder-gray-400 focus:border-primary focus:outline-none;
+}
+
+.supabase-auth-ui_ui-button {
+  @apply bg-primary hover:bg-primary-hover text-white;
+}
+
+.supabase-auth-ui_ui-divider {
+  @apply border-gray-700;
+}
+
+.supabase-auth-ui_ui-label {
+  @apply text-gray-300;
+}
+
+.supabase-auth-ui_ui-input {
+  @apply bg-dark border-gray-700 text-white;
+}
+
+.supabase-auth-ui_ui-anchor {
+  @apply text-primary hover:text-primary-hover;
+}

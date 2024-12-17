@@ -1,79 +1,63 @@
-import { ChevronLeft, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
-import { Avatar } from "@/components/ui/avatar";
-import { Input } from "@/components/ui/input";
-
-interface Profile {
-  avatar_url: string | null;
-  full_name: string;
-  city?: string | null;
-  state?: string | null;
-}
 
 interface ProfileHeaderProps {
-  profile: Profile;
-  onAvatarChange?: (event: React.ChangeEvent<HTMLInputElement>, isPartner?: boolean) => Promise<void>;
-  uploading?: boolean;
+  profile: {
+    avatar_url: string | null;
+    full_name: string;
+    is_couple: boolean;
+    partner_name: string | null;
+    city: string | null;
+    state: string | null;
+  };
+  isOwnProfile: boolean;
 }
 
-export function ProfileHeader({ profile, onAvatarChange, uploading }: ProfileHeaderProps) {
+export function ProfileHeader({ profile, isOwnProfile }: ProfileHeaderProps) {
   const navigate = useNavigate();
   
   return (
-    <div className="relative h-[70vh]">
-      <button 
-        onClick={() => navigate(-1)} 
-        className="absolute top-4 left-4 z-10 text-white p-2"
-      >
-        <ChevronLeft className="h-6 w-6" />
-      </button>
-
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-dark/90">
-        {profile.avatar_url && (
-          <div className="relative w-full h-full">
-            <img
-              src={profile.avatar_url}
-              alt={profile.full_name}
-              className="absolute inset-0 w-full h-full object-cover object-center"
-              style={{
-                objectPosition: '50% 25%'
-              }}
-            />
-          </div>
-        )}
-      </div>
-
-      {onAvatarChange && (
-        <div className="absolute top-4 right-4 z-10">
-          <Input
-            type="file"
-            accept="image/*"
-            onChange={(e) => onAvatarChange(e, false)}
-            disabled={uploading}
-            className="hidden"
-            id="avatar-upload"
+    <div className="relative h-[60vh]">
+      {profile.avatar_url ? (
+        <div className="absolute inset-0">
+          <img
+            src={profile.avatar_url}
+            alt={profile.full_name}
+            className="w-full h-full object-cover"
           />
-          <label 
-            htmlFor="avatar-upload"
-            className="cursor-pointer bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-full backdrop-blur-sm transition-colors"
-          >
-            Change Photo
-          </label>
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-dark/50 to-dark" />
         </div>
+      ) : (
+        <div className="absolute inset-0 bg-gradient-to-b from-dark-lighter to-dark" />
       )}
-
+      
       <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
-        <h1 className="text-4xl font-bold mb-2">{profile.full_name}</h1>
-        
-        {(profile.city || profile.state) && (
-          <div className="flex items-center text-gray-300">
-            <MapPin className="h-5 w-5 mr-1" />
-            <span>
-              {profile.city}
-              {profile.state && `, ${profile.state}`}
-            </span>
+        <div className="flex justify-between items-end">
+          <div>
+            <h1 className="text-5xl font-bold mb-2">{profile.full_name}</h1>
+            {profile.is_couple && profile.partner_name && (
+              <h2 className="text-2xl text-gray-200 mb-2">& {profile.partner_name}</h2>
+            )}
+            
+            <div className="flex items-center text-gray-200 mb-4">
+              <MapPin className="h-5 w-5 mr-1" />
+              <span>
+                {profile.city}
+                {profile.state && `, ${profile.state}`}
+              </span>
+            </div>
           </div>
-        )}
+
+          {isOwnProfile && (
+            <Button 
+              onClick={() => navigate('/registro')}
+              className="bg-cyan-500 hover:bg-cyan-600 text-white px-6"
+            >
+              EDITAR PERFIL
+            </Button>
+          )}
+        </div>
       </div>
     </div>
   );
