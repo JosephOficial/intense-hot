@@ -9,8 +9,8 @@ interface GallerySectionProps {
 export function GallerySection({ photos, userId, onPhotosUpdate }: GallerySectionProps) {
   return (
     <div className="p-4">
-      <div className="bg-dark-lighter/50 backdrop-blur-sm rounded-2xl p-4">
-        <h2 className="text-2xl font-bold text-white mb-6">
+      <div className="bg-dark-lighter/80 backdrop-blur-sm rounded-2xl p-4">
+        <h2 className="text-2xl font-bold text-white text-center mb-6">
           Galeria Fotos
         </h2>
         <PhotoGallery
