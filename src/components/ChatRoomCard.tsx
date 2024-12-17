@@ -14,6 +14,14 @@ interface ChatRoomCardProps {
   roomId: string;
 }
 
+interface ActiveUser {
+  user_id: string;
+  profile_data?: {
+    avatar_url?: string;
+    full_name?: string;
+  };
+}
+
 export function ChatRoomCard({ 
   name, 
   description, 
@@ -24,17 +32,32 @@ export function ChatRoomCard({
   roomId
 }: ChatRoomCardProps) {
   const [onlineUsers, setOnlineUsers] = useState<number>(0);
+  const [activeUsers, setActiveUsers] = useState<ActiveUser[]>([]);
 
   useEffect(() => {
     const channel = supabase.channel(`room:${roomId}`)
       .on('presence', { event: 'sync' }, () => {
         const state = channel.presenceState();
-        const userCount = Object.keys(state).length;
-        setOnlineUsers(userCount);
+        const presences = Object.values(state).flat() as ActiveUser[];
+        setActiveUsers(presences);
+        setOnlineUsers(presences.length);
       })
       .subscribe(async (status) => {
         if (status === 'SUBSCRIBED') {
-          await channel.track({ user_id: crypto.randomUUID() });
+          const { data: { user } } = await supabase.auth.getUser();
+          if (!user) return;
+
+          const { data: profile } = await supabase
+            .from('profiles')
+            .select('*')
+            .eq('user_id', user.id)
+            .single();
+
+          await channel.track({
+            user_id: user.id,
+            profile_data: profile,
+            online_at: new Date().toISOString()
+          });
         }
       });
 
@@ -64,12 +87,21 @@ export function ChatRoomCard({
         </div>
 
         <div className="flex -space-x-2">
-          {members.slice(0, 6).map((member, index) => (
+          {activeUsers.map((user, index) => (
+            <Avatar key={user.user_id} className="border-2 border-dark h-8 w-8">
+              <img 
+                src={user.profile_data?.avatar_url || '/placeholder.svg'} 
+                alt={user.profile_data?.full_name || 'User'} 
+                className="object-cover" 
+              />
+            </Avatar>
+          ))}
+          {activeUsers.length === 0 && members.slice(0, 6).map((member, index) => (
             <Avatar key={index} className="border-2 border-dark h-8 w-8">
               <img src={member.avatar} alt="member" className="object-cover" />
             </Avatar>
           ))}
-          {members.length > 6 && (
+          {activeUsers.length === 0 && members.length > 6 && (
             <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-dark bg-dark-lighter text-sm text-white">
               +{members.length - 6}
             </div>

@@ -27,7 +27,7 @@ export function GroupList({ groups, onGroupClick }: GroupListProps) {
           <div className="relative h-[72px] w-full flex items-center">
             <div className="absolute inset-0">
               <img
-                src={group.image}
+                src="https://images.unsplash.com/photo-1605810230434-7631ac76ec81"
                 alt={group.name}
                 className="w-full h-full object-cover opacity-50"
               />
