@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import { Crown } from "lucide-react";
+import { Crown, Users2, MessageSquare } from "lucide-react";
 import { GroupStats } from "./GroupStats";
 
 interface GroupCardProps {
@@ -22,11 +22,14 @@ export function GroupCard({ name, onlineUsers, messageCount, imageUrl }: GroupCa
       </div>
       
       <div className="relative z-10 h-full p-4 flex flex-col justify-between">
-        <div className="space-y-1">
+        <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-white">
-              {name}
-            </h3>
+            <div className="flex items-center gap-2">
+              <h3 className="text-lg font-semibold text-white">
+                {name}
+              </h3>
+              <Users2 className="h-4 w-4 text-gray-300" />
+            </div>
             {!name.includes("TODAS AS REGIÕES") && (
               <Badge 
                 variant="secondary" 
@@ -38,10 +41,16 @@ export function GroupCard({ name, onlineUsers, messageCount, imageUrl }: GroupCa
             )}
           </div>
           
-          <GroupStats 
-            onlineUsers={onlineUsers} 
-            messageCount={messageCount} 
-          />
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-1 text-gray-300">
+              <MessageSquare className="h-4 w-4" />
+              <span className="text-sm">{messageCount}</span>
+            </div>
+            <div className="flex items-center gap-1 text-gray-300">
+              <Users2 className="h-4 w-4" />
+              <span className="text-sm">{onlineUsers} online</span>
+            </div>
+          </div>
         </div>
       </div>
     </div>

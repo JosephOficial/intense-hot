@@ -26,7 +26,7 @@ export function BottomNav() {
         )}
       >
         <Users2 className="h-6 w-6" />
-        <span className="text-xs">Salas</span>
+        <span className="text-xs">Grupos</span>
       </Link>
 
       <Link
@@ -37,7 +37,7 @@ export function BottomNav() {
         )}
       >
         <MessageSquare className="h-6 w-6" />
-        <span className="text-xs">Chat</span>
+        <span className="text-xs">Mensagens</span>
       </Link>
 
       <Link
