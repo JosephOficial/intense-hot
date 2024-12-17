@@ -1,79 +1,125 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useSupabaseClient, useUser } from "@supabase/auth-helpers-react";
-import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 import { BottomNav } from "@/components/BottomNav";
-import { ProfileHeader } from "@/components/profile/ProfileHeader";
-import { ProfileActions } from "@/components/profile/ProfileActions";
-import { StatusCards } from "@/components/profile/StatusCards";
+import { ProfileCover } from "@/components/profile/ProfileCover";
+import { ProfileInfo } from "@/components/profile/ProfileInfo";
 import { GallerySection } from "@/components/profile/GallerySection";
-
-interface Profile {
-  id: string;
-  user_id: string;
-  username: string;
-  full_name: string;
-  avatar_url: string;
-  age: number;
-  city: string;
-  state: string;
-  is_couple: boolean;
-  partner_name: string | null;
-  partner_age: number | null;
-  partner_avatar_url: string | null;
-  is_premium?: boolean;
-}
-
-interface Photo {
-  id: string;
-  photo_url: string;
-  caption: string | null;
-  created_at: string;
-}
+import { StatusCards } from "@/components/profile/StatusCards";
+import { ProfileActions } from "@/components/profile/ProfileActions";
+import { ProfileRating } from "@/components/profile/ProfileRating";
+import { Button } from "@/components/ui/button";
+import type { Profile as ProfileType } from "@/components/profile/types";
 
 export default function Profile() {
-  const { userId } = useParams();
   const supabase = useSupabaseClient();
   const user = useUser();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [photos, setPhotos] = useState<Photo[]>([]);
+  const [profile, setProfile] = useState<ProfileType | null>(null);
+  const [photos, setPhotos] = useState<any[]>([]);
+  const [userRating, setUserRating] = useState<number>();
 
   useEffect(() => {
-    if (!userId) {
-      toast({
-        title: "Error",
-        description: "User ID is required",
-        variant: "destructive",
-      });
-      navigate('/');
-      return;
+    if (user) {
+      getProfile();
+      getPhotos();
+      getUserRating();
+      updateAvailabilityStatus();
     }
+  }, [user]);
 
-    getProfile();
-    getPhotos();
-  }, [userId, user]);
+  const createInitialProfile = async () => {
+    try {
+      const initialProfile = {
+        user_id: user?.id,
+        full_name: "Novo Usuário",
+        age: 18,
+        marital_status: "single",
+        city: "",
+        state: "",
+        privacy_settings: {
+          bio: "public",
+          contact: "private",
+          interests: "public"
+        }
+      };
+
+      const { data: newProfile, error } = await supabase
+        .from('profiles')
+        .insert(initialProfile)
+        .select()
+        .single();
+
+      if (error) throw error;
+      return newProfile;
+    } catch (error) {
+      console.error('Error creating initial profile:', error);
+      throw error;
+    }
+  };
+
+  const getUserRating = async () => {
+    if (!user || !profile) return;
+
+    try {
+      const { data, error } = await supabase
+        .from('profile_ratings')
+        .select('rating')
+        .eq('rater_id', user.id)
+        .eq('profile_id', profile.id)
+        .maybeSingle();
+
+      if (error) throw error;
+      if (data) setUserRating(data.rating);
+    } catch (error) {
+      console.error('Error fetching user rating:', error);
+    }
+  };
+
+  const updateAvailabilityStatus = async () => {
+    if (!user) return;
+
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update({ availability_status: 'online' })
+        .eq('user_id', user.id);
+
+      if (error) throw error;
+    } catch (error) {
+      console.error('Error updating availability status:', error);
+    }
+  };
 
   const getProfile = async () => {
     try {
       setLoading(true);
-      if (!userId) return;
+      if (!user) return;
 
       const { data, error } = await supabase
         .from('profiles')
         .select('*')
-        .eq('user_id', userId)
-        .single();
+        .eq('user_id', user.id)
+        .maybeSingle();
 
-      if (error) {
-        console.error('Error fetching profile:', error);
-        throw error;
-      }
+      if (error) throw error;
       
-      if (data) setProfile(data);
+      if (!data) {
+        // Create initial profile if none exists
+        const newProfile = await createInitialProfile();
+        setProfile(newProfile as ProfileType);
+        
+        toast({
+          title: "Bem-vindo!",
+          description: "Por favor, complete suas informações de perfil.",
+        });
+        return;
+      }
+
+      setProfile(data as ProfileType);
     } catch (error) {
       console.error('Error fetching profile:', error);
       toast({
@@ -88,19 +134,15 @@ export default function Profile() {
 
   const getPhotos = async () => {
     try {
-      if (!userId) return;
+      if (!user) return;
       
       const { data, error } = await supabase
         .from('gallery_photos')
         .select('*')
-        .eq('profile_id', userId)
+        .eq('profile_id', user.id)
         .order('created_at', { ascending: true });
 
-      if (error) {
-        console.error('Error fetching photos:', error);
-        throw error;
-      }
-      
+      if (error) throw error;
       setPhotos(data || []);
     } catch (error) {
       console.error('Error fetching photos:', error);
@@ -113,36 +155,85 @@ export default function Profile() {
   };
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
-    navigate('/login');
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update({ availability_status: 'offline' })
+        .eq('user_id', user?.id);
+
+      if (error) throw error;
+
+      await supabase.auth.signOut();
+      navigate('/login');
+    } catch (error) {
+      console.error('Error during logout:', error);
+      toast({
+        title: "Error",
+        description: "Failed to logout properly",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleRatingUpdate = () => {
+    getProfile();
   };
 
   if (loading || !profile) {
     return <div className="min-h-screen bg-dark flex items-center justify-center">Loading...</div>;
   }
 
+  const isOwnProfile = user?.id === profile.user_id;
+
   return (
     <div className="min-h-screen bg-dark">
-      <ProfileHeader 
+      <ProfileCover 
         profile={profile}
-        isOwnProfile={user?.id === profile.user_id}
+        isOwnProfile={isOwnProfile}
       />
       
+      {!isOwnProfile && (
+        <>
+          <ProfileActions
+            rating={profile.average_rating}
+            onStartChat={() => navigate(`/chat/${profile.user_id}`)}
+          />
+          <div className="p-4">
+            <ProfileRating
+              profileId={profile.id}
+              initialRating={profile.average_rating}
+              onRatingUpdate={handleRatingUpdate}
+              className="mb-4"
+            />
+          </div>
+        </>
+      )}
+
       <StatusCards profile={profile} />
 
-      <div className="container max-w-md p-6 space-y-6">
-        <GallerySection
-          photos={photos}
-          userId={userId}
-          onPhotosUpdate={getPhotos}
-        />
+      <ProfileInfo 
+        profile={profile}
+        isOwnProfile={isOwnProfile}
+        onProfileUpdate={getProfile}
+      />
 
-        {user?.id === profile.user_id && (
-          <Button onClick={handleLogout} variant="destructive" className="w-full">
+      <GallerySection
+        photos={photos}
+        userId={user?.id || ""}
+        onPhotosUpdate={getPhotos}
+      />
+
+      {isOwnProfile && (
+        <div className="p-4">
+          <Button 
+            onClick={handleLogout} 
+            variant="destructive" 
+            className="w-full"
+          >
             Logout
           </Button>
-        )}
-      </div>
+        </div>
+      )}
       
       <BottomNav />
     </div>
