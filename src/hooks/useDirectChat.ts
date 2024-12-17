@@ -9,6 +9,8 @@ export function useDirectChat(userId: string | undefined) {
   const [messageCount, setMessageCount] = useState(0);
   const [profile, setProfile] = useState<any>(null);
   const [onlineUsers, setOnlineUsers] = useState<Set<string>>(new Set());
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
   const user = useUser();
   const { toast } = useToast();
 
@@ -65,17 +67,47 @@ export function useDirectChat(userId: string | undefined) {
   }, [userId, user?.id]);
 
   const fetchProfile = async () => {
+    if (!userId) return;
+    
     try {
+      setIsLoading(true);
+      setError(null);
+
+      // First check if the user exists in auth.users
+      const { data: userData, error: userError } = await supabase.auth.admin.getUserById(userId);
+      
+      if (userError || !userData) {
+        setError(new Error("User not found"));
+        return;
+      }
+      
       const { data, error } = await supabase
         .from('profiles')
-        .select('*')
+        .select()
         .eq('user_id', userId)
         .single();
 
-      if (error) throw error;
+      if (error) {
+        if (error.code === 'PGRST116') {
+          // Profile doesn't exist yet
+          setProfile(null);
+        } else {
+          throw error;
+        }
+        return;
+      }
+
       setProfile(data);
     } catch (error) {
       console.error('Error fetching profile:', error);
+      setError(error as Error);
+      toast({
+        title: "Error",
+        description: "Failed to load profile",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -85,7 +117,7 @@ export function useDirectChat(userId: string | undefined) {
     try {
       const { data, error } = await supabase
         .from('direct_messages')
-        .select('*')
+        .select()
         .or(`and(sender_id.eq.${user.id},receiver_id.eq.${userId}),and(sender_id.eq.${userId},receiver_id.eq.${user.id})`)
         .order('created_at', { ascending: true });
 
@@ -95,7 +127,7 @@ export function useDirectChat(userId: string | undefined) {
         data.map(async (msg) => {
           const { data: profileData } = await supabase
             .from('profiles')
-            .select('*')
+            .select()
             .eq('user_id', msg.sender_id)
             .single();
 
@@ -105,7 +137,7 @@ export function useDirectChat(userId: string | undefined) {
             sender: msg.sender_id,
             timestamp: new Date(msg.created_at).toLocaleTimeString(),
             type: msg.type as Message["type"],
-            profile: profileData,
+            profile: profileData || null,
           };
         })
       );
@@ -128,7 +160,7 @@ export function useDirectChat(userId: string | undefined) {
     try {
       const { data: profile } = await supabase
         .from('profiles')
-        .select('*')
+        .select()
         .eq('user_id', user.id)
         .single();
 
@@ -140,7 +172,7 @@ export function useDirectChat(userId: string | undefined) {
           sender_id: user.id,
           receiver_id: userId,
           type,
-          profile_data: profile,
+          profile_data: profile || null,
         });
 
       if (error) throw error;
@@ -160,6 +192,8 @@ export function useDirectChat(userId: string | undefined) {
     profile,
     onlineUsers,
     sendMessage,
-    user
+    user,
+    isLoading,
+    error
   };
 }

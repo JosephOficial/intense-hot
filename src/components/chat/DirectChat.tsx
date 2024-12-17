@@ -2,6 +2,7 @@ import { useParams } from "react-router-dom";
 import { ChatHeader } from "./ChatHeader";
 import { DirectChatContent } from "./DirectChatContent";
 import { useDirectChat } from "@/hooks/useDirectChat";
+import { Loader2 } from "lucide-react";
 
 export function DirectChat() {
   const { userId } = useParams();
@@ -11,11 +12,26 @@ export function DirectChat() {
     profile, 
     onlineUsers, 
     sendMessage,
-    user 
+    user,
+    isLoading,
+    error 
   } = useDirectChat(userId);
 
-  if (!profile) {
-    return <div>Loading...</div>;
+  if (isLoading) {
+    return (
+      <div className="flex h-screen items-center justify-center bg-dark">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (error || !profile) {
+    return (
+      <div className="flex h-screen flex-col items-center justify-center bg-dark text-white">
+        <p className="text-xl">User not found or unavailable</p>
+        <p className="text-gray-400">The profile you're looking for doesn't exist</p>
+      </div>
+    );
   }
 
   return (
