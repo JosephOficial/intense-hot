@@ -123,16 +123,16 @@ export function GroupList({ groups, onGroupClick }: GroupListProps) {
                   )}
                 </div>
                 
-                <p className="text-sm text-gray-300">
-                  {group.members.toLocaleString()} participantes
-                </p>
+                <div className="space-y-1">
+                  <p className="text-sm text-gray-300">
+                    {group.members.toLocaleString()} participantes
+                  </p>
+                  <p className="text-sm text-gray-300">
+                    {messageCounts[group.id] || 0} mensagens
+                  </p>
+                </div>
               </div>
             </div>
-          </div>
-
-          {/* Messages Badge - Show real-time count for each group */}
-          <div className="absolute top-4 right-4 px-2 py-1 rounded-full bg-primary/90 text-white text-xs">
-            {messageCounts[group.id] || 0} mensagens
           </div>
         </div>
       ))}
