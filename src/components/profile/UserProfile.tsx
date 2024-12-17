@@ -20,12 +20,20 @@ export function UserProfile() {
   const [userRating, setUserRating] = useState<number>();
 
   useEffect(() => {
-    if (userId) {
-      getProfile();
-      getPhotos();
-      if (currentUser) {
-        getUserRating();
-      }
+    if (!userId) {
+      toast({
+        title: "Error",
+        description: "User ID is required",
+        variant: "destructive",
+      });
+      navigate('/');
+      return;
+    }
+
+    getProfile();
+    getPhotos();
+    if (currentUser) {
+      getUserRating();
     }
   }, [userId, currentUser]);
 
@@ -68,11 +76,13 @@ export function UserProfile() {
 
   const getUserRating = async () => {
     try {
+      if (!userId || !currentUser) return;
+
       const { data, error } = await supabase
         .from('profile_ratings')
         .select('rating')
         .eq('profile_id', userId)
-        .eq('rater_id', currentUser?.id)
+        .eq('rater_id', currentUser.id)
         .maybeSingle();
 
       if (error && error.code !== 'PGRST116') throw error;
@@ -164,7 +174,7 @@ export function UserProfile() {
 
       <GallerySection
         photos={photos}
-        userId={userId || ""}
+        userId={userId}
         onPhotosUpdate={getPhotos}
       />
     </div>
