@@ -33,12 +33,12 @@ export function AudioMessage({ message }: { message: Message }) {
   };
 
   return (
-    <div className="flex items-center space-x-2">
+    <div className="flex items-center space-x-2 min-w-[200px]">
       <Button
         variant="ghost"
         size="icon"
         onClick={togglePlayback}
-        className="text-current"
+        className="text-current hover:text-primary"
       >
         {isPlaying ? (
           <Pause className="h-4 w-4" />

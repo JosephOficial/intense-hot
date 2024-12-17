@@ -4,10 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
 import { Json } from "@/integrations/supabase/types";
 
-interface DirectMessage {
+interface BaseMessage {
   id: string;
-  sender_id: string;
-  receiver_id: string;
   content: string | null;
   file_url: string | null;
   type: string;
@@ -15,14 +13,21 @@ interface DirectMessage {
   profile_data: Json | null;
 }
 
-interface GroupMessage {
-  id: string;
+interface DirectMessage extends BaseMessage {
+  sender_id: string;
+  receiver_id: string;
+  group_name: string | null;
+  group_image_url: string | null;
+  is_group: boolean | null;
+  last_message: string | null;
+  last_message_time: string | null;
+  read_at: string | null;
+}
+
+interface GroupMessage extends BaseMessage {
   user_id: string;
-  content: string | null;
-  file_url: string | null;
-  type: string;
-  created_at: string;
-  profile_data: Json | null;
+  room_id: string;
+  group_id: string;
   reply_to: string | null;
 }
 
@@ -44,10 +49,8 @@ export function useMessages({ tableName, conditions }: UseMessagesProps) {
 
       // Add conditions to the query
       Object.entries(conditions).forEach(([key, value]) => {
-        if (tableName === 'direct_messages') {
-          if (key === 'userId' && value) {
-            query.or(`sender_id.eq.${value},receiver_id.eq.${value}`);
-          }
+        if (tableName === 'direct_messages' && key === 'userId' && value) {
+          query.or(`sender_id.eq.${value},receiver_id.eq.${value}`);
         } else {
           query.eq(key, value);
         }
@@ -60,7 +63,8 @@ export function useMessages({ tableName, conditions }: UseMessagesProps) {
       if (error) throw error;
 
       const formattedMessages = data.map((msg: DirectMessage | GroupMessage) => {
-        const sender = 'sender_id' in msg ? msg.sender_id : msg.user_id;
+        const sender = 'sender_id' in msg ? msg.sender_id : 
+                      'user_id' in msg ? msg.user_id : '';
 
         return {
           id: msg.id,
