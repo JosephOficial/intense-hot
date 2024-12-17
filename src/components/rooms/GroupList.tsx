@@ -20,7 +20,7 @@ interface PresenceState {
   online_at: string;
 }
 
-export function GroupList({ groups, onGroupClick }: GroupListProps) {
+export function GroupList({ groups, onGroupClick, messageCount }: GroupListProps) {
   const [messageCounts, setMessageCounts] = useState<Record<string, number>>({});
   const [onlineUsers, setOnlineUsers] = useState<Record<string, number>>({});
 

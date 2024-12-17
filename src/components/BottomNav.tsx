@@ -1,34 +1,44 @@
-import { Home, MessageSquare, User, MessageCircle } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
+import { Home, Users2, User } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export function BottomNav() {
   const location = useLocation();
-  
+
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-gray-800 bg-dark p-2">
-      <div className="mx-auto flex max-w-md justify-around">
-        <Link to="/" className={`bottom-nav-item ${location.pathname === "/" ? "active" : ""}`}>
-          <Home size={24} />
-          <span className="text-xs">Início</span>
-        </Link>
-        <Link to="/salas" className={`bottom-nav-item ${location.pathname === "/salas" ? "active" : ""}`}>
-          <MessageSquare size={24} />
-          <span className="text-xs">Salas</span>
-        </Link>
-        <Link to="/chat" className={`bottom-nav-item ${location.pathname === "/chat" ? "active" : ""}`}>
-          <div className="relative">
-            <MessageCircle size={24} />
-            <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] text-white">
-              3
-            </span>
-          </div>
-          <span className="text-xs">Chat</span>
-        </Link>
-        <Link to="/perfil" className={`bottom-nav-item ${location.pathname === "/perfil" ? "active" : ""}`}>
-          <User size={24} />
-          <span className="text-xs">Perfil</span>
-        </Link>
-      </div>
+    <nav className="fixed bottom-0 left-0 right-0 z-50 flex h-16 items-center justify-around border-t border-gray-800 bg-dark text-gray-400">
+      <Link
+        to="/"
+        className={cn(
+          "flex flex-col items-center",
+          location.pathname === "/" && "text-primary"
+        )}
+      >
+        <Home className="h-6 w-6" />
+        <span className="text-xs">Início</span>
+      </Link>
+
+      <Link
+        to="/salas"
+        className={cn(
+          "flex flex-col items-center",
+          location.pathname === "/salas" && "text-primary"
+        )}
+      >
+        <Users2 className="h-6 w-6" />
+        <span className="text-xs">Salas</span>
+      </Link>
+
+      <Link
+        to="/perfil"
+        className={cn(
+          "flex flex-col items-center",
+          location.pathname === "/perfil" && "text-primary"
+        )}
+      >
+        <User className="h-6 w-6" />
+        <span className="text-xs">Perfil</span>
+      </Link>
     </nav>
   );
 }
