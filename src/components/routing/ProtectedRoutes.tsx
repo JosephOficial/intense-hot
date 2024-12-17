@@ -25,6 +25,10 @@ export function ProtectedRoutes() {
         element={session ? <Chat /> : <Navigate to="/login" />} 
       />
       <Route 
+        path="/chat/:roomId/:groupId" 
+        element={session ? <Chat /> : <Navigate to="/login" />} 
+      />
+      <Route 
         path="/perfil" 
         element={session ? <Profile /> : <Navigate to="/login" />} 
       />
