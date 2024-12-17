@@ -49,7 +49,7 @@ export function PinLock({ onUnlock }: { onUnlock: () => void }) {
       }}
     >
       <div className="relative w-full h-full flex items-center justify-center backdrop-blur-sm bg-black/20">
-        <div className="w-full max-w-md space-y-6 px-4 -mt-20">
+        <div className="w-full max-w-md space-y-6 px-4 -mt-40"> {/* Aumentei o valor de -mt-20 para -mt-40 */}
           <div className="flex flex-col items-center justify-center space-y-4">
             <h1 className="text-2xl font-bold text-white">Digite sua senha</h1>
             <PinDots pinLength={PIN_LENGTH} currentLength={pin.length} />

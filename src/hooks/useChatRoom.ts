@@ -1,105 +1,36 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useUser } from "@supabase/auth-helpers-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
 import { Message } from "@/components/chat/types";
+import { useMessages } from "./chat/useMessages";
+import { usePresence } from "./chat/usePresence";
+import { useMessageSubscription } from "./chat/useMessageSubscription";
 
 export function useChatRoom(groupId: string) {
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [messageCount, setMessageCount] = useState(0);
-  const [onlineUsers, setOnlineUsers] = useState<Set<string>>(new Set());
   const [replyTo, setReplyTo] = useState<Message | null>(null);
   const user = useUser();
   const { toast } = useToast();
 
-  useEffect(() => {
-    const channel = supabase
-      .channel('messages')
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'messages',
-          filter: `group_id=eq.${groupId}`,
-        },
-        (payload) => {
-          const newMessage: Message = {
-            id: payload.new.id,
-            content: payload.new.content || payload.new.file_url || '',
-            sender: payload.new.user_id,
-            timestamp: new Date(payload.new.created_at).toLocaleTimeString(),
-            type: payload.new.type as Message["type"],
-            profile: payload.new.profile_data,
-            replyTo: payload.new.reply_to
-          };
-          setMessages((prev) => [...prev, newMessage]);
-          setMessageCount(prev => prev + 1);
-        }
-      )
-      .subscribe();
+  const { messages, messageCount, fetchMessages } = useMessages({
+    tableName: 'messages',
+    conditions: { group_id: groupId }
+  });
 
-    const presenceChannel = supabase.channel('online_users')
-      .on('presence', { event: 'sync' }, () => {
-        const state = presenceChannel.presenceState();
-        const online = new Set(Object.keys(state));
-        setOnlineUsers(online);
-      })
-      .subscribe(async (status) => {
-        if (status === 'SUBSCRIBED' && user) {
-          await presenceChannel.track({ user_id: user.id });
-        }
-      });
+  const { onlineUsers } = usePresence('online_users');
 
-    fetchMessages();
-
-    return () => {
-      supabase.removeChannel(channel);
-      supabase.removeChannel(presenceChannel);
-    };
-  }, [groupId]);
-
-  const fetchMessages = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('messages')
-        .select('*')
-        .eq('group_id', groupId)
-        .order('created_at', { ascending: true });
-
-      if (error) throw error;
-
-      const messagesWithProfiles = await Promise.all(
-        data.map(async (msg) => {
-          const { data: profileData } = await supabase
-            .from('profiles')
-            .select('*')
-            .eq('user_id', msg.user_id)
-            .single();
-
-          return {
-            id: msg.id,
-            content: msg.content || msg.file_url || '',
-            sender: msg.user_id,
-            timestamp: new Date(msg.created_at).toLocaleTimeString(),
-            type: msg.type as Message["type"],
-            profile: profileData,
-            replyTo: msg.reply_to
-          };
-        })
-      );
-
-      setMessages(messagesWithProfiles);
-      setMessageCount(messagesWithProfiles.length);
-    } catch (error) {
-      console.error('Error fetching messages:', error);
-      toast({
-        title: "Error",
-        description: "Failed to load messages",
-        variant: "destructive",
-      });
+  useMessageSubscription({
+    tableName: 'messages',
+    conditions: { group_id: groupId },
+    onNewMessage: (newMessage) => {
+      messages.push(newMessage);
+      messageCount + 1;
+    },
+    onDeleteMessages: () => {
+      messages.length = 0;
+      messageCount = 0;
     }
-  };
+  });
 
   const handleSendMessage = async (content: string, type: string, fileUrl?: string) => {
     if (!user) return;
@@ -129,8 +60,8 @@ export function useChatRoom(groupId: string) {
     } catch (error) {
       console.error('Error sending message:', error);
       toast({
-        title: "Error",
-        description: "Failed to send message",
+        title: "Erro",
+        description: "Falha ao enviar mensagem",
         variant: "destructive",
       });
     }
@@ -143,6 +74,7 @@ export function useChatRoom(groupId: string) {
     replyTo,
     setReplyTo,
     handleSendMessage,
+    refetchMessages: fetchMessages,
     user
   };
 }

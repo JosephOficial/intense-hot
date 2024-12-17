@@ -7,6 +7,9 @@ import { Reply, Heart } from "lucide-react";
 import { Button } from "../ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { useNavigate } from "react-router-dom";
+import { useToast } from "../ui/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import { useState } from "react";
 
 interface MessageBubbleProps {
   message: Message;
@@ -16,10 +19,42 @@ interface MessageBubbleProps {
 
 export function MessageBubble({ message, isOwnMessage, onReply }: MessageBubbleProps) {
   const navigate = useNavigate();
+  const { toast } = useToast();
+  const [isCheckingProfile, setIsCheckingProfile] = useState(false);
 
-  const handleProfileClick = () => {
-    if (message.profile?.id) {
-      navigate(`/perfil/${message.profile.id}`);
+  const handleProfileClick = async () => {
+    if (!message.profile?.user_id || isCheckingProfile) return;
+    
+    setIsCheckingProfile(true);
+    
+    try {
+      const { data: profile, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('user_id', message.profile.user_id)
+        .single();
+
+      if (error) throw error;
+
+      if (!profile) {
+        toast({
+          title: "Perfil não encontrado",
+          description: "Este perfil foi excluído ou está fora da área",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      navigate(`/perfil/${message.profile.user_id}`);
+    } catch (error) {
+      console.error('Error checking profile:', error);
+      toast({
+        title: "Perfil indisponível",
+        description: "Este perfil foi excluído ou está fora da área",
+        variant: "destructive",
+      });
+    } finally {
+      setIsCheckingProfile(false);
     }
   };
 
@@ -30,20 +65,17 @@ export function MessageBubble({ message, isOwnMessage, onReply }: MessageBubbleP
         isOwnMessage ? "flex-row-reverse space-x-reverse" : "flex-row"
       )}
     >
-      {/* Avatar Section */}
       <div 
         className="relative flex-shrink-0 cursor-pointer" 
         onClick={handleProfileClick}
       >
-        {/* Main Avatar */}
         <Avatar className="h-8 w-8">
           <AvatarImage src={message.profile?.avatar_url || ''} />
           <AvatarFallback>
-            {message.profile?.username?.[0]?.toUpperCase()}
+            {message.profile?.full_name?.[0]?.toUpperCase()}
           </AvatarFallback>
         </Avatar>
 
-        {/* Partner Avatar for Couples */}
         {message.profile?.is_couple && message.profile?.partner_avatar_url && (
           <div className="absolute -right-1 -bottom-1">
             <Avatar className="h-8 w-8 border-2 border-dark">
@@ -57,19 +89,17 @@ export function MessageBubble({ message, isOwnMessage, onReply }: MessageBubbleP
         )}
       </div>
 
-      {/* Message Content */}
       <div className={cn(
         "flex max-w-[70%] flex-col",
         isOwnMessage ? "items-end" : "items-start"
       )}>
-        {/* Message Bubble */}
         <div className={cn(
           "rounded-2xl px-3 py-2",
           isOwnMessage ? "bg-primary text-white" : "bg-dark-lighter text-white"
         )}>
           {message.replyTo && (
             <div className="mb-1 rounded bg-black/20 px-2 py-1 text-sm">
-              <span className="text-xs text-gray-400">Reply to:</span>
+              <span className="text-xs text-gray-400">Resposta para:</span>
               <p className="truncate">{message.content}</p>
             </div>
           )}
@@ -85,7 +115,6 @@ export function MessageBubble({ message, isOwnMessage, onReply }: MessageBubbleP
           </span>
         </div>
 
-        {/* Reply Button - Only visible on hover */}
         <Button
           variant="ghost"
           size="sm"

@@ -1,63 +1,18 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useUser } from "@supabase/auth-helpers-react";
-import { Flame, Users, MessageCircle } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { BottomNav } from "@/components/BottomNav";
-import { ChatRoomCard } from "@/components/ChatRoomCard";
 import { Header } from "@/components/Header";
 import { PremiumDialog } from "@/components/PremiumDialog";
 import { checkSubscriptionStatus } from "@/services/PaymentService";
 import { useGroupMessageCounts } from "@/hooks/useGroupMessageCounts";
-
-// Create a new GroupCard component
-const GroupCard = ({ group, onClick, messageCount }: { 
-  group: any; 
-  onClick: () => void;
-  messageCount: number;
-}) => {
-  return (
-    <div 
-      onClick={onClick}
-      className="relative overflow-hidden rounded-xl cursor-pointer transition-all hover:scale-105"
-    >
-      <div className="relative aspect-[4/3]">
-        <img 
-          src={group.image} 
-          alt={group.name} 
-          className="absolute inset-0 w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-        
-        <div className="absolute bottom-0 left-0 right-0 p-4 text-white">
-          <h3 className="text-lg font-bold mb-1">{group.name}</h3>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-1 text-sm">
-              <Users className="w-4 h-4" />
-              <span>{group.members} participantes</span>
-            </div>
-            <div className="flex items-center space-x-1 text-sm">
-              <MessageCircle className="w-4 h-4" />
-              <span>{messageCount}</span>
-            </div>
-          </div>
-        </div>
-
-        {group.isHot && (
-          <div className="absolute top-2 right-2">
-            <Flame className="h-5 w-5 text-primary" />
-          </div>
-        )}
-      </div>
-    </div>
-  );
-};
+import { RoomList } from "@/components/rooms/RoomList";
 
 const Rooms = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const user = useUser();
-  const [selectedRoom, setSelectedRoom] = useState<string | null>(null);
   const [showPremiumDialog, setShowPremiumDialog] = useState(false);
   const [pendingNavigation, setPendingNavigation] = useState<{roomId: string, groupId: string} | null>(null);
   const groupMessageCounts = useGroupMessageCounts();
@@ -77,38 +32,33 @@ const Rooms = () => {
         { 
           id: "1", 
           name: "ADMCS'S 🔥 Intense Hot 🔥", 
-          members: 450, 
-          lastMessage: "Maior GRUPO 🔥 LIBERAL do BRASIL", 
+          members: 450,
           image: "https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=800&q=80",
           isHot: true 
         },
         { 
           id: "2", 
           name: "Hot Zone 🔥", 
-          members: 380, 
-          lastMessage: "Zona quente para encontros", 
+          members: 380,
           image: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=800&q=80",
           isHot: true 
         },
         { 
           id: "3", 
           name: "Singles Party 🎉", 
-          members: 290, 
-          lastMessage: "Festa dos solteiros", 
+          members: 290,
           image: "https://images.unsplash.com/photo-1487252665478-c0c7904f3b02?auto=format&fit=crop&w=800&q=80"
         },
         { 
           id: "4", 
           name: "After Hours 🌙", 
-          members: 375, 
-          lastMessage: "Diversão após a meia-noite", 
+          members: 375,
           image: "https://images.unsplash.com/photo-1469041797191-d5978b7c3f87?auto=format&fit=crop&w=800&q=80"
         },
         { 
           id: "5", 
           name: "VIP Lounge ⭐", 
-          members: 300, 
-          lastMessage: "Área exclusiva", 
+          members: 300,
           image: "https://images.unsplash.com/photo-1452378174528-4d19a1c77c63?auto=format&fit=crop&w=800&q=80"
         }
       ]
@@ -211,10 +161,6 @@ const Rooms = () => {
     }
   ];
 
-  const handleRoomClick = (roomId: string) => {
-    setSelectedRoom(roomId === selectedRoom ? null : roomId);
-  };
-
   const isPremiumGroup = (groupName: string) => {
     return groupName.includes("HOT") || groupName.includes("VIP");
   };
@@ -224,8 +170,8 @@ const Rooms = () => {
       try {
         if (!user) {
           toast({
-            title: "Error",
-            description: "You must be logged in to access premium groups",
+            title: "Erro",
+            description: "Você precisa estar logado para acessar grupos premium",
             variant: "destructive",
           });
           return;
@@ -242,8 +188,8 @@ const Rooms = () => {
       } catch (error) {
         console.error('Error checking subscription:', error);
         toast({
-          title: "Error",
-          description: "Failed to verify premium access",
+          title: "Erro",
+          description: "Falha ao verificar acesso premium",
           variant: "destructive",
         });
       }
@@ -263,28 +209,11 @@ const Rooms = () => {
     <div className="min-h-screen bg-dark pb-16">
       <Header title="Salas de Bate-Papo" />
       <div className="mt-16 p-4">
-        <div className="space-y-6">
-          {chatRooms.map((room) => (
-            <div key={room.id} className="space-y-4">
-              <div onClick={() => handleRoomClick(room.id)} className="cursor-pointer">
-                <ChatRoomCard {...room} roomId={room.id} />
-              </div>
-              
-              {selectedRoom === room.id && (
-                <div className="grid grid-cols-2 gap-4 animate-fade-in">
-                  {room.groups.map((group) => (
-                    <GroupCard
-                      key={group.id}
-                      group={group}
-                      messageCount={groupMessageCounts[group.id] || 0}
-                      onClick={() => handleGroupClick(room.id, group.id, group.name)}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
+        <RoomList
+          rooms={chatRooms}
+          onGroupClick={handleGroupClick}
+          groupMessageCounts={groupMessageCounts}
+        />
       </div>
 
       <PremiumDialog 
