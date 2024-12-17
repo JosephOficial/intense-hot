@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useUser } from "@supabase/auth-helpers-react";
+import { useParams } from "react-router-dom";
 import { ChatLayout } from "@/components/chat/ChatLayout";
 import { Message } from "@/components/chat/types";
 import { BottomNav } from "@/components/BottomNav";
@@ -14,15 +15,22 @@ const Chat = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const user = useUser();
   const { toast } = useToast();
+  const { roomId, groupId } = useParams();
 
   const { directMessages } = useDirectMessages(user);
+
+  useEffect(() => {
+    if (groupId) {
+      setSelectedChat(groupId);
+    }
+  }, [groupId]);
 
   // Subscribe to real-time messages
   useEffect(() => {
     if (!selectedChat) return;
 
     const channel = supabase
-      .channel('public:messages')
+      .channel(`room_${selectedChat}`)
       .on(
         'postgres_changes',
         {
@@ -111,7 +119,7 @@ const Chat = () => {
         content: type === 'text' ? content : null,
         file_url: fileUrl,
         group_id: selectedChat,
-        room_id: '1',
+        room_id: roomId || '1',
         user_id: user.id,
         type,
         profile_data: {

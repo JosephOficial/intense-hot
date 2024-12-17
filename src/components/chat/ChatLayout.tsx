@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Message } from "./types";
 import { MessageList } from "./MessageList";
 import { User } from "@supabase/supabase-js";
@@ -32,6 +32,15 @@ export function ChatLayout({
   currentUser
 }: ChatLayoutProps) {
   const [messageInput, setMessageInput] = useState("");
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
 
   const handleSend = () => {
     if (messageInput.trim()) {
@@ -70,6 +79,7 @@ export function ChatLayout({
                   userId={currentUser?.id}
                   onReply={() => {}}
                 />
+                <div ref={messagesEndRef} />
               </div>
             </div>
             <div className="bg-[#222E35] border-t border-[#374045]">
