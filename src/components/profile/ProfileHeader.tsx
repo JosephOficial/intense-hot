@@ -1,75 +1,79 @@
-import { MapPin } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { ChevronLeft, MapPin } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Avatar } from "@/components/ui/avatar";
+import { Input } from "@/components/ui/input";
 
-interface ProfileHeaderProps {
-  profile: {
-    full_name: string;
-    avatar_url: string | null;
-    is_couple: boolean;
-    partner_name: string | null;
-    partner_avatar_url: string | null;
-    city: string | null;
-    state: string | null;
-    is_premium?: boolean;
-  };
-  onAvatarChange: (event: React.ChangeEvent<HTMLInputElement>, isPartner: boolean) => void;
-  uploading: boolean;
-  isViewOnly?: boolean;
+interface Profile {
+  avatar_url: string | null;
+  full_name: string;
+  city?: string | null;
+  state?: string | null;
 }
 
-export function ProfileHeader({ profile, onAvatarChange, uploading, isViewOnly }: ProfileHeaderProps) {
+interface ProfileHeaderProps {
+  profile: Profile;
+  onAvatarChange?: (event: React.ChangeEvent<HTMLInputElement>, isPartner?: boolean) => Promise<void>;
+  uploading?: boolean;
+}
+
+export function ProfileHeader({ profile, onAvatarChange, uploading }: ProfileHeaderProps) {
+  const navigate = useNavigate();
+  
   return (
-    <div className="relative">
-      {/* Large Avatar Section */}
-      <div className="h-64 bg-gradient-to-b from-dark/80 to-dark flex flex-col items-center justify-center">
-        <div className="relative">
-          <Avatar className="h-28 w-28 border-4 border-primary">
-            <AvatarImage src={profile.avatar_url || ""} />
-            <AvatarFallback>{profile.full_name?.[0]?.toUpperCase()}</AvatarFallback>
-          </Avatar>
-          {!isViewOnly && (
-            <input
-              type="file"
-              accept="image/*"
-              onChange={(e) => onAvatarChange(e, false)}
-              disabled={uploading}
-              className="absolute inset-0 opacity-0 cursor-pointer"
+    <div className="relative h-[70vh]">
+      <button 
+        onClick={() => navigate(-1)} 
+        className="absolute top-4 left-4 z-10 text-white p-2"
+      >
+        <ChevronLeft className="h-6 w-6" />
+      </button>
+
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-dark/90">
+        {profile.avatar_url && (
+          <div className="relative w-full h-full">
+            <img
+              src={profile.avatar_url}
+              alt={profile.full_name}
+              className="absolute inset-0 w-full h-full object-cover object-center"
+              style={{
+                objectPosition: '50% 25%'
+              }}
             />
-          )}
+          </div>
+        )}
+      </div>
+
+      {onAvatarChange && (
+        <div className="absolute top-4 right-4 z-10">
+          <Input
+            type="file"
+            accept="image/*"
+            onChange={(e) => onAvatarChange(e, false)}
+            disabled={uploading}
+            className="hidden"
+            id="avatar-upload"
+          />
+          <label 
+            htmlFor="avatar-upload"
+            className="cursor-pointer bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-full backdrop-blur-sm transition-colors"
+          >
+            Change Photo
+          </label>
         </div>
+      )}
 
-        <h1 className="mt-4 text-2xl font-bold text-white">
-          {profile.full_name}
-          {profile.is_couple && profile.partner_name && (
-            <span className="text-gray-400"> & {profile.partner_name}</span>
-          )}
-        </h1>
-
+      <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
+        <h1 className="text-4xl font-bold mb-2">{profile.full_name}</h1>
+        
         {(profile.city || profile.state) && (
-          <div className="flex items-center mt-2 text-gray-400">
-            <MapPin className="h-4 w-4 mr-1" />
+          <div className="flex items-center text-gray-300">
+            <MapPin className="h-5 w-5 mr-1" />
             <span>
               {profile.city}
               {profile.state && `, ${profile.state}`}
             </span>
           </div>
         )}
-      </div>
-
-      {/* Stats Section */}
-      <div className="flex justify-around py-4 bg-dark-lighter">
-        <div className="text-center">
-          <div className="text-xl font-bold text-white">179k</div>
-          <div className="text-sm text-gray-400">Followers</div>
-        </div>
-        <div className="text-center">
-          <div className="text-xl font-bold text-white">194</div>
-          <div className="text-sm text-gray-400">Following</div>
-        </div>
-        <div className="text-center">
-          <div className="text-xl font-bold text-white">301</div>
-          <div className="text-sm text-gray-400">Posts</div>
-        </div>
       </div>
     </div>
   );

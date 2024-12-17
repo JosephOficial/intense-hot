@@ -1,12 +1,12 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useUser } from "@supabase/auth-helpers-react";
-import { MessageCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { PhotoGallery } from "./PhotoGallery";
 import { ProfileHeader } from "./ProfileHeader";
-import { StatusCards } from "./StatusCards";
+import { ProfileRating } from "./ProfileRating";
+import { ProfileActions } from "./ProfileActions";
 
 export function UserProfile() {
   const { userId } = useParams();
@@ -45,7 +45,11 @@ export function UserProfile() {
     }
   };
 
-  const startChat = () => {
+  const handleEditProfile = () => {
+    navigate('/registro');
+  };
+
+  const handleStartChat = () => {
     if (!currentUser || !profile) return;
     navigate(`/chat/direct/${profile.id}`);
   };
@@ -54,25 +58,31 @@ export function UserProfile() {
     return <div className="min-h-screen bg-dark flex items-center justify-center">Loading...</div>;
   }
 
+  const isOwnProfile = currentUser?.id === profile.id;
+
   return (
     <div className="min-h-screen bg-dark">
       <ProfileHeader 
         profile={profile}
-        onAvatarChange={() => {}}
-        uploading={false}
-        isViewOnly
       />
-      
-      <StatusCards profile={profile} />
 
-      <div className="container max-w-md p-6">
-        <Button 
-          onClick={startChat}
-          className="w-full flex items-center justify-center gap-2"
-        >
-          <MessageCircle className="h-5 w-5" />
-          Send Message
-        </Button>
+      <ProfileRating rating={3} />
+
+      <ProfileActions 
+        isOwnProfile={isOwnProfile}
+        onEditProfile={handleEditProfile}
+        onStartChat={handleStartChat}
+      />
+
+      <div className="p-6">
+        <h2 className="text-3xl font-bold text-white text-center mb-6">
+          Galeria Fotos
+        </h2>
+        <PhotoGallery
+          photos={[]}
+          profileId={profile.id}
+          onPhotosUpdate={() => {}}
+        />
       </div>
     </div>
   );
