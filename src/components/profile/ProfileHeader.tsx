@@ -23,17 +23,8 @@ export function ProfileHeader({ profile, isOwnProfile }: ProfileHeaderProps) {
       const file = event.target.files?.[0];
       if (!file) return;
 
-      // First, get the profile ID from the profiles table
-      const { data: profileData, error: profileError } = await supabase
-        .from('profiles')
-        .select('id')
-        .eq('user_id', profile.user_id)
-        .single();
-
-      if (profileError) throw profileError;
-
       const fileExt = file.name.split('.').pop();
-      const filePath = `${profileData.id}/${crypto.randomUUID()}.${fileExt}`;
+      const filePath = `${profile.user_id}/${crypto.randomUUID()}.${fileExt}`;
 
       const { error: uploadError } = await supabase.storage
         .from('user-content')
@@ -60,7 +51,6 @@ export function ProfileHeader({ profile, isOwnProfile }: ProfileHeaderProps) {
       // Refresh the page to show the new avatar
       window.location.reload();
     } catch (error) {
-      console.error('Error updating avatar:', error);
       toast({
         title: "Erro",
         description: "Falha ao atualizar foto de perfil",

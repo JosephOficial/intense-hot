@@ -44,11 +44,7 @@ export default {
             own: "#ea384c",
             other: "#2A2F3C",
           }
-        },
-        muted: {
-          DEFAULT: "hsl(var(--muted))",
-          foreground: "hsl(var(--muted-foreground))",
-        },
+        }
       },
       backgroundImage: {
         'hero-pattern': "linear-gradient(45deg, #ea384c 0%, #ff9b11 100%)",
