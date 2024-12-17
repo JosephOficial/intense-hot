@@ -8,16 +8,14 @@ export function useGalleryPhotos(userId: string | undefined) {
   const { toast } = useToast();
 
   useEffect(() => {
-    if (userId && userId !== ':userId' && userId.match(/^[0-9a-fA-F-]{36}$/)) {
+    if (userId) {
       getPhotos();
     }
   }, [userId]);
 
   const getPhotos = async () => {
     try {
-      if (!userId || userId === ':userId' || !userId.match(/^[0-9a-fA-F-]{36}$/)) {
-        return;
-      }
+      if (!userId) return;
       
       const { data, error } = await supabase
         .from('gallery_photos')

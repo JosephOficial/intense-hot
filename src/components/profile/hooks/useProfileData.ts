@@ -19,7 +19,7 @@ export function useProfileData(userId: string | undefined) {
   const { toast } = useToast();
 
   useEffect(() => {
-    if (userId && userId !== ':userId' && userId.match(/^[0-9a-fA-F-]{36}$/)) {
+    if (userId) {
       getProfile();
     }
   }, [userId]);
@@ -27,9 +27,7 @@ export function useProfileData(userId: string | undefined) {
   const getProfile = async () => {
     try {
       setLoading(true);
-      if (!userId || userId === ':userId' || !userId.match(/^[0-9a-fA-F-]{36}$/)) {
-        return;
-      }
+      if (!userId) return;
 
       const { data, error } = await supabase
         .from('profiles')
@@ -45,6 +43,7 @@ export function useProfileData(userId: string | undefined) {
           interests: ((data.privacy_settings as any)?.interests === 'private' ? 'private' : 'public') as 'public' | 'private'
         };
 
+        // Parse and validate contact_info
         let contactInfo: ContactInfo = {
           email: undefined,
           phone: undefined,
