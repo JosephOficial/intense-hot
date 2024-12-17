@@ -190,10 +190,43 @@ export type Database = {
         }
         Relationships: []
       }
+      profile_ratings: {
+        Row: {
+          created_at: string | null
+          id: string
+          profile_id: string
+          rater_id: string
+          rating: number
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          profile_id: string
+          rater_id: string
+          rating: number
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          profile_id?: string
+          rater_id?: string
+          rating?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profile_ratings_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           age: number
           avatar_url: string | null
+          average_rating: number | null
           city: string
           created_at: string
           full_name: string
@@ -202,6 +235,8 @@ export type Database = {
           marital_status: string
           partner_avatar_url: string | null
           partner_name: string | null
+          rating_count: number | null
+          rating_sum: number | null
           state: string
           user_id: string | null
           username: string | null
@@ -209,6 +244,7 @@ export type Database = {
         Insert: {
           age: number
           avatar_url?: string | null
+          average_rating?: number | null
           city: string
           created_at?: string
           full_name: string
@@ -217,6 +253,8 @@ export type Database = {
           marital_status: string
           partner_avatar_url?: string | null
           partner_name?: string | null
+          rating_count?: number | null
+          rating_sum?: number | null
           state: string
           user_id?: string | null
           username?: string | null
@@ -224,6 +262,7 @@ export type Database = {
         Update: {
           age?: number
           avatar_url?: string | null
+          average_rating?: number | null
           city?: string
           created_at?: string
           full_name?: string
@@ -232,6 +271,8 @@ export type Database = {
           marital_status?: string
           partner_avatar_url?: string | null
           partner_name?: string | null
+          rating_count?: number | null
+          rating_sum?: number | null
           state?: string
           user_id?: string | null
           username?: string | null

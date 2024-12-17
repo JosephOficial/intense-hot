@@ -17,22 +17,28 @@ export function UserProfile() {
   const [profile, setProfile] = useState<any>(null);
   const [photos, setPhotos] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [userRating, setUserRating] = useState<number>();
 
   useEffect(() => {
     if (userId) {
       getProfile();
       getPhotos();
+      if (currentUser) {
+        getUserRating();
+      }
     }
-  }, [userId]);
+  }, [userId, currentUser]);
 
   const getProfile = async () => {
     try {
       setLoading(true);
+      if (!userId) return;
+
       const { data, error } = await supabase
         .from('profiles')
         .select('*')
-        .eq('id', userId)
-        .single();
+        .eq('user_id', userId)
+        .maybeSingle();
 
       if (error) {
         if (error.code === 'PGRST116') {
@@ -57,6 +63,22 @@ export function UserProfile() {
       });
     } finally {
       setLoading(false);
+    }
+  };
+
+  const getUserRating = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('profile_ratings')
+        .select('rating')
+        .eq('profile_id', userId)
+        .eq('rater_id', currentUser?.id)
+        .maybeSingle();
+
+      if (error && error.code !== 'PGRST116') throw error;
+      if (data) setUserRating(data.rating);
+    } catch (error) {
+      console.error('Error fetching user rating:', error);
     }
   };
 
@@ -85,6 +107,12 @@ export function UserProfile() {
   const startChat = () => {
     if (!currentUser || !profile) return;
     navigate(`/chat/direct/${profile.user_id}`);
+  };
+
+  const handleRatingUpdate = (newRating: number) => {
+    setUserRating(newRating);
+    // Optionally refresh the profile to get the updated average rating
+    getProfile();
   };
 
   if (loading) {
@@ -123,7 +151,13 @@ export function UserProfile() {
 
       {!isOwnProfile && (
         <div className="px-4 -mt-4 relative z-10">
-          <ProfileActions onStartChat={startChat} />
+          <ProfileActions 
+            onStartChat={startChat}
+            profileId={profile.id}
+            rating={profile.average_rating}
+            userRating={userRating}
+            onRatingUpdate={handleRatingUpdate}
+          />
           <ProfileStats />
         </div>
       )}

@@ -1,12 +1,13 @@
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Smile, Mic, Send, Paperclip } from "lucide-react";
+import { Smile, Mic, Send } from "lucide-react";
 import data from '@emoji-mart/data';
 import Picker from '@emoji-mart/react';
 import { cn } from "@/lib/utils";
 import { Message } from "./types";
 import { MediaUploadHandler } from "./MediaUploadHandler";
+import { supabase } from "@/integrations/supabase/client";
 import {
   Popover,
   PopoverContent,
@@ -119,14 +120,6 @@ export function ChatInput({ groupId, onSendMessage, replyTo }: ChatInputProps) {
           groupId={groupId}
           onSendMessage={onSendMessage}
         />
-
-        <Button
-          variant="ghost"
-          size="icon"
-          className="chat-action-button text-gray-400 rounded-full"
-        >
-          <Paperclip className="h-6 w-6" />
-        </Button>
 
         <Input
           value={message}
