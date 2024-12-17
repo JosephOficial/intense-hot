@@ -3,7 +3,6 @@ import { BottomNav } from "@/components/BottomNav";
 import { Header } from "@/components/Header";
 import { PremiumDialog } from "@/components/PremiumDialog";
 import { RoomList } from "@/components/rooms/RoomList";
-import { VideoTutorial } from "@/components/rooms/VideoTutorial";
 import { usePremiumAccess } from "@/hooks/usePremiumAccess";
 import { chatRooms } from "@/data/RoomData";
 
@@ -34,8 +33,6 @@ const Rooms = () => {
           groupMessageCounts={groupMessageCounts}
         />
       </div>
-
-      <VideoTutorial />
 
       <PremiumDialog 
         open={showPremiumDialog} 
