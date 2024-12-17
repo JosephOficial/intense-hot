@@ -9,6 +9,16 @@ type PrivacySettings = {
   interests: "public" | "private";
 };
 
+type ContactInfo = {
+  email?: string;
+  phone?: string;
+  social?: {
+    instagram?: string;
+    twitter?: string;
+    facebook?: string;
+  };
+};
+
 const defaultPrivacySettings: PrivacySettings = {
   bio: "public",
   contact: "private",
@@ -19,6 +29,26 @@ export function useProfileData(userId: string | null) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
+
+  const transformContactInfo = (rawContactInfo: any): ContactInfo | null => {
+    if (!rawContactInfo) return null;
+    
+    try {
+      const contactInfo: ContactInfo = {
+        email: typeof rawContactInfo.email === 'string' ? rawContactInfo.email : undefined,
+        phone: typeof rawContactInfo.phone === 'string' ? rawContactInfo.phone : undefined,
+        social: {
+          instagram: typeof rawContactInfo.social?.instagram === 'string' ? rawContactInfo.social.instagram : undefined,
+          twitter: typeof rawContactInfo.social?.twitter === 'string' ? rawContactInfo.social.twitter : undefined,
+          facebook: typeof rawContactInfo.social?.facebook === 'string' ? rawContactInfo.social.facebook : undefined,
+        }
+      };
+      return contactInfo;
+    } catch (error) {
+      console.error('Error transforming contact info:', error);
+      return null;
+    }
+  };
 
   useEffect(() => {
     const getProfile = async () => {
@@ -49,7 +79,7 @@ export function useProfileData(userId: string | null) {
               interests: (privacySettings.interests || defaultPrivacySettings.interests) as "public" | "private"
             },
             interests: Array.isArray(data.interests) ? data.interests : [],
-            contact_info: data.contact_info || null,
+            contact_info: transformContactInfo(data.contact_info),
             availability_status: data.availability_status || null,
             avatar_url: data.avatar_url || null,
             partner_avatar_url: data.partner_avatar_url || null,
@@ -99,7 +129,7 @@ export function useProfileData(userId: string | null) {
             interests: (privacySettings.interests || defaultPrivacySettings.interests) as "public" | "private"
           },
           interests: Array.isArray(data.interests) ? data.interests : [],
-          contact_info: data.contact_info || null,
+          contact_info: transformContactInfo(data.contact_info),
           availability_status: data.availability_status || null,
           avatar_url: data.avatar_url || null,
           partner_avatar_url: data.partner_avatar_url || null,
