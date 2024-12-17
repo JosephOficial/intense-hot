@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { GroupCard } from "./GroupCard";
+import { Users } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 
 interface GroupListProps {
   groups: Array<{
@@ -8,110 +7,66 @@ interface GroupListProps {
     name: string;
     members: number;
     image: string;
+    isHot?: boolean;
     description?: string;
   }>;
   messageCount: number;
   onGroupClick: (groupId: string) => void;
 }
 
-interface PresenceState {
-  presence_ref: string;
-  user_id: string;
-  online_at: string;
-}
-
-export function GroupList({ groups, onGroupClick, messageCount }: GroupListProps) {
-  const [messageCounts, setMessageCounts] = useState<Record<string, number>>({});
-  const [onlineUsers, setOnlineUsers] = useState<Record<string, number>>({});
-
-  useEffect(() => {
-    const fetchMessageCounts = async () => {
-      const { data, error } = await supabase
-        .from('messages')
-        .select('group_id, id')
-        .order('created_at', { ascending: false });
-
-      if (error) {
-        console.error('Error fetching message counts:', error);
-        return;
-      }
-
-      const counts: Record<string, number> = {};
-      data.forEach(message => {
-        counts[message.group_id] = (counts[message.group_id] || 0) + 1;
-      });
-      setMessageCounts(counts);
-    };
-
-    fetchMessageCounts();
-
-    const channel = supabase
-      .channel('group_message_counts')
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'messages',
-        },
-        (payload) => {
-          if (payload.eventType === 'INSERT') {
-            setMessageCounts(prev => ({
-              ...prev,
-              [payload.new.group_id]: (prev[payload.new.group_id] || 0) + 1
-            }));
-          } else if (payload.eventType === 'DELETE') {
-            setMessageCounts(prev => ({
-              ...prev,
-              [payload.old.group_id]: Math.max(0, (prev[payload.old.group_id] || 1) - 1)
-            }));
-          }
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, []);
-
-  useEffect(() => {
-    const channels = groups.map(group => {
-      const channel = supabase.channel(`room_${group.id}`)
-        .on('presence', { event: 'sync' }, () => {
-          const state = channel.presenceState();
-          const presences = Object.values(state).flat() as PresenceState[];
-          setOnlineUsers(prev => ({
-            ...prev,
-            [group.id]: presences.length
-          }));
-        })
-        .subscribe();
-
-      return channel;
-    });
-
-    return () => {
-      channels.forEach(channel => {
-        supabase.removeChannel(channel);
-      });
-    };
-  }, [groups]);
-
+export function GroupList({ groups, onGroupClick }: GroupListProps) {
   return (
     <div className="space-y-4">
       {groups.map((group) => (
         <div
           key={group.id}
           onClick={() => onGroupClick(group.id)}
-          className="relative overflow-hidden rounded-xl bg-gray-900/50 cursor-pointer transition-all hover:bg-gray-800/50"
+          className="relative overflow-hidden rounded-lg cursor-pointer transition-all hover:bg-gray-800/50"
         >
-          <GroupCard
-            name={group.name}
-            onlineUsers={onlineUsers[group.id] || 0}
-            messageCount={messageCounts[group.id] || 0}
-            imageUrl={group.image}
-          />
+          {/* Background Image */}
+          <div className="relative h-[72px] w-full flex items-center">
+            <div className="absolute inset-0">
+              <img
+                src={group.image}
+                alt={group.name}
+                className="w-full h-full object-cover opacity-50"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-black/50 to-black/30" />
+            </div>
+            
+            {/* Content */}
+            <div className="relative z-10 flex-1 px-4">
+              <div className="flex justify-between items-start">
+                <div className="space-y-0.5">
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-sm font-medium text-white line-clamp-1">
+                      {group.name}
+                    </h3>
+                    {group.isHot && (
+                      <Badge variant="secondary" className="bg-primary text-[10px] py-0 px-1.5 text-white">
+                        Premium
+                      </Badge>
+                    )}
+                  </div>
+                  
+                  <p className="text-[11px] text-gray-300 line-clamp-1">
+                    {group.description || "Grupo exclusivo para usuários verificados"}
+                  </p>
+
+                  <div className="flex items-center space-x-1 text-gray-300">
+                    <Users className="w-3 h-3" />
+                    <span className="text-[11px]">{group.members} online</span>
+                  </div>
+                </div>
+
+                {group.isHot && (
+                  <span className="text-[10px] text-gray-300 whitespace-nowrap">
+                    R$ {group.name.includes('HOT') ? '49,90' : '29,90'}/mês
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
         </div>
       ))}
     </div>

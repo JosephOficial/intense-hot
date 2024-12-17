@@ -16,31 +16,11 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate }: PhotoGallery
 
   const handlePhotoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     try {
-      if (!user) {
-        toast({
-          title: "Error",
-          description: "You must be logged in to upload photos",
-          variant: "destructive",
-        });
-        return;
-      }
-
       const file = event.target.files?.[0];
       if (!file) return;
 
-      // First, get the profile ID from the profiles table
-      const { data: profileData, error: profileError } = await supabase
-        .from('profiles')
-        .select('id')
-        .eq('user_id', user.id)
-        .single();
-
-      if (profileError) {
-        throw profileError;
-      }
-
       const fileExt = file.name.split('.').pop();
-      const filePath = `${profileData.id}/${crypto.randomUUID()}.${fileExt}`;
+      const filePath = `${profileId}/${crypto.randomUUID()}.${fileExt}`;
 
       const { error: uploadError } = await supabase.storage
         .from('user-content')
@@ -55,7 +35,7 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate }: PhotoGallery
       const { error: dbError } = await supabase
         .from('gallery_photos')
         .insert({
-          profile_id: profileData.id,
+          profile_id: profileId,
           photo_url: publicUrl,
         });
 

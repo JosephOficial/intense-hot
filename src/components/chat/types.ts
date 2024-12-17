@@ -16,16 +16,3 @@ export interface Message {
   };
   replyTo?: string | null;
 }
-
-export interface DirectMessage {
-  id: string;
-  sender_id: string;
-  receiver_id: string;
-  content: string | null;
-  created_at: string;
-  profile_data: {
-    full_name: string;
-    avatar_url: string;
-  };
-  read_at: string | null;
-}
