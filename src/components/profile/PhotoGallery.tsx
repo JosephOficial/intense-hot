@@ -1,28 +1,21 @@
-import { useState } from "react";
+import { useUser } from "@supabase/auth-helpers-react";
+import { Plus } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
-import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 
-interface Photo {
-  id: string;
-  photo_url: string;
-  caption: string | null;
-  created_at: string;
-}
-
 interface PhotoGalleryProps {
-  photos: Photo[];
+  photos: any[];
   profileId: string;
   onPhotosUpdate: () => void;
 }
 
 export function PhotoGallery({ photos, profileId, onPhotosUpdate }: PhotoGalleryProps) {
-  const [uploading, setUploading] = useState(false);
+  const user = useUser();
   const { toast } = useToast();
+  const isOwnProfile = user?.id === profileId;
 
   const handlePhotoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     try {
-      setUploading(true);
       const file = event.target.files?.[0];
       if (!file) return;
 
@@ -39,58 +32,51 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate }: PhotoGallery
         .from('user-content')
         .getPublicUrl(filePath);
 
-      const { error: insertError } = await supabase
+      const { error: dbError } = await supabase
         .from('gallery_photos')
         .insert({
           profile_id: profileId,
           photo_url: publicUrl,
         });
 
-      if (insertError) throw insertError;
+      if (dbError) throw dbError;
 
       onPhotosUpdate();
       toast({
         title: "Success",
-        description: "Photo added successfully",
+        description: "Photo uploaded successfully",
       });
     } catch (error) {
+      console.error('Error uploading photo:', error);
       toast({
         title: "Error",
         description: "Failed to upload photo",
         variant: "destructive",
       });
-    } finally {
-      setUploading(false);
     }
   };
 
   return (
-    <div className="grid grid-cols-2 gap-4">
+    <div className="grid grid-cols-2 gap-3">
       {photos.map((photo) => (
-        <div 
-          key={photo.id} 
-          className="aspect-square rounded-2xl overflow-hidden bg-dark-lighter shadow-lg"
-        >
+        <div key={photo.id} className="aspect-square rounded-2xl overflow-hidden border border-gray-700/50">
           <img
             src={photo.photo_url}
-            alt={photo.caption || "Gallery photo"}
+            alt="Gallery"
             className="w-full h-full object-cover"
           />
         </div>
       ))}
-      {photos.length < 4 && (
-        <div className="aspect-square border-2 border-dashed border-gray-600 rounded-2xl flex items-center justify-center relative bg-dark-lighter hover:border-cyan-500 transition-colors">
-          <Input
+      {isOwnProfile && (
+        <label className="aspect-square rounded-2xl border-2 border-dashed border-gray-600 flex items-center justify-center cursor-pointer hover:border-cyan-500 transition-colors">
+          <input
             type="file"
             accept="image/*"
             onChange={handlePhotoUpload}
-            disabled={uploading}
-            className="absolute inset-0 opacity-0 cursor-pointer"
+            className="hidden"
           />
-          <p className="text-sm text-gray-400">
-            {uploading ? "Uploading..." : "Add photo"}
-          </p>
-        </div>
+          <Plus className="h-8 w-8 text-gray-400" />
+        </label>
       )}
     </div>
   );
