@@ -10,12 +10,17 @@ export function useGalleryPhotos(userId: string | undefined) {
   useEffect(() => {
     if (userId) {
       getPhotos();
+    } else {
+      setPhotos([]);
     }
   }, [userId]);
 
   const getPhotos = async () => {
     try {
-      if (!userId) return;
+      if (!userId) {
+        setPhotos([]);
+        return;
+      }
       
       const { data, error } = await supabase
         .from('gallery_photos')
