@@ -52,7 +52,7 @@ export function DirectMessagesList() {
         if (!existingConv) {
           acc.push({
             ...curr,
-            unread_count: 0 // Initialize unread count
+            unread_count: 0
           });
         }
         return acc;
@@ -80,7 +80,8 @@ export function DirectMessagesList() {
         <ConversationItem
           key={conversation.id}
           conversation={conversation}
-          unreadCount={conversation.unread_count}
+          currentUserId={conversation.sender_id}
+          onSelect={() => {}}
         />
       ))}
     </div>

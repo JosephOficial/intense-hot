@@ -1,4 +1,3 @@
-import { Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 interface GroupListProps {
@@ -15,57 +14,67 @@ interface GroupListProps {
 }
 
 export function GroupList({ groups, onGroupClick }: GroupListProps) {
+  const getGroupImage = (groupName: string) => {
+    const name = groupName.toLowerCase();
+    if (name.includes('anime') || name.includes('k-drama') || name.includes('dorama')) {
+      return "https://images.unsplash.com/photo-1612531822963-2f5cc87295c1?auto=format&fit=crop&q=80";
+    }
+    if (name.includes('cabaré')) {
+      return "https://images.unsplash.com/photo-1517263904808-5dc91e3e7044?auto=format&fit=crop&q=80";
+    }
+    if (name.includes('meditar')) {
+      return "https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&q=80";
+    }
+    if (name.includes('amizade') || name.includes('são paulo')) {
+      return "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&q=80";
+    }
+    // Default image for other groups
+    return "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&q=80";
+  };
+
   return (
     <div className="space-y-4">
       {groups.map((group) => (
         <div
           key={group.id}
           onClick={() => onGroupClick(group.id)}
-          className="relative overflow-hidden rounded-lg cursor-pointer transition-all hover:bg-gray-800/50 border-2 border-primary"
+          className="relative overflow-hidden rounded-xl bg-gray-900/50 cursor-pointer transition-all hover:bg-gray-800/50"
         >
           {/* Background Image */}
-          <div className="relative h-[72px] w-full flex items-center">
+          <div className="relative h-[120px] w-full">
             <div className="absolute inset-0">
               <img
-                src="https://images.unsplash.com/photo-1605810230434-7631ac76ec81"
+                src={getGroupImage(group.name)}
                 alt={group.name}
                 className="w-full h-full object-cover opacity-50"
               />
-              <div className="absolute inset-0 bg-gradient-to-r from-black/50 to-black/30" />
+              <div className="absolute inset-0 bg-gradient-to-b from-black/30 to-black/80" />
             </div>
             
             {/* Content */}
-            <div className="relative z-10 flex-1 px-4">
-              <div className="flex justify-between items-start">
-                <div className="space-y-0.5">
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-sm font-medium text-white line-clamp-1">
-                      {group.name}
-                    </h3>
-                    {group.isHot && (
-                      <Badge variant="secondary" className="bg-primary text-[10px] py-0 px-1.5 text-white">
-                        Premium
-                      </Badge>
-                    )}
-                  </div>
-                  
-                  <p className="text-[11px] text-gray-300 line-clamp-1">
-                    {group.description || "Grupo exclusivo para usuários verificados"}
-                  </p>
-
-                  <div className="flex items-center space-x-1 text-gray-300">
-                    <Users className="w-3 h-3" />
-                    <span className="text-[11px]">{group.members} online</span>
-                  </div>
+            <div className="relative z-10 h-full p-4 flex flex-col justify-between">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-lg font-semibold text-white">
+                    {group.name}
+                  </h3>
+                  {group.isHot && (
+                    <Badge variant="secondary" className="bg-primary text-white">
+                      HOT
+                    </Badge>
+                  )}
                 </div>
-
-                {group.isHot && (
-                  <span className="text-[10px] text-gray-300 whitespace-nowrap">
-                    R$ {group.name.includes('HOT') ? '49,90' : '29,90'}/mês
-                  </span>
-                )}
+                
+                <p className="text-sm text-gray-300">
+                  {group.members.toLocaleString()} participantes
+                </p>
               </div>
             </div>
+          </div>
+
+          {/* Messages Badge - Show for all groups */}
+          <div className="absolute top-4 right-4 px-2 py-1 rounded-full bg-primary/90 text-white text-xs">
+            {group.name.toLowerCase().includes('cabaré') ? '99+' : '0'} novas mensagens
           </div>
         </div>
       ))}
