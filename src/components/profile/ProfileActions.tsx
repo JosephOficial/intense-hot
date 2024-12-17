@@ -1,39 +1,21 @@
 import { Button } from "@/components/ui/button";
-import { ProfileRating } from "./ProfileRating";
+import { MessageCircle } from "lucide-react";
 
 interface ProfileActionsProps {
-  onStartChat: () => void;
-  profileId: string;
   rating?: number;
-  userRating?: number;
-  onRatingUpdate?: (newRating: number) => void;
+  onStartChat: () => void;
 }
 
-export function ProfileActions({ 
-  onStartChat, 
-  profileId,
-  rating = 0,
-  userRating,
-  onRatingUpdate 
-}: ProfileActionsProps) {
+export function ProfileActions({ onStartChat }: ProfileActionsProps) {
   return (
-    <div className="space-y-6">
-      <div className="bg-dark-lighter/50 backdrop-blur-sm rounded-xl p-6">
-        <ProfileRating
-          profileId={profileId}
-          initialRating={rating}
-          userRating={userRating}
-          onRatingUpdate={onRatingUpdate}
-          className="mb-6"
-        />
-        
-        <Button 
-          onClick={onStartChat}
-          className="w-full bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-600 hover:to-cyan-700 text-white py-6 text-xl font-bold rounded-xl shadow-lg uppercase tracking-wider"
-        >
-          Iniciar Conversa
-        </Button>
-      </div>
+    <div className="p-4">
+      <Button 
+        onClick={onStartChat}
+        className="w-full bg-cyan-500 hover:bg-cyan-600 text-white py-6 text-xl font-bold rounded-xl shadow-lg flex items-center justify-center gap-2"
+      >
+        <MessageCircle className="h-6 w-6" />
+        INICIAR CONVERSA
+      </Button>
     </div>
   );
 }
