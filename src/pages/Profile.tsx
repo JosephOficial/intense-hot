@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useSupabaseClient, useUser } from "@supabase/auth-helpers-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
@@ -11,7 +11,7 @@ import { GallerySection } from "@/components/profile/GallerySection";
 
 interface Profile {
   id: string;
-  user_id: string; // Added this field
+  user_id: string;
   username: string;
   full_name: string;
   avatar_url: string;
@@ -33,6 +33,7 @@ interface Photo {
 }
 
 export default function Profile() {
+  const { userId } = useParams();
   const supabase = useSupabaseClient();
   const user = useUser();
   const navigate = useNavigate();
@@ -42,24 +43,36 @@ export default function Profile() {
   const [photos, setPhotos] = useState<Photo[]>([]);
 
   useEffect(() => {
-    if (user) {
-      getProfile();
-      getPhotos();
+    if (!userId) {
+      toast({
+        title: "Error",
+        description: "User ID is required",
+        variant: "destructive",
+      });
+      navigate('/');
+      return;
     }
-  }, [user]);
+
+    getProfile();
+    getPhotos();
+  }, [userId, user]);
 
   const getProfile = async () => {
     try {
       setLoading(true);
-      if (!user) return;
+      if (!userId) return;
 
       const { data, error } = await supabase
         .from('profiles')
         .select('*')
-        .eq('user_id', user.id)
+        .eq('user_id', userId)
         .single();
 
-      if (error) throw error;
+      if (error) {
+        console.error('Error fetching profile:', error);
+        throw error;
+      }
+      
       if (data) setProfile(data);
     } catch (error) {
       console.error('Error fetching profile:', error);
@@ -75,15 +88,19 @@ export default function Profile() {
 
   const getPhotos = async () => {
     try {
-      if (!user) return;
+      if (!userId) return;
       
       const { data, error } = await supabase
         .from('gallery_photos')
         .select('*')
-        .eq('profile_id', user.id)
+        .eq('profile_id', userId)
         .order('created_at', { ascending: true });
 
-      if (error) throw error;
+      if (error) {
+        console.error('Error fetching photos:', error);
+        throw error;
+      }
+      
       setPhotos(data || []);
     } catch (error) {
       console.error('Error fetching photos:', error);
@@ -108,7 +125,7 @@ export default function Profile() {
     <div className="min-h-screen bg-dark">
       <ProfileHeader 
         profile={profile}
-        isOwnProfile={true}
+        isOwnProfile={user?.id === profile.user_id}
       />
       
       <StatusCards profile={profile} />
@@ -116,13 +133,15 @@ export default function Profile() {
       <div className="container max-w-md p-6 space-y-6">
         <GallerySection
           photos={photos}
-          userId={user?.id || ""}
+          userId={userId}
           onPhotosUpdate={getPhotos}
         />
 
-        <Button onClick={handleLogout} variant="destructive" className="w-full">
-          Logout
-        </Button>
+        {user?.id === profile.user_id && (
+          <Button onClick={handleLogout} variant="destructive" className="w-full">
+            Logout
+          </Button>
+        )}
       </div>
       
       <BottomNav />
