@@ -3,7 +3,9 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { ConversationItem } from "./ConversationItem";
 import { EmptyConversations } from "./EmptyConversations";
-import { Loader2 } from "lucide-react";
+import { Loader2, Search, MoreVertical, Archive } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { Json } from "@/integrations/supabase/types";
 
 interface DirectMessage {
@@ -27,6 +29,7 @@ interface DirectMessage {
 export function DirectMessagesList() {
   const [conversations, setConversations] = useState<DirectMessage[]>([]);
   const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -61,7 +64,6 @@ export function DirectMessagesList() {
 
       if (error) throw error;
 
-      // Group messages by conversation and get the latest message
       const conversationMap = new Map();
       data?.forEach(message => {
         const otherUser = message.sender_id === user.id ? message.receiver : message.sender;
@@ -108,6 +110,10 @@ export function DirectMessagesList() {
     navigate(`/chat/direct/${userId}`);
   };
 
+  const filteredConversations = conversations.filter(conversation => 
+    conversation.profile_data?.full_name?.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
   if (loading) {
     return (
       <div className="flex h-screen items-center justify-center bg-dark">
@@ -116,21 +122,48 @@ export function DirectMessagesList() {
     );
   }
 
-  if (!conversations.length) {
-    return <EmptyConversations />;
-  }
-
   return (
     <div className="min-h-screen bg-dark pt-16 pb-20">
-      <div className="space-y-2">
-        {conversations.map((conversation) => (
-          <ConversationItem
-            key={conversation.id}
-            conversation={conversation}
-            currentUserId={conversation.sender_id}
-            onSelect={handleSelectConversation}
+      {/* Header */}
+      <div className="fixed top-0 left-0 right-0 z-40 bg-dark border-b border-gray-800 p-4">
+        <div className="flex items-center justify-between">
+          <h1 className="text-xl font-semibold text-white">Conversas</h1>
+          <div className="flex items-center space-x-2">
+            <Button variant="ghost" size="icon">
+              <Archive className="h-5 w-5 text-gray-400" />
+            </Button>
+            <Button variant="ghost" size="icon">
+              <MoreVertical className="h-5 w-5 text-gray-400" />
+            </Button>
+          </div>
+        </div>
+        
+        {/* Search Bar */}
+        <div className="mt-4 relative">
+          <Search className="absolute left-3 top-2.5 h-5 w-5 text-gray-400" />
+          <Input
+            placeholder="Pesquisar"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-10 bg-gray-900/50 border-gray-800 text-white placeholder:text-gray-400"
           />
-        ))}
+        </div>
+      </div>
+
+      {/* Conversations List */}
+      <div className="space-y-2 mt-28">
+        {filteredConversations.length === 0 && !loading ? (
+          <EmptyConversations />
+        ) : (
+          filteredConversations.map((conversation) => (
+            <ConversationItem
+              key={conversation.id}
+              conversation={conversation}
+              currentUserId={conversation.sender_id}
+              onSelect={handleSelectConversation}
+            />
+          ))
+        )}
       </div>
     </div>
   );
