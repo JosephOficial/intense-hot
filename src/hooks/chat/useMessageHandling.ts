@@ -45,25 +45,22 @@ export function useMessageHandling(groupId: string, user: any, setMessages: any,
         return;
       }
 
-      const profileData = {
-        id: profile.id,
-        user_id: profile.user_id,
-        username: profile.username,
-        avatar_url: profile.avatar_url,
-        full_name: profile.full_name,
-        is_couple: profile.is_couple || false,
-        partner_name: profile.partner_name,
-        partner_avatar_url: profile.partner_avatar_url
-      };
-
       const messageData = {
-        content: type === 'text' || type === 'emoji' ? content : null,
-        file_url: fileUrl || null,
+        content: type === 'text' || type === 'emoji' ? content : fileUrl,
         group_id: groupId,
-        room_id: '1',
+        room_id: groupId,
         user_id: user.id,
         type,
-        profile_data: profileData,
+        profile_data: {
+          id: profile.id,
+          user_id: profile.user_id,
+          username: profile.username,
+          avatar_url: profile.avatar_url,
+          full_name: profile.full_name,
+          is_couple: profile.is_couple || false,
+          partner_name: profile.partner_name,
+          partner_avatar_url: profile.partner_avatar_url
+        }
       };
 
       const { data: message, error: messageError } = await supabase
@@ -76,7 +73,7 @@ export function useMessageHandling(groupId: string, user: any, setMessages: any,
 
       const newMessage: Message = {
         id: message.id,
-        content: message.content || message.file_url || '',
+        content: message.content || '',
         sender: message.user_id,
         timestamp: new Date(message.created_at).toISOString(),
         type: message.type as Message["type"],

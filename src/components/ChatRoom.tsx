@@ -42,9 +42,11 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
   });
 
   useEffect(() => {
-    const channel = supabase.channel(`room_${groupId}`);
+    // Initial fetch of messages
+    refetchMessages();
 
-    channel
+    // Subscribe to real-time updates
+    const channel = supabase.channel(`room_${groupId}`)
       .on('presence', { event: 'sync' }, () => {
         const state = channel.presenceState();
         const presences = Object.values(state).flat() as PresenceState[];
@@ -65,12 +67,24 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
           });
         }
       })
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'messages',
+          filter: `group_id=eq.${groupId}`
+        },
+        () => {
+          refetchMessages();
+        }
+      )
       .subscribe();
 
     return () => {
       channel.unsubscribe();
     };
-  }, [groupId]);
+  }, [groupId, refetchMessages]);
 
   const handleClearMessages = async () => {
     try {
@@ -81,7 +95,6 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
 
       if (error) throw error;
       
-      // Refresh messages after clearing
       await refetchMessages();
       
       toast({
