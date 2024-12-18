@@ -8,6 +8,14 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Json } from "@/integrations/supabase/types";
 
+interface ProfileData {
+  id: string;
+  user_id: string;
+  full_name: string | null;
+  avatar_url: string | null;
+  is_online: boolean;
+}
+
 interface DirectMessage {
   id: string;
   sender_id: string;
@@ -17,7 +25,7 @@ interface DirectMessage {
   type: string;
   created_at: string;
   read_at: string;
-  profile_data: Json;
+  profile_data: ProfileData;
   group_name: string;
   group_image_url: string;
   is_group: boolean;
