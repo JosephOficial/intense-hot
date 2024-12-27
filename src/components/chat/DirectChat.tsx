@@ -32,7 +32,6 @@ export function DirectChat() {
 
       if (error) throw error;
       
-      // Refresh messages after clearing
       await refetchMessages();
       
       toast({
