@@ -25,9 +25,9 @@ export default {
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         primary: {
-          DEFAULT: "#ea384c",
-          hover: "#d1293d",
-          light: "#ff6b7d",
+          DEFAULT: "#FEF7CD",
+          hover: "#F97316",
+          light: "#FEF9E7",
         },
         dark: {
           DEFAULT: "#1A1F2C",
@@ -41,13 +41,13 @@ export default {
           active: "#4CAF50",
           inactive: "#9e9e9e",
           bubble: {
-            own: "#ea384c",
+            own: "#FEF7CD",
             other: "#2A2F3C",
           }
         }
       },
       backgroundImage: {
-        'hero-pattern': "linear-gradient(45deg, #ea384c 0%, #ff9b11 100%)",
+        'hero-pattern': "linear-gradient(45deg, #FEF7CD 0%, #F97316 100%)",
         'card-gradient': "linear-gradient(180deg, rgba(26,31,44,0.8) 0%, rgba(26,31,44,0.9) 100%)",
       },
       borderRadius: {

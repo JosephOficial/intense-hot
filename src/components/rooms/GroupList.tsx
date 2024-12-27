@@ -19,7 +19,6 @@ export function GroupList({ groups, onGroupClick }: GroupListProps) {
   const [messageCounts, setMessageCounts] = useState<Record<string, number>>({});
 
   useEffect(() => {
-    // Initial fetch of message counts per group
     const fetchMessageCounts = async () => {
       const { data, error } = await supabase
         .from('messages')
@@ -72,22 +71,17 @@ export function GroupList({ groups, onGroupClick }: GroupListProps) {
     };
   }, []);
 
-  const getGroupImage = (groupName: string) => {
-    const name = groupName.toLowerCase();
-    if (name.includes('anime') || name.includes('k-drama') || name.includes('dorama')) {
-      return "https://images.unsplash.com/photo-1612531822963-2f5cc87295c1?auto=format&fit=crop&q=80";
-    }
-    if (name.includes('cabaré')) {
-      return "https://images.unsplash.com/photo-1517263904808-5dc91e3e7044?auto=format&fit=crop&q=80";
-    }
-    if (name.includes('meditar')) {
-      return "https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&q=80";
-    }
-    if (name.includes('amizade') || name.includes('são paulo')) {
-      return "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&q=80";
-    }
-    // Default image for other groups
-    return "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&q=80";
+  const getGroupImage = (groupName: string, groupId: string) => {
+    // Map specific images based on group ID to ensure consistency
+    const imageMap: Record<string, string> = {
+      "1": "https://images.unsplash.com/photo-1500673922987-e212871fec22?auto=format&fit=crop&q=80",
+      "2": "https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07?auto=format&fit=crop&q=80",
+      "3": "https://images.unsplash.com/photo-1582562124811-c09040d0a901?auto=format&fit=crop&q=80",
+      "4": "https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&q=80",
+      "5": "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&q=80",
+    };
+
+    return imageMap[groupId] || "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&q=80";
   };
 
   return (
@@ -102,7 +96,7 @@ export function GroupList({ groups, onGroupClick }: GroupListProps) {
           <div className="relative h-[120px] w-full">
             <div className="absolute inset-0">
               <img
-                src={getGroupImage(group.name)}
+                src={getGroupImage(group.name, group.id)}
                 alt={group.name}
                 className="w-full h-full object-cover opacity-50"
               />
@@ -117,8 +111,8 @@ export function GroupList({ groups, onGroupClick }: GroupListProps) {
                     {group.name}
                   </h3>
                   {group.isHot && (
-                    <Badge variant="secondary" className="bg-primary text-white">
-                      HOT
+                    <Badge variant="secondary" className="bg-primary text-dark">
+                      PREMIUM
                     </Badge>
                   )}
                 </div>
