@@ -1,46 +1,85 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { useUser } from "@supabase/auth-helpers-react";
+import { supabase } from "@/integrations/supabase/client";
 import { Message } from "@/components/chat/types";
-import { useMessages } from "./chat/useMessages";
-import { usePresence } from "./chat/usePresence";
-import { useMessageSubscription } from "./chat/useMessageSubscription";
-import { useMessageHandling } from "./chat/useMessageHandling";
+import { useToast } from "@/components/ui/use-toast";
 
 export function useChatRoom(groupId: string) {
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [messageCount, setMessageCount] = useState(0);
+  const [onlineUsers] = useState(new Set<string>());
   const [replyTo, setReplyTo] = useState<Message | null>(null);
   const user = useUser();
+  const { toast } = useToast();
 
-  const { 
-    messages, 
-    setMessages, 
-    messageCount, 
-    setMessageCount, 
-    fetchMessages 
-  } = useMessages({
-    tableName: 'messages',
-    conditions: { group_id: groupId }
-  });
+  const refetchMessages = useCallback(async () => {
+    if (!groupId) return;
 
-  const { onlineUsers } = usePresence('online_users');
+    try {
+      const { data: messagesData, error: messagesError } = await supabase
+        .from('messages')
+        .select('*, profile_data')
+        .eq('group_id', groupId)
+        .order('created_at', { ascending: true });
 
-  useMessageSubscription({
-    tableName: 'messages',
-    conditions: { group_id: groupId },
-    onNewMessage: (newMessage) => {
-      setMessages(prev => {
-        const messageExists = prev.some(msg => msg.id === newMessage.id);
-        if (messageExists) return prev;
-        return [...prev, newMessage];
+      if (messagesError) throw messagesError;
+
+      const formattedMessages: Message[] = messagesData.map(msg => ({
+        id: msg.id,
+        content: msg.content || msg.file_url || '',
+        sender: msg.user_id,
+        timestamp: new Date(msg.created_at).toISOString(),
+        type: msg.type as Message["type"],
+        profile: msg.profile_data,
+        replyTo: msg.reply_to
+      }));
+
+      setMessages(formattedMessages);
+      setMessageCount(formattedMessages.length);
+    } catch (error) {
+      console.error('Error fetching messages:', error);
+      toast({
+        title: "Erro",
+        description: "Falha ao carregar mensagens",
+        variant: "destructive",
       });
-      setMessageCount(prev => prev + 1);
-    },
-    onDeleteMessages: () => {
-      setMessages([]);
-      setMessageCount(0);
     }
-  });
+  }, [groupId, toast]);
 
-  const { handleSendMessage } = useMessageHandling(groupId, user, setMessages, setMessageCount, setReplyTo);
+  const handleSendMessage = async (content: string, type: string, fileUrl?: string) => {
+    if (!user || !groupId) return;
+
+    try {
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('user_id', user.id)
+        .single();
+
+      const { error } = await supabase
+        .from('messages')
+        .insert({
+          content: type === 'text' || type === 'emoji' ? content : null,
+          file_url: fileUrl || null,
+          user_id: user.id,
+          group_id: groupId,
+          type,
+          profile_data: profile,
+          reply_to: replyTo?.id || null
+        });
+
+      if (error) throw error;
+      
+      setReplyTo(null);
+    } catch (error) {
+      console.error('Error sending message:', error);
+      toast({
+        title: "Erro",
+        description: "Falha ao enviar mensagem",
+        variant: "destructive",
+      });
+    }
+  };
 
   return {
     messages,
@@ -49,7 +88,7 @@ export function useChatRoom(groupId: string) {
     replyTo,
     setReplyTo,
     handleSendMessage,
-    refetchMessages: fetchMessages,
-    user
+    user,
+    refetchMessages
   };
 }

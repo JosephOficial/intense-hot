@@ -42,10 +42,6 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
   });
 
   useEffect(() => {
-    // Initial fetch of messages
-    refetchMessages();
-
-    // Subscribe to real-time updates
     const channel = supabase.channel(`room_${groupId}`)
       .on('presence', { event: 'sync' }, () => {
         const state = channel.presenceState();
@@ -79,7 +75,11 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
           refetchMessages();
         }
       )
-      .subscribe();
+      .subscribe(async (status) => {
+        if (status === 'SUBSCRIBED') {
+          await refetchMessages();
+        }
+      });
 
     return () => {
       channel.unsubscribe();
