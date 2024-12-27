@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { X } from "lucide-react";
 import {
   Dialog,
@@ -29,7 +29,7 @@ export function RoomVideoModal({ roomId, roomName, open, onOpenChange }: RoomVid
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-[600px] bg-dark-lighter/90 backdrop-blur-md border border-primary/20 text-white shadow-xl shadow-primary/10">
+      <DialogContent className="sm:max-w-[600px] bg-dark-lighter/60 backdrop-blur-xl border border-white/10 text-white shadow-2xl">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold text-primary">
             Como funciona a sala {roomName}
@@ -43,7 +43,7 @@ export function RoomVideoModal({ roomId, roomName, open, onOpenChange }: RoomVid
           </Button>
         </DialogHeader>
 
-        <div className="aspect-video w-full bg-black/80 rounded-lg overflow-hidden border border-primary/10">
+        <div className="aspect-video w-full bg-black/40 rounded-lg overflow-hidden border border-white/5">
           <video
             className="w-full h-full object-cover"
             controls
