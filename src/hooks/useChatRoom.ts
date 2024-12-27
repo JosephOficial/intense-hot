@@ -18,7 +18,7 @@ export function useChatRoom(groupId: string) {
     try {
       const { data: messagesData, error: messagesError } = await supabase
         .from('messages')
-        .select('*, profile_data')
+        .select('*')
         .eq('group_id', groupId)
         .order('created_at', { ascending: true });
 
@@ -56,17 +56,20 @@ export function useChatRoom(groupId: string) {
         .eq('user_id', user.id)
         .single();
 
+      const messageData = {
+        content: type === 'text' || type === 'emoji' ? content : null,
+        file_url: fileUrl || null,
+        user_id: user.id,
+        group_id: groupId,
+        room_id: groupId, // Added missing room_id
+        type,
+        profile_data: profile,
+        reply_to: replyTo?.id || null
+      };
+
       const { error } = await supabase
         .from('messages')
-        .insert({
-          content: type === 'text' || type === 'emoji' ? content : null,
-          file_url: fileUrl || null,
-          user_id: user.id,
-          group_id: groupId,
-          type,
-          profile_data: profile,
-          reply_to: replyTo?.id || null
-        });
+        .insert(messageData);
 
       if (error) throw error;
       

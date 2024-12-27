@@ -27,13 +27,14 @@ export function useDirectChat(userId: string | undefined) {
 
         if (messagesError) throw messagesError;
 
-        const formattedMessages = messagesData.map(msg => ({
+        const formattedMessages: Message[] = messagesData.map(msg => ({
           id: msg.id,
           content: msg.content || msg.file_url || '',
           sender: msg.sender_id,
           timestamp: new Date(msg.created_at).toISOString(),
           type: msg.type as Message["type"],
-          profile: msg.profile_data
+          profile: msg.profile_data,
+          replyTo: null
         }));
 
         setMessages(formattedMessages);
@@ -101,6 +102,7 @@ export function useDirectChat(userId: string | undefined) {
     return () => {
       channel.unsubscribe();
     };
+
   }, [userId, user?.id, toast]);
 
   const sendMessage = async (content: string, type: string, fileUrl?: string) => {
@@ -147,13 +149,14 @@ export function useDirectChat(userId: string | undefined) {
 
       if (messagesError) throw messagesError;
 
-      const formattedMessages = messagesData.map(msg => ({
+      const formattedMessages: Message[] = messagesData.map(msg => ({
         id: msg.id,
         content: msg.content || msg.file_url || '',
         sender: msg.sender_id,
         timestamp: new Date(msg.created_at).toISOString(),
         type: msg.type as Message["type"],
-        profile: msg.profile_data
+        profile: msg.profile_data,
+        replyTo: null
       }));
 
       setMessages(formattedMessages);
