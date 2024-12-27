@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { ChatRoomCard } from "@/components/ChatRoomCard";
 import { GroupList } from "./GroupList";
+import { RoomVideoModal } from "./RoomVideoModal";
 
 interface RoomListProps {
   rooms: Array<{
@@ -26,16 +27,34 @@ interface RoomListProps {
 
 export function RoomList({ rooms, onGroupClick, groupMessageCounts }: RoomListProps) {
   const [selectedRoom, setSelectedRoom] = useState<string | null>(null);
+  const [showVideoModal, setShowVideoModal] = useState(false);
+  const [selectedRoomData, setSelectedRoomData] = useState<{ id: string; name: string } | null>(null);
 
-  const handleRoomClick = (roomId: string) => {
+  const shouldShowVideo = (roomId: string) => {
+    const lastShown = localStorage.getItem(`room-video-${roomId}`);
+    if (!lastShown) return true;
+
+    const now = new Date().getTime();
+    const lastShownTime = parseInt(lastShown);
+    const twelveHours = 12 * 60 * 60 * 1000; // 12 hours in milliseconds
+
+    return now - lastShownTime > twelveHours;
+  };
+
+  const handleRoomClick = (roomId: string, roomName: string) => {
     setSelectedRoom(roomId === selectedRoom ? null : roomId);
+    
+    if (shouldShowVideo(roomId)) {
+      setSelectedRoomData({ id: roomId, name: roomName });
+      setShowVideoModal(true);
+    }
   };
 
   return (
     <div className="space-y-6">
       {rooms.map((room) => (
         <div key={room.id} className="space-y-4">
-          <div onClick={() => handleRoomClick(room.id)} className="cursor-pointer">
+          <div onClick={() => handleRoomClick(room.id, room.name)} className="cursor-pointer">
             <ChatRoomCard {...room} roomId={room.id} />
           </div>
           
@@ -56,6 +75,15 @@ export function RoomList({ rooms, onGroupClick, groupMessageCounts }: RoomListPr
           )}
         </div>
       ))}
+
+      {selectedRoomData && (
+        <RoomVideoModal
+          roomId={selectedRoomData.id}
+          roomName={selectedRoomData.name}
+          open={showVideoModal}
+          onOpenChange={setShowVideoModal}
+        />
+      )}
     </div>
   );
 }
