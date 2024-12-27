@@ -50,38 +50,44 @@ export function DirectMessagesList() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
 
-      const { data, error } = await supabase
+      // First, get all direct messages
+      const { data: messages, error: messagesError } = await supabase
         .from('direct_messages')
-        .select(`
-          *,
-          sender:profiles!direct_messages_sender_id_fkey(
-            user_id,
-            full_name,
-            avatar_url,
-            is_online
-          ),
-          receiver:profiles!direct_messages_receiver_id_fkey(
-            user_id,
-            full_name,
-            avatar_url,
-            is_online
-          )
-        `)
+        .select('*')
         .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`)
         .order('created_at', { ascending: false });
 
-      if (error) throw error;
+      if (messagesError) throw messagesError;
 
+      // Get unique user IDs from messages
+      const userIds = new Set<string>();
+      messages?.forEach(message => {
+        if (message.sender_id !== user.id) userIds.add(message.sender_id);
+        if (message.receiver_id !== user.id) userIds.add(message.receiver_id);
+      });
+
+      // Fetch profiles for all users
+      const { data: profiles, error: profilesError } = await supabase
+        .from('profiles')
+        .select('*')
+        .in('user_id', Array.from(userIds));
+
+      if (profilesError) throw profilesError;
+
+      // Create a map of user_id to profile data
+      const profileMap = new Map(profiles?.map(profile => [profile.user_id, profile]));
+
+      // Process messages into conversations
       const conversationMap = new Map();
-      data?.forEach(message => {
-        const otherUser = message.sender_id === user.id ? message.receiver : message.sender;
+      messages?.forEach(message => {
+        const otherUserId = message.sender_id === user.id ? message.receiver_id : message.sender_id;
         const conversationId = [message.sender_id, message.receiver_id].sort().join('-');
         
         if (!conversationMap.has(conversationId) || 
             new Date(message.created_at) > new Date(conversationMap.get(conversationId).created_at)) {
           conversationMap.set(conversationId, {
             ...message,
-            profile_data: otherUser,
+            profile_data: profileMap.get(otherUserId),
             last_message: message.content,
             last_message_time: message.created_at,
             unread_count: !message.read_at && message.receiver_id === user.id ? 1 : 0
