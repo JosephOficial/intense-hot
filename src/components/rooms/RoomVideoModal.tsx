@@ -29,21 +29,21 @@ export function RoomVideoModal({ roomId, roomName, open, onOpenChange }: RoomVid
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-[600px] bg-dark-lighter text-white">
+      <DialogContent className="sm:max-w-[600px] bg-dark-lighter/90 backdrop-blur-md border border-primary/20 text-white shadow-xl shadow-primary/10">
         <DialogHeader>
-          <DialogTitle className="text-xl font-bold">
+          <DialogTitle className="text-xl font-bold text-primary">
             Como funciona a sala {roomName}
           </DialogTitle>
           <Button
             variant="ghost"
-            className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100"
+            className="absolute right-4 top-4 rounded-full opacity-70 ring-offset-background transition-opacity hover:opacity-100 hover:bg-primary/20"
             onClick={handleClose}
           >
             <X className="h-4 w-4" />
           </Button>
         </DialogHeader>
 
-        <div className="aspect-video w-full bg-black rounded-lg overflow-hidden">
+        <div className="aspect-video w-full bg-black/80 rounded-lg overflow-hidden border border-primary/10">
           <video
             className="w-full h-full object-cover"
             controls
@@ -59,10 +59,11 @@ export function RoomVideoModal({ roomId, roomName, open, onOpenChange }: RoomVid
             id="dont-show"
             checked={dontShowAgain}
             onCheckedChange={(checked) => setDontShowAgain(checked as boolean)}
+            className="border-primary/50 data-[state=checked]:bg-primary data-[state=checked]:text-dark"
           />
           <label
             htmlFor="dont-show"
-            className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+            className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-gray-300"
           >
             Não mostrar novamente
           </label>
