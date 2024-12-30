@@ -1,7 +1,7 @@
 import { BottomNav } from "@/components/BottomNav";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
-import { Flame, Crown, Music } from "lucide-react";
+import { Flame, Crown, Music, Heart } from "lucide-react";
 
 const Index = () => {
   const navigate = useNavigate();
@@ -28,11 +28,18 @@ const Index = () => {
       icon: <Music className="h-6 w-6 text-purple-500" />,
       image: "https://images.unsplash.com/photo-1607748862156-7c548e7e98f4",
     },
+    {
+      id: 4,
+      title: "Casais",
+      users: "10.1k",
+      icon: <Heart className="h-6 w-6 text-pink-500" />,
+      image: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2",
+    },
   ];
 
   return (
     <div className="min-h-screen pb-16">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4">
+      <div className="grid grid-cols-2 gap-4 p-4">
         {/* Hero Section */}
         <div 
           className="relative h-[300px] w-full bg-cover rounded-xl overflow-hidden"
@@ -81,7 +88,7 @@ const Index = () => {
       {/* Categories Section */}
       <div className="p-4">
         <h2 className="mb-4 text-xl font-semibold text-white">Categorias</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-2 gap-4">
           {categories.map((category) => (
             <div
               key={category.id}
