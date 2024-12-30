@@ -32,32 +32,56 @@ const Index = () => {
 
   return (
     <div className="min-h-screen pb-16">
-      {/* Hero Section */}
-      <div 
-        className="relative h-[300px] w-full bg-cover p-6"
-        style={{
-          backgroundImage: "url('/lovable-uploads/56b47731-6c87-498e-ba47-ebb6826aef6e.png')",
-          backgroundColor: '#1A1F2C',
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          backgroundRepeat: 'no-repeat'
-        }}
-      >
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
-        <div className="relative z-10 mt-auto flex h-full flex-col justify-end">
-          <h1 className="mb-2 text-3xl font-bold text-white">
-            Bem-vindo ao INTENSE HOT
-          </h1>
-          <p className="text-lg text-gray-200">
-            Conecte-se com pessoas incríveis de todo o Brasil
-          </p>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4">
+        {/* Hero Section */}
+        <div 
+          className="relative h-[300px] w-full bg-cover rounded-xl overflow-hidden"
+          style={{
+            backgroundImage: "url('/lovable-uploads/56b47731-6c87-498e-ba47-ebb6826aef6e.png')",
+            backgroundColor: '#1A1F2C',
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            backgroundRepeat: 'no-repeat'
+          }}
+        >
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
+          <div className="relative z-10 h-full flex flex-col justify-end p-6">
+            <h1 className="mb-2 text-3xl font-bold text-white">
+              Bem-vindo ao INTENSE HOT
+            </h1>
+            <p className="text-lg text-gray-200">
+              Conecte-se com pessoas incríveis de todo o Brasil
+            </p>
+          </div>
+        </div>
+
+        {/* Premium Banner */}
+        <div className="relative overflow-hidden rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 h-[300px]">
+          <img
+            src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30"
+            alt="Premium"
+            className="h-full w-full object-cover opacity-30"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-blue-600/80 to-purple-600/80" />
+          <div className="absolute inset-0 p-6">
+            <div className="flex h-full flex-col justify-center">
+              <h3 className="mb-2 text-2xl font-bold text-white">Seja Premium!</h3>
+              <p className="mb-4 text-gray-200">Acesse salas exclusivas e muito mais!</p>
+              <Button 
+                onClick={() => navigate("/registro")}
+                className="w-fit bg-white text-primary hover:bg-gray-100"
+              >
+                Assinar Agora
+              </Button>
+            </div>
+          </div>
         </div>
       </div>
 
       {/* Categories Section */}
-      <div className="p-6">
+      <div className="p-4">
         <h2 className="mb-4 text-xl font-semibold text-white">Categorias</h2>
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {categories.map((category) => (
             <div
               key={category.id}
@@ -85,30 +109,6 @@ const Index = () => {
               </div>
             </div>
           ))}
-        </div>
-      </div>
-
-      {/* Premium Banner */}
-      <div className="mx-4 my-6 overflow-hidden rounded-xl bg-gradient-to-r from-blue-600 to-purple-600">
-        <div className="relative">
-          <img
-            src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30"
-            alt="Premium"
-            className="h-48 w-full object-cover opacity-30"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-blue-600/80 to-purple-600/80" />
-          <div className="absolute inset-0 p-6">
-            <div className="flex h-full flex-col justify-center">
-              <h3 className="mb-2 text-2xl font-bold text-white">Seja Premium!</h3>
-              <p className="mb-4 text-gray-200">Acesse salas exclusivas e muito mais!</p>
-              <Button 
-                onClick={() => navigate("/registro")}
-                className="w-fit bg-white text-primary hover:bg-gray-100"
-              >
-                Assinar Agora
-              </Button>
-            </div>
-          </div>
         </div>
       </div>
 
