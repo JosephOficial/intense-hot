@@ -2,12 +2,13 @@ import { useState, useEffect } from "react";
 import { useUser } from "@supabase/auth-helpers-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
-import { Message } from "@/components/chat/types";
+import { Message, Profile } from "@/components/chat/types";
+import { Json } from "@/integrations/supabase/types";
 
 export function useDirectChat(userId: string | undefined) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [messageCount, setMessageCount] = useState(0);
-  const [profile, setProfile] = useState<any>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const [onlineUsers] = useState(new Set<string>());
@@ -33,7 +34,7 @@ export function useDirectChat(userId: string | undefined) {
           sender: msg.sender_id,
           timestamp: new Date(msg.created_at).toISOString(),
           type: msg.type as Message["type"],
-          profile: msg.profile_data,
+          profile: msg.profile_data as Profile,
           replyTo: null
         }));
 
@@ -58,7 +59,7 @@ export function useDirectChat(userId: string | undefined) {
           .single();
 
         if (error) throw error;
-        setProfile(data);
+        setProfile(data as Profile);
       } catch (error) {
         setError(error as Error);
       } finally {
@@ -69,7 +70,6 @@ export function useDirectChat(userId: string | undefined) {
     fetchMessages();
     fetchProfile();
 
-    // Subscribe to new messages
     const channel = supabase.channel(`direct_chat:${userId}`)
       .on(
         'postgres_changes',
@@ -87,7 +87,7 @@ export function useDirectChat(userId: string | undefined) {
               sender: payload.new.sender_id,
               timestamp: new Date(payload.new.created_at).toISOString(),
               type: payload.new.type as Message["type"],
-              profile: payload.new.profile_data
+              profile: payload.new.profile_data as Profile
             };
             setMessages(prev => [...prev, newMessage]);
             setMessageCount(prev => prev + 1);
@@ -123,7 +123,7 @@ export function useDirectChat(userId: string | undefined) {
           sender_id: user.id,
           receiver_id: userId,
           type,
-          profile_data: profile
+          profile_data: profile as Json
         });
 
       if (error) throw error;
@@ -155,7 +155,7 @@ export function useDirectChat(userId: string | undefined) {
         sender: msg.sender_id,
         timestamp: new Date(msg.created_at).toISOString(),
         type: msg.type as Message["type"],
-        profile: msg.profile_data,
+        profile: msg.profile_data as Profile,
         replyTo: null
       }));
 
