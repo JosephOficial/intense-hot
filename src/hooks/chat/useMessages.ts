@@ -49,13 +49,13 @@ export function useMessages({ tableName, conditions }: UseMessagesProps) {
 
   const fetchMessages = async () => {
     try {
-      let query = supabase.from(tableName).select('*');
+      const baseQuery = supabase.from(tableName);
+      let query = baseQuery.select('*');
 
       // Handle direct messages conditions
       if (tableName === 'direct_messages' && conditions.userId) {
-        query = query.or(
-          `sender_id.eq.${conditions.userId},receiver_id.eq.${conditions.userId}`
-        );
+        const userCondition = `sender_id.eq.${conditions.userId},receiver_id.eq.${conditions.userId}`;
+        query = baseQuery.select('*').or(userCondition);
       } else {
         // Handle group messages conditions
         if (conditions.room_id) {
@@ -66,13 +66,12 @@ export function useMessages({ tableName, conditions }: UseMessagesProps) {
         }
       }
 
-      query = query.order('created_at', { ascending: true });
-
-      const { data, error } = await query;
+      const finalQuery = query.order('created_at', { ascending: true });
+      const { data, error } = await finalQuery;
 
       if (error) throw error;
 
-      const formattedMessages = data.map((msg: DirectMessage | GroupMessage) => {
+      const formattedMessages = (data as (DirectMessage | GroupMessage)[]).map((msg) => {
         const sender = 'sender_id' in msg ? msg.sender_id : 
                       'user_id' in msg ? msg.user_id : '';
 
