@@ -31,9 +31,16 @@ interface GroupMessage extends BaseMessage {
   reply_to: string | null;
 }
 
+type MessageConditions = {
+  userId?: string;
+  room_id?: string;
+  group_id?: string;
+  [key: string]: string | undefined;
+};
+
 interface UseMessagesProps {
   tableName: 'messages' | 'direct_messages';
-  conditions: Record<string, any>;
+  conditions: MessageConditions;
 }
 
 export function useMessages({ tableName, conditions }: UseMessagesProps) {
@@ -43,20 +50,21 @@ export function useMessages({ tableName, conditions }: UseMessagesProps) {
 
   const fetchMessages = async () => {
     try {
-      const query = supabase
-        .from(tableName)
-        .select('*');
+      let query = supabase.from(tableName).select('*');
 
-      // Add conditions to the query
-      Object.entries(conditions).forEach(([key, value]) => {
-        if (tableName === 'direct_messages' && key === 'userId' && value) {
-          query.or(`sender_id.eq.${value},receiver_id.eq.${value}`);
-        } else {
-          query.eq(key, value);
-        }
-      });
+      // Handle conditions based on table type
+      if (tableName === 'direct_messages' && conditions.userId) {
+        query = query.or(`sender_id.eq.${conditions.userId},receiver_id.eq.${conditions.userId}`);
+      } else {
+        // Handle other conditions
+        Object.entries(conditions).forEach(([key, value]) => {
+          if (value) {
+            query = query.eq(key, value);
+          }
+        });
+      }
 
-      query.order('created_at', { ascending: true });
+      query = query.order('created_at', { ascending: true });
 
       const { data, error } = await query;
 
