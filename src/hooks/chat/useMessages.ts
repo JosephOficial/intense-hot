@@ -35,7 +35,6 @@ type MessageConditions = {
   userId?: string;
   room_id?: string;
   group_id?: string;
-  [key: string]: string | undefined;
 };
 
 interface UseMessagesProps {
@@ -52,16 +51,19 @@ export function useMessages({ tableName, conditions }: UseMessagesProps) {
     try {
       let query = supabase.from(tableName).select('*');
 
-      // Handle conditions based on table type
+      // Handle direct messages conditions
       if (tableName === 'direct_messages' && conditions.userId) {
-        query = query.or(`sender_id.eq.${conditions.userId},receiver_id.eq.${conditions.userId}`);
+        query = query.or(
+          `sender_id.eq.${conditions.userId},receiver_id.eq.${conditions.userId}`
+        );
       } else {
-        // Handle other conditions
-        Object.entries(conditions).forEach(([key, value]) => {
-          if (value) {
-            query = query.eq(key, value);
-          }
-        });
+        // Handle group messages conditions
+        if (conditions.room_id) {
+          query = query.eq('room_id', conditions.room_id);
+        }
+        if (conditions.group_id) {
+          query = query.eq('group_id', conditions.group_id);
+        }
       }
 
       query = query.order('created_at', { ascending: true });
