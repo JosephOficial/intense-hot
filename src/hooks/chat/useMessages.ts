@@ -3,7 +3,6 @@ import { Message } from "@/components/chat/types";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
 import { Json } from "@/integrations/supabase/types";
-import { Database } from "@/integrations/supabase/types";
 
 interface BaseMessage {
   id: string;
@@ -14,7 +13,7 @@ interface BaseMessage {
   profile_data: Json | null;
 }
 
-interface DirectMessage extends BaseMessage {
+type DirectMessage = BaseMessage & {
   sender_id: string;
   receiver_id: string;
   group_name: string | null;
@@ -25,7 +24,7 @@ interface DirectMessage extends BaseMessage {
   read_at: string | null;
 }
 
-interface GroupMessage extends BaseMessage {
+type GroupMessage = BaseMessage & {
   user_id: string;
   room_id: string;
   group_id: string;
@@ -51,7 +50,6 @@ export function useMessages({ tableName, conditions }: UseMessagesProps) {
   const fetchMessages = async () => {
     try {
       const baseQuery = supabase.from(tableName);
-      
       let query = baseQuery.select('*', { count: 'exact' });
 
       if (tableName === 'direct_messages' && conditions.userId) {
