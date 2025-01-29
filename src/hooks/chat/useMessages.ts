@@ -3,7 +3,6 @@ import { Message } from "@/components/chat/types";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
 import { Json } from "@/integrations/supabase/types";
-import { PostgrestFilterBuilder } from "@supabase/postgrest-js";
 import { Database } from "@/integrations/supabase/types";
 
 interface BaseMessage {
@@ -51,20 +50,16 @@ export function useMessages({ tableName, conditions }: UseMessagesProps) {
 
   const fetchMessages = async () => {
     try {
-      type TableType = DirectMessage | GroupMessage;
-      let query = supabase.from(tableName);
+      let query = supabase.from(tableName).select('*');
 
       if (tableName === 'direct_messages' && conditions.userId) {
-        query = query
-          .select('*')
-          .or(`sender_id.eq.${conditions.userId},receiver_id.eq.${conditions.userId}`) as PostgrestFilterBuilder<Database['public']['Tables'][typeof tableName]>;
+        query = query.or(`sender_id.eq.${conditions.userId},receiver_id.eq.${conditions.userId}`);
       } else {
-        query = query.select('*');
         if (conditions.room_id) {
-          query = query.eq('room_id', conditions.room_id) as PostgrestFilterBuilder<Database['public']['Tables'][typeof tableName]>;
+          query = query.eq('room_id', conditions.room_id);
         }
         if (conditions.group_id) {
-          query = query.eq('group_id', conditions.group_id) as PostgrestFilterBuilder<Database['public']['Tables'][typeof tableName]>;
+          query = query.eq('group_id', conditions.group_id);
         }
       }
 
@@ -78,7 +73,7 @@ export function useMessages({ tableName, conditions }: UseMessagesProps) {
         return;
       }
 
-      const formattedMessages = data.map((msg: TableType) => {
+      const formattedMessages = data.map((msg: DirectMessage | GroupMessage) => {
         const sender = 'sender_id' in msg 
           ? msg.sender_id 
           : 'user_id' in msg 
