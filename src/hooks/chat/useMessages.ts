@@ -3,6 +3,7 @@ import { Message } from "@/components/chat/types";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
 import { Json } from "@/integrations/supabase/types";
+import { SupabaseClient } from "@supabase/supabase-js";
 
 interface BaseMessage {
   id: string;
@@ -49,16 +50,17 @@ export function useMessages({ tableName, conditions }: UseMessagesProps) {
 
   const fetchMessages = async () => {
     try {
-      let query = supabase.from(tableName).select('*');
+      type TableType = DirectMessage | GroupMessage;
+      const query = supabase.from(tableName).select('*');
 
       if (tableName === 'direct_messages' && conditions.userId) {
-        query = query.or(`sender_id.eq.${conditions.userId},receiver_id.eq.${conditions.userId}`);
+        query.or(`sender_id.eq.${conditions.userId},receiver_id.eq.${conditions.userId}`);
       } else {
         if (conditions.room_id) {
-          query = query.eq('room_id', conditions.room_id);
+          query.eq('room_id', conditions.room_id);
         }
         if (conditions.group_id) {
-          query = query.eq('group_id', conditions.group_id);
+          query.eq('group_id', conditions.group_id);
         }
       }
 
@@ -72,7 +74,7 @@ export function useMessages({ tableName, conditions }: UseMessagesProps) {
         return;
       }
 
-      const formattedMessages = data.map((msg: DirectMessage | GroupMessage) => {
+      const formattedMessages = data.map((msg: TableType) => {
         const sender = 'sender_id' in msg 
           ? msg.sender_id 
           : 'user_id' in msg 
