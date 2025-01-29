@@ -49,14 +49,11 @@ export function useMessages({ tableName, conditions }: UseMessagesProps) {
 
   const fetchMessages = async () => {
     try {
-      let query = supabase.from(tableName);
+      let query = supabase.from(tableName).select('*');
 
       if (tableName === 'direct_messages' && conditions.userId) {
-        const userCondition = `sender_id.eq.${conditions.userId},receiver_id.eq.${conditions.userId}`;
-        query = query.select('*').or(userCondition);
+        query = query.or(`sender_id.eq.${conditions.userId},receiver_id.eq.${conditions.userId}`);
       } else {
-        query = query.select('*');
-        
         if (conditions.room_id) {
           query = query.eq('room_id', conditions.room_id);
         }
