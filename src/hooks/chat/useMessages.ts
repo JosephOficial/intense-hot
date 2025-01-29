@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Message } from "@/components/chat/types";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
 import { Json } from "@/integrations/supabase/types";
@@ -50,8 +49,11 @@ export function useMessages({ tableName, conditions }: UseMessagesProps) {
 
   const fetchMessages = async () => {
     try {
-      let query = supabase.from(tableName).select('*');
+      const baseQuery = supabase.from(tableName);
+      
+      let query = baseQuery.select('*', { count: 'exact' });
 
+      // Otimização: Reduzindo a complexidade das queries
       if (tableName === 'direct_messages' && conditions.userId) {
         query = query.or(`sender_id.eq.${conditions.userId},receiver_id.eq.${conditions.userId}`);
       } else {
@@ -63,7 +65,12 @@ export function useMessages({ tableName, conditions }: UseMessagesProps) {
         }
       }
 
-      const { data, error } = await query.order('created_at', { ascending: true });
+      // Otimização: Limitando o número de mensagens e ordenando
+      query = query
+        .order('created_at', { ascending: false })
+        .limit(50);
+
+      const { data, error, count } = await query;
 
       if (error) throw error;
 
@@ -73,26 +80,19 @@ export function useMessages({ tableName, conditions }: UseMessagesProps) {
         return;
       }
 
-      const formattedMessages = data.map((msg: DirectMessage | GroupMessage) => {
-        const sender = 'sender_id' in msg 
-          ? msg.sender_id 
-          : 'user_id' in msg 
-            ? msg.user_id 
-            : '';
-
-        return {
-          id: msg.id,
-          content: msg.content || msg.file_url || '',
-          sender,
-          timestamp: new Date(msg.created_at).toLocaleTimeString(),
-          type: msg.type as Message["type"],
-          profile: msg.profile_data as Message["profile"],
-          replyTo: 'reply_to' in msg ? msg.reply_to : undefined
-        };
-      });
+      // Otimização: Simplificando o mapeamento de mensagens
+      const formattedMessages = data.map((msg: DirectMessage | GroupMessage) => ({
+        id: msg.id,
+        content: msg.content || msg.file_url || '',
+        sender: 'sender_id' in msg ? msg.sender_id : 'user_id' in msg ? msg.user_id : '',
+        timestamp: new Date(msg.created_at).toLocaleTimeString(),
+        type: msg.type as Message["type"],
+        profile: msg.profile_data as Message["profile"],
+        replyTo: 'reply_to' in msg ? msg.reply_to : undefined
+      }));
 
       setMessages(formattedMessages);
-      setMessageCount(formattedMessages.length);
+      setMessageCount(count || 0);
     } catch (error) {
       console.error('Error fetching messages:', error);
       toast({
