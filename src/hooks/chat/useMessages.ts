@@ -2,18 +2,19 @@ import { useState } from "react";
 import { Message } from "@/components/chat/types";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
-import { Json } from "@/integrations/supabase/types";
 
-interface BaseMessage {
+type MessageType = "text" | "image" | "audio" | "emoji";
+
+interface BaseMessageFields {
   id: string;
   content: string | null;
   file_url: string | null;
-  type: string;
+  type: MessageType;
   created_at: string;
-  profile_data: Json | null;
+  profile_data: Record<string, any> | null;
 }
 
-type DirectMessage = BaseMessage & {
+interface DirectMessage extends BaseMessageFields {
   sender_id: string;
   receiver_id: string;
   group_name: string | null;
@@ -24,7 +25,7 @@ type DirectMessage = BaseMessage & {
   read_at: string | null;
 }
 
-type GroupMessage = BaseMessage & {
+interface GroupMessage extends BaseMessageFields {
   user_id: string;
   room_id: string;
   group_id: string;
