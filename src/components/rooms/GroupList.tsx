@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
-import { Crown } from "lucide-react"; // Add Crown icon import
 
 interface GroupListProps {
   groups: Array<{
@@ -112,8 +111,7 @@ export function GroupList({ groups, onGroupClick }: GroupListProps) {
                     {group.name}
                   </h3>
                   {group.isHot && (
-                    <Badge variant="secondary" className="bg-[#ea384c] text-white flex items-center gap-1">
-                      <Crown size={14} />
+                    <Badge variant="secondary" className="bg-primary text-dark">
                       PREMIUM
                     </Badge>
                   )}

@@ -4,36 +4,36 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
 import { Json } from "@/integrations/supabase/types";
 
-type MessageType = "text" | "image" | "audio" | "emoji";
-
-type MessageData = {
+interface BaseMessage {
   id: string;
   content: string | null;
   file_url: string | null;
-  type: MessageType;
+  type: string;
   created_at: string;
   profile_data: Json | null;
-  user_id?: string;
-  room_id?: string;
-  group_id?: string;
-  reply_to?: string | null;
-  sender_id?: string;
-  receiver_id?: string;
-  group_name?: string | null;
-  group_image_url?: string | null;
-  is_group?: boolean | null;
-  last_message?: string | null;
-  last_message_time?: string | null;
-  read_at?: string | null;
-};
+}
+
+interface DirectMessage extends BaseMessage {
+  sender_id: string;
+  receiver_id: string;
+  group_name: string | null;
+  group_image_url: string | null;
+  is_group: boolean | null;
+  last_message: string | null;
+  last_message_time: string | null;
+  read_at: string | null;
+}
+
+interface GroupMessage extends BaseMessage {
+  user_id: string;
+  room_id: string;
+  group_id: string;
+  reply_to: string | null;
+}
 
 interface UseMessagesProps {
   tableName: 'messages' | 'direct_messages';
-  conditions: {
-    userId?: string;
-    room_id?: string;
-    group_id?: string;
-  };
+  conditions: Record<string, any>;
 }
 
 export function useMessages({ tableName, conditions }: UseMessagesProps) {
@@ -43,43 +43,42 @@ export function useMessages({ tableName, conditions }: UseMessagesProps) {
 
   const fetchMessages = async () => {
     try {
-      let query = supabase.from(tableName).select('*', { count: 'exact' });
+      const query = supabase
+        .from(tableName)
+        .select('*');
 
-      if (tableName === 'direct_messages' && conditions.userId) {
-        query = query.or(`sender_id.eq.${conditions.userId},receiver_id.eq.${conditions.userId}`);
-      } else {
-        if (conditions.room_id) {
-          query = query.eq('room_id', conditions.room_id);
+      // Add conditions to the query
+      Object.entries(conditions).forEach(([key, value]) => {
+        if (tableName === 'direct_messages' && key === 'userId' && value) {
+          query.or(`sender_id.eq.${value},receiver_id.eq.${value}`);
+        } else {
+          query.eq(key, value);
         }
-        if (conditions.group_id) {
-          query = query.eq('group_id', conditions.group_id);
-        }
-      }
+      });
 
-      const { data, error, count } = await query
-        .order('created_at', { ascending: false })
-        .limit(50);
+      query.order('created_at', { ascending: true });
+
+      const { data, error } = await query;
 
       if (error) throw error;
 
-      if (!data) {
-        setMessages([]);
-        setMessageCount(0);
-        return;
-      }
+      const formattedMessages = data.map((msg: DirectMessage | GroupMessage) => {
+        const sender = 'sender_id' in msg ? msg.sender_id : 
+                      'user_id' in msg ? msg.user_id : '';
 
-      const formattedMessages = data.map((msg: any) => ({
-        id: msg.id,
-        content: msg.content || msg.file_url || '',
-        sender: msg.sender_id || msg.user_id || '',
-        timestamp: new Date(msg.created_at).toLocaleTimeString(),
-        type: msg.type as Message['type'],
-        profile: msg.profile_data as Message['profile'],
-        replyTo: msg.reply_to
-      }));
+        return {
+          id: msg.id,
+          content: msg.content || msg.file_url || '',
+          sender,
+          timestamp: new Date(msg.created_at).toLocaleTimeString(),
+          type: msg.type as Message["type"],
+          profile: msg.profile_data as Message["profile"],
+          replyTo: 'reply_to' in msg ? msg.reply_to : undefined
+        };
+      });
 
       setMessages(formattedMessages);
-      setMessageCount(count || 0);
+      setMessageCount(formattedMessages.length);
     } catch (error) {
       console.error('Error fetching messages:', error);
       toast({

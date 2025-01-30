@@ -121,9 +121,7 @@ export function DirectMessagesList() {
   };
 
   const handleSelectConversation = (userId: string) => {
-    // Remove any trailing colons and ensure proper URL format
-    const formattedPath = `/chat/direct/${userId}`.replace(/[:]+/g, '');
-    navigate(formattedPath);
+    navigate(`/chat/direct/${userId}`);
   };
 
   const filteredConversations = conversations.filter(conversation => 
