@@ -5,42 +5,34 @@ import { useToast } from "@/components/ui/use-toast";
 
 type MessageType = "text" | "image" | "audio" | "emoji";
 
-interface BaseMessageFields {
+interface MessageData {
   id: string;
   content: string | null;
   file_url: string | null;
   type: MessageType;
   created_at: string;
   profile_data: Record<string, any> | null;
-}
-
-interface DirectMessage extends BaseMessageFields {
-  sender_id: string;
-  receiver_id: string;
-  group_name: string | null;
-  group_image_url: string | null;
-  is_group: boolean | null;
-  last_message: string | null;
-  last_message_time: string | null;
-  read_at: string | null;
-}
-
-interface GroupMessage extends BaseMessageFields {
-  user_id: string;
-  room_id: string;
-  group_id: string;
-  reply_to: string | null;
-}
-
-type MessageConditions = {
-  userId?: string;
+  user_id?: string;
   room_id?: string;
   group_id?: string;
-};
+  reply_to?: string | null;
+  sender_id?: string;
+  receiver_id?: string;
+  group_name?: string | null;
+  group_image_url?: string | null;
+  is_group?: boolean | null;
+  last_message?: string | null;
+  last_message_time?: string | null;
+  read_at?: string | null;
+}
 
 interface UseMessagesProps {
   tableName: 'messages' | 'direct_messages';
-  conditions: MessageConditions;
+  conditions: {
+    userId?: string;
+    room_id?: string;
+    group_id?: string;
+  };
 }
 
 export function useMessages({ tableName, conditions }: UseMessagesProps) {
@@ -75,14 +67,14 @@ export function useMessages({ tableName, conditions }: UseMessagesProps) {
         return;
       }
 
-      const formattedMessages = data.map((msg: DirectMessage | GroupMessage) => ({
+      const formattedMessages = data.map((msg: MessageData) => ({
         id: msg.id,
         content: msg.content || msg.file_url || '',
-        sender: 'sender_id' in msg ? msg.sender_id : 'user_id' in msg ? msg.user_id : '',
+        sender: msg.sender_id || msg.user_id || '',
         timestamp: new Date(msg.created_at).toLocaleTimeString(),
         type: msg.type as Message['type'],
         profile: msg.profile_data as Message['profile'],
-        replyTo: 'reply_to' in msg ? msg.reply_to : undefined
+        replyTo: msg.reply_to
       }));
 
       setMessages(formattedMessages);
