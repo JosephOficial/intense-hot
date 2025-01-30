@@ -2,16 +2,17 @@ import { useState } from "react";
 import { Message } from "@/components/chat/types";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
+import { Json } from "@/integrations/supabase/types";
 
 type MessageType = "text" | "image" | "audio" | "emoji";
 
-interface MessageData {
+type MessageData = {
   id: string;
   content: string | null;
   file_url: string | null;
   type: MessageType;
   created_at: string;
-  profile_data: Record<string, any> | null;
+  profile_data: Json | null;
   user_id?: string;
   room_id?: string;
   group_id?: string;
@@ -24,7 +25,7 @@ interface MessageData {
   last_message?: string | null;
   last_message_time?: string | null;
   read_at?: string | null;
-}
+};
 
 interface UseMessagesProps {
   tableName: 'messages' | 'direct_messages';
@@ -67,7 +68,7 @@ export function useMessages({ tableName, conditions }: UseMessagesProps) {
         return;
       }
 
-      const formattedMessages = data.map((msg: MessageData) => ({
+      const formattedMessages = data.map((msg: any) => ({
         id: msg.id,
         content: msg.content || msg.file_url || '',
         sender: msg.sender_id || msg.user_id || '',
