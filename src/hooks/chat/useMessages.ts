@@ -49,8 +49,7 @@ export function useMessages({ tableName, conditions }: UseMessagesProps) {
 
   const fetchMessages = async () => {
     try {
-      const baseQuery = supabase.from(tableName);
-      let query = baseQuery.select('*', { count: 'exact' });
+      let query = supabase.from(tableName).select('*', { count: 'exact' });
 
       if (tableName === 'direct_messages' && conditions.userId) {
         query = query.or(`sender_id.eq.${conditions.userId},receiver_id.eq.${conditions.userId}`);
@@ -63,11 +62,9 @@ export function useMessages({ tableName, conditions }: UseMessagesProps) {
         }
       }
 
-      query = query
+      const { data, error, count } = await query
         .order('created_at', { ascending: false })
         .limit(50);
-
-      const { data, error, count } = await query;
 
       if (error) throw error;
 
