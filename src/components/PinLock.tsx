@@ -9,20 +9,19 @@ const CORRECT_PIN = "1234"; // Em uma aplicação real, isso viria do backend/st
 
 export function PinLock({ onUnlock }: { onUnlock: () => void }) {
   const [pin, setPin] = useState("");
-  const [activeUsers, setActiveUsers] = useState<number>(0);
+  const [totalUsers, setTotalUsers] = useState<number>(0);
   const { toast } = useToast();
 
   useEffect(() => {
-    const fetchActiveUsers = async () => {
+    const fetchTotalUsers = async () => {
       const { count } = await supabase
         .from('profiles')
-        .select('*', { count: 'exact', head: true })
-        .eq('status', 'active');
+        .select('*', { count: 'exact', head: true });
       
-      setActiveUsers(count || 0);
+      setTotalUsers(count || 0);
     };
 
-    fetchActiveUsers();
+    fetchTotalUsers();
   }, []);
 
   const handleNumberClick = (number: string) => {
@@ -64,13 +63,17 @@ export function PinLock({ onUnlock }: { onUnlock: () => void }) {
       }}
     >
       <div className="relative w-full h-full flex items-center justify-center backdrop-blur-sm bg-black/20">
+        {/* User counter positioned in the top right corner */}
+        <div className="absolute top-4 right-4">
+          <div className="bg-black/40 px-6 py-2 rounded-full backdrop-blur-md">
+            <p className="text-white text-lg">
+              {totalUsers} perfis cadastrados
+            </p>
+          </div>
+        </div>
+
         <div className="w-full max-w-md space-y-6 px-4 -mt-40">
           <div className="flex flex-col items-center justify-center space-y-4">
-            <div className="bg-black/40 px-6 py-2 rounded-full backdrop-blur-md">
-              <p className="text-white text-lg">
-                {activeUsers} usuários ativos
-              </p>
-            </div>
             <h1 className="text-2xl font-bold text-white">Digite sua senha</h1>
             <PinDots pinLength={PIN_LENGTH} currentLength={pin.length} />
           </div>
