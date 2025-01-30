@@ -1,14 +1,29 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useToast } from "@/components/ui/use-toast";
 import { PinDots } from "./pin/PinDots";
 import { PinPad } from "./pin/PinPad";
+import { supabase } from "@/integrations/supabase/client";
 
 const PIN_LENGTH = 4;
 const CORRECT_PIN = "1234"; // Em uma aplicação real, isso viria do backend/storage
 
 export function PinLock({ onUnlock }: { onUnlock: () => void }) {
   const [pin, setPin] = useState("");
+  const [activeUsers, setActiveUsers] = useState<number>(0);
   const { toast } = useToast();
+
+  useEffect(() => {
+    const fetchActiveUsers = async () => {
+      const { count } = await supabase
+        .from('profiles')
+        .select('*', { count: 'exact', head: true })
+        .eq('status', 'active');
+      
+      setActiveUsers(count || 0);
+    };
+
+    fetchActiveUsers();
+  }, []);
 
   const handleNumberClick = (number: string) => {
     if (pin.length < PIN_LENGTH) {
@@ -49,8 +64,13 @@ export function PinLock({ onUnlock }: { onUnlock: () => void }) {
       }}
     >
       <div className="relative w-full h-full flex items-center justify-center backdrop-blur-sm bg-black/20">
-        <div className="w-full max-w-md space-y-6 px-4 -mt-40"> {/* Aumentei o valor de -mt-20 para -mt-40 */}
+        <div className="w-full max-w-md space-y-6 px-4 -mt-40">
           <div className="flex flex-col items-center justify-center space-y-4">
+            <div className="bg-black/40 px-6 py-2 rounded-full backdrop-blur-md">
+              <p className="text-white text-lg">
+                {activeUsers} usuários ativos
+              </p>
+            </div>
             <h1 className="text-2xl font-bold text-white">Digite sua senha</h1>
             <PinDots pinLength={PIN_LENGTH} currentLength={pin.length} />
           </div>
