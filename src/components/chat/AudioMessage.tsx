@@ -10,6 +10,7 @@ export function AudioMessage({ message }: { message: Message }) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
+  const [duration, setDuration] = useState(0);
   const audioRef = useRef<HTMLAudioElement>(null);
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -18,6 +19,7 @@ export function AudioMessage({ message }: { message: Message }) {
     if (audioRef.current) {
       audioRef.current.addEventListener('loadeddata', () => {
         setIsLoading(false);
+        setDuration(audioRef.current?.duration || 0);
       });
 
       audioRef.current.addEventListener('error', () => {
@@ -28,11 +30,16 @@ export function AudioMessage({ message }: { message: Message }) {
         });
         setIsLoading(false);
       });
+
+      audioRef.current.addEventListener('ended', () => {
+        setIsPlaying(false);
+        setProgress(0);
+      });
     }
   }, [toast]);
 
   const togglePlayback = (e: React.MouseEvent) => {
-    e.stopPropagation(); // Prevent navigation when clicking play/pause
+    e.stopPropagation();
     if (audioRef.current) {
       if (isPlaying) {
         audioRef.current.pause();
@@ -66,9 +73,15 @@ export function AudioMessage({ message }: { message: Message }) {
     }
   };
 
+  const formatTime = (time: number) => {
+    const minutes = Math.floor(time / 60);
+    const seconds = Math.floor(time % 60);
+    return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+  };
+
   return (
     <div 
-      className="flex items-center space-x-2 cursor-pointer" 
+      className="flex items-center space-x-4 cursor-pointer" 
       onClick={handleProfileClick}
     >
       <Button
@@ -85,8 +98,13 @@ export function AudioMessage({ message }: { message: Message }) {
         )}
       </Button>
 
-      <div className="w-32">
-        <Progress value={progress} />
+      <div className="flex-1 space-y-1">
+        <Progress value={progress} className="h-1" />
+        {!isLoading && (
+          <div className="text-xs text-gray-400">
+            {formatTime(duration)}
+          </div>
+        )}
       </div>
 
       <audio

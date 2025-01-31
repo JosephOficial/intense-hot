@@ -20,22 +20,32 @@ export function ChatHeader({
 
   return (
     <div className="fixed top-0 left-0 right-0 z-10">
-      <div className="bg-gradient-to-b from-black/60 to-transparent p-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <Button 
-              variant="ghost" 
-              size="icon"
-              className="text-white hover:bg-white/20"
-              onClick={() => navigate(-1)}
-            >
-              <ChevronLeft className="h-6 w-6" />
-            </Button>
-            <h2 className="text-xl font-semibold text-white">{groupName}</h2>
+      <div 
+        className="bg-cover bg-center h-48"
+        style={{
+          backgroundImage: "url('/lovable-uploads/af767b5f-c1c5-484d-bbe9-6dd5ca1fe0e0.png')",
+          position: 'relative'
+        }}
+      >
+        <div className="absolute inset-0 bg-gradient-to-b from-black/60 to-transparent">
+          <div className="p-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-3">
+                <Button 
+                  variant="ghost" 
+                  size="icon"
+                  className="text-white hover:bg-white/20"
+                  onClick={() => navigate(-1)}
+                >
+                  <ChevronLeft className="h-6 w-6" />
+                </Button>
+                <h2 className="text-xl font-semibold text-white">{groupName}</h2>
+              </div>
+              <Button variant="ghost" size="icon" className="text-white hover:bg-white/20">
+                <MoreVertical className="h-5 w-5" />
+              </Button>
+            </div>
           </div>
-          <Button variant="ghost" size="icon" className="text-white hover:bg-white/20">
-            <MoreVertical className="h-5 w-5" />
-          </Button>
         </div>
       </div>
       
@@ -61,7 +71,7 @@ export function ChatHeader({
         <div className="flex items-center space-x-2">
           <span className="text-white">Bate-Papo de Áudio ao Vivo</span>
         </div>
-        <Button className="bg-primary hover:bg-primary-hover text-white rounded-full">
+        <Button className="bg-red-500 hover:bg-red-600 text-white rounded-full">
           Entrar
         </Button>
       </div>
