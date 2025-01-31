@@ -84,7 +84,7 @@ export function MessageBubble({ message, isOwnMessage, onReply }: MessageBubbleP
         <div className={cn(
           "rounded-2xl px-3 py-2",
           isOwnMessage 
-            ? "bg-primary text-dark" 
+            ? "bg-[#ea384c] text-white" 
             : "bg-dark-lighter text-white"
         )}>
           {message.replyTo && (
