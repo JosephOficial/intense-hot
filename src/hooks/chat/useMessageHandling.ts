@@ -3,17 +3,9 @@ import { useToast } from "@/components/ui/use-toast";
 import { Message } from "@/components/chat/types";
 import { User } from "@supabase/supabase-js";
 import { Dispatch, SetStateAction } from "react";
+import { Database } from "@/integrations/supabase/types";
 
-interface Profile {
-  id: string;
-  user_id: string;
-  username: string | null;
-  avatar_url: string | null;
-  full_name: string | null;
-  is_couple: boolean;
-  partner_name: string | null;
-  partner_avatar_url: string | null;
-}
+type Profile = Database['public']['Tables']['profiles']['Row'];
 
 export function useMessageHandling(
   groupId: string,
@@ -58,7 +50,7 @@ export function useMessageHandling(
         room_id: groupId,
         user_id: user.id,
         type,
-        profile_data: profile,
+        profile_data: profile as Profile,
         reply_to: null
       };
 

@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Message } from "@/components/chat/types";
+import { Database } from "@/integrations/supabase/types";
+
+type MessageRow = Database['public']['Tables']['messages']['Row'];
+type Profile = Database['public']['Tables']['profiles']['Row'];
 
 export function useMessages(tableName: 'messages' | 'direct_messages', conditions: Record<string, any>) {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -20,15 +24,15 @@ export function useMessages(tableName: 'messages' | 'direct_messages', condition
 
       if (error) throw error;
 
-      const formattedMessages: Message[] = (data || []).map(msg => ({
+      const formattedMessages: Message[] = (data || []).map((msg: MessageRow) => ({
         id: msg.id,
         content: msg.content || msg.file_url || '',
-        sender: msg.user_id || msg.sender_id,
+        sender: msg.user_id,
         timestamp: new Date(msg.created_at).toISOString(),
         type: msg.type as Message["type"],
         profile: typeof msg.profile_data === 'string' 
-          ? JSON.parse(msg.profile_data)
-          : msg.profile_data,
+          ? JSON.parse(msg.profile_data) as Profile
+          : msg.profile_data as Profile,
         replyTo: msg.reply_to ? {
           id: msg.reply_to,
           content: '',
