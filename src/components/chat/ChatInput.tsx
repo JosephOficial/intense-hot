@@ -99,33 +99,13 @@ export function ChatInput({ groupId, onSendMessage, replyTo }: ChatInputProps) {
   };
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-dark p-2">
-      <div className="flex items-center space-x-2 rounded-full bg-dark-lighter p-1">
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="chat-action-button text-gray-400 rounded-full"
-            >
-              <Smile className="h-6 w-6" />
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent side="top" className="w-auto p-0">
-            <Picker data={data} onEmojiSelect={handleEmojiSelect} />
-          </PopoverContent>
-        </Popover>
-
-        <MediaUploadHandler 
-          groupId={groupId}
-          onSendMessage={onSendMessage}
-        />
-
+    <div className="fixed bottom-0 left-0 right-0 bg-dark border-t border-gray-800 p-4">
+      <div className="flex items-center space-x-2">
         <Input
           value={message}
           onChange={handleMessageChange}
-          placeholder={replyTo ? "Type your reply..." : "Message"}
-          className="flex-1 bg-transparent text-white border-0 focus:ring-0"
+          placeholder="Digitar mensagem..."
+          className="flex-1 bg-white/5 border-0 text-white placeholder-gray-400 rounded-full focus:ring-0"
           onKeyPress={(e) => {
             if (e.key === "Enter") {
               handleSendMessage();
@@ -133,12 +113,28 @@ export function ChatInput({ groupId, onSendMessage, replyTo }: ChatInputProps) {
           }}
         />
 
+        <Button
+          variant="ghost"
+          size="icon"
+          className="text-gray-400 hover:text-primary"
+        >
+          GIF
+        </Button>
+
+        <Button
+          variant="ghost"
+          size="icon"
+          className="text-gray-400 hover:text-primary"
+        >
+          <Smile className="h-6 w-6" />
+        </Button>
+
         {message.trim() ? (
           <Button
             onClick={handleSendMessage}
             variant="ghost"
             size="icon"
-            className="chat-action-button text-gray-400 rounded-full"
+            className="text-primary hover:text-primary-hover"
           >
             <Send className="h-6 w-6" />
           </Button>
@@ -147,8 +143,8 @@ export function ChatInput({ groupId, onSendMessage, replyTo }: ChatInputProps) {
             variant="ghost"
             size="icon"
             className={cn(
-              "chat-action-button rounded-full",
-              isRecording ? "bg-primary text-white" : "text-gray-400"
+              "text-gray-400 hover:text-primary",
+              isRecording && "text-primary"
             )}
             onMouseDown={() => handleVoiceRecording('start')}
             onMouseUp={() => handleVoiceRecording('stop')}

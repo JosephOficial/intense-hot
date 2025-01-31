@@ -1,6 +1,6 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, MoreVertical, Phone, Video, Mic, TextCursor } from "lucide-react";
+import { ChevronLeft, MoreVertical } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 interface ChatHeaderProps {
@@ -13,61 +13,57 @@ interface ChatHeaderProps {
 }
 
 export function ChatHeader({ 
-  groupName, 
+  groupName,
   onlineUsers,
   userStatus,
-  avatarUrl
 }: ChatHeaderProps) {
   const navigate = useNavigate();
 
   return (
-    <div className="fixed top-0 left-0 right-0 z-10 flex items-center justify-between bg-dark p-2 shadow-md">
-      <div className="flex items-center space-x-3">
-        <Button 
-          variant="ghost" 
-          size="icon"
-          className="text-gray-400"
-          onClick={() => navigate(-1)}
-        >
-          <ChevronLeft className="h-6 w-6" />
-        </Button>
-
-        <Avatar className="h-10 w-10" onClick={() => navigate(`/profile/${groupName}`)}>
-          <AvatarImage src={avatarUrl || ''} />
-          <AvatarFallback>{groupName[0]?.toUpperCase()}</AvatarFallback>
-        </Avatar>
-        
-        <div>
-          <h2 className="text-base font-semibold text-white">{groupName}</h2>
-          <div className="flex items-center space-x-2">
-            <span className="text-xs text-gray-400">
-              {onlineUsers.size} online
-            </span>
-            {userStatus?.isTyping && (
-              <div className="flex items-center text-primary">
-                <TextCursor className="h-3 w-3 mr-1" />
-                <span className="text-xs">typing...</span>
-              </div>
-            )}
-            {userStatus?.isRecording && (
-              <div className="flex items-center text-primary">
-                <Mic className="h-3 w-3 mr-1" />
-                <span className="text-xs">recording...</span>
-              </div>
-            )}
+    <div className="fixed top-0 left-0 right-0 z-10">
+      <div className="bg-gradient-to-b from-black/60 to-transparent p-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-3">
+            <Button 
+              variant="ghost" 
+              size="icon"
+              className="text-white hover:bg-white/20"
+              onClick={() => navigate(-1)}
+            >
+              <ChevronLeft className="h-6 w-6" />
+            </Button>
+            <h2 className="text-xl font-semibold text-white">{groupName}</h2>
           </div>
+          <Button variant="ghost" size="icon" className="text-white hover:bg-white/20">
+            <MoreVertical className="h-5 w-5" />
+          </Button>
         </div>
       </div>
+      
+      <div className="flex space-x-2 p-2 bg-dark border-b border-gray-800">
+        <Button variant="ghost" className="rounded-full bg-white/10 text-white hover:bg-white/20">
+          Descubra
+        </Button>
+        <Button variant="ghost" className="rounded-full bg-black text-white hover:bg-black/80">
+          Bate-papo
+        </Button>
+        <Button variant="ghost" className="rounded-full bg-white/10 text-white hover:bg-white/20">
+          Membros
+        </Button>
+        <Button variant="ghost" className="rounded-full bg-white/10 text-white hover:bg-white/20">
+          Fotos
+        </Button>
+        <Button variant="ghost" className="rounded-full bg-white/10 text-white hover:bg-white/20">
+          Eventos
+        </Button>
+      </div>
 
-      <div className="flex items-center space-x-2">
-        <Button variant="ghost" size="icon" className="text-gray-400">
-          <Video className="h-5 w-5" />
-        </Button>
-        <Button variant="ghost" size="icon" className="text-gray-400">
-          <Phone className="h-5 w-5" />
-        </Button>
-        <Button variant="ghost" size="icon" className="text-gray-400">
-          <MoreVertical className="h-5 w-5" />
+      <div className="flex items-center justify-between px-4 py-2 bg-dark border-b border-gray-800">
+        <div className="flex items-center space-x-2">
+          <span className="text-white">Bate-Papo de Áudio ao Vivo</span>
+        </div>
+        <Button className="bg-primary hover:bg-primary-hover text-white rounded-full">
+          Entrar
         </Button>
       </div>
     </div>
