@@ -15,32 +15,31 @@ export function useMessages({ tableName, conditions }: UseMessagesProps) {
 
   const fetchMessages = async () => {
     try {
-      const query = supabase
+      let query = supabase
         .from(tableName)
         .select('*');
 
+      // Apply conditions
       Object.entries(conditions).forEach(([key, value]) => {
         if (tableName === 'direct_messages' && key === 'userId' && value) {
-          query.or(`sender_id.eq.${value},receiver_id.eq.${value}`);
+          query = query.or(`sender_id.eq.${value},receiver_id.eq.${value}`);
         } else {
-          query.eq(key, value);
+          query = query.eq(key, value);
         }
       });
 
-      query.order('created_at', { ascending: true });
-
-      const { data, error } = await query;
+      const { data, error } = await query.order('created_at', { ascending: true });
 
       if (error) throw error;
 
-      const formattedMessages: Message[] = data.map((msg: any) => ({
+      const formattedMessages: Message[] = (data || []).map((msg: any) => ({
         id: msg.id,
         content: msg.content || msg.file_url || '',
-        sender: 'sender_id' in msg ? msg.sender_id : msg.user_id,
-        timestamp: new Date(msg.created_at).toLocaleTimeString(),
+        sender: msg.sender_id || msg.user_id,
+        timestamp: new Date(msg.created_at).toISOString(),
         type: msg.type as Message["type"],
-        profile: msg.profile_data as Message["profile"],
-        replyTo: 'reply_to' in msg ? msg.reply_to : null
+        profile: msg.profile_data,
+        replyTo: null
       }));
 
       setMessages(formattedMessages);

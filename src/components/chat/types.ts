@@ -20,5 +20,5 @@ export interface Message {
     average_rating?: number;
     marital_status?: string;
   } | null;
-  replyTo: string | null;
+  replyTo: Message | null;
 }

@@ -51,16 +51,8 @@ export function useMessageHandling(groupId: string, user: any, setMessages: any,
         room_id: groupId,
         user_id: user.id,
         type,
-        profile_data: {
-          id: profile.id,
-          user_id: profile.user_id,
-          username: profile.username,
-          avatar_url: profile.avatar_url,
-          full_name: profile.full_name,
-          is_couple: profile.is_couple || false,
-          partner_name: profile.partner_name,
-          partner_avatar_url: profile.partner_avatar_url
-        }
+        profile_data: profile,
+        replyTo: null
       };
 
       const { data: message, error: messageError } = await supabase
@@ -77,7 +69,8 @@ export function useMessageHandling(groupId: string, user: any, setMessages: any,
         sender: message.user_id,
         timestamp: new Date(message.created_at).toISOString(),
         type: message.type as Message["type"],
-        profile: message.profile_data as unknown as Profile,
+        profile: message.profile_data as Profile,
+        replyTo: null
       };
 
       setMessages(prev => [...prev, newMessage]);
