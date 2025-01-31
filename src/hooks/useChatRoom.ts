@@ -30,7 +30,7 @@ export function useChatRoom(groupId: string) {
         sender: msg.user_id,
         timestamp: new Date(msg.created_at).toISOString(),
         type: msg.type as Message["type"],
-        profile: msg.profile_data,
+        profile: msg.profile_data as Message["profile"],
         replyTo: msg.reply_to
       }));
 
@@ -61,7 +61,7 @@ export function useChatRoom(groupId: string) {
         file_url: fileUrl || null,
         user_id: user.id,
         group_id: groupId,
-        room_id: groupId, // Added missing room_id
+        room_id: groupId,
         type,
         profile_data: profile,
         reply_to: replyTo?.id || null

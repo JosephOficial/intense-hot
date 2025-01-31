@@ -33,7 +33,7 @@ export function useDirectChat(userId: string | undefined) {
           sender: msg.sender_id,
           timestamp: new Date(msg.created_at).toISOString(),
           type: msg.type as Message["type"],
-          profile: msg.profile_data,
+          profile: msg.profile_data as Message["profile"],
           replyTo: null
         }));
 
@@ -69,7 +69,6 @@ export function useDirectChat(userId: string | undefined) {
     fetchMessages();
     fetchProfile();
 
-    // Subscribe to new messages
     const channel = supabase.channel(`direct_chat:${userId}`)
       .on(
         'postgres_changes',
@@ -87,7 +86,8 @@ export function useDirectChat(userId: string | undefined) {
               sender: payload.new.sender_id,
               timestamp: new Date(payload.new.created_at).toISOString(),
               type: payload.new.type as Message["type"],
-              profile: payload.new.profile_data
+              profile: payload.new.profile_data as Message["profile"],
+              replyTo: null
             };
             setMessages(prev => [...prev, newMessage]);
             setMessageCount(prev => prev + 1);
@@ -102,7 +102,6 @@ export function useDirectChat(userId: string | undefined) {
     return () => {
       channel.unsubscribe();
     };
-
   }, [userId, user?.id, toast]);
 
   const sendMessage = async (content: string, type: string, fileUrl?: string) => {
@@ -155,7 +154,7 @@ export function useDirectChat(userId: string | undefined) {
         sender: msg.sender_id,
         timestamp: new Date(msg.created_at).toISOString(),
         type: msg.type as Message["type"],
-        profile: msg.profile_data,
+        profile: msg.profile_data as Message["profile"],
         replyTo: null
       }));
 
