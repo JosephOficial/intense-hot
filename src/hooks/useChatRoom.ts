@@ -30,7 +30,7 @@ export function useChatRoom(groupId: string) {
         sender: msg.user_id,
         timestamp: new Date(msg.created_at).toISOString(),
         type: msg.type as Message["type"],
-        profile: msg.profile_data,
+        profile: typeof msg.profile_data === 'string' ? JSON.parse(msg.profile_data) : msg.profile_data,
         replyTo: msg.reply_to ? {
           id: msg.reply_to,
           content: '',
@@ -54,51 +54,12 @@ export function useChatRoom(groupId: string) {
     }
   }, [groupId, toast]);
 
-  const handleSendMessage = async (content: string, type: string, fileUrl?: string) => {
-    if (!user || !groupId) return;
-
-    try {
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('user_id', user.id)
-        .single();
-
-      const messageData = {
-        content: type === 'text' || type === 'emoji' ? content : null,
-        file_url: fileUrl || null,
-        user_id: user.id,
-        group_id: groupId,
-        room_id: groupId,
-        type,
-        profile_data: profile,
-        reply_to: replyTo?.id || null
-      };
-
-      const { error } = await supabase
-        .from('messages')
-        .insert(messageData);
-
-      if (error) throw error;
-      
-      setReplyTo(null);
-    } catch (error) {
-      console.error('Error sending message:', error);
-      toast({
-        title: "Erro",
-        description: "Falha ao enviar mensagem",
-        variant: "destructive",
-      });
-    }
-  };
-
   return {
     messages,
     messageCount,
     onlineUsers,
     replyTo,
     setReplyTo,
-    handleSendMessage,
     user,
     refetchMessages
   };

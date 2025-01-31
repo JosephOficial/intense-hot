@@ -1,27 +1,17 @@
 import { useState } from "react";
-import { Message } from "@/components/chat/types";
 import { supabase } from "@/integrations/supabase/client";
-import { useToast } from "@/components/ui/use-toast";
+import { Message } from "@/components/chat/types";
 
-interface UseMessagesProps {
-  tableName: 'messages' | 'direct_messages';
-  conditions: Record<string, any>;
-}
-
-export function useMessages({ tableName, conditions }: UseMessagesProps) {
+export function useMessages(tableName: string, conditions: Record<string, any>) {
   const [messages, setMessages] = useState<Message[]>([]);
-  const [messageCount, setMessageCount] = useState(0);
-  const { toast } = useToast();
+  const [loading, setLoading] = useState(true);
 
   const fetchMessages = async () => {
     try {
       let query = supabase.from(tableName).select('*');
 
-      // Apply each condition separately to avoid deep recursion
       for (const [key, value] of Object.entries(conditions)) {
-        if (tableName === 'direct_messages' && key === 'userId' && value) {
-          query = query.or(`sender_id.eq.${value},receiver_id.eq.${value}`);
-        } else {
+        if (value) {
           query = query.eq(key, value);
         }
       }
@@ -30,13 +20,13 @@ export function useMessages({ tableName, conditions }: UseMessagesProps) {
 
       if (error) throw error;
 
-      const formattedMessages: Message[] = (data || []).map((msg: any) => ({
+      const formattedMessages: Message[] = (data || []).map(msg => ({
         id: msg.id,
         content: msg.content || msg.file_url || '',
-        sender: msg.sender_id || msg.user_id,
+        sender: msg.user_id,
         timestamp: new Date(msg.created_at).toISOString(),
         type: msg.type as Message["type"],
-        profile: msg.profile_data,
+        profile: typeof msg.profile_data === 'string' ? JSON.parse(msg.profile_data) : msg.profile_data,
         replyTo: msg.reply_to ? {
           id: msg.reply_to,
           content: '',
@@ -49,22 +39,12 @@ export function useMessages({ tableName, conditions }: UseMessagesProps) {
       }));
 
       setMessages(formattedMessages);
-      setMessageCount(formattedMessages.length);
+      setLoading(false);
     } catch (error) {
       console.error('Error fetching messages:', error);
-      toast({
-        title: "Erro",
-        description: "Falha ao carregar mensagens",
-        variant: "destructive",
-      });
+      setLoading(false);
     }
   };
 
-  return {
-    messages,
-    setMessages,
-    messageCount,
-    setMessageCount,
-    fetchMessages
-  };
+  return { messages, loading, fetchMessages, setMessages };
 }

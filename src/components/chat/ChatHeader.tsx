@@ -23,7 +23,7 @@ export function ChatHeader({
       <div 
         className="bg-cover bg-center h-48"
         style={{
-          backgroundImage: "url('/lovable-uploads/af767b5f-c1c5-484d-bbe9-6dd5ca1fe0e0.png')",
+          backgroundImage: "url('https://images.unsplash.com/photo-1519389950473-47ba0277781c?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80')",
           position: 'relative'
         }}
       >
