@@ -30,8 +30,16 @@ export function useChatRoom(groupId: string) {
         sender: msg.user_id,
         timestamp: new Date(msg.created_at).toISOString(),
         type: msg.type as Message["type"],
-        profile: msg.profile_data as Message["profile"],
-        replyTo: msg.reply_to
+        profile: msg.profile_data,
+        replyTo: msg.reply_to ? {
+          id: msg.reply_to,
+          content: '',
+          sender: '',
+          timestamp: '',
+          type: 'text',
+          profile: null,
+          replyTo: null
+        } : null
       }));
 
       setMessages(formattedMessages);

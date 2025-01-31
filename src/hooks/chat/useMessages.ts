@@ -15,18 +15,16 @@ export function useMessages({ tableName, conditions }: UseMessagesProps) {
 
   const fetchMessages = async () => {
     try {
-      let query = supabase
-        .from(tableName)
-        .select('*');
+      let query = supabase.from(tableName).select('*');
 
-      // Apply conditions
-      Object.entries(conditions).forEach(([key, value]) => {
+      // Apply each condition separately to avoid deep recursion
+      for (const [key, value] of Object.entries(conditions)) {
         if (tableName === 'direct_messages' && key === 'userId' && value) {
           query = query.or(`sender_id.eq.${value},receiver_id.eq.${value}`);
         } else {
           query = query.eq(key, value);
         }
-      });
+      }
 
       const { data, error } = await query.order('created_at', { ascending: true });
 
@@ -39,7 +37,15 @@ export function useMessages({ tableName, conditions }: UseMessagesProps) {
         timestamp: new Date(msg.created_at).toISOString(),
         type: msg.type as Message["type"],
         profile: msg.profile_data,
-        replyTo: null
+        replyTo: msg.reply_to ? {
+          id: msg.reply_to,
+          content: '',
+          sender: '',
+          timestamp: '',
+          type: 'text',
+          profile: null,
+          replyTo: null
+        } : null
       }));
 
       setMessages(formattedMessages);

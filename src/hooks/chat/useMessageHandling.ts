@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
 import { Message } from "@/components/chat/types";
@@ -51,7 +50,7 @@ export function useMessageHandling(groupId: string, user: any, setMessages: any,
         room_id: groupId,
         user_id: user.id,
         type,
-        profile_data: profile,
+        profile_data: profile as Profile,
         replyTo: null
       };
 
