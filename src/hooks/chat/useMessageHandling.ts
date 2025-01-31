@@ -1,6 +1,8 @@
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
 import { Message } from "@/components/chat/types";
+import { User } from "@supabase/supabase-js";
+import { Dispatch, SetStateAction } from "react";
 
 interface Profile {
   id: string;
@@ -13,7 +15,13 @@ interface Profile {
   partner_avatar_url: string | null;
 }
 
-export function useMessageHandling(groupId: string, user: any, setMessages: any, setMessageCount: any, setReplyTo: any) {
+export function useMessageHandling(
+  groupId: string,
+  user: User | null,
+  setMessages: Dispatch<SetStateAction<Message[]>>,
+  setMessageCount: Dispatch<SetStateAction<number>>,
+  setReplyTo: Dispatch<SetStateAction<Message | null>>
+) {
   const { toast } = useToast();
 
   const handleSendMessage = async (content: string, type: string, fileUrl?: string) => {
@@ -50,7 +58,7 @@ export function useMessageHandling(groupId: string, user: any, setMessages: any,
         room_id: groupId,
         user_id: user.id,
         type,
-        profile_data: JSON.stringify(profile),
+        profile_data: profile,
         reply_to: null
       };
 
@@ -68,7 +76,7 @@ export function useMessageHandling(groupId: string, user: any, setMessages: any,
         sender: message.user_id,
         timestamp: new Date(message.created_at).toISOString(),
         type: message.type as Message["type"],
-        profile: JSON.parse(message.profile_data),
+        profile: message.profile_data as Profile,
         replyTo: null
       };
 

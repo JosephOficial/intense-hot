@@ -3,6 +3,7 @@ import { useUser } from "@supabase/auth-helpers-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Message } from "@/components/chat/types";
 import { useToast } from "@/components/ui/use-toast";
+import { useMessageHandling } from "./chat/useMessageHandling";
 
 export function useChatRoom(groupId: string) {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -11,6 +12,7 @@ export function useChatRoom(groupId: string) {
   const [replyTo, setReplyTo] = useState<Message | null>(null);
   const user = useUser();
   const { toast } = useToast();
+  const { handleSendMessage } = useMessageHandling(groupId, user, setMessages, setMessageCount, setReplyTo);
 
   const refetchMessages = useCallback(async () => {
     if (!groupId) return;
@@ -60,6 +62,7 @@ export function useChatRoom(groupId: string) {
     onlineUsers,
     replyTo,
     setReplyTo,
+    handleSendMessage,
     user,
     refetchMessages
   };

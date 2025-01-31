@@ -2,7 +2,7 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Message } from "@/components/chat/types";
 
-export function useMessages(tableName: string, conditions: Record<string, any>) {
+export function useMessages(tableName: 'messages' | 'direct_messages', conditions: Record<string, any>) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -10,11 +10,11 @@ export function useMessages(tableName: string, conditions: Record<string, any>) 
     try {
       let query = supabase.from(tableName).select('*');
 
-      for (const [key, value] of Object.entries(conditions)) {
+      Object.entries(conditions).forEach(([key, value]) => {
         if (value) {
           query = query.eq(key, value);
         }
-      }
+      });
 
       const { data, error } = await query.order('created_at', { ascending: true });
 
@@ -23,10 +23,12 @@ export function useMessages(tableName: string, conditions: Record<string, any>) 
       const formattedMessages: Message[] = (data || []).map(msg => ({
         id: msg.id,
         content: msg.content || msg.file_url || '',
-        sender: msg.user_id,
+        sender: msg.user_id || msg.sender_id,
         timestamp: new Date(msg.created_at).toISOString(),
         type: msg.type as Message["type"],
-        profile: typeof msg.profile_data === 'string' ? JSON.parse(msg.profile_data) : msg.profile_data,
+        profile: typeof msg.profile_data === 'string' 
+          ? JSON.parse(msg.profile_data)
+          : msg.profile_data,
         replyTo: msg.reply_to ? {
           id: msg.reply_to,
           content: '',
