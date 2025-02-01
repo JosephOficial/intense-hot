@@ -3,9 +3,24 @@ import { supabase } from "@/integrations/supabase/client";
 import { Message } from "@/components/chat/types";
 import { Database } from "@/integrations/supabase/types";
 
-type MessageRow = Database['public']['Tables']['messages']['Row'];
-type DirectMessageRow = Database['public']['Tables']['direct_messages']['Row'];
-type Profile = Database['public']['Tables']['profiles']['Row'];
+type Profile = {
+  age: number;
+  avatar_url: string | null;
+  average_rating: number | null;
+  city: string;
+  created_at: string;
+  full_name: string;
+  id: string;
+  is_couple: boolean | null;
+  marital_status: string;
+  partner_avatar_url: string | null;
+  partner_name: string | null;
+  rating_count: number | null;
+  rating_sum: number | null;
+  state: string;
+  user_id: string | null;
+  username: string | null;
+};
 
 interface BaseMessage {
   id: string;
@@ -20,7 +35,7 @@ interface GroupMessage extends BaseMessage {
   user_id: string;
   group_id: string;
   room_id: string;
-  reply_to?: string | null;
+  reply_to?: string;
 }
 
 interface DirectMessage extends BaseMessage {
@@ -57,7 +72,7 @@ export function useMessages(tableName: 'messages' | 'direct_messages', condition
         type: msg.type as Message["type"],
         profile: msg.profile_data,
         replyTo: null,
-        read: 'read_at' in msg ? !!msg.read_at : undefined
+        read: 'read_at' in msg ? !!msg.read_at : false
       }));
 
       setMessages(formattedMessages);
