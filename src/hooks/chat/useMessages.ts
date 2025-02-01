@@ -7,6 +7,8 @@ type MessageRow = Database['public']['Tables']['messages']['Row'];
 type DirectMessageRow = Database['public']['Tables']['direct_messages']['Row'];
 type Profile = Database['public']['Tables']['profiles']['Row'];
 
+type MessageData = MessageRow | DirectMessageRow;
+
 export function useMessages(tableName: 'messages' | 'direct_messages', conditions: Record<string, any>) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(true);
@@ -25,7 +27,7 @@ export function useMessages(tableName: 'messages' | 'direct_messages', condition
 
       if (error) throw error;
 
-      const formattedMessages: Message[] = (data || []).map((msg: MessageRow | DirectMessageRow) => ({
+      const formattedMessages: Message[] = (data || []).map((msg: MessageData) => ({
         id: msg.id,
         content: msg.content || msg.file_url || '',
         sender: 'user_id' in msg ? msg.user_id : msg.sender_id,
