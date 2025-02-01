@@ -7,7 +7,18 @@ type MessageRow = Database['public']['Tables']['messages']['Row'];
 type DirectMessageRow = Database['public']['Tables']['direct_messages']['Row'];
 type Profile = Database['public']['Tables']['profiles']['Row'];
 
-type MessageData = MessageRow | DirectMessageRow;
+// Create a discriminated union type to handle different message types
+type MessageData = {
+  id: string;
+  content: string | null;
+  file_url: string | null;
+  created_at: string;
+  type: string;
+  profile_data: Json | null;
+} & (
+  | { user_id: string; sender_id?: never; reply_to?: string | null }
+  | { sender_id: string; user_id?: never; reply_to?: never }
+);
 
 export function useMessages(tableName: 'messages' | 'direct_messages', conditions: Record<string, any>) {
   const [messages, setMessages] = useState<Message[]>([]);
