@@ -14,7 +14,7 @@ type MessageData = {
   file_url: string | null;
   created_at: string;
   type: string;
-  profile_data: Json | null;
+  profile_data: Record<string, any> | null;
 } & (
   | { user_id: string; sender_id?: never; reply_to?: string | null }
   | { sender_id: string; user_id?: never; reply_to?: never }
@@ -44,9 +44,7 @@ export function useMessages(tableName: 'messages' | 'direct_messages', condition
         sender: 'user_id' in msg ? msg.user_id : msg.sender_id,
         timestamp: new Date(msg.created_at).toISOString(),
         type: msg.type as Message["type"],
-        profile: typeof msg.profile_data === 'string' 
-          ? JSON.parse(msg.profile_data) as Profile
-          : msg.profile_data as Profile,
+        profile: msg.profile_data as Profile,
         replyTo: 'reply_to' in msg && msg.reply_to ? {
           id: msg.reply_to,
           content: '',

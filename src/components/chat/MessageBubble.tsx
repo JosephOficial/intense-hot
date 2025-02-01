@@ -1,15 +1,8 @@
-import { cn } from "@/lib/utils";
 import { Message } from "./types";
-import { ImageMessage } from "./ImageMessage";
-import { AudioMessage } from "./AudioMessage";
-import { TextMessage } from "./TextMessage";
-import { Reply } from "lucide-react";
-import { Button } from "../ui/button";
-import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { formatDistanceToNow } from "date-fns";
+import { ptBR } from "date-fns/locale";
 import { useNavigate } from "react-router-dom";
-import { useToast } from "../ui/use-toast";
-import { supabase } from "@/integrations/supabase/client";
-import { useState } from "react";
 
 interface MessageBubbleProps {
   message: Message;
@@ -19,94 +12,63 @@ interface MessageBubbleProps {
 
 export function MessageBubble({ message, isOwnMessage, onReply }: MessageBubbleProps) {
   const navigate = useNavigate();
-  const { toast } = useToast();
-  const [isCheckingProfile, setIsCheckingProfile] = useState(false);
 
-  const handleProfileClick = async () => {
-    if (!message.profile?.user_id || isCheckingProfile) return;
-    
-    setIsCheckingProfile(true);
-    
-    try {
-      const { data: profile, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('user_id', message.profile.user_id)
-        .single();
-
-      if (error) throw error;
-
-      if (!profile) {
-        toast({
-          title: "Perfil não encontrado",
-          description: "Este perfil foi excluído ou está fora da área",
-          variant: "destructive",
-        });
-        return;
-      }
-
-      navigate(`/perfil/${message.profile.user_id}`);
-    } catch (error) {
-      console.error('Error checking profile:', error);
-      toast({
-        title: "Perfil indisponível",
-        description: "Este perfil foi excluído ou está fora da área",
-        variant: "destructive",
-      });
-    } finally {
-      setIsCheckingProfile(false);
+  const handleAvatarClick = () => {
+    if (message.profile?.user_id) {
+      navigate(`/chat/direct/${message.profile.user_id}`);
     }
   };
 
   return (
-    <div className={cn(
-      "flex w-full items-start space-x-2 mb-4",
-      isOwnMessage ? "flex-row-reverse space-x-reverse" : "flex-row"
-    )}>
-      <Avatar 
-        className="h-8 w-8 cursor-pointer hover:opacity-90 transition-opacity"
-        onClick={handleProfileClick}
+    <div className={`flex items-start gap-2 ${isOwnMessage ? 'flex-row-reverse' : 'flex-row'}`}>
+      <div 
+        onClick={handleAvatarClick}
+        className="cursor-pointer hover:opacity-80 transition-opacity"
       >
-        <AvatarImage src={message.profile?.avatar_url || ''} />
-        <AvatarFallback>
-          {message.profile?.full_name?.[0]?.toUpperCase()}
-        </AvatarFallback>
-      </Avatar>
+        <Avatar className="h-8 w-8">
+          <AvatarImage src={message.profile?.avatar_url} />
+          <AvatarFallback>
+            {message.profile?.full_name?.[0]?.toUpperCase() || 'U'}
+          </AvatarFallback>
+        </Avatar>
+      </div>
 
-      <div className={cn(
-        "flex max-w-[70%] flex-col space-y-1",
-        isOwnMessage ? "items-end" : "items-start"
-      )}>
-        <span className="text-sm font-medium text-primary">
-          {message.profile?.full_name || 'Anonymous'}
-        </span>
-        
-        <div className={cn(
-          "rounded-2xl px-3 py-2",
-          isOwnMessage 
-            ? "bg-[#ea384c] text-white" 
-            : "bg-dark-lighter text-white"
-        )}>
-          {message.replyTo && (
-            <div className="mb-1 rounded bg-black/20 px-2 py-1 text-sm">
-              <span className="text-xs opacity-70">Resposta para:</span>
-              <p className="truncate">{message.replyTo.content}</p>
-            </div>
-          )}
-          
-          {message.type === "image" && <ImageMessage message={message} />}
-          {message.type === "audio" && <AudioMessage message={message} />}
-          {(message.type === "text" || message.type === "emoji") && (
-            <TextMessage message={message} />
-          )}
+      <div className={`flex flex-col ${isOwnMessage ? 'items-end' : 'items-start'}`}>
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-gray-400">
+            {message.profile?.full_name || "Usuário"}
+          </span>
+          <span className="text-xs text-gray-500">
+            {formatDistanceToNow(new Date(message.timestamp), {
+              addSuffix: true,
+              locale: ptBR
+            })}
+          </span>
         </div>
 
-        <span className="text-xs text-gray-400">
-          {new Date(message.timestamp).toLocaleTimeString([], { 
-            hour: '2-digit', 
-            minute: '2-digit'
-          })}
-        </span>
+        <div 
+          className={`max-w-[80%] rounded-lg p-2 ${
+            isOwnMessage 
+              ? 'bg-primary text-white' 
+              : 'bg-dark-lighter text-white'
+          }`}
+          onClick={onReply}
+        >
+          {message.type === 'text' && <p>{message.content}</p>}
+          {message.type === 'image' && (
+            <img 
+              src={message.content} 
+              alt="Message attachment" 
+              className="max-w-xs rounded"
+            />
+          )}
+          {message.type === 'audio' && (
+            <audio controls className="max-w-xs">
+              <source src={message.content} type="audio/webm" />
+              Your browser does not support the audio element.
+            </audio>
+          )}
+        </div>
       </div>
     </div>
   );
