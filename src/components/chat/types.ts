@@ -22,7 +22,6 @@ export interface BaseMessageWithoutReply {
   } | null;
 }
 
-// Use Omit to prevent infinite nesting
 export interface Message extends BaseMessageWithoutReply {
-  replyTo: Omit<BaseMessageWithoutReply, 'replyTo'> | null;
+  replyTo: BaseMessageWithoutReply | null;
 }
