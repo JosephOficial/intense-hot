@@ -1,78 +1,112 @@
 import { cn } from "@/lib/utils";
 import { Message } from "./types";
-import { TextMessage } from "./TextMessage";
 import { ImageMessage } from "./ImageMessage";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Check, CheckCheck } from "lucide-react";
+import { AudioMessage } from "./AudioMessage";
+import { TextMessage } from "./TextMessage";
+import { Reply } from "lucide-react";
+import { Button } from "../ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import { useNavigate } from "react-router-dom";
+import { useToast } from "../ui/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import { useState } from "react";
 
 interface MessageBubbleProps {
   message: Message;
   isOwnMessage: boolean;
   onReply: () => void;
-  isDirectChat?: boolean;
 }
 
-export function MessageBubble({ 
-  message, 
-  isOwnMessage, 
-  onReply,
-  isDirectChat 
-}: MessageBubbleProps) {
-  const renderMessageContent = () => {
-    switch (message.type) {
-      case "text":
-      case "emoji":
-        return <TextMessage message={message} />;
-      case "image":
-        return <ImageMessage message={message} />;
-      default:
-        return null;
+export function MessageBubble({ message, isOwnMessage, onReply }: MessageBubbleProps) {
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const [isCheckingProfile, setIsCheckingProfile] = useState(false);
+
+  const handleProfileClick = async () => {
+    if (!message.profile?.user_id || isCheckingProfile) return;
+    
+    setIsCheckingProfile(true);
+    
+    try {
+      const { data: profile, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('user_id', message.profile.user_id)
+        .single();
+
+      if (error) throw error;
+
+      if (!profile) {
+        toast({
+          title: "Perfil não encontrado",
+          description: "Este perfil foi excluído ou está fora da área",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      navigate(`/perfil/${message.profile.user_id}`);
+    } catch (error) {
+      console.error('Error checking profile:', error);
+      toast({
+        title: "Perfil indisponível",
+        description: "Este perfil foi excluído ou está fora da área",
+        variant: "destructive",
+      });
+    } finally {
+      setIsCheckingProfile(false);
     }
   };
 
-  const renderMessageStatus = () => {
-    if (!isDirectChat || !isOwnMessage) return null;
-    
-    return (
-      <div className="flex items-center text-xs text-gray-400 mt-1">
-        {message.read ? (
-          <CheckCheck className="h-4 w-4 text-primary" />
-        ) : (
-          <Check className="h-4 w-4" />
-        )}
-      </div>
-    );
-  };
-
   return (
-    <div
-      className={cn(
-        "flex items-start gap-2 group",
-        isOwnMessage && "flex-row-reverse"
-      )}
-    >
-      <Avatar className="h-8 w-8 mt-1">
-        <AvatarImage src={message.profile?.avatar_url} />
+    <div className={cn(
+      "flex w-full items-start space-x-2 mb-4",
+      isOwnMessage ? "flex-row-reverse space-x-reverse" : "flex-row"
+    )}>
+      <Avatar 
+        className="h-8 w-8 cursor-pointer hover:opacity-90 transition-opacity"
+        onClick={handleProfileClick}
+      >
+        <AvatarImage src={message.profile?.avatar_url || ''} />
         <AvatarFallback>
           {message.profile?.full_name?.[0]?.toUpperCase()}
         </AvatarFallback>
       </Avatar>
 
-      <div
-        className={cn(
-          "rounded-lg px-3 py-2 max-w-[70%]",
-          isOwnMessage
-            ? "bg-primary text-primary-foreground"
-            : "bg-muted text-muted-foreground"
-        )}
-      >
-        {!isOwnMessage && message.profile?.full_name && (
-          <p className="text-xs font-medium mb-1">
-            {message.profile.full_name}
-          </p>
-        )}
-        {renderMessageContent()}
-        {renderMessageStatus()}
+      <div className={cn(
+        "flex max-w-[70%] flex-col space-y-1",
+        isOwnMessage ? "items-end" : "items-start"
+      )}>
+        <span className="text-sm font-medium text-primary">
+          {message.profile?.full_name || 'Anonymous'}
+        </span>
+        
+        <div className={cn(
+          "rounded-2xl px-3 py-2",
+          isOwnMessage 
+            ? "bg-[#ea384c] text-white" 
+            : "bg-dark-lighter text-white"
+        )}>
+          {message.replyTo && (
+            <div className="mb-1 rounded bg-black/20 px-2 py-1 text-sm">
+              <span className="text-xs opacity-70">Resposta para:</span>
+              <p className="truncate">{message.replyTo.content}</p>
+            </div>
+          )}
+          
+          {message.type === "image" && <ImageMessage message={message} />}
+          {message.type === "audio" && <AudioMessage message={message} />}
+          {(message.type === "text" || message.type === "emoji") && (
+            <TextMessage message={message} />
+          )}
+        </div>
+
+        <span className="text-xs text-gray-400">
+          {new Date(message.timestamp).toLocaleTimeString([], { 
+            hour: '2-digit', 
+            minute: '2-digit'
+          })}
+        </span>
       </div>
     </div>
   );

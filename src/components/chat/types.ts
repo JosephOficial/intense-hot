@@ -21,5 +21,4 @@ export interface Message {
     marital_status?: string;
   } | null;
   replyTo: Message | null;
-  read?: boolean;
 }

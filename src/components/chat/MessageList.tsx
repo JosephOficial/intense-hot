@@ -5,10 +5,9 @@ interface MessageListProps {
   messages: Message[];
   userId?: string;
   onReply: (message: Message) => void;
-  isDirectChat?: boolean;
 }
 
-export function MessageList({ messages, userId, onReply, isDirectChat }: MessageListProps) {
+export function MessageList({ messages, userId, onReply }: MessageListProps) {
   // Create a reversed copy of the messages array
   const reversedMessages = [...messages].reverse();
 
@@ -20,7 +19,6 @@ export function MessageList({ messages, userId, onReply, isDirectChat }: Message
           message={message}
           isOwnMessage={message.sender === userId}
           onReply={() => onReply(message)}
-          isDirectChat={isDirectChat}
         />
       ))}
     </div>
