@@ -1,20 +1,10 @@
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Message } from "@/components/chat/types";
+import { Message, BaseMessageWithoutReply } from "@/components/chat/types";
 import { Database } from "@/integrations/supabase/types";
 
 type MessageRow = Database['public']['Tables']['messages']['Row'];
 type DirectMessageRow = Database['public']['Tables']['direct_messages']['Row'];
-
-interface BaseMessage {
-  id: string;
-  content: string;
-  sender: string;
-  timestamp: string;
-  type: Message["type"];
-  profile: Message["profile"];
-  replyTo: Omit<Message, "replyTo"> | null;
-}
 
 export function useMessages(tableName: 'messages' | 'direct_messages', conditions: Record<string, any>) {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -35,14 +25,13 @@ export function useMessages(tableName: 'messages' | 'direct_messages', condition
       if (error) throw error;
 
       const formattedMessages: Message[] = (data || []).map((msg: MessageRow | DirectMessageRow) => {
-        const baseMessage: BaseMessage = {
+        const baseMessage: BaseMessageWithoutReply = {
           id: msg.id,
           content: msg.content || msg.file_url || '',
           sender: 'user_id' in msg ? msg.user_id : msg.sender_id,
           timestamp: new Date(msg.created_at).toISOString(),
           type: msg.type as Message["type"],
           profile: null,
-          replyTo: null
         };
 
         // Handle profile data
@@ -52,9 +41,14 @@ export function useMessages(tableName: 'messages' | 'direct_messages', condition
             : msg.profile_data;
         }
 
+        const message: Message = {
+          ...baseMessage,
+          replyTo: null
+        };
+
         // Handle reply_to if it exists
         if ('reply_to' in msg && msg.reply_to) {
-          baseMessage.replyTo = {
+          message.replyTo = {
             id: msg.reply_to,
             content: '',
             sender: '',
@@ -64,7 +58,7 @@ export function useMessages(tableName: 'messages' | 'direct_messages', condition
           };
         }
 
-        return baseMessage as Message;
+        return message;
       });
 
       setMessages(formattedMessages);

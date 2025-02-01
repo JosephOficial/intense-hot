@@ -1,4 +1,4 @@
-export interface Message {
+export interface BaseMessageWithoutReply {
   id: string;
   content: string;
   sender: string;
@@ -20,5 +20,8 @@ export interface Message {
     average_rating?: number;
     marital_status?: string;
   } | null;
-  replyTo: Message | null;
+}
+
+export interface Message extends BaseMessageWithoutReply {
+  replyTo: BaseMessageWithoutReply | null;
 }
