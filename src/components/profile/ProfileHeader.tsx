@@ -1,6 +1,13 @@
 import { MapPin, Settings } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useNavigate } from "react-router-dom";
 
 interface ProfileHeaderProps {
   profile: {
@@ -17,6 +24,7 @@ interface ProfileHeaderProps {
 
 export function ProfileHeader({ profile, isOwnProfile }: ProfileHeaderProps) {
   const { toast } = useToast();
+  const navigate = useNavigate();
 
   const handleAvatarChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     try {
@@ -48,7 +56,6 @@ export function ProfileHeader({ profile, isOwnProfile }: ProfileHeaderProps) {
         description: "Foto de perfil atualizada com sucesso",
       });
 
-      // Refresh the page to show the new avatar
       window.location.reload();
     } catch (error) {
       toast({
@@ -71,29 +78,63 @@ export function ProfileHeader({ profile, isOwnProfile }: ProfileHeaderProps) {
             />
             <div className="absolute inset-0 bg-gradient-to-b from-transparent via-black/40 to-black/80" />
             {isOwnProfile && (
-              <label className="absolute top-4 right-4 cursor-pointer bg-black/50 p-2 rounded-full hover:bg-black/70 transition-colors">
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleAvatarChange}
-                  className="hidden"
-                />
-                <Settings className="h-6 w-6 text-white" />
-              </label>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button className="absolute top-4 right-4 cursor-pointer bg-black/50 p-2 rounded-full hover:bg-black/70 transition-colors">
+                    <Settings className="h-6 w-6 text-white" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-48">
+                  <DropdownMenuItem>
+                    <label className="cursor-pointer w-full">
+                      Trocar foto
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleAvatarChange}
+                        className="hidden"
+                      />
+                    </label>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => navigate('/registro')}>
+                    Mudar nome
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => navigate('/registro')}>
+                    Mudar cidade
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             )}
           </>
         ) : (
           <div className="absolute inset-0 bg-gradient-to-b from-dark-lighter to-dark">
             {isOwnProfile && (
-              <label className="absolute top-4 right-4 cursor-pointer bg-black/50 p-2 rounded-full hover:bg-black/70 transition-colors">
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleAvatarChange}
-                  className="hidden"
-                />
-                <Settings className="h-6 w-6 text-white" />
-              </label>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button className="absolute top-4 right-4 cursor-pointer bg-black/50 p-2 rounded-full hover:bg-black/70 transition-colors">
+                    <Settings className="h-6 w-6 text-white" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-48">
+                  <DropdownMenuItem>
+                    <label className="cursor-pointer w-full">
+                      Trocar foto
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleAvatarChange}
+                        className="hidden"
+                      />
+                    </label>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => navigate('/registro')}>
+                    Mudar nome
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => navigate('/registro')}>
+                    Mudar cidade
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             )}
           </div>
         )}
