@@ -7,17 +7,20 @@ type MessageRow = Database['public']['Tables']['messages']['Row'];
 type DirectMessageRow = Database['public']['Tables']['direct_messages']['Row'];
 type Profile = Database['public']['Tables']['profiles']['Row'];
 
-// Create a discriminated union type to handle different message types
-type MessageData = {
+// Base message type with common properties
+type BaseMessageData = {
   id: string;
   content: string | null;
   file_url: string | null;
   created_at: string;
   type: string;
   profile_data: Record<string, any> | null;
-} & (
-  | { user_id: string; sender_id?: never; reply_to?: string | null }
-  | { sender_id: string; user_id?: never; reply_to?: never }
+};
+
+// Discriminated union for different message types
+type MessageData = BaseMessageData & (
+  | { user_id: string; sender_id?: never; group_id?: string; room_id?: string; reply_to?: string | null }
+  | { sender_id: string; receiver_id?: string; user_id?: never }
 );
 
 export function useMessages(tableName: 'messages' | 'direct_messages', conditions: Record<string, any>) {
@@ -44,7 +47,7 @@ export function useMessages(tableName: 'messages' | 'direct_messages', condition
         sender: 'user_id' in msg ? msg.user_id : msg.sender_id,
         timestamp: new Date(msg.created_at).toISOString(),
         type: msg.type as Message["type"],
-        profile: msg.profile_data as Profile,
+        profile: msg.profile_data as Profile | null,
         replyTo: 'reply_to' in msg && msg.reply_to ? {
           id: msg.reply_to,
           content: '',
