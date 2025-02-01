@@ -35,14 +35,19 @@ export function ChatRoomCard({
 }: ChatRoomCardProps) {
   const [onlineUsers, setOnlineUsers] = useState<number>(0);
   const [activeUsers, setActiveUsers] = useState<PresenceState[]>([]);
+  const [currentRoom, setCurrentRoom] = useState<string | null>(null);
 
   useEffect(() => {
     const channel = supabase.channel(`room:${roomId}`)
       .on('presence', { event: 'sync' }, () => {
         const state = channel.presenceState();
         const presences = Object.values(state).flat() as PresenceState[];
-        setActiveUsers(presences);
-        setOnlineUsers(presences.length);
+        
+        // Only update active users if this is the current room
+        if (currentRoom === roomId) {
+          setActiveUsers(presences);
+          setOnlineUsers(presences.length);
+        }
       })
       .subscribe(async (status) => {
         if (status === 'SUBSCRIBED') {
@@ -55,15 +60,21 @@ export function ChatRoomCard({
             .eq('user_id', user.id)
             .single();
 
+          // Set current room when user enters
+          setCurrentRoom(roomId);
+
           await channel.track({
             user_id: user.id,
             profile_data: profile,
-            online_at: new Date().toISOString()
+            online_at: new Date().toISOString(),
+            room_id: roomId
           });
         }
       });
 
     return () => {
+      // Clear current room when component unmounts
+      setCurrentRoom(null);
       supabase.removeChannel(channel);
     };
   }, [roomId]);
@@ -89,7 +100,7 @@ export function ChatRoomCard({
         </div>
 
         <div className="flex -space-x-2">
-          {activeUsers.map((presence) => (
+          {currentRoom === roomId && activeUsers.map((presence) => (
             <Avatar key={presence.presence_ref} className="border-2 border-dark h-8 w-8">
               <AvatarImage 
                 src={presence.profile_data?.avatar_url || '/placeholder.svg'} 
@@ -100,13 +111,13 @@ export function ChatRoomCard({
               </AvatarFallback>
             </Avatar>
           ))}
-          {activeUsers.length === 0 && members.slice(0, 6).map((member, index) => (
+          {(currentRoom !== roomId || activeUsers.length === 0) && members.slice(0, 6).map((member, index) => (
             <Avatar key={index} className="border-2 border-dark h-8 w-8">
               <AvatarImage src={member.avatar} alt="member" />
               <AvatarFallback>U</AvatarFallback>
             </Avatar>
           ))}
-          {activeUsers.length === 0 && members.length > 6 && (
+          {(currentRoom !== roomId || activeUsers.length === 0) && members.length > 6 && (
             <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-dark bg-dark-lighter text-sm text-white">
               +{members.length - 6}
             </div>
