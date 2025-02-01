@@ -25,25 +25,39 @@ export function useMessages(tableName: 'messages' | 'direct_messages', condition
 
       if (error) throw error;
 
-      const formattedMessages: Message[] = (data || []).map((msg: MessageRow | DirectMessageRow) => ({
-        id: msg.id,
-        content: msg.content || msg.file_url || '',
-        sender: 'user_id' in msg ? msg.user_id : msg.sender_id,
-        timestamp: new Date(msg.created_at).toISOString(),
-        type: msg.type as Message["type"],
-        profile: typeof msg.profile_data === 'string' 
-          ? JSON.parse(msg.profile_data) as Profile
-          : msg.profile_data as Profile,
-        replyTo: 'reply_to' in msg && msg.reply_to ? {
-          id: msg.reply_to,
-          content: '',
-          sender: '',
-          timestamp: '',
-          type: 'text',
-          profile: null,
-          replyTo: null
-        } : null
-      }));
+      const formattedMessages: Message[] = (data || []).map((msg: MessageRow | DirectMessageRow) => {
+        const baseMessage = {
+          id: msg.id,
+          content: msg.content || '',
+          sender: 'user_id' in msg ? msg.user_id : msg.sender_id,
+          timestamp: new Date(msg.created_at).toISOString(),
+          type: msg.type as Message["type"],
+          profile: null as Profile | null,
+          replyTo: null as Message | null
+        };
+
+        // Handle profile data
+        if (msg.profile_data) {
+          baseMessage.profile = typeof msg.profile_data === 'string' 
+            ? JSON.parse(msg.profile_data) as Profile
+            : msg.profile_data as Profile;
+        }
+
+        // Handle reply_to if it exists
+        if ('reply_to' in msg && msg.reply_to) {
+          baseMessage.replyTo = {
+            id: msg.reply_to,
+            content: '',
+            sender: '',
+            timestamp: '',
+            type: 'text',
+            profile: null,
+            replyTo: null
+          };
+        }
+
+        return baseMessage;
+      });
 
       setMessages(formattedMessages);
       setLoading(false);
