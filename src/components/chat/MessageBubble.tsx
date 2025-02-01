@@ -1,74 +1,78 @@
+import { cn } from "@/lib/utils";
 import { Message } from "./types";
+import { TextMessage } from "./TextMessage";
+import { ImageMessage } from "./ImageMessage";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { formatDistanceToNow } from "date-fns";
-import { ptBR } from "date-fns/locale";
-import { useNavigate } from "react-router-dom";
+import { Check, CheckCheck } from "lucide-react";
 
 interface MessageBubbleProps {
   message: Message;
   isOwnMessage: boolean;
   onReply: () => void;
+  isDirectChat?: boolean;
 }
 
-export function MessageBubble({ message, isOwnMessage, onReply }: MessageBubbleProps) {
-  const navigate = useNavigate();
-
-  const handleAvatarClick = () => {
-    if (message.profile?.user_id) {
-      navigate(`/chat/direct/${message.profile.user_id}`);
+export function MessageBubble({ 
+  message, 
+  isOwnMessage, 
+  onReply,
+  isDirectChat 
+}: MessageBubbleProps) {
+  const renderMessageContent = () => {
+    switch (message.type) {
+      case "text":
+      case "emoji":
+        return <TextMessage message={message} />;
+      case "image":
+        return <ImageMessage message={message} />;
+      default:
+        return null;
     }
   };
 
-  return (
-    <div className={`flex items-start gap-2 ${isOwnMessage ? 'flex-row-reverse' : 'flex-row'}`}>
-      <div 
-        onClick={handleAvatarClick}
-        className="cursor-pointer hover:opacity-80 transition-opacity"
-      >
-        <Avatar className="h-8 w-8">
-          <AvatarImage src={message.profile?.avatar_url} />
-          <AvatarFallback>
-            {message.profile?.full_name?.[0]?.toUpperCase() || 'U'}
-          </AvatarFallback>
-        </Avatar>
+  const renderMessageStatus = () => {
+    if (!isDirectChat || !isOwnMessage) return null;
+    
+    return (
+      <div className="flex items-center text-xs text-gray-400 mt-1">
+        {message.read ? (
+          <CheckCheck className="h-4 w-4 text-primary" />
+        ) : (
+          <Check className="h-4 w-4" />
+        )}
       </div>
+    );
+  };
 
-      <div className={`flex flex-col ${isOwnMessage ? 'items-end' : 'items-start'}`}>
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-gray-400">
-            {message.profile?.full_name || "Usuário"}
-          </span>
-          <span className="text-xs text-gray-500">
-            {formatDistanceToNow(new Date(message.timestamp), {
-              addSuffix: true,
-              locale: ptBR
-            })}
-          </span>
-        </div>
+  return (
+    <div
+      className={cn(
+        "flex items-start gap-2 group",
+        isOwnMessage && "flex-row-reverse"
+      )}
+    >
+      <Avatar className="h-8 w-8 mt-1">
+        <AvatarImage src={message.profile?.avatar_url} />
+        <AvatarFallback>
+          {message.profile?.full_name?.[0]?.toUpperCase()}
+        </AvatarFallback>
+      </Avatar>
 
-        <div 
-          className={`max-w-[80%] rounded-lg p-2 ${
-            isOwnMessage 
-              ? 'bg-primary text-white' 
-              : 'bg-dark-lighter text-white'
-          }`}
-          onClick={onReply}
-        >
-          {message.type === 'text' && <p>{message.content}</p>}
-          {message.type === 'image' && (
-            <img 
-              src={message.content} 
-              alt="Message attachment" 
-              className="max-w-xs rounded"
-            />
-          )}
-          {message.type === 'audio' && (
-            <audio controls className="max-w-xs">
-              <source src={message.content} type="audio/webm" />
-              Your browser does not support the audio element.
-            </audio>
-          )}
-        </div>
+      <div
+        className={cn(
+          "rounded-lg px-3 py-2 max-w-[70%]",
+          isOwnMessage
+            ? "bg-primary text-primary-foreground"
+            : "bg-muted text-muted-foreground"
+        )}
+      >
+        {!isOwnMessage && message.profile?.full_name && (
+          <p className="text-xs font-medium mb-1">
+            {message.profile.full_name}
+          </p>
+        )}
+        {renderMessageContent()}
+        {renderMessageStatus()}
       </div>
     </div>
   );
