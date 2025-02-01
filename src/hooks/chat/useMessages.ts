@@ -5,7 +5,16 @@ import { Database } from "@/integrations/supabase/types";
 
 type MessageRow = Database['public']['Tables']['messages']['Row'];
 type DirectMessageRow = Database['public']['Tables']['direct_messages']['Row'];
-type Profile = Database['public']['Tables']['profiles']['Row'];
+
+interface BaseMessage {
+  id: string;
+  content: string;
+  sender: string;
+  timestamp: string;
+  type: Message["type"];
+  profile: Message["profile"];
+  replyTo: Omit<Message, "replyTo"> | null;
+}
 
 export function useMessages(tableName: 'messages' | 'direct_messages', conditions: Record<string, any>) {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -26,21 +35,21 @@ export function useMessages(tableName: 'messages' | 'direct_messages', condition
       if (error) throw error;
 
       const formattedMessages: Message[] = (data || []).map((msg: MessageRow | DirectMessageRow) => {
-        const baseMessage = {
+        const baseMessage: BaseMessage = {
           id: msg.id,
-          content: msg.content || '',
+          content: msg.content || msg.file_url || '',
           sender: 'user_id' in msg ? msg.user_id : msg.sender_id,
           timestamp: new Date(msg.created_at).toISOString(),
           type: msg.type as Message["type"],
-          profile: null as Profile | null,
-          replyTo: null as Message | null
+          profile: null,
+          replyTo: null
         };
 
         // Handle profile data
         if (msg.profile_data) {
           baseMessage.profile = typeof msg.profile_data === 'string' 
-            ? JSON.parse(msg.profile_data) as Profile
-            : msg.profile_data as Profile;
+            ? JSON.parse(msg.profile_data)
+            : msg.profile_data;
         }
 
         // Handle reply_to if it exists
@@ -51,12 +60,11 @@ export function useMessages(tableName: 'messages' | 'direct_messages', condition
             sender: '',
             timestamp: '',
             type: 'text',
-            profile: null,
-            replyTo: null
+            profile: null
           };
         }
 
-        return baseMessage;
+        return baseMessage as Message;
       });
 
       setMessages(formattedMessages);
