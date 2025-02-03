@@ -6,7 +6,19 @@ import { Database } from "@/integrations/supabase/types";
 type MessageRow = Database['public']['Tables']['messages']['Row'];
 type DirectMessageRow = Database['public']['Tables']['direct_messages']['Row'];
 
-export function useMessages(tableName: 'messages' | 'direct_messages', conditions: Record<string, any>) {
+// Define a specific type for conditions
+type MessageConditions = {
+  group_id?: string;
+  user_id?: string;
+  room_id?: string;
+  sender_id?: string;
+  receiver_id?: string;
+};
+
+export function useMessages(
+  tableName: 'messages' | 'direct_messages',
+  conditions: MessageConditions
+) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -14,8 +26,10 @@ export function useMessages(tableName: 'messages' | 'direct_messages', condition
     try {
       let query = supabase.from(tableName).select('*');
 
-      Object.entries(conditions).forEach(([key, value]) => {
-        if (value) {
+      // Apply conditions safely
+      (Object.keys(conditions) as Array<keyof MessageConditions>).forEach((key) => {
+        const value = conditions[key];
+        if (value !== undefined) {
           query = query.eq(key, value);
         }
       });
