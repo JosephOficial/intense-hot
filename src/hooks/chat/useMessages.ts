@@ -7,6 +7,7 @@ type MessageRow = Database['public']['Tables']['messages']['Row'];
 type DirectMessageRow = Database['public']['Tables']['direct_messages']['Row'];
 type TableName = 'messages' | 'direct_messages';
 
+// Explicitly define the conditions type to avoid recursive type definitions
 interface MessageConditions {
   [key: string]: string | number | boolean | null;
 }
