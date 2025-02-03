@@ -6,19 +6,7 @@ import { Database } from "@/integrations/supabase/types";
 type MessageRow = Database['public']['Tables']['messages']['Row'];
 type DirectMessageRow = Database['public']['Tables']['direct_messages']['Row'];
 
-// Define a simpler type for conditions
-type MessageConditions = {
-  group_id?: string;
-  user_id?: string;
-  room_id?: string;
-  sender_id?: string;
-  receiver_id?: string;
-};
-
-export function useMessages(
-  tableName: 'messages' | 'direct_messages',
-  initialConditions: MessageConditions
-) {
+export function useMessages(tableName: 'messages' | 'direct_messages', conditions: Record<string, any>) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -26,9 +14,8 @@ export function useMessages(
     try {
       let query = supabase.from(tableName).select('*');
 
-      // Apply each condition if it exists
-      Object.entries(initialConditions).forEach(([key, value]) => {
-        if (value !== undefined) {
+      Object.entries(conditions).forEach(([key, value]) => {
+        if (value) {
           query = query.eq(key, value);
         }
       });
@@ -47,6 +34,7 @@ export function useMessages(
           profile: null,
         };
 
+        // Handle profile data
         if (msg.profile_data) {
           baseMessage.profile = typeof msg.profile_data === 'string' 
             ? JSON.parse(msg.profile_data)
@@ -58,6 +46,7 @@ export function useMessages(
           replyTo: null
         };
 
+        // Handle reply_to if it exists
         if ('reply_to' in msg && msg.reply_to) {
           message.replyTo = {
             id: msg.reply_to,
