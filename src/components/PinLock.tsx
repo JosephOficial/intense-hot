@@ -77,12 +77,24 @@ export function PinLock({ onUnlock }: { onUnlock: () => void }) {
       }}
     >
       <div className="relative w-full h-full flex items-center justify-center backdrop-blur-sm bg-black/20">
-        <div className="absolute top-4 right-4 text-white text-sm">
-          <div className="bg-black/40 rounded-lg p-2">
-            <p>Total de usuários: {totalUsers}</p>
-            <p>Online agora: {onlineUsers}</p>
+        <div className="absolute top-8 left-1/2 transform -translate-x-1/2 text-center">
+          <div className="bg-black/60 backdrop-blur-md rounded-2xl p-6 border border-primary/20 shadow-lg shadow-primary/10">
+            <div className="space-y-2 font-mono">
+              <div className="flex items-center justify-between gap-4">
+                <div className="text-primary text-xl">
+                  <span className="opacity-70">Total:</span>
+                  <span className="ml-2 text-2xl">{totalUsers.toString().padStart(2, '0')}</span>
+                </div>
+                <div className="w-px h-8 bg-primary/20" />
+                <div className="text-primary text-xl">
+                  <span className="opacity-70">Online:</span>
+                  <span className="ml-2 text-2xl">{onlineUsers.toString().padStart(2, '0')}</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
+
         <div className="w-full max-w-md space-y-6 px-4 -mt-40">
           <div className="flex flex-col items-center justify-center space-y-4">
             <h1 className="text-2xl font-bold text-white">Digite sua senha</h1>
