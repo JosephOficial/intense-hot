@@ -7,9 +7,8 @@ export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
 
   useEffect(() => {
-    // Recupera o tema salvo do localStorage ao carregar
     const savedTheme = localStorage.getItem("theme") || "dark";
-    setTheme(savedTheme);
+    setTheme(savedTheme as "dark" | "light");
     document.documentElement.classList.toggle("dark", savedTheme === "dark");
   }, []);
 
@@ -18,13 +17,9 @@ export function ThemeToggle() {
     setTheme(newTheme);
     localStorage.setItem("theme", newTheme);
     
-    // Adiciona uma classe de animação temporária
     document.documentElement.classList.add("animate-theme-fade");
-    
-    // Alterna a classe dark
     document.documentElement.classList.toggle("dark", newTheme === "dark");
     
-    // Remove a classe de animação após a transição
     setTimeout(() => {
       document.documentElement.classList.remove("animate-theme-fade");
     }, 300);
