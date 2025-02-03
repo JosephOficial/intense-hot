@@ -21,11 +21,10 @@ export function ChatHeader({
   return (
     <div className="fixed top-0 left-0 right-0 z-10">
       <div 
-        className="bg-cover bg-center h-screen max-w-[95vw] mx-auto"
+        className="bg-cover bg-center h-40 max-w-4xl mx-auto"
         style={{
           backgroundImage: `url(${getGroupImage(groupName)})`,
-          position: 'relative',
-          height: '40vh'
+          position: 'relative'
         }}
       >
         <div className="absolute inset-0 bg-gradient-to-b from-black/60 to-transparent">
@@ -82,17 +81,17 @@ export function ChatHeader({
 
 function getGroupImage(groupName: string): string {
   const imageMap: Record<string, string> = {
-    "ADMCS'S 🔥 Intense Hot 🔥": "https://media.giphy.com/media/26BROrSHlmyzzHf3i/giphy.gif",
-    "Hot Zone 🔥": "https://media.giphy.com/media/3o7qE6YCcFRVHp6BRe/giphy.gif",
-    "Singles Party 🎉": "https://media.giphy.com/media/l2JhL0Gpfbvs4Y07e/giphy.gif",
-    "After Hours 🌙": "https://media.giphy.com/media/3o7rc6sa2RvKo8K5EI/giphy.gif",
-    "VIP Lounge ⭐": "https://media.giphy.com/media/l46CcBBrJNis5YPy8/giphy.gif",
-    "Festeiros SP": "https://media.giphy.com/media/26uf7yJapo82e48yA/giphy.gif",
-    "Baladas Top": "https://media.giphy.com/media/3o7qDU4rf54dCI6y8M/giphy.gif",
-    "Rolês Aleatórios": "https://media.giphy.com/media/26BRvQJ3ke9rHRPyg/giphy.gif",
-    "Barzinho": "https://media.giphy.com/media/3o7qDWp7hxhi1N8oF2/giphy.gif",
-    "Festas Temáticas": "https://media.giphy.com/media/26BRzQS5HXcEWM7du/giphy.gif"
+    "ADMCS'S 🔥 Intense Hot 🔥": "https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=800&q=80",
+    "Hot Zone 🔥": "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=800&q=80",
+    "Singles Party 🎉": "https://images.unsplash.com/photo-1487252665478-c0c7904f3b02?auto=format&fit=crop&w=800&q=80",
+    "After Hours 🌙": "https://images.unsplash.com/photo-1469041797191-d5978b7c3f87?auto=format&fit=crop&w=800&q=80",
+    "VIP Lounge ⭐": "https://images.unsplash.com/photo-1452378174528-4d19a1c77c63?auto=format&fit=crop&w=800&q=80",
+    "Festeiros SP": "https://images.unsplash.com/photo-1517022812141-c3971b4b1ff2?auto=format&fit=crop&w=800&q=80",
+    "Baladas Top": "https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=800&q=80",
+    "Rolês Aleatórios": "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=800&q=80",
+    "Barzinho": "https://images.unsplash.com/photo-1487252665478-c0c7904f3b02?auto=format&fit=crop&w=800&q=80",
+    "Festas Temáticas": "https://images.unsplash.com/photo-1469041797191-d5978b7c3f87?auto=format&fit=crop&w=800&q=80"
   };
 
-  return imageMap[groupName] || "https://media.giphy.com/media/26BROrSHlmyzzHf3i/giphy.gif";
+  return imageMap[groupName] || "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&q=80";
 }
