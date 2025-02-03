@@ -21,14 +21,16 @@ export function ChatHeader({
   return (
     <div className="fixed top-0 left-0 right-0 z-10">
       <div 
-        className="bg-cover bg-center h-screen max-w-[95vw] mx-auto"
+        className="bg-cover bg-center mx-auto"
         style={{
           backgroundImage: `url(${getGroupImage(groupName)})`,
           position: 'relative',
-          height: '40vh'
+          height: '40vh',
+          maxWidth: '90%',
+          borderRadius: '0 0 20px 20px'
         }}
       >
-        <div className="absolute inset-0 bg-gradient-to-b from-black/60 to-transparent">
+        <div className="absolute inset-0 bg-gradient-to-b from-black/60 to-transparent rounded-b-[20px]">
           <div className="p-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-3">
