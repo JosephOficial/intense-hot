@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Smile, Mic, Send } from "lucide-react";
+import { Smile, Mic, Send, X } from "lucide-react";
 import data from '@emoji-mart/data';
 import Picker from '@emoji-mart/react';
 import { cn } from "@/lib/utils";
@@ -19,9 +19,10 @@ interface ChatInputProps {
   groupId: string;
   onSendMessage: (content: string, type: string, fileUrl?: string) => Promise<void>;
   replyTo?: Message | null;
+  onCancelReply?: () => void;
 }
 
-export function ChatInput({ groupId, onSendMessage, replyTo }: ChatInputProps) {
+export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: ChatInputProps) {
   const [message, setMessage] = useState("");
   const [isRecording, setIsRecording] = useState(false);
   const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
@@ -100,6 +101,23 @@ export function ChatInput({ groupId, onSendMessage, replyTo }: ChatInputProps) {
 
   return (
     <div className="fixed bottom-0 left-0 right-0 bg-dark border-t border-gray-800 p-4">
+      {replyTo && (
+        <div className="flex items-center justify-between bg-dark-lighter p-2 rounded-lg mb-2">
+          <div className="flex-1">
+            <span className="text-xs text-gray-400">Respondendo para:</span>
+            <p className="text-sm text-white truncate">{replyTo.content}</p>
+          </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onCancelReply}
+            className="text-gray-400 hover:text-white"
+          >
+            <X className="h-4 w-4" />
+          </Button>
+        </div>
+      )}
+
       <div className="flex items-center space-x-2">
         <Input
           value={message}

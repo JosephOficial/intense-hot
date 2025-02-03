@@ -14,7 +14,7 @@ import { useState } from "react";
 interface MessageBubbleProps {
   message: Message;
   isOwnMessage: boolean;
-  onReply: () => void;
+  onReply: (message: Message) => void;
 }
 
 export function MessageBubble({ message, isOwnMessage, onReply }: MessageBubbleProps) {
@@ -60,7 +60,7 @@ export function MessageBubble({ message, isOwnMessage, onReply }: MessageBubbleP
 
   return (
     <div className={cn(
-      "flex w-full items-start space-x-2 mb-4",
+      "flex w-full items-start space-x-2 mb-4 group",
       isOwnMessage ? "flex-row-reverse space-x-reverse" : "flex-row"
     )}>
       <Avatar 
@@ -74,9 +74,19 @@ export function MessageBubble({ message, isOwnMessage, onReply }: MessageBubbleP
       </Avatar>
 
       <div className={cn(
-        "flex max-w-[70%] flex-col space-y-1",
+        "flex max-w-[70%] flex-col space-y-1 relative",
         isOwnMessage ? "items-end" : "items-start"
       )}>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="absolute top-0 opacity-0 group-hover:opacity-100 transition-opacity"
+          style={{ [isOwnMessage ? 'left' : 'right']: '-2rem' }}
+          onClick={() => onReply(message)}
+        >
+          <Reply className="h-4 w-4" />
+        </Button>
+
         <span className="text-sm font-medium text-primary">
           {message.profile?.full_name || 'Anonymous'}
         </span>

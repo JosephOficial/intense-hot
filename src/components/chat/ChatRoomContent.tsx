@@ -33,6 +33,7 @@ export function ChatRoomContent({
         groupId={groupId}
         onSendMessage={onSendMessage}
         replyTo={replyTo}
+        onCancelReply={onCancelReply}
       />
     </div>
   );
