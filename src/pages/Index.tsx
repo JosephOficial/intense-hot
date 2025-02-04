@@ -74,24 +74,24 @@ const Index = () => {
         className="relative h-[300px] w-full bg-cover p-6"
         style={{
           backgroundImage: "url('/lovable-uploads/56b47731-6c87-498e-ba47-ebb6826aef6e.png')",
-          backgroundColor: '#1A1F2C',
+          backgroundColor: '#ea384c',
           backgroundSize: 'cover',
           backgroundPosition: 'center',
           backgroundRepeat: 'no-repeat'
         }}
       >
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#ea384c]/80 to-transparent" />
         <div className="relative z-10 flex h-full flex-col items-center justify-center">
           {/* Counter Box */}
-          <div className="bg-black/30 backdrop-blur-xl rounded-2xl p-6 border border-white/10 shadow-lg transition-all duration-300 hover:border-[#ea384c] hover:border-opacity-70 hover:shadow-[#ea384c]/20 mb-8">
+          <div className="bg-[#ea384c]/30 backdrop-blur-xl rounded-2xl p-6 border border-white/10 shadow-lg transition-all duration-300 hover:border-[#ff4d63] hover:border-opacity-70 hover:shadow-[#ff4d63]/20 hover:scale-105 mb-8">
             <div className="space-y-2 font-mono">
               <div className="flex items-center justify-between gap-4">
-                <div className="text-primary text-xl">
+                <div className="text-white text-xl">
                   <span className="opacity-70">Total:</span>
                   <span className="ml-2 text-2xl">{totalUsers.toString().padStart(2, '0')}</span>
                 </div>
-                <div className="w-px h-8 bg-primary/20" />
-                <div className="text-primary text-xl">
+                <div className="w-px h-8 bg-white/20" />
+                <div className="text-white text-xl">
                   <span className="opacity-70">Online:</span>
                   <span className="ml-2 text-2xl">{onlineUsers.toString().padStart(2, '0')}</span>
                 </div>
@@ -102,21 +102,21 @@ const Index = () => {
           <h1 className="mb-2 text-3xl font-bold text-white">
             Bem-vindo ao INTENSE HOT
           </h1>
-          <p className="text-lg text-gray-200">
+          <p className="text-lg text-white">
             Conecte-se com pessoas incríveis de todo o Brasil
           </p>
         </div>
       </div>
 
       {/* Categories Section */}
-      <div className="p-6">
+      <div className="p-6 bg-[#ea384c]">
         <h2 className="mb-4 text-xl font-semibold text-white">Categorias</h2>
         <div className="grid grid-cols-2 gap-4">
           {categories.map((category) => (
             <div
               key={category.id}
               onClick={() => navigate("/salas")}
-              className="group relative cursor-pointer overflow-hidden rounded-xl"
+              className="group relative cursor-pointer overflow-hidden rounded-xl transition-all duration-300 hover:scale-105"
             >
               <div className="aspect-[16/9]">
                 <img
@@ -125,7 +125,7 @@ const Index = () => {
                   className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
                 />
               </div>
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/50 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#ea384c]/80 via-[#ea384c]/50 to-transparent" />
               <div className="absolute bottom-0 left-0 right-0 p-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-2">
@@ -134,7 +134,7 @@ const Index = () => {
                       {category.title}
                     </span>
                   </div>
-                  <span className="text-sm text-gray-300">{category.users}</span>
+                  <span className="text-sm text-white">{category.users}</span>
                 </div>
               </div>
             </div>
@@ -143,21 +143,21 @@ const Index = () => {
       </div>
 
       {/* Premium Banner */}
-      <div className="mx-4 my-6 overflow-hidden rounded-xl bg-gradient-to-r from-blue-600 to-purple-600">
+      <div className="mx-4 my-6 overflow-hidden rounded-xl bg-[#ea384c]">
         <div className="relative">
           <img
             src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30"
             alt="Premium"
             className="h-48 w-full object-cover opacity-30"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-blue-600/80 to-purple-600/80" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#ea384c]/80 to-[#ea384c]/80" />
           <div className="absolute inset-0 p-6">
             <div className="flex h-full flex-col justify-center">
               <h3 className="mb-2 text-2xl font-bold text-white">Seja Premium!</h3>
-              <p className="mb-4 text-gray-200">Acesse salas exclusivas e muito mais!</p>
+              <p className="mb-4 text-white">Acesse salas exclusivas e muito mais!</p>
               <Button 
                 onClick={() => navigate("/registro")}
-                className="w-fit bg-white text-primary hover:bg-gray-100"
+                className="w-fit bg-white text-[#ea384c] hover:bg-gray-100 hover:scale-105 transition-all duration-300"
               >
                 Assinar Agora
               </Button>
@@ -172,3 +172,4 @@ const Index = () => {
 };
 
 export default Index;
+
