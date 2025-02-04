@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Message, BaseMessageWithoutReply } from "@/components/chat/types";
@@ -18,12 +17,12 @@ export function useMessages(tableName: TableName, initialConditions: MessageCond
 
   const fetchMessages = async () => {
     try {
-      const query = supabase.from(tableName).select('*');
+      let query = supabase.from(tableName).select('*');
 
       // Apply conditions to query
       Object.entries(initialConditions).forEach(([key, value]) => {
         if (value !== null && value !== undefined) {
-          query.eq(key, value);
+          query = query.eq(key, value);
         }
       });
 
@@ -47,10 +46,23 @@ export function useMessages(tableName: TableName, initialConditions: MessageCond
             : msg.profile_data;
         }
 
-        return {
+        const message: Message = {
           ...baseMessage,
           replyTo: null
         };
+
+        if ('reply_to' in msg && msg.reply_to) {
+          message.replyTo = {
+            id: msg.reply_to,
+            content: '',
+            sender: '',
+            timestamp: '',
+            type: 'text',
+            profile: null
+          };
+        }
+
+        return message;
       });
 
       setMessages(formattedMessages);
