@@ -1,3 +1,4 @@
+
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, MoreVertical } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -64,15 +65,6 @@ export function ChatHeader({
         </Button>
         <Button variant="ghost" className="rounded-full bg-white/10 text-white hover:bg-white/20">
           Eventos
-        </Button>
-      </div>
-
-      <div className="flex items-center justify-between px-4 py-2 bg-dark border-b border-gray-800">
-        <div className="flex items-center space-x-2">
-          <span className="text-white">Bate-Papo de Áudio ao Vivo</span>
-        </div>
-        <Button className="bg-red-500 hover:bg-red-600 text-white rounded-full">
-          Entrar
         </Button>
       </div>
     </div>
