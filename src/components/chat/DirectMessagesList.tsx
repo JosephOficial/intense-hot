@@ -1,12 +1,13 @@
+
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { ConversationItem } from "./ConversationItem";
 import { EmptyConversations } from "./EmptyConversations";
-import { Loader2, Search, MoreVertical, Archive } from "lucide-react";
+import { Loader2, Search, Settings } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Json } from "@/integrations/supabase/types";
+import { BottomNav } from "../BottomNav";
 
 interface ProfileData {
   id: string;
@@ -130,54 +131,56 @@ export function DirectMessagesList() {
 
   if (loading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-dark">
+      <div className="flex h-screen items-center justify-center bg-[#1A1F2C]">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-dark pt-16 pb-20">
-      {/* Header */}
-      <div className="fixed top-0 left-0 right-0 z-40 bg-dark border-b border-gray-800 p-4">
-        <div className="flex items-center justify-between">
-          <h1 className="text-xl font-semibold text-white">Conversas</h1>
-          <div className="flex items-center space-x-2">
-            <Button variant="ghost" size="icon">
-              <Archive className="h-5 w-5 text-gray-400" />
-            </Button>
-            <Button variant="ghost" size="icon">
-              <MoreVertical className="h-5 w-5 text-gray-400" />
+    <div className="flex h-screen bg-[#1A1F2C]">
+      <div className="flex w-full flex-col">
+        {/* Header */}
+        <div className="fixed top-0 left-0 right-0 z-40 border-b border-white/10 bg-[#1A1F2C] p-4">
+          <div className="flex items-center justify-between">
+            <h1 className="text-xl font-semibold text-white">Conversas</h1>
+            <Button variant="ghost" size="icon" className="text-white hover:bg-white/10">
+              <Settings className="h-5 w-5" />
             </Button>
           </div>
-        </div>
-        
-        {/* Search Bar */}
-        <div className="mt-4 relative">
-          <Search className="absolute left-3 top-2.5 h-5 w-5 text-gray-400" />
-          <Input
-            placeholder="Pesquisar"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 bg-gray-900/50 border-gray-800 text-white placeholder:text-gray-400"
-          />
-        </div>
-      </div>
-
-      {/* Conversations List */}
-      <div className="space-y-2 mt-28">
-        {filteredConversations.length === 0 && !loading ? (
-          <EmptyConversations />
-        ) : (
-          filteredConversations.map((conversation) => (
-            <ConversationItem
-              key={conversation.id}
-              conversation={conversation}
-              currentUserId={conversation.sender_id}
-              onSelect={handleSelectConversation}
+          
+          {/* Search Bar */}
+          <div className="mt-4 relative">
+            <Search className="absolute left-3 top-2.5 h-5 w-5 text-gray-400" />
+            <Input
+              placeholder="Pesquisar"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10 bg-[#262B38] border-transparent text-white placeholder:text-gray-400 focus:border-primary"
             />
-          ))
-        )}
+          </div>
+        </div>
+
+        {/* Conversations List */}
+        <div className="flex-1 overflow-y-auto pt-28 pb-20">
+          {filteredConversations.length === 0 && !loading ? (
+            <EmptyConversations />
+          ) : (
+            <div className="space-y-px">
+              {filteredConversations.map((conversation) => (
+                <ConversationItem
+                  key={conversation.id}
+                  conversation={conversation}
+                  currentUserId={conversation.sender_id}
+                  onSelect={handleSelectConversation}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Bottom Navigation */}
+        <BottomNav />
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Check } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -28,17 +28,17 @@ export function ConversationItem({ conversation, currentUserId, onSelect }: Conv
   return (
     <div
       onClick={() => onSelect(otherUserId)}
-      className="flex items-center px-4 py-3 border-b border-gray-800 hover:bg-dark-lighter cursor-pointer transition-colors"
+      className="flex items-center px-4 py-3 hover:bg-[#262B38] cursor-pointer transition-colors"
     >
       <div className="relative flex-shrink-0">
-        <Avatar className="h-12 w-12">
+        <Avatar className="h-12 w-12 border-2 border-transparent">
           <AvatarImage src={profile?.avatar_url} />
-          <AvatarFallback>
+          <AvatarFallback className="bg-primary/10 text-primary">
             {profile?.full_name?.[0]?.toUpperCase()}
           </AvatarFallback>
         </Avatar>
         {profile?.is_online && (
-          <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-green-500 border-2 border-dark" />
+          <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-green-500 border-2 border-[#1A1F2C]" />
         )}
       </div>
 
@@ -55,19 +55,14 @@ export function ConversationItem({ conversation, currentUserId, onSelect }: Conv
           </span>
         </div>
         
-        <div className="flex items-center text-sm">
-          <div className="flex items-center text-gray-400 mr-1">
-            {isReceiver ? null : <Check className="h-4 w-4 mr-1" />}
-          </div>
-          <p className="text-gray-400 truncate">
-            {conversation.last_message || conversation.content || "Nova mensagem"}
-          </p>
-        </div>
+        <p className="text-sm text-gray-400 truncate mt-0.5">
+          {conversation.last_message || conversation.content || "Nova mensagem"}
+        </p>
       </div>
 
       {conversation.unread_count > 0 && (
         <div className="ml-2 bg-primary rounded-full h-5 w-5 flex items-center justify-center">
-          <span className="text-xs text-white">{conversation.unread_count}</span>
+          <span className="text-xs text-white font-medium">{conversation.unread_count}</span>
         </div>
       )}
     </div>
