@@ -30,7 +30,7 @@ export function useMessages(tableName: TableName, initialConditions: MessageCond
 
       if (error) throw error;
 
-      const formattedMessages = (data || []).map((msg: MessageRow | DirectMessageRow) => {
+      const formattedMessages: Message[] = (data || []).map((msg: MessageRow | DirectMessageRow) => {
         const baseMessage: BaseMessageWithoutReply = {
           id: msg.id,
           content: msg.content || msg.file_url || '',
@@ -51,7 +51,7 @@ export function useMessages(tableName: TableName, initialConditions: MessageCond
             content: '',
             sender: '',
             timestamp: '',
-            type: 'text',
+            type: 'text' as const,
             profile: null
           } : null
         };
