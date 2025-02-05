@@ -8,6 +8,33 @@ import { supabase } from "@/integrations/supabase/client";
 
 const Index = () => {
   const navigate = useNavigate();
+  const [totalUsers, setTotalUsers] = useState(0);
+  const [onlineUsers, setOnlineUsers] = useState(0);
+
+  useEffect(() => {
+    const fetchUserCounts = async () => {
+      // Get total users
+      const { count: total } = await supabase
+        .from('profiles')
+        .select('*', { count: 'exact', head: true });
+      
+      setTotalUsers(total || 0);
+
+      // Subscribe to presence for online users
+      const channel = supabase.channel('online_users')
+        .on('presence', { event: 'sync' }, () => {
+          const state = channel.presenceState();
+          setOnlineUsers(Object.keys(state).length);
+        })
+        .subscribe();
+
+      return () => {
+        channel.unsubscribe();
+      };
+    };
+
+    fetchUserCounts();
+  }, []);
 
   const categories = [
     {
@@ -55,6 +82,23 @@ const Index = () => {
       >
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
         <div className="relative z-10 flex h-full flex-col items-center justify-center">
+          {/* Counter Box */}
+          <div className="bg-black/30 backdrop-blur-xl rounded-2xl p-6 border border-white/10 shadow-lg transition-all duration-300 hover:border-[#ea384c] hover:border-opacity-70 hover:shadow-[#ea384c]/20 mb-8">
+            <div className="space-y-2 font-mono">
+              <div className="flex items-center justify-between gap-4">
+                <div className="text-primary text-xl">
+                  <span className="opacity-70">Total:</span>
+                  <span className="ml-2 text-2xl">{totalUsers.toString().padStart(2, '0')}</span>
+                </div>
+                <div className="w-px h-8 bg-primary/20" />
+                <div className="text-primary text-xl">
+                  <span className="opacity-70">Online:</span>
+                  <span className="ml-2 text-2xl">{onlineUsers.toString().padStart(2, '0')}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          
           <h1 className="mb-2 text-3xl font-bold text-white">
             Bem-vindo ao INTENSE HOT
           </h1>
