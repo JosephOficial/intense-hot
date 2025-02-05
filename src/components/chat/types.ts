@@ -23,6 +23,19 @@ export interface BaseMessageWithoutReply {
   } | null;
 }
 
-export interface Message extends BaseMessageWithoutReply {
-  replyTo: BaseMessageWithoutReply | null;
+export interface Message {
+  id: string;
+  content: string;
+  sender: string;
+  timestamp: string;
+  type: "text" | "audio" | "image" | "emoji";
+  profile: BaseMessageWithoutReply['profile'];
+  replyTo: {
+    id: string;
+    content: string;
+    sender: string;
+    timestamp: string;
+    type: "text" | "audio" | "image" | "emoji";
+    profile: BaseMessageWithoutReply['profile'];
+  } | null;
 }

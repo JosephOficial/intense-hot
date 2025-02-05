@@ -1,7 +1,7 @@
 
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Message, BaseMessageWithoutReply } from "@/components/chat/types";
+import { Message } from "@/components/chat/types";
 import { Database } from "@/integrations/supabase/types";
 
 type MessageRow = Database['public']['Tables']['messages']['Row'];
@@ -30,33 +30,26 @@ export function useMessages(tableName: TableName, initialConditions: MessageCond
 
       if (error) throw error;
 
-      const formattedMessages: Message[] = (data || []).map((msg: MessageRow | DirectMessageRow) => {
-        const baseMessage: BaseMessageWithoutReply = {
-          id: msg.id,
-          content: msg.content || msg.file_url || '',
-          sender: 'user_id' in msg ? msg.user_id : msg.sender_id,
-          timestamp: new Date(msg.created_at).toISOString(),
-          type: (msg.type || 'text') as Message["type"],
-          profile: msg.profile_data ? 
-            (typeof msg.profile_data === 'string' ? 
-              JSON.parse(msg.profile_data) : 
-              msg.profile_data
-            ) : null,
-        };
-
-        return {
-          ...baseMessage,
-          replyTo: 'reply_to' in msg && msg.reply_to ? {
-            id: msg.reply_to,
-            content: '',
-            sender: '',
-            timestamp: '',
-            type: 'text',
-            profile: null,
-            replyTo: null
-          } : null
-        };
-      });
+      const formattedMessages: Message[] = (data || []).map((msg: MessageRow | DirectMessageRow) => ({
+        id: msg.id,
+        content: msg.content || msg.file_url || '',
+        sender: 'user_id' in msg ? msg.user_id : msg.sender_id,
+        timestamp: new Date(msg.created_at).toISOString(),
+        type: (msg.type || 'text') as Message["type"],
+        profile: msg.profile_data ? 
+          (typeof msg.profile_data === 'string' ? 
+            JSON.parse(msg.profile_data) : 
+            msg.profile_data
+          ) : null,
+        replyTo: 'reply_to' in msg && msg.reply_to ? {
+          id: msg.reply_to,
+          content: '',
+          sender: '',
+          timestamp: '',
+          type: 'text',
+          profile: null
+        } : null
+      }));
 
       setMessages(formattedMessages);
       setLoading(false);
