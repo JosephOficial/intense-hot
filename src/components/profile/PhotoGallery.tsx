@@ -1,3 +1,4 @@
+
 import { useUser } from "@supabase/auth-helpers-react";
 import { Plus } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
@@ -13,6 +14,7 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate }: PhotoGallery
   const user = useUser();
   const { toast } = useToast();
   const isOwnProfile = user?.id === profileId;
+  const maxPhotos = 4;
 
   const handlePhotoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     try {
@@ -20,6 +22,15 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate }: PhotoGallery
         toast({
           title: "Error",
           description: "You must be logged in to upload photos",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      if (photos.length >= maxPhotos) {
+        toast({
+          title: "Limite atingido",
+          description: "Você já atingiu o limite máximo de 4 fotos",
           variant: "destructive",
         });
         return;
@@ -78,7 +89,7 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate }: PhotoGallery
 
   return (
     <div className="grid grid-cols-2 gap-3">
-      {photos.map((photo) => (
+      {photos.slice(0, maxPhotos).map((photo) => (
         <div key={photo.id} className="aspect-square rounded-2xl overflow-hidden border border-gray-700/50">
           <img
             src={photo.photo_url}
@@ -87,7 +98,7 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate }: PhotoGallery
           />
         </div>
       ))}
-      {isOwnProfile && (
+      {isOwnProfile && photos.length < maxPhotos && (
         <label className="aspect-square rounded-2xl border-2 border-dashed border-gray-600 flex items-center justify-center cursor-pointer hover:border-cyan-500 transition-colors">
           <input
             type="file"

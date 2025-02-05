@@ -41,12 +41,37 @@ export function EditProfileDialog({
         ? { full_name: value }
         : { city: value };
 
-      const { error } = await supabase
+      // Atualiza o perfil
+      const { error: profileError } = await supabase
         .from('profiles')
         .update(updateData)
         .eq('user_id', userId);
 
-      if (error) throw error;
+      if (profileError) throw profileError;
+
+      // Se for atualização de nome, atualiza também nas mensagens
+      if (type === 'name') {
+        // Primeiro, busca o perfil atualizado
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('user_id', userId)
+          .single();
+
+        if (profile) {
+          // Atualiza as mensagens diretas
+          await supabase
+            .from('direct_messages')
+            .update({ profile_data: profile })
+            .eq('sender_id', userId);
+
+          // Atualiza as mensagens de grupo
+          await supabase
+            .from('messages')
+            .update({ profile_data: profile })
+            .eq('user_id', userId);
+        }
+      }
 
       toast({
         title: "Sucesso",
