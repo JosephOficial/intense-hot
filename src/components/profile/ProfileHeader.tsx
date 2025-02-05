@@ -1,3 +1,5 @@
+
+import { useState } from "react";
 import { MapPin, Settings } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
@@ -7,7 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useNavigate } from "react-router-dom";
+import { EditProfileDialog } from "./EditProfileDialog";
 
 interface ProfileHeaderProps {
   profile: {
@@ -24,7 +26,8 @@ interface ProfileHeaderProps {
 
 export function ProfileHeader({ profile, isOwnProfile }: ProfileHeaderProps) {
   const { toast } = useToast();
-  const navigate = useNavigate();
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [editType, setEditType] = useState<'name' | 'location'>('name');
 
   const handleAvatarChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     try {
@@ -65,6 +68,11 @@ export function ProfileHeader({ profile, isOwnProfile }: ProfileHeaderProps) {
       });
     }
   };
+
+  const handleEditClick = (type: 'name' | 'location') => {
+    setEditType(type);
+    setEditDialogOpen(true);
+  };
   
   return (
     <div className="relative h-[70vh]">
@@ -96,10 +104,10 @@ export function ProfileHeader({ profile, isOwnProfile }: ProfileHeaderProps) {
                       />
                     </label>
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => navigate('/registro')}>
+                  <DropdownMenuItem onSelect={() => handleEditClick('name')}>
                     Mudar nome
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => navigate('/registro')}>
+                  <DropdownMenuItem onSelect={() => handleEditClick('location')}>
                     Mudar cidade
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -127,10 +135,10 @@ export function ProfileHeader({ profile, isOwnProfile }: ProfileHeaderProps) {
                       />
                     </label>
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => navigate('/registro')}>
+                  <DropdownMenuItem onSelect={() => handleEditClick('name')}>
                     Mudar nome
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => navigate('/registro')}>
+                  <DropdownMenuItem onSelect={() => handleEditClick('location')}>
                     Mudar cidade
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -158,6 +166,15 @@ export function ProfileHeader({ profile, isOwnProfile }: ProfileHeaderProps) {
           </div>
         </div>
       </div>
+
+      <EditProfileDialog
+        isOpen={editDialogOpen}
+        onClose={() => setEditDialogOpen(false)}
+        type={editType}
+        currentValue={editType === 'name' ? profile.full_name : profile.city || ''}
+        userId={profile.user_id}
+        onSuccess={() => window.location.reload()}
+      />
     </div>
   );
 }
