@@ -1,3 +1,4 @@
+
 import type { Config } from "tailwindcss";
 
 export default {
@@ -25,31 +26,36 @@ export default {
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         primary: {
-          DEFAULT: "#FEF7CD",
-          hover: "#F97316",
-          light: "#FEF9E7",
+          DEFAULT: "#00E676",
+          hover: "#00C853",
+          light: "#69F0AE",
         },
         dark: {
-          DEFAULT: "#1A1F2C",
-          lighter: "#2A2F3C",
-          lightest: "#3A3F4C",
+          DEFAULT: "#121212",
+          lighter: "#1E1E1E",
+          lightest: "#2D2D2D",
         },
         light: {
           DEFAULT: "#ffffff",
           darker: "#f5f5f5",
         },
         chat: {
-          active: "#4CAF50",
+          active: "#00E676",
           inactive: "#9e9e9e",
           bubble: {
-            own: "#FEF7CD",
-            other: "#2A2F3C",
+            own: "#00E676",
+            other: "#1E1E1E",
           }
         }
       },
       backgroundImage: {
-        'hero-pattern': "linear-gradient(45deg, #FEF7CD 0%, #F97316 100%)",
-        'card-gradient': "linear-gradient(180deg, rgba(26,31,44,0.8) 0%, rgba(26,31,44,0.9) 100%)",
+        'hero-pattern': "linear-gradient(45deg, #00E676 0%, #00C853 100%)",
+        'card-gradient': "linear-gradient(180deg, rgba(18,18,18,0.8) 0%, rgba(18,18,18,0.9) 100%)",
+      },
+      boxShadow: {
+        'neon': '0 0 10px #ffffff, 0 0 20px #ffffff, 0 0 30px #ffffff',
+        'neon-sm': '0 0 5px #ffffff, 0 0 10px #ffffff',
+        'neon-green': '0 0 10px #00E676, 0 0 20px #00E676',
       },
       borderRadius: {
         lg: "var(--radius)",
