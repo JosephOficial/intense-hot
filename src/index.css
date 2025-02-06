@@ -1,3 +1,4 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -56,12 +57,12 @@
 .bottom-nav-item {
   @apply flex flex-col items-center justify-center space-y-1 text-gray-400;
   @apply transition-all duration-200;
-  @apply hover:text-primary hover:scale-105;
+  @apply hover:text-primary hover:scale-105 hover:shadow-neon active:shadow-neon;
   @apply active:scale-95;
 }
 
 .bottom-nav-item.active {
-  @apply text-primary shadow-neon-green;
+  @apply text-primary shadow-neon;
 }
 
 .chat-input {
@@ -73,6 +74,7 @@
 
 .chat-action-button {
   @apply transition-all duration-200;
-  @apply hover:scale-110 hover:text-primary;
-  @apply active:scale-95;
+  @apply hover:scale-110 hover:text-primary hover:shadow-neon;
+  @apply active:scale-95 active:shadow-neon;
 }
+
