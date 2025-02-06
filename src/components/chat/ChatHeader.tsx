@@ -1,7 +1,7 @@
-
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, MoreVertical } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
 
 interface ChatHeaderProps {
   groupName: string;
@@ -12,12 +12,30 @@ interface ChatHeaderProps {
   userStatus?: { isTyping?: boolean; isRecording?: boolean };
 }
 
+// Messages that will rotate in the marquee
+const announcements = [
+  "Seja bem-vindo ao nosso grupo! 🎉",
+  "Respeite todos os membros da comunidade 🤝",
+  "Compartilhe momentos especiais conosco ✨",
+  "Divirta-se e faça novas amizades! 💫"
+];
+
 export function ChatHeader({ 
   groupName,
   onlineUsers,
   userStatus,
 }: ChatHeaderProps) {
   const navigate = useNavigate();
+  const [currentMessageIndex, setCurrentMessageIndex] = useState(0);
+
+  // Rotate through messages every 5 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentMessageIndex((prev) => (prev + 1) % announcements.length);
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <div className="fixed top-0 left-0 right-0 z-10">
@@ -50,22 +68,12 @@ export function ChatHeader({
         </div>
       </div>
       
-      <div className="flex space-x-2 p-2 bg-dark border-b border-gray-800">
-        <Button variant="ghost" className="rounded-full bg-white/10 text-white hover:bg-white/20">
-          Descubra
-        </Button>
-        <Button variant="ghost" className="rounded-full bg-black text-white hover:bg-black/80">
-          Bate-papo
-        </Button>
-        <Button variant="ghost" className="rounded-full bg-white/10 text-white hover:bg-white/20">
-          Membros
-        </Button>
-        <Button variant="ghost" className="rounded-full bg-white/10 text-white hover:bg-white/20">
-          Fotos
-        </Button>
-        <Button variant="ghost" className="rounded-full bg-white/10 text-white hover:bg-white/20">
-          Eventos
-        </Button>
+      <div className="bg-dark border-b border-gray-800 overflow-hidden">
+        <div className="py-3 px-4">
+          <div className="text-white text-center animate-fade-in transition-opacity duration-1000 ease-in-out">
+            {announcements[currentMessageIndex]}
+          </div>
+        </div>
       </div>
     </div>
   );
