@@ -1,4 +1,3 @@
-
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, MoreVertical } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -69,15 +68,9 @@ export function ChatHeader({
         </div>
       </div>
       
-      <div className="bg-dark border-b border-gray-800 overflow-hidden whitespace-nowrap">
-        <div className="py-3 px-4 relative">
-          <div 
-            className="animate-[marquee_20s_linear_infinite] whitespace-nowrap text-white"
-            style={{
-              animation: 'marquee 20s linear infinite',
-              willChange: 'transform'
-            }}
-          >
+      <div className="bg-dark border-b border-gray-800 overflow-hidden">
+        <div className="py-3 px-4">
+          <div className="text-white text-center animate-fade-in transition-opacity duration-1000 ease-in-out">
             {announcements[currentMessageIndex]}
           </div>
         </div>
@@ -102,4 +95,3 @@ function getGroupImage(groupName: string): string {
 
   return imageMap[groupName] || "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&q=80";
 }
-
