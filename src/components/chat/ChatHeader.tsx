@@ -68,9 +68,15 @@ export function ChatHeader({
         </div>
       </div>
       
-      <div className="bg-dark border-b border-gray-800 overflow-hidden">
-        <div className="py-3 px-4">
-          <div className="text-white text-center animate-fade-in transition-opacity duration-1000 ease-in-out">
+      <div className="bg-dark border-b border-gray-800 overflow-hidden whitespace-nowrap">
+        <div className="py-3 px-4 relative">
+          <div 
+            className="animate-[marquee_20s_linear_infinite] whitespace-nowrap text-white"
+            style={{
+              animation: 'marquee 20s linear infinite',
+              willChange: 'transform'
+            }}
+          >
             {announcements[currentMessageIndex]}
           </div>
         </div>
