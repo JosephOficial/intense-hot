@@ -36,7 +36,7 @@ export function ChatHeader({
       backgroundImage: `url(${getGroupImage(groupName)})`,
       position: 'relative'
     }}>
-        <div className="absolute inset-0 bg-gradient-to-b from-black/60 to-transparent">
+        <div className="absolute inset-0 bg-gradient-to-b from-black/60 to-transparent px-0 py-[3px] rounded-full mx-[222px] my-[42px]">
           <div className="p-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-3">
