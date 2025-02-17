@@ -55,7 +55,7 @@ export function ChatHeader({
       
       <div className="bg-dark border-b border-gray-800 overflow-hidden">
         <div className="py-3 px-4">
-          <div className="text-white text-horizontal animate-fade-in transition-opacity duration-1000 ease-in-out bg-transparent">
+          <div className="text-white text-horizontal animate-fade-in transition-opacity duration-1000 ease-in-out bg-transparent percorrendo a barra toda">
             {announcements[currentMessageIndex]}
           </div>
         </div>
