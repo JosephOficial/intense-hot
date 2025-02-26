@@ -36,7 +36,7 @@ export function ReferralGrid() {
         throw error;
       }
 
-      return profileData as Referral[];
+      return profileData || [];
     }
   });
 
@@ -87,23 +87,34 @@ export function ReferralGrid() {
   return (
     <ScrollArea className="h-[calc(100vh-4rem)]">
       <div className="container mx-auto p-4">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
           {referrals.map((referral, index) => (
             <Card 
               key={referral.id}
-              className={`${
-                index === 0 ? 'ring-2 ring-primary ring-offset-2 ring-offset-background' : ''
-              }`}
+              className={`
+                relative overflow-hidden bg-dark border-0
+                before:absolute before:inset-0 before:bg-white/5 before:backdrop-blur-sm
+                after:absolute after:inset-0 after:m-[1px] after:bg-dark after:rounded-lg
+                transition-all duration-300 hover:scale-105
+                ${index === 0 
+                  ? 'shadow-[0_0_15px_rgba(255,255,255,0.5)] border-[1px] border-white/50' 
+                  : 'shadow-lg'
+                }
+              `}
             >
-              <CardContent className="p-4 flex flex-col items-center">
-                <Avatar className="h-20 w-20 mb-2">
+              <CardContent className="relative z-10 p-4 flex flex-col items-center">
+                <Avatar className="h-20 w-20 mb-4 ring-2 ring-white/20 ring-offset-2 ring-offset-dark">
                   <AvatarImage src={referral.avatar_url || undefined} alt={referral.full_name} />
-                  <AvatarFallback>{referral.full_name.substring(0, 2).toUpperCase()}</AvatarFallback>
+                  <AvatarFallback className="bg-primary/20 text-primary">
+                    {referral.full_name.substring(0, 2).toUpperCase()}
+                  </AvatarFallback>
                 </Avatar>
-                <h3 className="font-semibold text-sm text-center mb-1">{referral.full_name}</h3>
-                <div className="bg-primary/10 px-3 py-1 rounded-full">
-                  <span className="text-sm font-medium text-primary">
-                    {referral.referrals} indicações
+                <h3 className="font-bold text-sm text-center mb-2 text-white">
+                  @{referral.full_name}
+                </h3>
+                <div className="bg-red-500 w-full py-1 rounded text-center">
+                  <span className="text-sm font-bold text-white">
+                    {referral.referrals} INDICAÇÕES
                   </span>
                 </div>
               </CardContent>
