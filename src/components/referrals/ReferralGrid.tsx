@@ -10,10 +10,9 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 interface Referral {
   id: string;
   user_id: string;
-  referral_code: string;
-  referral_count: number;
-  avatar_url: string | null;
   full_name: string;
+  avatar_url: string | null;
+  referral_count: number;
 }
 
 export function ReferralGrid() {
@@ -25,7 +24,7 @@ export function ReferralGrid() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('profiles')
-        .select('id, user_id, referral_code, referral_count, avatar_url, full_name')
+        .select('id, user_id, full_name, avatar_url, referral_count')
         .order('referral_count', { ascending: false });
 
       if (error) {
@@ -104,7 +103,6 @@ export function ReferralGrid() {
                   <AvatarFallback>{referral.full_name.substring(0, 2).toUpperCase()}</AvatarFallback>
                 </Avatar>
                 <h3 className="font-semibold text-sm text-center mb-1">{referral.full_name}</h3>
-                <span className="text-xs text-muted-foreground mb-2">Código: {referral.referral_code}</span>
                 <div className="bg-primary/10 px-3 py-1 rounded-full">
                   <span className="text-sm font-medium text-primary">
                     {referral.referral_count} indicações
@@ -118,4 +116,3 @@ export function ReferralGrid() {
     </ScrollArea>
   );
 }
-
