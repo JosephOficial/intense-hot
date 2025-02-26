@@ -12,7 +12,7 @@ interface Referral {
   user_id: string;
   full_name: string;
   avatar_url: string | null;
-  referrals: number; // Changed from referral_count to referrals to match DB schema
+  referrals: number;
 }
 
 export function ReferralGrid() {
@@ -22,7 +22,7 @@ export function ReferralGrid() {
   const { data, isLoading } = useQuery({
     queryKey: ['referrals'],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data: profileData, error } = await supabase
         .from('profiles')
         .select('id, user_id, full_name, avatar_url, referrals')
         .order('referrals', { ascending: false });
@@ -36,7 +36,7 @@ export function ReferralGrid() {
         throw error;
       }
 
-      return data as Referral[];
+      return profileData as Referral[];
     }
   });
 
@@ -46,7 +46,6 @@ export function ReferralGrid() {
     }
   }, [data]);
 
-  // Subscribe to changes in referral counts
   useEffect(() => {
     const subscription = supabase
       .channel('referral_changes')
@@ -64,7 +63,6 @@ export function ReferralGrid() {
             const index = updated.findIndex(r => r.id === payload.new.id);
             if (index !== -1) {
               updated[index] = { ...updated[index], ...payload.new };
-              // Re-sort the array
               updated.sort((a, b) => b.referrals - a.referrals);
             }
             return updated;
