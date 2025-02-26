@@ -1,3 +1,4 @@
+
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useSession } from '@supabase/auth-helpers-react';
 import Index from "@/pages/Index";
@@ -5,6 +6,7 @@ import Rooms from "@/pages/Rooms";
 import Chat from "@/pages/Chat";
 import Profile from "@/pages/Profile";
 import Login from "@/pages/Login";
+import Referrals from "@/pages/Referrals";
 import { UserProfile } from "../profile/UserProfile";
 import { DirectChat } from "../chat/DirectChat";
 import { DirectMessagesList } from "../chat/DirectMessagesList";
@@ -41,6 +43,10 @@ export function ProtectedRoutes() {
       <Route 
         path="/perfil/:userId" 
         element={session ? <UserProfile /> : <Navigate to="/login" />} 
+      />
+      <Route 
+        path="/referrals" 
+        element={session ? <Referrals /> : <Navigate to="/login" />} 
       />
       <Route 
         path="/login" 
