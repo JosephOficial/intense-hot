@@ -12,7 +12,7 @@ interface Referral {
   user_id: string;
   full_name: string;
   avatar_url: string | null;
-  referral_count: number;
+  referrals: number; // Changed from referral_count to referrals to match DB schema
 }
 
 export function ReferralGrid() {
@@ -24,8 +24,8 @@ export function ReferralGrid() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('profiles')
-        .select('id, user_id, full_name, avatar_url, referral_count')
-        .order('referral_count', { ascending: false });
+        .select('id, user_id, full_name, avatar_url, referrals')
+        .order('referrals', { ascending: false });
 
       if (error) {
         toast({
@@ -56,7 +56,7 @@ export function ReferralGrid() {
           event: 'UPDATE',
           schema: 'public',
           table: 'profiles',
-          filter: 'referral_count=gt.0'
+          filter: 'referrals=gt.0'
         },
         (payload) => {
           setReferrals(current => {
@@ -65,7 +65,7 @@ export function ReferralGrid() {
             if (index !== -1) {
               updated[index] = { ...updated[index], ...payload.new };
               // Re-sort the array
-              updated.sort((a, b) => b.referral_count - a.referral_count);
+              updated.sort((a, b) => b.referrals - a.referrals);
             }
             return updated;
           });
@@ -105,7 +105,7 @@ export function ReferralGrid() {
                 <h3 className="font-semibold text-sm text-center mb-1">{referral.full_name}</h3>
                 <div className="bg-primary/10 px-3 py-1 rounded-full">
                   <span className="text-sm font-medium text-primary">
-                    {referral.referral_count} indicações
+                    {referral.referrals} indicações
                   </span>
                 </div>
               </CardContent>
