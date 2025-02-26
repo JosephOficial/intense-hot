@@ -43,6 +43,7 @@ const Index = () => {
       users: "15.2k",
       icon: <Flame className="h-6 w-6 text-red-500" />,
       image: "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3",
+      path: "/referrals"
     },
     {
       id: 2,
@@ -50,6 +51,7 @@ const Index = () => {
       users: "8.7k",
       icon: <Crown className="h-6 w-6 text-yellow-500" />,
       image: "https://images.unsplash.com/photo-1516571748831-5d81767b788d",
+      path: "/salas"
     },
     {
       id: 3,
@@ -57,6 +59,7 @@ const Index = () => {
       users: "12.4k",
       icon: <Music className="h-6 w-6 text-purple-500" />,
       image: "https://images.unsplash.com/photo-1607748862156-7c548e7e98f4",
+      path: "/salas"
     },
     {
       id: 4,
@@ -64,6 +67,7 @@ const Index = () => {
       users: "9.3k",
       icon: <Heart className="h-6 w-6 text-pink-500" />,
       image: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2",
+      path: "/salas"
     },
   ];
 
@@ -115,7 +119,7 @@ const Index = () => {
           {categories.map((category) => (
             <div
               key={category.id}
-              onClick={() => navigate("/salas")}
+              onClick={() => navigate(category.path)}
               className="group relative cursor-pointer overflow-hidden rounded-xl"
             >
               <div className="aspect-[16/9]">
@@ -172,3 +176,4 @@ const Index = () => {
 };
 
 export default Index;
+
