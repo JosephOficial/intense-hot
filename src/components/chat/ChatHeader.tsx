@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { ChevronLeft, MoreVertical } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
+
 interface ChatHeaderProps {
   groupName: string;
   onlineUsers: Set<string>;
@@ -16,6 +17,7 @@ interface ChatHeaderProps {
 
 // Messages that will rotate in the marquee
 const announcements = ["Seja bem-vindo ao nosso grupo! 🎉", "Respeite todos os membros da comunidade 🤝", "Compartilhe momentos especiais conosco ✨", "Divirta-se e faça novas amizades! 💫"];
+
 export function ChatHeader({
   groupName,
   onlineUsers,
@@ -31,6 +33,7 @@ export function ChatHeader({
     }, 5000);
     return () => clearInterval(interval);
   }, []);
+
   return <div className="fixed top-0 left-0 right-0 z-10">
       <div className="bg-cover bg-center h-40 max-w-4xl mx-auto" style={{
       backgroundImage: `url(${getGroupImage(groupName)})`,
@@ -54,14 +57,21 @@ export function ChatHeader({
       </div>
       
       <div className="bg-dark border-b border-gray-800 overflow-hidden">
-        <div className="py-3 px-4">
-          <div className="text-white text-center  animate-fade-in transition-opacity duration-1000 ease-in-out bg-transparent ">
+        <div className="py-3 px-4 relative overflow-hidden">
+          <div 
+            className="whitespace-nowrap animate-marquee" 
+            style={{
+              animation: "marquee 20s linear infinite",
+              WebkitAnimation: "marquee 20s linear infinite"
+            }}
+          >
             {announcements[currentMessageIndex]}
           </div>
         </div>
       </div>
     </div>;
 }
+
 function getGroupImage(groupName: string): string {
   const imageMap: Record<string, string> = {
     "ADMCS'S 🔥 Intense Hot 🔥": "https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=800&q=80",
