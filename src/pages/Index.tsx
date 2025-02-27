@@ -39,7 +39,7 @@ const Index = () => {
   const categories = [
     {
       id: 1,
-      title: "Mais Ativos",
+      title: "Ranking de Indicaçoes",
       users: "15.2k",
       icon: <Flame className="h-6 w-6 text-red-500" />,
       image: "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3",
@@ -63,7 +63,7 @@ const Index = () => {
     },
     {
       id: 4,
-      title: "Casais",
+      title: "Nossa Historia",
       users: "9.3k",
       icon: <Heart className="h-6 w-6 text-pink-500" />,
       image: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2",
