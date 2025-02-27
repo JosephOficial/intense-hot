@@ -30,22 +30,52 @@ export function ReferralGrid({ onJoinRanking, showJoinButton }: ReferralGridProp
   const { data, isLoading } = useQuery({
     queryKey: ['referrals'],
     queryFn: async () => {
-      const { data: profileData, error } = await supabase
-        .from('profiles')
-        .select('id, user_id, full_name, avatar_url, referrals')
-        .order('referrals', { ascending: false });
+      try {
+        // Check if the referrals column exists
+        const { data: columnsData, error: columnsError } = await supabase
+          .from('profiles')
+          .select('*')
+          .limit(1);
+        
+        if (columnsError) {
+          console.error('Error checking columns:', columnsError);
+          throw columnsError;
+        }
+        
+        // Determine if we need to use a different column or default value
+        const hasReferralsColumn = columnsData.length > 0 && 'referrals' in columnsData[0];
+        
+        const { data: profileData, error } = await supabase
+          .from('profiles')
+          .select('id, user_id, full_name, avatar_url' + (hasReferralsColumn ? ', referrals' : ''));
 
-      if (error) {
-        console.error('Error fetching referrals:', error);
+        if (error) {
+          console.error('Error fetching referrals:', error);
+          toast({
+            title: "Erro",
+            description: "Não foi possível carregar os dados",
+            variant: "destructive",
+          });
+          throw error;
+        }
+
+        // Transform data to ensure referrals field exists
+        const transformedData = profileData?.map(profile => ({
+          ...profile,
+          referrals: hasReferralsColumn ? profile.referrals || 0 : 0
+        })) || [];
+
+        // Sort by referrals count
+        return transformedData.sort((a, b) => b.referrals - a.referrals);
+      } catch (error) {
+        console.error('Error in referrals query:', error);
         toast({
           title: "Erro",
-          description: "Não foi possível carregar os dados",
+          description: "Não foi possível carregar os dados de referências",
           variant: "destructive",
         });
-        throw error;
+        return [];
       }
-
-      return profileData || [];
     }
   });
 
@@ -65,15 +95,20 @@ export function ReferralGrid({ onJoinRanking, showJoinButton }: ReferralGridProp
         {
           event: 'UPDATE',
           schema: 'public',
-          table: 'profiles',
-          filter: 'referrals=gt.0'
+          table: 'profiles'
         },
         (payload) => {
           setReferrals(current => {
             const updated = [...current];
             const index = updated.findIndex(r => r.id === payload.new.id);
             if (index !== -1) {
-              updated[index] = { ...updated[index], ...payload.new };
+              // Ensure referrals value exists
+              const referralsValue = payload.new.referrals !== undefined ? payload.new.referrals : 0;
+              updated[index] = { 
+                ...updated[index], 
+                ...payload.new,
+                referrals: referralsValue
+              };
               updated.sort((a, b) => b.referrals - a.referrals);
             }
             return updated;
@@ -96,7 +131,7 @@ export function ReferralGrid({ onJoinRanking, showJoinButton }: ReferralGridProp
         if (user) {
           const { data, error } = await supabase
             .from('profiles')
-            .select('id, user_id, full_name, avatar_url, referrals')
+            .select('id, user_id, full_name, avatar_url')
             .eq('user_id', user.id)
             .single();
             
@@ -107,7 +142,12 @@ export function ReferralGrid({ onJoinRanking, showJoinButton }: ReferralGridProp
           
           if (data) {
             console.log("Current user profile:", data);
-            setCurrentUser(data);
+            // Create a user object with a default referrals value of 0
+            const userWithReferrals = {
+              ...data,
+              referrals: 0 // Default value
+            };
+            setCurrentUser(userWithReferrals);
           }
         }
       } catch (error) {
