@@ -62,7 +62,7 @@ export function ReferralGrid({ onJoinRanking, showJoinButton }: ReferralGridProp
         // Transform data to ensure referrals field exists
         const transformedData = profileData?.map(profile => ({
           ...profile,
-          referrals: hasReferralsColumn ? profile.referrals || 0 : 0
+          referrals: hasReferralsColumn && 'referrals' in profile ? profile.referrals || 0 : 0
         })) || [];
 
         // Sort by referrals count
@@ -103,7 +103,9 @@ export function ReferralGrid({ onJoinRanking, showJoinButton }: ReferralGridProp
             const index = updated.findIndex(r => r.id === payload.new.id);
             if (index !== -1) {
               // Ensure referrals value exists
-              const referralsValue = payload.new.referrals !== undefined ? payload.new.referrals : 0;
+              const referralsValue = 'referrals' in payload.new && payload.new.referrals !== undefined ? 
+                payload.new.referrals : 0;
+              
               updated[index] = { 
                 ...updated[index], 
                 ...payload.new,
