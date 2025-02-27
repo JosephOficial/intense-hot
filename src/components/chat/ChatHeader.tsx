@@ -32,7 +32,7 @@ export function ChatHeader({
   // Rotate through messages every 5 seconds
   useEffect(() => {
     const interval = setInterval(() => {
-      setCurrentMessageIndex(prev => (prev + 2) % announcements.length);
+      setCurrentMessageIndex(prev => (prev + 4) % announcements.length);
     }, 5000);
     return () => clearInterval(interval);
   }, []);
