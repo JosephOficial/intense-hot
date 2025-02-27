@@ -24,7 +24,9 @@ export function ReferralGrid({ onJoinRanking, showJoinButton }: ReferralGridProp
   const { toast } = useToast();
   const [referrals, setReferrals] = useState<Referral[]>([]);
   const [currentUser, setCurrentUser] = useState<Referral | null>(null);
+  const [isAddingUser, setIsAddingUser] = useState(false);
 
+  // Fetch referral data
   const { data, isLoading } = useQuery({
     queryKey: ['referrals'],
     queryFn: async () => {
@@ -34,6 +36,7 @@ export function ReferralGrid({ onJoinRanking, showJoinButton }: ReferralGridProp
         .order('referrals', { ascending: false });
 
       if (error) {
+        console.error('Error fetching referrals:', error);
         toast({
           title: "Erro",
           description: "Não foi possível carregar os dados",
@@ -46,12 +49,14 @@ export function ReferralGrid({ onJoinRanking, showJoinButton }: ReferralGridProp
     }
   });
 
+  // Update referrals state when data is loaded
   useEffect(() => {
     if (data) {
       setReferrals(data);
     }
   }, [data]);
 
+  // Set up real-time subscription to referral changes
   useEffect(() => {
     const subscription = supabase
       .channel('referral_changes')
@@ -82,70 +87,110 @@ export function ReferralGrid({ onJoinRanking, showJoinButton }: ReferralGridProp
     };
   }, []);
 
+  // Get current user profile
   useEffect(() => {
     const getCurrentUser = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      
-      if (user) {
-        const { data, error } = await supabase
-          .from('profiles')
-          .select('id, user_id, full_name, avatar_url, referrals')
-          .eq('user_id', user.id)
-          .single();
-          
-        if (error) {
-          console.error('Error fetching current user profile:', error);
-          return;
-        }
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
         
-        setCurrentUser(data);
+        if (user) {
+          const { data, error } = await supabase
+            .from('profiles')
+            .select('id, user_id, full_name, avatar_url, referrals')
+            .eq('user_id', user.id)
+            .single();
+            
+          if (error) {
+            console.error('Error fetching current user profile:', error);
+            return;
+          }
+          
+          if (data) {
+            console.log("Current user profile:", data);
+            setCurrentUser(data);
+          }
+        }
+      } catch (error) {
+        console.error('Error getting current user:', error);
       }
     };
     
     getCurrentUser();
   }, []);
 
+  // Add user to ranking when button is clicked
   const handleJoinRanking = async () => {
-    if (!currentUser) return;
-    
-    // Check if user is already in the list
-    const userExists = referrals.some(r => r.user_id === currentUser.user_id);
-    
-    if (!userExists) {
-      // Add current user to the referrals list
-      setReferrals(prev => {
-        const updated = [...prev, currentUser];
-        return updated.sort((a, b) => b.referrals - a.referrals);
-      });
-      
+    if (!currentUser) {
+      console.error('Cannot join ranking: Current user not found');
       toast({
-        title: "Sucesso!",
-        description: "Você foi adicionado ao ranking de indicações!",
-        variant: "default",
+        title: "Erro",
+        description: "Não foi possível adicionar você ao ranking. Tente novamente.",
+        variant: "destructive",
       });
+      return;
     }
     
-    if (onJoinRanking) {
-      onJoinRanking();
+    setIsAddingUser(true);
+    
+    try {
+      // Check if user is already in the list
+      const userExists = referrals.some(r => r.user_id === currentUser.user_id);
+      
+      if (!userExists) {
+        console.log("Adding user to referrals:", currentUser);
+        
+        // Add current user to the referrals list
+        setReferrals(prev => {
+          const updated = [...prev, currentUser];
+          return updated.sort((a, b) => b.referrals - a.referrals);
+        });
+        
+        toast({
+          title: "Sucesso!",
+          description: "Você foi adicionado ao ranking de indicações!",
+          variant: "default",
+        });
+      } else {
+        console.log("User already exists in referrals list");
+        toast({
+          title: "Informação",
+          description: "Você já está participando do ranking!",
+          variant: "default",
+        });
+      }
+      
+      if (onJoinRanking) {
+        onJoinRanking();
+      }
+    } catch (error) {
+      console.error('Error joining ranking:', error);
+      toast({
+        title: "Erro",
+        description: "Não foi possível adicionar você ao ranking",
+        variant: "destructive",
+      });
+    } finally {
+      setIsAddingUser(false);
     }
   };
 
+  // Automatically join ranking when button is hidden
   useEffect(() => {
-    if (!showJoinButton && currentUser && onJoinRanking) {
+    if (!showJoinButton && currentUser && !isAddingUser) {
       handleJoinRanking();
     }
-  }, [showJoinButton, currentUser, onJoinRanking]);
+  }, [showJoinButton, currentUser, onJoinRanking, isAddingUser]);
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-screen">
+      <div className="flex items-center justify-center h-[60vh]">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
       </div>
     );
   }
 
   return (
-    <ScrollArea className="h-[calc(100vh-4rem)]">
+    <ScrollArea className="h-[calc(100vh-8rem)]">
       <div className="container mx-auto p-4">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
           {referrals.map((referral, index) => (
