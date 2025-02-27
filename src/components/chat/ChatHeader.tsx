@@ -62,7 +62,7 @@ export function ChatHeader({
             className="whitespace-nowrap animate-marquee" 
             style={{
               animation: "marquee 50s linear infinite",
-              WebkitAnimation: "marquee 50s linear infinite"
+              WebkitAnimation: "marquee 40s linear infinite"
             }}
           >
             {announcements[currentMessageIndex]}
