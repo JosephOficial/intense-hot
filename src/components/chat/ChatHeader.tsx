@@ -17,7 +17,7 @@ interface ChatHeaderProps {
 
 // Messages that will rotate in the marquee
 const announcements = ["Seja bem-vindo ao nosso grupo! 🎉"];, 
-  ["Respeite todos os membros da comunidade 🤝"];, 
+const announcements = ["Respeite todos os membros da comunidade 🤝"];, 
   ["Vamos dar para 3 no proximo encontro Kelly 😈"];, 
   ["Divirta-se e faça novas amizades! 💫"];
 
