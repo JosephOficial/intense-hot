@@ -104,10 +104,10 @@ const Index = () => {
           </div>
           
           <h1 className="mb-2 text-3xl font-bold text-white">
-            Bem-vindo ao INTENSE HOT
+            Bem-vindo ao Intense Hot 
           </h1>
           <p className="text-lg text-gray-200">
-            Conecte-se com pessoas incríveis de todo o Brasil
+            Sua diverção começa aqui 
           </p>
         </div>
       </div>
@@ -158,7 +158,7 @@ const Index = () => {
           <div className="absolute inset-0 p-6">
             <div className="flex h-full flex-col justify-center">
               <h3 className="mb-2 text-2xl font-bold text-white">Seja Premium!</h3>
-              <p className="mb-4 text-gray-200">Acesse salas exclusivas e muito mais!</p>
+              <p className="mb-4 text-gray-200">Acesse salas exclusivas com Casais Reais e sem Fakes!</p>
               <Button 
                 onClick={() => navigate("/registro")}
                 className="w-fit bg-white text-primary hover:bg-gray-100"
