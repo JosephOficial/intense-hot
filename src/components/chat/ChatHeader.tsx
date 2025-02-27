@@ -16,10 +16,7 @@ interface ChatHeaderProps {
 }
 
 // Messages that will rotate in the marquee
-const announcements = ["Seja bem-vindo ao nosso grupo! 🎉"];, 
-const announcements = ["Respeite todos os membros da comunidade 🤝"];, 
-  ["Vamos dar para 3 no proximo encontro Kelly 😈"];, 
-  ["Divirta-se e faça novas amizades! 💫"];
+const announcements = ["Seja bem-vindo ao nosso grupo! 🎉", "Respeite todos os membros da comunidade 🤝", "Vamos dar para 3 no proximo encontro Kelly 😈", "Divirta-se e faça novas amizades! 💫"];
 
 export function ChatHeader({
   groupName,
@@ -32,7 +29,7 @@ export function ChatHeader({
   // Rotate through messages every 5 seconds
   useEffect(() => {
     const interval = setInterval(() => {
-      setCurrentMessageIndex(prev => (prev + 4) % announcements.length);
+      setCurrentMessageIndex(prev => (prev + 1) % announcements.length);
     }, 5000);
     return () => clearInterval(interval);
   }, []);
