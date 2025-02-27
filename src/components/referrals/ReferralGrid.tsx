@@ -15,9 +15,15 @@ interface Referral {
   referrals: number;
 }
 
-export function ReferralGrid() {
+interface ReferralGridProps {
+  onJoinRanking?: () => void;
+  showJoinButton?: boolean;
+}
+
+export function ReferralGrid({ onJoinRanking, showJoinButton }: ReferralGridProps) {
   const { toast } = useToast();
   const [referrals, setReferrals] = useState<Referral[]>([]);
+  const [currentUser, setCurrentUser] = useState<Referral | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ['referrals'],
@@ -75,6 +81,60 @@ export function ReferralGrid() {
       subscription.unsubscribe();
     };
   }, []);
+
+  useEffect(() => {
+    const getCurrentUser = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      
+      if (user) {
+        const { data, error } = await supabase
+          .from('profiles')
+          .select('id, user_id, full_name, avatar_url, referrals')
+          .eq('user_id', user.id)
+          .single();
+          
+        if (error) {
+          console.error('Error fetching current user profile:', error);
+          return;
+        }
+        
+        setCurrentUser(data);
+      }
+    };
+    
+    getCurrentUser();
+  }, []);
+
+  const handleJoinRanking = async () => {
+    if (!currentUser) return;
+    
+    // Check if user is already in the list
+    const userExists = referrals.some(r => r.user_id === currentUser.user_id);
+    
+    if (!userExists) {
+      // Add current user to the referrals list
+      setReferrals(prev => {
+        const updated = [...prev, currentUser];
+        return updated.sort((a, b) => b.referrals - a.referrals);
+      });
+      
+      toast({
+        title: "Sucesso!",
+        description: "Você foi adicionado ao ranking de indicações!",
+        variant: "default",
+      });
+    }
+    
+    if (onJoinRanking) {
+      onJoinRanking();
+    }
+  };
+
+  useEffect(() => {
+    if (!showJoinButton && currentUser && onJoinRanking) {
+      handleJoinRanking();
+    }
+  }, [showJoinButton, currentUser, onJoinRanking]);
 
   if (isLoading) {
     return (
