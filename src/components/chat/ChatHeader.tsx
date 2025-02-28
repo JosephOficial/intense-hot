@@ -86,7 +86,7 @@ export function ChatHeader({
             className="whitespace-nowrap absolute" 
             style={{
               transform: 'translateX(100%)',
-              transition: 'transform 15s linear'
+              transition: 'transform 5s linear'
             }}
           >
             {marqueeText}
