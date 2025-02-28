@@ -25,15 +25,6 @@ export function ChatHeader({
   userStatus
 }: ChatHeaderProps) {
   const navigate = useNavigate();
-  const [currentMessageIndex, setCurrentMessageIndex] = useState(0);
-
-  // Rotate through messages every 5 seconds
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentMessageIndex(prev => (prev + 1) % announcements.length);
-    }, 5000);
-    return () => clearInterval(interval);
-  }, []);
 
   return <div className="fixed top-0 left-0 right-0 z-10">
       <div className="bg-cover bg-center h-40 max-w-4xl mx-auto" style={{
@@ -60,21 +51,11 @@ export function ChatHeader({
       <div className="bg-dark border-b border-gray-800 overflow-hidden">
         <div className="py-3 px-4 relative overflow-hidden">
           <div className="marquee-container overflow-hidden w-full">
-            <div 
-              className="whitespace-nowrap animate-marquee inline-block"
-              style={{
-                animation: "marquee 35s linear infinite",
-                WebkitAnimation: "marquee 35s linear infinite",
-                paddingRight: "50px" // Adds space between repeated announcements
-              }}
-            >
+            <div className="sequential-marquee flex">
               {announcements.map((announcement, index) => (
                 <span 
                   key={index} 
-                  className={`inline-block mx-4 ${index === currentMessageIndex ? 'opacity-100' : 'opacity-0'}`}
-                  style={{ 
-                    transition: "opacity 0.5s ease-in-out" 
-                  }}
+                  className="inline-block whitespace-nowrap px-8 sequential-marquee-item"
                 >
                   {announcement}
                 </span>
