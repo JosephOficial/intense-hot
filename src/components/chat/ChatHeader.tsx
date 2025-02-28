@@ -1,3 +1,4 @@
+
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, MoreVertical } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -58,14 +59,27 @@ export function ChatHeader({
       
       <div className="bg-dark border-b border-gray-800 overflow-hidden">
         <div className="py-3 px-4 relative overflow-hidden">
-          <div 
-            className="whitespace-nowrap animate-marquee" 
-            style={{
-              animation: "marquee 20s linear infinite",
-              WebkitAnimation: "marquee 20s linear infinite"
-            }}
-          >
-            {announcements[currentMessageIndex]}
+          <div className="marquee-container overflow-hidden w-full">
+            <div 
+              className="whitespace-nowrap animate-marquee inline-block"
+              style={{
+                animation: "marquee 20s linear infinite",
+                WebkitAnimation: "marquee 20s linear infinite",
+                paddingRight: "50px" // Adds space between repeated announcements
+              }}
+            >
+              {announcements.map((announcement, index) => (
+                <span 
+                  key={index} 
+                  className={`inline-block mx-4 ${index === currentMessageIndex ? 'opacity-100' : 'opacity-0'}`}
+                  style={{ 
+                    transition: "opacity 0.5s ease-in-out" 
+                  }}
+                >
+                  {announcement}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
       </div>
