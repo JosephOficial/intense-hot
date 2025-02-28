@@ -1,8 +1,7 @@
-
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, MoreVertical } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 
 interface ChatHeaderProps {
   groupName: string;
@@ -17,7 +16,7 @@ interface ChatHeaderProps {
 }
 
 // Messages that will rotate in the marquee
-const announcements = ["Seja bem-vindo ao nosso grupo! 🎉", "Respeite todos os membros da comunidade 🤝", "Vamos dar para 3 no proximo encontro Kelly 😈", "Divirta-se e faça novas amizades! 💫"];
+const announcements = ["Seja bem-vindo ao nosso grupo! 🎉", "Respeite todos os membros da comunidade 🤝", "Compartilhe momentos especiais conosco ✨", "Divirta-se e faça novas amizades! 💫"];
 
 export function ChatHeader({
   groupName,
@@ -25,36 +24,14 @@ export function ChatHeader({
   userStatus
 }: ChatHeaderProps) {
   const navigate = useNavigate();
-  const [marqueeText, setMarqueeText] = useState("");
-  const marqueeRef = useRef<HTMLDivElement>(null);
+  const [currentMessageIndex, setCurrentMessageIndex] = useState(0);
 
-  // Set up sequential marquee effect
+  // Rotate through messages every 5 seconds
   useEffect(() => {
-    let currentIndex = 0;
-    let timeout: NodeJS.Timeout;
-
-    const updateMarquee = () => {
-      setMarqueeText(announcements[currentIndex]);
-      currentIndex = (currentIndex + 1) % announcements.length;
-      
-      // Reset position of the marquee element when changing text
-      if (marqueeRef.current) {
-        marqueeRef.current.style.transform = 'translateX(100%)';
-        void marqueeRef.current.offsetWidth; // Force reflow
-        marqueeRef.current.style.transform = 'translateX(-100%)';
-        marqueeRef.current.style.transition = 'transform 5s linear';
-      }
-
-      // Schedule the next announcement with a delay
-      timeout = setTimeout(updateMarquee, 15000); // 15 seconds for each announcement
-    };
-
-    // Start the marquee
-    updateMarquee();
-
-    return () => {
-      clearTimeout(timeout);
-    };
+    const interval = setInterval(() => {
+      setCurrentMessageIndex(prev => (prev + 1) % announcements.length);
+    }, 5000);
+    return () => clearInterval(interval);
   }, []);
 
   return <div className="fixed top-0 left-0 right-0 z-10">
@@ -82,14 +59,13 @@ export function ChatHeader({
       <div className="bg-dark border-b border-gray-800 overflow-hidden">
         <div className="py-3 px-4 relative overflow-hidden">
           <div 
-            ref={marqueeRef}
-            className="whitespace-nowrap absolute" 
+            className="whitespace-nowrap animate-marquee" 
             style={{
-              transform: 'translateX(100%)',
-              transition: 'transform 5s linear'
+              animation: "marquee 20s linear infinite",
+              WebkitAnimation: "marquee 20s linear infinite"
             }}
           >
-            {marqueeText}
+            {announcements[currentMessageIndex]}
           </div>
         </div>
       </div>
@@ -98,10 +74,10 @@ export function ChatHeader({
 
 function getGroupImage(groupName: string): string {
   const imageMap: Record<string, string> = {
-    "Geral": "https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=800&q=80",
-    "Casais Verificados 🔰": "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=800&q=80",
-    "Só as Meninas": "https://images.unsplash.com/photo-1487252665478-c0c7904f3b02?auto=format&fit=crop&w=800&q=80",
-    "Recados e Festas 🌙": "https://images.unsplash.com/photo-1469041797191-d5978b7c3f87?auto=format&fit=crop&w=800&q=80",
+    "ADMCS'S 🔥 Intense Hot 🔥": "https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=800&q=80",
+    "Hot Zone 🔥": "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=800&q=80",
+    "Singles Party 🎉": "https://images.unsplash.com/photo-1487252665478-c0c7904f3b02?auto=format&fit=crop&w=800&q=80",
+    "After Hours 🌙": "https://images.unsplash.com/photo-1469041797191-d5978b7c3f87?auto=format&fit=crop&w=800&q=80",
     "VIP Lounge ⭐": "https://images.unsplash.com/photo-1452378174528-4d19a1c77c63?auto=format&fit=crop&w=800&q=80",
     "Festeiros SP": "https://images.unsplash.com/photo-1517022812141-c3971b4b1ff2?auto=format&fit=crop&w=800&q=80",
     "Baladas Top": "https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=800&q=80",
