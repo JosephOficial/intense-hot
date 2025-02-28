@@ -44,17 +44,24 @@ export function useReferrals() {
           throw error;
         }
 
+        // Make sure profileData is an array before proceeding
+        if (!profileData || !Array.isArray(profileData)) {
+          console.error('Profile data is not an array:', profileData);
+          return [];
+        }
+
         // Transform data to ensure referrals field exists
-        const transformedData = profileData?.map(profile => {
-          // Make sure we're dealing with an object before spreading
-          if (profile) {
+        const transformedData = profileData.map(profile => {
+          // Ensure profile is a valid object with required fields
+          if (profile && typeof profile === 'object' && 'id' in profile) {
             return {
-              id: profile.id,
-              user_id: profile.user_id,
-              full_name: profile.full_name,
-              avatar_url: profile.avatar_url,
+              id: profile.id || '',
+              user_id: profile.user_id || '',
+              full_name: profile.full_name || '',
+              avatar_url: profile.avatar_url || '',
               // Ensure referrals property exists with a default value
-              referrals: hasReferralsColumn && 'referrals' in profile ? profile.referrals || 0 : 0
+              referrals: hasReferralsColumn && 'referrals' in profile ? 
+                (typeof profile.referrals === 'number' ? profile.referrals : 0) : 0
             };
           }
           return null;
@@ -97,19 +104,22 @@ export function useReferrals() {
             const updated = [...current];
             const index = updated.findIndex(r => r.id === payload.new.id);
             if (index !== -1) {
-              // Ensure referrals value exists
-              const referralsValue = 'referrals' in payload.new && payload.new.referrals !== undefined ? 
-                payload.new.referrals : 0;
-              
-              updated[index] = { 
-                ...updated[index], 
-                id: payload.new.id,
-                user_id: payload.new.user_id,
-                full_name: payload.new.full_name,
-                avatar_url: payload.new.avatar_url,
-                referrals: referralsValue
-              };
-              updated.sort((a, b) => b.referrals - a.referrals);
+              // Ensure referrals value exists and payload.new is valid
+              if (payload.new && typeof payload.new === 'object') {
+                const referralsValue = 'referrals' in payload.new && 
+                  payload.new.referrals !== undefined ? 
+                  payload.new.referrals : 0;
+                
+                updated[index] = { 
+                  ...updated[index], 
+                  id: payload.new.id || updated[index].id,
+                  user_id: payload.new.user_id || updated[index].user_id,
+                  full_name: payload.new.full_name || updated[index].full_name,
+                  avatar_url: payload.new.avatar_url || updated[index].avatar_url,
+                  referrals: referralsValue
+                };
+                updated.sort((a, b) => b.referrals - a.referrals);
+              }
             }
             return updated;
           });
@@ -140,14 +150,14 @@ export function useReferrals() {
             return;
           }
           
-          if (data) {
+          if (data && typeof data === 'object' && 'id' in data) {
             console.log("Current user profile:", data);
             // Create a user object with a default referrals value of 0
-            const userWithReferrals = {
-              id: data.id,
-              user_id: data.user_id,
-              full_name: data.full_name,
-              avatar_url: data.avatar_url,
+            const userWithReferrals: Referral = {
+              id: data.id || '',
+              user_id: data.user_id || '',
+              full_name: data.full_name || '',
+              avatar_url: data.avatar_url || '',
               referrals: 0 // Default value
             };
             setCurrentUser(userWithReferrals);
