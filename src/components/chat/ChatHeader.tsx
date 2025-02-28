@@ -42,7 +42,7 @@ export function ChatHeader({
         marqueeRef.current.style.transform = 'translateX(100%)';
         void marqueeRef.current.offsetWidth; // Force reflow
         marqueeRef.current.style.transform = 'translateX(-100%)';
-        marqueeRef.current.style.transition = 'transform 15s linear';
+        marqueeRef.current.style.transition = 'transform 5s linear';
       }
 
       // Schedule the next announcement with a delay
