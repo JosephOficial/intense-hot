@@ -64,7 +64,7 @@ export function ChatHeader({
               className="whitespace-nowrap animate-marquee inline-block"
               style={{
                 animation: "marquee 50s linear infinite",
-                WebkitAnimation: "marquee 20s linear infinite",
+                WebkitAnimation: "marquee 50s linear infinite",
                 paddingRight: "50px" // Adds space between repeated announcements
               }}
             >
