@@ -45,11 +45,20 @@ export function useReferrals() {
         }
 
         // Transform data to ensure referrals field exists
-        const transformedData = profileData?.map(profile => ({
-          ...profile,
-          // Fixed TypeScript error by ensuring referrals property exists
-          referrals: hasReferralsColumn && profile && 'referrals' in profile ? profile.referrals || 0 : 0
-        })) as Referral[];
+        const transformedData = profileData?.map(profile => {
+          // Make sure we're dealing with an object before spreading
+          if (profile) {
+            return {
+              id: profile.id,
+              user_id: profile.user_id,
+              full_name: profile.full_name,
+              avatar_url: profile.avatar_url,
+              // Ensure referrals property exists with a default value
+              referrals: hasReferralsColumn && 'referrals' in profile ? profile.referrals || 0 : 0
+            };
+          }
+          return null;
+        }).filter(Boolean) as Referral[]; // Filter out any null values
 
         // Sort by referrals count
         return transformedData.sort((a, b) => b.referrals - a.referrals);
@@ -94,7 +103,10 @@ export function useReferrals() {
               
               updated[index] = { 
                 ...updated[index], 
-                ...payload.new,
+                id: payload.new.id,
+                user_id: payload.new.user_id,
+                full_name: payload.new.full_name,
+                avatar_url: payload.new.avatar_url,
                 referrals: referralsValue
               };
               updated.sort((a, b) => b.referrals - a.referrals);
@@ -132,7 +144,10 @@ export function useReferrals() {
             console.log("Current user profile:", data);
             // Create a user object with a default referrals value of 0
             const userWithReferrals = {
-              ...data,
+              id: data.id,
+              user_id: data.user_id,
+              full_name: data.full_name,
+              avatar_url: data.avatar_url,
               referrals: 0 // Default value
             };
             setCurrentUser(userWithReferrals);
