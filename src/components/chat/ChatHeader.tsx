@@ -1,7 +1,8 @@
+
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, MoreVertical } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 interface ChatHeaderProps {
   groupName: string;
@@ -24,14 +25,36 @@ export function ChatHeader({
   userStatus
 }: ChatHeaderProps) {
   const navigate = useNavigate();
-  const [currentMessageIndex, setCurrentMessageIndex] = useState(0);
+  const [marqueeText, setMarqueeText] = useState("");
+  const marqueeRef = useRef<HTMLDivElement>(null);
 
-  // Rotate through messages every 5 seconds
+  // Set up sequential marquee effect
   useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentMessageIndex(prev => (prev + 1) % announcements.length);
-    }, 5000);
-    return () => clearInterval(interval);
+    let currentIndex = 0;
+    let timeout: NodeJS.Timeout;
+
+    const updateMarquee = () => {
+      setMarqueeText(announcements[currentIndex]);
+      currentIndex = (currentIndex + 1) % announcements.length;
+      
+      // Reset position of the marquee element when changing text
+      if (marqueeRef.current) {
+        marqueeRef.current.style.transform = 'translateX(100%)';
+        void marqueeRef.current.offsetWidth; // Force reflow
+        marqueeRef.current.style.transform = 'translateX(-100%)';
+        marqueeRef.current.style.transition = 'transform 15s linear';
+      }
+
+      // Schedule the next announcement with a delay
+      timeout = setTimeout(updateMarquee, 15000); // 15 seconds for each announcement
+    };
+
+    // Start the marquee
+    updateMarquee();
+
+    return () => {
+      clearTimeout(timeout);
+    };
   }, []);
 
   return <div className="fixed top-0 left-0 right-0 z-10">
@@ -59,13 +82,14 @@ export function ChatHeader({
       <div className="bg-dark border-b border-gray-800 overflow-hidden">
         <div className="py-3 px-4 relative overflow-hidden">
           <div 
-            className="whitespace-nowrap animate-marquee" 
+            ref={marqueeRef}
+            className="whitespace-nowrap absolute" 
             style={{
-              animation: "marquee 50s linear infinite",
-              WebkitAnimation: "marquee 40s linear infinite"
+              transform: 'translateX(100%)',
+              transition: 'transform 15s linear'
             }}
           >
-            {announcements[currentMessageIndex]}
+            {marqueeText}
           </div>
         </div>
       </div>
