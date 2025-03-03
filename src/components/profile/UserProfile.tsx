@@ -1,16 +1,13 @@
-
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useUser } from "@supabase/auth-helpers-react";
-import { ChevronLeft, Copy } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { ProfileHeader } from "./ProfileHeader";
 import { ProfileActions } from "./ProfileActions";
 import { GallerySection } from "./GallerySection";
 import { ProfileStats } from "./ProfileStats";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 
 export function UserProfile() {
   const { userId } = useParams();
@@ -107,16 +104,6 @@ export function UserProfile() {
     }
   };
 
-  const copyReferralCode = () => {
-    if (profile?.referral_code) {
-      navigator.clipboard.writeText(profile.referral_code);
-      toast({
-        title: "Código copiado!",
-        description: "Código de indicação copiado para a área de transferência",
-      });
-    }
-  };
-
   const startChat = () => {
     if (!currentUser || !profile) return;
     navigate(`/chat/direct/${profile.user_id}`);
@@ -172,49 +159,6 @@ export function UserProfile() {
             onRatingUpdate={handleRatingUpdate}
           />
           <ProfileStats />
-        </div>
-      )}
-
-      {/* Referral Code Card - only show for own profile or if code exists */}
-      {(isOwnProfile || profile.referral_code) && (
-        <div className="container max-w-md p-6">
-          <Card className="bg-dark-lighter border border-gray-800">
-            <CardContent className="p-4">
-              <h3 className="text-white font-semibold mb-2">
-                {isOwnProfile ? "Meu Código de Indicação" : "Código de Indicação"}
-              </h3>
-              <div className="flex items-center justify-between bg-black/30 rounded p-3">
-                <span className="text-gray-300">
-                  {profile.referral_code || 'Código não disponível'}
-                </span>
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  className="text-gray-400 hover:text-primary" 
-                  onClick={copyReferralCode}
-                >
-                  <Copy className="h-4 w-4" />
-                </Button>
-              </div>
-              {(profile.referrals > 0 || isOwnProfile) && (
-                <div className="mt-4 flex items-center justify-between">
-                  <span className="text-gray-400">Total de Indicações:</span>
-                  <span className="text-white font-bold">{profile.referrals || 0}</span>
-                </div>
-              )}
-              {isOwnProfile && (
-                <div className="mt-2">
-                  <Button 
-                    variant="outline" 
-                    className="w-full text-primary border-primary hover:bg-primary/10"
-                    onClick={() => navigate('/referrals')}
-                  >
-                    Ver Ranking de Indicações
-                  </Button>
-                </div>
-              )}
-            </CardContent>
-          </Card>
         </div>
       )}
 

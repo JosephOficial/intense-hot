@@ -5,7 +5,6 @@ export interface Referral {
   full_name: string;
   avatar_url: string | null;
   referrals: number;
-  referral_code?: string;
 }
 
 export interface ReferralGridProps {
