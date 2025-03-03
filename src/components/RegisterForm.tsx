@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -22,6 +21,8 @@ import { PersonalInfoFields, formSchema } from "./register/PersonalInfoFields";
 import { z } from "zod";
 import { checkColumnExists, generateSequentialCode } from "@/utils/referralUtils";
 
+type FormValues = z.infer<typeof formSchema>;
+
 export function RegisterForm() {
   const [avatar, setAvatar] = useState<string | null>(null);
   const [partnerAvatar, setPartnerAvatar] = useState<string | null>(null);
@@ -43,7 +44,7 @@ export function RegisterForm() {
     }
   }, [location]);
   
-  const form = useForm<z.infer<typeof formSchema>>({
+  const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       fullName: "",
@@ -141,7 +142,7 @@ export function RegisterForm() {
     return generateSequentialCode();
   };
 
-  const onSubmit = async (values: z.infer<typeof formSchema>) => {
+  const onSubmit = async (values: FormValues) => {
     if (!user) {
       toast({
         title: "Erro",
