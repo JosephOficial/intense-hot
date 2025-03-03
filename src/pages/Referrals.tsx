@@ -1,4 +1,3 @@
-
 import { Header } from "@/components/Header";
 import { ReferralGrid } from "@/components/referrals/ReferralGrid";
 import { BottomNav } from "@/components/BottomNav";
@@ -8,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { RefreshCcw } from "lucide-react";
+import { checkColumnExists } from "@/utils/referralUtils";
 
 export default function Referrals() {
   const [showJoinButton, setShowJoinButton] = useState(true);
@@ -34,19 +34,7 @@ export default function Referrals() {
     
     try {
       // First check if the columns exist
-      let columnsExist = false;
-      try {
-        const { data, error } = await supabase.rpc('check_column_exists', { 
-          table_name: 'profiles', 
-          column_name: 'referred_by' 
-        });
-        
-        if (!error && data) {
-          columnsExist = true;
-        }
-      } catch (error) {
-        console.warn('Could not check if columns exist:', error);
-      }
+      const columnsExist = await checkColumnExists('referred_by');
       
       if (!columnsExist) {
         toast({

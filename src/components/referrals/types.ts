@@ -12,3 +12,11 @@ export interface ReferralGridProps {
   onJoinRanking?: () => void;
   showJoinButton?: boolean;
 }
+
+export interface UseReferralsResult {
+  referrals: Referral[];
+  isLoading: boolean;
+  currentUser: Referral | null;
+  isAddingUser: boolean;
+  handleJoinRanking: (onJoinRanking?: () => void) => void;
+}

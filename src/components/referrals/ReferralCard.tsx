@@ -1,4 +1,3 @@
-
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Referral } from "./types";
@@ -6,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Copy } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { useState, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { checkColumnExists } from "@/utils/referralUtils";
 
 interface ReferralCardProps {
   referral: Referral;
@@ -19,23 +18,13 @@ export function ReferralCard({ referral, isTopRanked, isCurrentUser = false }: R
   const [referralFeatureAvailable, setReferralFeatureAvailable] = useState(false);
 
   useEffect(() => {
-    checkReferralFeature();
+    const checkFeature = async () => {
+      const columnExists = await checkColumnExists('referral_code');
+      setReferralFeatureAvailable(columnExists);
+    };
+    
+    checkFeature();
   }, []);
-
-  const checkReferralFeature = async () => {
-    try {
-      const { data, error } = await supabase.rpc('check_column_exists', { 
-        table_name: 'profiles', 
-        column_name: 'referral_code' 
-      });
-      
-      if (!error && data) {
-        setReferralFeatureAvailable(true);
-      }
-    } catch (error) {
-      console.warn('Could not check if referral feature is available:', error);
-    }
-  };
 
   const copyReferralCode = () => {
     if (referral.referral_code) {

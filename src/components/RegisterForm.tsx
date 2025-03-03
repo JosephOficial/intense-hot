@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -20,6 +19,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { AvatarUpload } from "./register/AvatarUpload";
 import { PersonalInfoFields, formSchema } from "./register/PersonalInfoFields";
 import { z } from "zod";
+import { checkColumnExists, generateSequentialCode } from "@/utils/referralUtils";
 
 export function RegisterForm() {
   const [avatar, setAvatar] = useState<string | null>(null);
@@ -104,19 +104,7 @@ export function RegisterForm() {
     
     try {
       // First check if the column exists
-      let columnsExist = false;
-      try {
-        const { data, error } = await supabase.rpc('check_column_exists', { 
-          table_name: 'profiles', 
-          column_name: 'referral_code' 
-        });
-        
-        if (!error && data) {
-          columnsExist = true;
-        }
-      } catch (error) {
-        console.warn('Could not check if columns exist:', error);
-      }
+      const columnsExist = await checkColumnExists('referral_code');
       
       if (!columnsExist) {
         setReferralError("Sistema de indicações ainda não está disponível");
@@ -153,23 +141,9 @@ export function RegisterForm() {
 
   // Get a sequential referral code
   const getSequentialCode = async (): Promise<string> => {
-    try {
-      // Try to use the Supabase function to get next code
-      const { data, error } = await supabase.rpc('get_next_referral_code');
-      
-      if (!error && data) {
-        return data;
-      } else {
-        // Fallback to random code if function doesn't exist yet
-        return generateRandomCode();
-      }
-    } catch (error) {
-      console.warn("Could not get sequential code, using random:", error);
-      return generateRandomCode();
-    }
+    return generateSequentialCode();
   };
 
-  // Fallback: Generate a random referral code
   const generateRandomCode = (): string => {
     // Generate a number between 0 and 99
     const randomPart = Math.floor(Math.random() * 100);

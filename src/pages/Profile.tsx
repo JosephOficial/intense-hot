@@ -10,6 +10,7 @@ import { StatusCards } from "@/components/profile/StatusCards";
 import { GallerySection } from "@/components/profile/GallerySection";
 import { Card, CardContent } from "@/components/ui/card";
 import { Copy } from "lucide-react";
+import { checkColumnExists, generateSequentialCode, updateUserReferralCode } from "@/utils/referralUtils";
 
 interface Profile {
   id: string;
@@ -56,13 +57,8 @@ export default function Profile() {
 
   const checkReferralFeature = async () => {
     try {
-      const { error } = await supabase.rpc('check_column_exists', { 
-        table_name: 'profiles', 
-        column_name: 'referral_code' 
-      });
-      if (!error) {
-        setReferralFeatureAvailable(true);
-      }
+      const columnsExist = await checkColumnExists('referral_code');
+      setReferralFeatureAvailable(columnsExist);
     } catch (error) {
       console.warn('Could not check if referral feature is available:', error);
     }
@@ -130,18 +126,7 @@ export default function Profile() {
   };
 
   const getSequentialCode = async (): Promise<string> => {
-    try {
-      const { data, error } = await supabase.rpc('get_next_referral_code');
-      
-      if (!error && data) {
-        return data;
-      } else {
-        return generateRandomCode();
-      }
-    } catch (error) {
-      console.warn("Could not get sequential code, using random:", error);
-      return generateRandomCode();
-    }
+    return generateSequentialCode();
   };
 
   const generateRandomCode = (): string => {
@@ -150,17 +135,7 @@ export default function Profile() {
   };
 
   const updateReferralCode = async (userId: string, referralCode: string) => {
-    try {
-      const { error } = await supabase
-        .from('profiles')
-        .update({ referral_code: referralCode })
-        .eq('id', userId);
-      
-      if (error) throw error;
-    } catch (error) {
-      console.error('Error updating referral code:', error);
-      throw error;
-    }
+    return updateUserReferralCode(userId, referralCode);
   };
 
   const copyReferralCode = () => {
