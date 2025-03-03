@@ -6,14 +6,25 @@ import { supabase } from "@/integrations/supabase/client";
  */
 export const checkColumnExists = async (columnName: string): Promise<boolean> => {
   try {
-    const { data, error } = await supabase.rpc('check_column_exists', { 
-      table_name: 'profiles', 
-      column_name: columnName 
-    });
+    // Direct SQL query since RPC function might not exist yet
+    const { data, error } = await supabase
+      .from('profiles')
+      .select(columnName)
+      .limit(1)
+      .maybeSingle();
     
-    if (!error && data) {
+    // If we can query the column without an error, it exists
+    if (!error) {
       return true;
     }
+    
+    // If there's an error containing "column" and "does not exist", the column doesn't exist
+    if (error && error.message && error.message.includes('column') && error.message.includes('does not exist')) {
+      return false;
+    }
+    
+    // For any other errors, log and return false
+    console.warn(`Error checking if ${columnName} column exists:`, error);
     return false;
   } catch (error) {
     console.warn(`Could not check if ${columnName} column exists:`, error);
@@ -26,17 +37,30 @@ export const checkColumnExists = async (columnName: string): Promise<boolean> =>
  */
 export const generateSequentialCode = async (): Promise<string> => {
   try {
-    // Try to use the Supabase function to get next code
-    const { data, error } = await supabase.rpc('get_next_referral_code');
+    // Generate a random code as a fallback
+    const randomCode = generateRandomCode();
     
-    if (!error && data) {
-      return data;
-    } else {
-      // Fallback to random code if function doesn't exist yet
-      return generateRandomCode();
+    // Check if we can try using the DB function
+    const hasSequence = await checkColumnExists('referral_code');
+    if (!hasSequence) {
+      return randomCode;
+    }
+    
+    // Try a direct query to get the next value in the sequence
+    try {
+      const { data, error } = await supabase.rpc('get_next_referral_code');
+      
+      if (!error && data) {
+        return data;
+      } else {
+        return randomCode;
+      }
+    } catch (error) {
+      console.warn("Could not get sequential code, using random:", error);
+      return randomCode;
     }
   } catch (error) {
-    console.warn("Could not get sequential code, using random:", error);
+    console.warn("Error generating code, using random:", error);
     return generateRandomCode();
   }
 };
@@ -44,7 +68,7 @@ export const generateSequentialCode = async (): Promise<string> => {
 /**
  * Fallback: Generate a random referral code
  */
-export const generateRandomCode = (): Promise<string> | string => {
+export const generateRandomCode = (): string => {
   // Generate a number between 0 and 99
   const randomPart = Math.floor(Math.random() * 100);
   // Pad with leading zeros to ensure it's 2 digits
@@ -56,10 +80,19 @@ export const generateRandomCode = (): Promise<string> | string => {
  */
 export const updateUserReferralCode = async (userId: string, referralCode: string): Promise<void> => {
   try {
-    // Try to update, but handle the case where the column doesn't exist yet
+    // First check if the column exists
+    const columnExists = await checkColumnExists('referral_code');
+    if (!columnExists) {
+      console.warn('Referral code column does not exist yet');
+      return;
+    }
+    
+    // Update the referral code
     const { error } = await supabase
       .from('profiles')
-      .update({ referral_code: referralCode })
+      .update({ 
+        referral_code: referralCode 
+      } as any) // Use 'as any' to bypass type checking temporarily
       .eq('id', userId);
       
     if (error) {

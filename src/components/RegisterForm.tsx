@@ -34,7 +34,6 @@ export function RegisterForm() {
   const user = useUser();
   
   useEffect(() => {
-    // Check for referral code in query params
     const queryParams = new URLSearchParams(location.search);
     const code = queryParams.get('ref');
     if (code) {
@@ -103,7 +102,6 @@ export function RegisterForm() {
     }
     
     try {
-      // First check if the column exists
       const columnsExist = await checkColumnExists('referral_code');
       
       if (!columnsExist) {
@@ -112,7 +110,6 @@ export function RegisterForm() {
         return;
       }
       
-      // Check if the code exists
       try {
         const { data, error } = await supabase
           .from('profiles')
@@ -139,16 +136,8 @@ export function RegisterForm() {
     }
   };
 
-  // Get a sequential referral code
   const getSequentialCode = async (): Promise<string> => {
     return generateSequentialCode();
-  };
-
-  const generateRandomCode = (): string => {
-    // Generate a number between 0 and 99
-    const randomPart = Math.floor(Math.random() * 100);
-    // Pad with leading zeros to ensure it's 2 digits
-    return randomPart.toString().padStart(2, '0');
   };
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
@@ -162,22 +151,13 @@ export function RegisterForm() {
     }
 
     try {
-      // Check if the columns exist first
       let columnsExist = false;
       try {
-        const { data, error } = await supabase.rpc('check_column_exists', { 
-          table_name: 'profiles', 
-          column_name: 'referral_code' 
-        });
-        
-        if (!error && data) {
-          columnsExist = true;
-        }
+        columnsExist = await checkColumnExists('referral_code');
       } catch (error) {
         console.warn('Could not check if columns exist:', error);
       }
       
-      // Check referral code if provided
       let referrerId = null;
       if (referralCode.trim() && columnsExist) {
         try {
@@ -190,18 +170,25 @@ export function RegisterForm() {
           if (!error && referrer) {
             referrerId = referrer.id;
             
-            // Try to update referrer's referrals count
             try {
-              // Directly increment the referrals count
-              const { error: updateError } = await supabase
+              const { data: referrerProfile } = await supabase
                 .from('profiles')
-                .update({ 
-                  referrals: supabase.rpc('increment_referrals', { row_id: referrer.id })
-                })
-                .eq('id', referrer.id);
+                .select('referrals')
+                .eq('id', referrer.id)
+                .single();
                 
-              if (updateError) {
-                console.warn('Error updating referrals count:', updateError);
+              if (referrerProfile) {
+                const currentReferrals = referrerProfile.referrals || 0;
+                const { error: updateError } = await supabase
+                  .from('profiles')
+                  .update({ 
+                    referrals: currentReferrals + 1 
+                  } as any)
+                  .eq('id', referrer.id);
+                  
+                if (updateError) {
+                  console.warn('Error updating referrals count:', updateError);
+                }
               }
             } catch (error) {
               console.warn('Could not update referrals count:', error);
@@ -218,10 +205,8 @@ export function RegisterForm() {
         }
       }
 
-      // Generate a sequential referral code for the new user
       const newReferralCode = await getSequentialCode();
       
-      // Create base profile data
       const profileData: any = {
         id: user.id,
         user_id: user.id,
@@ -236,7 +221,6 @@ export function RegisterForm() {
         marital_status: values.isCouple ? 'couple' : 'single',
       };
       
-      // Only add referral fields if the columns exist
       if (columnsExist) {
         profileData.referral_code = newReferralCode;
         profileData.referrals = 0;
@@ -246,7 +230,6 @@ export function RegisterForm() {
         }
       }
       
-      // Create or update profile
       const { error } = await supabase
         .from('profiles')
         .upsert(profileData);
@@ -313,7 +296,6 @@ export function RegisterForm() {
 
         <PersonalInfoFields form={form} isCouple={isCouple} />
 
-        {/* Referral Code Field */}
         <div className="space-y-2">
           <FormLabel>Código de Indicação (opcional)</FormLabel>
           <div className="flex space-x-2">

@@ -16,7 +16,7 @@ export function useCurrentUserReferral() {
         if (user) {
           const { data, error } = await supabase
             .from('profiles')
-            .select('id, user_id, full_name, avatar_url, referral_code, referrals')
+            .select('*')
             .eq('user_id', user.id)
             .single();
             
@@ -33,7 +33,7 @@ export function useCurrentUserReferral() {
               full_name: data.full_name || "",
               avatar_url: data.avatar_url || null,
               referral_code: data.referral_code || await generateSequentialCode(),
-              referrals: data.referrals || 0
+              referrals: data.referrals !== undefined ? data.referrals : 0
             };
             
             // Check if the user has a referral code, if not, generate and save one

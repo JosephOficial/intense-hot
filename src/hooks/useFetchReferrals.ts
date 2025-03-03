@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
 import { Referral } from "@/components/referrals/types";
-import { generateSequentialCode, checkColumnExists } from "@/utils/referralUtils";
+import { checkColumnExists } from "@/utils/referralUtils";
 
 export function useFetchReferrals() {
   const { toast } = useToast();
@@ -21,7 +21,7 @@ export function useFetchReferrals() {
         // Get all profiles
         const { data: profileData, error } = await supabase
           .from('profiles')
-          .select('id, user_id, full_name, avatar_url, referral_code, referrals');
+          .select('*');
 
         if (error) {
           console.error('Error fetching referrals:', error);
@@ -39,7 +39,7 @@ export function useFetchReferrals() {
             full_name: profile.full_name || "",
             avatar_url: profile.avatar_url || null,
             referral_code: profile.referral_code || "",
-            referrals: profile.referrals || 0
+            referrals: profile.referrals !== undefined ? profile.referrals : 0
           } as Referral;
         });
 

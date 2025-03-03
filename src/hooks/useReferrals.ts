@@ -30,9 +30,7 @@ export function useReferrals(): UseReferralsResult {
       const userExists = referrals.some(r => r.user_id === currentUser.user_id);
       
       if (!userExists) {
-        // Add current user to the referrals list
-        const sorted = [...referrals, currentUser].sort((a, b) => b.referrals - a.referrals);
-        
+        // Just a toast message since the real update happens server-side
         toast({
           title: "Sucesso!",
           description: "Você foi adicionado ao ranking de indicações!",
