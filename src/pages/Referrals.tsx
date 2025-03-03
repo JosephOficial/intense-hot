@@ -84,7 +84,7 @@ export default function Referrals() {
         .eq('user_id', user.id)
         .single();
       
-      if (currentProfile && currentProfile.referred_by) {
+      if (currentProfile && (currentProfile as any).referred_by) {
         toast({
           title: "Informação",
           description: "Você já usou um código de indicação anteriormente",
@@ -99,12 +99,12 @@ export default function Referrals() {
         // Get current referrals count
         const { data: referrerProfile } = await supabase
           .from('profiles')
-          .select('referrals')
+          .select('*')
           .eq('id', referrer.id)
           .single();
           
         if (referrerProfile) {
-          const currentReferrals = referrerProfile.referrals || 0;
+          const currentReferrals = (referrerProfile as any).referrals || 0;
           
           // Update the count
           const { error: updateError } = await supabase

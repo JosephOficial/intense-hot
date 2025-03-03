@@ -38,8 +38,8 @@ export function useFetchReferrals() {
             user_id: profile.user_id || "",
             full_name: profile.full_name || "",
             avatar_url: profile.avatar_url || null,
-            referral_code: profile.referral_code || "",
-            referrals: profile.referrals !== undefined ? profile.referrals : 0
+            referral_code: (profile as any).referral_code || "",
+            referrals: (profile as any).referrals !== undefined ? (profile as any).referrals : 0
           } as Referral;
         });
 
@@ -81,8 +81,8 @@ export function useFetchReferrals() {
             const index = updated.findIndex(r => r.id === payload.new.id);
             if (index !== -1) {
               // Ensure referrals value exists
-              const referralsValue = payload.new.referrals !== undefined ? 
-                payload.new.referrals : 0;
+              const referralsValue = (payload.new as any).referrals !== undefined ? 
+                (payload.new as any).referrals : 0;
               
               updated[index] = { 
                 ...updated[index], 

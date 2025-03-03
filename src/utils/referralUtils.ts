@@ -48,11 +48,29 @@ export const generateSequentialCode = async (): Promise<string> => {
     
     // Try a direct query to get the next value in the sequence
     try {
-      const { data, error } = await supabase.rpc('get_next_referral_code');
+      // Use a direct query with the raw SQL function instead of rpc
+      const { data, error } = await supabase.from('profiles')
+        .select('*')
+        .limit(1)
+        .single();
       
-      if (!error && data) {
-        return data;
-      } else {
+      if (error) {
+        return randomCode;
+      }
+      
+      // Try to call the function directly
+      try {
+        const { data: seqData, error: seqError } = await supabase
+          .rpc('get_next_referral_code' as any);
+        
+        if (!seqError && seqData) {
+          return seqData;
+        } else {
+          console.warn("Could not get sequential code:", seqError);
+          return randomCode;
+        }
+      } catch (error) {
+        console.warn("Error calling get_next_referral_code:", error);
         return randomCode;
       }
     } catch (error) {

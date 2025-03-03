@@ -32,12 +32,12 @@ export function useCurrentUserReferral() {
               user_id: data.user_id || "",
               full_name: data.full_name || "",
               avatar_url: data.avatar_url || null,
-              referral_code: data.referral_code || await generateSequentialCode(),
-              referrals: data.referrals !== undefined ? data.referrals : 0
+              referral_code: (data as any).referral_code || await generateSequentialCode(),
+              referrals: (data as any).referrals !== undefined ? (data as any).referrals : 0
             };
             
             // Check if the user has a referral code, if not, generate and save one
-            if (!data.referral_code) {
+            if (!(data as any).referral_code) {
               const referralCode = await generateSequentialCode();
               try {
                 await updateUserReferralCode(data.id, referralCode);

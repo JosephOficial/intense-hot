@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -173,12 +174,12 @@ export function RegisterForm() {
             try {
               const { data: referrerProfile } = await supabase
                 .from('profiles')
-                .select('referrals')
+                .select('*')
                 .eq('id', referrer.id)
                 .single();
                 
               if (referrerProfile) {
-                const currentReferrals = referrerProfile.referrals || 0;
+                const currentReferrals = (referrerProfile as any).referrals || 0;
                 const { error: updateError } = await supabase
                   .from('profiles')
                   .update({ 
