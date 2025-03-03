@@ -24,11 +24,12 @@ export function ReferralCard({ referral, isTopRanked, isCurrentUser = false }: R
 
   const checkReferralFeature = async () => {
     try {
-      const { error } = await supabase.rpc('check_column_exists', { 
+      const { data, error } = await supabase.rpc('check_column_exists', { 
         table_name: 'profiles', 
         column_name: 'referral_code' 
       });
-      if (!error) {
+      
+      if (!error && data) {
         setReferralFeatureAvailable(true);
       }
     } catch (error) {

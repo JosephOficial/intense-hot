@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -103,6 +104,27 @@ export function RegisterForm() {
     
     try {
       // First check if the column exists
+      let columnsExist = false;
+      try {
+        const { data, error } = await supabase.rpc('check_column_exists', { 
+          table_name: 'profiles', 
+          column_name: 'referral_code' 
+        });
+        
+        if (!error && data) {
+          columnsExist = true;
+        }
+      } catch (error) {
+        console.warn('Could not check if columns exist:', error);
+      }
+      
+      if (!columnsExist) {
+        setReferralError("Sistema de indicações ainda não está disponível");
+        setReferralChecked(false);
+        return;
+      }
+      
+      // Check if the code exists
       try {
         const { data, error } = await supabase
           .from('profiles')
@@ -118,9 +140,8 @@ export function RegisterForm() {
           setReferralChecked(true);
         }
       } catch (error) {
-        // If there's an error, the column might not exist yet
-        console.error('Error checking referral code, column might not exist yet:', error);
-        setReferralError("Não foi possível verificar o código. Tente novamente mais tarde.");
+        console.error('Error checking referral code:', error);
+        setReferralError("Erro ao verificar código");
         setReferralChecked(false);
       }
     } catch (error) {
@@ -130,11 +151,30 @@ export function RegisterForm() {
     }
   };
 
-  const generateReferralCode = (): string => {
-    // Generate a number between 0 and 100000000000
-    const randomPart = Math.floor(Math.random() * 100000000000);
-    // Pad with leading zeros to ensure it starts with 00 if small number
-    return randomPart.toString().padStart(12, '0');
+  // Get a sequential referral code
+  const getSequentialCode = async (): Promise<string> => {
+    try {
+      // Try to use the Supabase function to get next code
+      const { data, error } = await supabase.rpc('get_next_referral_code');
+      
+      if (!error && data) {
+        return data;
+      } else {
+        // Fallback to random code if function doesn't exist yet
+        return generateRandomCode();
+      }
+    } catch (error) {
+      console.warn("Could not get sequential code, using random:", error);
+      return generateRandomCode();
+    }
+  };
+
+  // Fallback: Generate a random referral code
+  const generateRandomCode = (): string => {
+    // Generate a number between 0 and 99
+    const randomPart = Math.floor(Math.random() * 100);
+    // Pad with leading zeros to ensure it's 2 digits
+    return randomPart.toString().padStart(2, '0');
   };
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
@@ -149,18 +189,17 @@ export function RegisterForm() {
 
     try {
       // Check if the columns exist first
-      let columnsExist = true;
+      let columnsExist = false;
       try {
-        const { error } = await supabase.rpc('check_column_exists', { 
+        const { data, error } = await supabase.rpc('check_column_exists', { 
           table_name: 'profiles', 
           column_name: 'referral_code' 
         });
-        if (error) {
-          columnsExist = false;
-          console.warn('Referral columns might not exist yet:', error);
+        
+        if (!error && data) {
+          columnsExist = true;
         }
       } catch (error) {
-        columnsExist = false;
         console.warn('Could not check if columns exist:', error);
       }
       
@@ -168,25 +207,30 @@ export function RegisterForm() {
       let referrerId = null;
       if (referralCode.trim() && columnsExist) {
         try {
-          const { data: referrer } = await supabase
+          const { data: referrer, error } = await supabase
             .from('profiles')
             .select('id')
             .eq('referral_code', referralCode)
             .single();
           
-          if (referrer) {
+          if (!error && referrer) {
             referrerId = referrer.id;
             
             // Try to update referrer's referrals count
             try {
-              await supabase
+              // Directly increment the referrals count
+              const { error: updateError } = await supabase
                 .from('profiles')
                 .update({ 
                   referrals: supabase.rpc('increment_referrals', { row_id: referrer.id })
                 })
                 .eq('id', referrer.id);
+                
+              if (updateError) {
+                console.warn('Error updating referrals count:', updateError);
+              }
             } catch (error) {
-              console.warn('Could not update referrals count, column might not exist yet:', error);
+              console.warn('Could not update referrals count:', error);
             }
           } else {
             toast({
@@ -196,15 +240,15 @@ export function RegisterForm() {
             });
           }
         } catch (error) {
-          console.warn('Error checking referral code, column might not exist yet:', error);
+          console.warn('Error checking referral code:', error);
         }
       }
 
-      // Generate a unique referral code for the new user
-      const newReferralCode = generateReferralCode();
+      // Generate a sequential referral code for the new user
+      const newReferralCode = await getSequentialCode();
       
       // Create base profile data
-      const profileData = {
+      const profileData: any = {
         id: user.id,
         user_id: user.id,
         full_name: values.fullName,
@@ -220,41 +264,20 @@ export function RegisterForm() {
       
       // Only add referral fields if the columns exist
       if (columnsExist) {
-        try {
-          const { error } = await supabase
-            .from('profiles')
-            .upsert({
-              ...profileData,
-              referral_code: newReferralCode,
-              referrals: 0,
-              referred_by: referrerId
-            });
-            
-          if (error) {
-            console.error('Error with referral fields, trying without them:', error);
-            // Try without referral fields
-            const { error: basicError } = await supabase
-              .from('profiles')
-              .upsert(profileData);
-              
-            if (basicError) throw basicError;
-          }
-        } catch (error) {
-          // Try without referral fields as a fallback
-          const { error: basicError } = await supabase
-            .from('profiles')
-            .upsert(profileData);
-            
-          if (basicError) throw basicError;
+        profileData.referral_code = newReferralCode;
+        profileData.referrals = 0;
+        
+        if (referrerId) {
+          profileData.referred_by = referrerId;
         }
-      } else {
-        // Just update the basic profile data without referral fields
-        const { error } = await supabase
-          .from('profiles')
-          .upsert(profileData);
-          
-        if (error) throw error;
       }
+      
+      // Create or update profile
+      const { error } = await supabase
+        .from('profiles')
+        .upsert(profileData);
+        
+      if (error) throw error;
 
       toast({
         title: "Sucesso!",

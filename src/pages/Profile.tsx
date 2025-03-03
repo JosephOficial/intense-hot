@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSupabaseClient, useUser } from "@supabase/auth-helpers-react";
@@ -84,10 +83,24 @@ export default function Profile() {
       
       if (data) {
         // Check if referral code feature is available
-        if (referralFeatureAvailable) {
+        let columnsExist = false;
+        try {
+          const { data: checkData, error: checkError } = await supabase.rpc('check_column_exists', { 
+            table_name: 'profiles', 
+            column_name: 'referral_code' 
+          });
+          
+          if (!checkError && checkData) {
+            columnsExist = true;
+          }
+        } catch (error) {
+          console.warn('Could not check if columns exist:', error);
+        }
+        
+        if (columnsExist) {
           // Generate referral code if none exists
-          if (!('referral_code' in data) || !data.referral_code) {
-            const referralCode = generateReferralCode(data.id);
+          if (!data.referral_code) {
+            const referralCode = await getSequentialCode();
             try {
               await updateReferralCode(data.id, referralCode);
               data.referral_code = referralCode;
@@ -95,11 +108,11 @@ export default function Profile() {
               console.warn('Could not update referral code:', error);
             }
           }
-        }
-        
-        // Make sure referrals has a value
-        if (!('referrals' in data)) {
-          data.referrals = 0;
+          
+          // Make sure referrals has a value
+          if (data.referrals === undefined || data.referrals === null) {
+            data.referrals = 0;
+          }
         }
         
         setProfile(data);
@@ -116,13 +129,26 @@ export default function Profile() {
     }
   };
 
-  const generateReferralCode = (userId: string): string => {
-    // Generate a number between 0 and 100000000000
-    const randomPart = Math.floor(Math.random() * 100000000000);
-    // Pad with leading zeros to ensure it starts with 00 if small number
-    return randomPart.toString().padStart(12, '0');
+  const getSequentialCode = async (): Promise<string> => {
+    try {
+      const { data, error } = await supabase.rpc('get_next_referral_code');
+      
+      if (!error && data) {
+        return data;
+      } else {
+        return generateRandomCode();
+      }
+    } catch (error) {
+      console.warn("Could not get sequential code, using random:", error);
+      return generateRandomCode();
+    }
   };
-  
+
+  const generateRandomCode = (): string => {
+    const randomPart = Math.floor(Math.random() * 100);
+    return randomPart.toString().padStart(2, '0');
+  };
+
   const updateReferralCode = async (userId: string, referralCode: string) => {
     try {
       const { error } = await supabase
@@ -188,7 +214,6 @@ export default function Profile() {
       <StatusCards profile={profile} />
 
       <div className="container max-w-md p-6 space-y-6">
-        {/* Referral Code Card - Only show if feature is available */}
         {referralFeatureAvailable && (
           <Card className="bg-dark-lighter border border-gray-800">
             <CardContent className="p-4">
