@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { UseFormReturn } from "react-hook-form";
 import * as z from "zod";
 
-const formSchema = z.object({
+export const formSchema = z.object({
   fullName: z.string().min(3, "Nome deve ter pelo menos 3 caracteres"),
   age: z.string().refine((val) => {
     const age = parseInt(val);
@@ -21,8 +21,10 @@ const formSchema = z.object({
   partnerName: z.string().optional(),
 });
 
+export type FormValues = z.infer<typeof formSchema>;
+
 interface PersonalInfoFieldsProps {
-  form: UseFormReturn<z.infer<typeof formSchema>>;
+  form: UseFormReturn<FormValues>;
   isCouple: boolean;
 }
 
@@ -105,5 +107,3 @@ export function PersonalInfoFields({ form, isCouple }: PersonalInfoFieldsProps) 
     </>
   );
 }
-
-export { formSchema };

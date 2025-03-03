@@ -32,11 +32,11 @@ export function useReferrals(): UseReferralsResult {
       const columnsExist = await checkColumnExists('ranking_participant');
       
       // Update user profile to mark them as a ranking participant
+      const profileUpdate: Record<string, any> = { ranking_participant: true };
+      
       const { error: updateError } = await supabase
         .from('profiles')
-        .update({ 
-          ranking_participant: true 
-        } as any)
+        .update(profileUpdate)
         .eq('user_id', currentUser.user_id);
         
       if (updateError) {

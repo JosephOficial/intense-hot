@@ -1,180 +1,85 @@
 
-import { useState, useEffect } from "react";
-import { useProfile } from "../useProfile";
+import { useState, useEffect, useCallback } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import { useMessageSubscription } from "./useMessageSubscription";
-import { Message } from "@/components/chat/types";
+import { Message } from "./types";
+import { getMessages, sendMessage, transformMessage } from "@/services/chat/ChatService";
 
-// Define the missing types that are referenced but not available
-interface SimpleReply {
-  id: string;
-  content: string;
-  type: string;
-  user_id: string;
-  file_url: string | null;
-  display_name: string;
-}
-
-interface Reply {
-  id: string;
-  content: string;
-  type: string;
-  file_url: string | null;
-  user_id: string;
-  profile_data?: {
-    full_name?: string;
-    avatar_url?: string;
-  } | null;
-}
-
-// Simple mock for the missing service
-const getMessagesForRoom = async (roomId: string, groupId: string, page: number, pageSize: number) => {
-  console.warn('getMessagesForRoom is a mock function in an unused file');
-  return { data: [], error: null };
-};
-
-export function useMessages(roomId: string, groupId: string) {
+export function useMessages(roomId: string) {
   const [messages, setMessages] = useState<Message[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [loadingMoreMessages, setLoadingMoreMessages] = useState(false);
-  const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const { userProfile } = useProfile();
-  const PAGE_SIZE = 50;
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
 
-  // Fix for excessive type instantiation by simplifying the reply structure
-  const transformReply = (reply: Reply | null): SimpleReply | null => {
-    if (!reply) return null;
-    
-    return {
-      id: reply.id,
-      content: reply.content,
-      type: reply.type,
-      file_url: reply.file_url,
-      user_id: reply.user_id,
-      display_name: reply.profile_data?.full_name || 'Unknown',
-    };
-  };
-
-  const transformMessage = (msg: any): Message => {
-    // Instead of recursively transforming replies, use a simplified approach
-    const replyTo = msg.reply_to ? {
-      id: msg.reply_to,
-      content: '',
-      type: '',
-      sender: '', // Changed from user_id to match Message type
-      timestamp: '', // Added to match Message type
-      profile: null, // Added to match Message type
-    } as any : null;
-
-    return {
-      id: msg.id,
-      content: msg.content,
-      sender: msg.user_id,
-      timestamp: new Date(msg.created_at).toISOString(),
-      type: msg.type as "text" | "audio" | "image" | "emoji",
-      profile: msg.profile_data || null,
-      replyTo: replyTo,
-    };
-  };
-
-  // Fix the useMessageSubscription call by creating a mock
-  const useMessageSubscriptionMock = (roomId: string, groupId: string, callback: (msg: any) => void) => {
-    console.warn('useMessageSubscription is mocked in an unused file');
-    return { latestMessage: null };
-  };
-  
-  // Use our mock instead
-  const { latestMessage } = useMessageSubscriptionMock(roomId, groupId, (newMessage) => {
-    const transformedMessage = transformMessage(newMessage);
-    setMessages((prev) => {
-      const exists = prev.some((m) => m.id === transformedMessage.id);
-      if (exists) return prev;
-      return [...prev, transformedMessage];
-    });
+  // Use react-query to fetch messages
+  const { data, isLoading: queryLoading, error: queryError } = useQuery({
+    queryKey: ['messages', roomId],
+    queryFn: () => getMessages(roomId),
+    enabled: !!roomId,
   });
 
+  // Update messages when data is loaded
   useEffect(() => {
-    if (roomId && groupId) {
-      loadMessages();
+    if (data) {
+      setMessages(data);
+      setIsLoading(false);
     }
-  }, [roomId, groupId]);
+  }, [data]);
 
+  // Set error state when query fails
   useEffect(() => {
-    if (latestMessage) {
-      const transformedMessage = transformMessage(latestMessage);
-      
-      setMessages((prev) => {
-        // Check if message already exists
-        const exists = prev.some((m) => m.id === transformedMessage.id);
-        if (exists) return prev;
-        return [...prev, transformedMessage];
-      });
+    if (queryError) {
+      setError(queryError as Error);
+      setIsLoading(false);
     }
-  }, [latestMessage]);
+  }, [queryError]);
 
-  const loadMessages = async (reset = true) => {
-    try {
-      if (reset) {
-        setLoading(true);
-        setPage(1);
-        setHasMore(true);
-      } else {
-        setLoadingMoreMessages(true);
+  // Subscribe to new messages
+  useEffect(() => {
+    if (!roomId) return;
+
+    const handleNewMessage = (message: Message) => {
+      setMessages((prev) => [...prev, message]);
+    };
+
+    const subscription = useMessageSubscription(roomId, handleNewMessage);
+
+    return () => {
+      if (subscription) {
+        subscription.unsubscribe();
       }
+    };
+  }, [roomId]);
 
-      const pageToLoad = reset ? 1 : page;
-      const { data, error } = await getMessagesForRoom(
-        roomId,
-        groupId,
-        pageToLoad,
-        PAGE_SIZE
-      );
+  // Send message function
+  const sendNewMessage = useCallback(
+    async (content: string, type: 'text' | 'image' | 'audio' = 'text', metadata?: any) => {
+      try {
+        const { data: userData } = await supabase.auth.getUser();
+        if (!userData.user) throw new Error("User not authenticated");
 
-      if (error) {
-        setError(error.message);
-        return;
+        const messageData = {
+          content,
+          type,
+          metadata,
+          room_id: roomId,
+          sender_id: userData.user.id,
+        };
+
+        const newMessage = await sendMessage(messageData);
+        return transformMessage(newMessage);
+      } catch (err) {
+        setError(err as Error);
+        throw err;
       }
-
-      // Process the messages after fetching
-      const transformedMessages = data.map(transformMessage);
-      
-      setMessages((prev) => {
-        if (reset) return transformedMessages;
-        // Merge without duplicates
-        const existingIds = new Set(prev.map((m) => m.id));
-        const newMessages = transformedMessages.filter(
-          (m) => !existingIds.has(m.id)
-        );
-        return [...prev, ...newMessages];
-      });
-
-      setHasMore(data.length === PAGE_SIZE);
-      if (!reset) {
-        setPage((p) => p + 1);
-      }
-    } catch (err) {
-      console.error("Error loading messages:", err);
-      setError("Failed to load messages");
-    } finally {
-      setLoading(false);
-      setLoadingMoreMessages(false);
-    }
-  };
-
-  const loadMoreMessages = () => {
-    if (!loadingMoreMessages && hasMore) {
-      loadMessages(false);
-    }
-  };
+    },
+    [roomId]
+  );
 
   return {
     messages,
-    loading,
-    loadingMoreMessages,
-    hasMore,
+    isLoading,
     error,
-    loadMoreMessages,
-    refreshMessages: () => loadMessages(true),
+    sendMessage: sendNewMessage,
   };
 }

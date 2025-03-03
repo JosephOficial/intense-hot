@@ -17,18 +17,8 @@ import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { AvatarUpload } from "./register/AvatarUpload";
-import { PersonalInfoFields, formSchema } from "./register/PersonalInfoFields";
-import { z } from "zod";
+import { PersonalInfoFields, formSchema, FormValues } from "./register/PersonalInfoFields";
 import { checkColumnExists, generateSequentialCode } from "@/utils/referralUtils";
-
-interface FormValues {
-  fullName: string;
-  age: string;
-  city: string;
-  state: string;
-  isCouple: boolean;
-  partnerName: string;
-}
 
 export function RegisterForm() {
   const [avatar, setAvatar] = useState<string | null>(null);

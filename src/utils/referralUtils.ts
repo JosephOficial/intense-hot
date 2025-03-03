@@ -60,8 +60,12 @@ export const generateSequentialCode = async (): Promise<string> => {
       
       // Try to call the function directly
       try {
-        const { data: seqData, error: seqError } = await supabase
-          .rpc('get_next_referral_code' as any);
+        // Call the RPC function with correct typing
+        const { data: seqData, error: seqError } = await supabase.rpc(
+          'get_next_referral_code',
+          {},
+          { count: 'exact' }
+        ) as unknown as { data: string; error: any };
         
         if (!seqError && seqData) {
           return seqData;
@@ -105,12 +109,13 @@ export const updateUserReferralCode = async (userId: string, referralCode: strin
       return;
     }
     
+    // Create update object with explicit typing
+    const updateData: Record<string, any> = { referral_code: referralCode };
+    
     // Update the referral code
     const { error } = await supabase
       .from('profiles')
-      .update({ 
-        referral_code: referralCode 
-      } as any) // Use 'as any' to bypass type checking temporarily
+      .update(updateData)
       .eq('id', userId);
       
     if (error) {
