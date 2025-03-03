@@ -1,7 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useUser } from "@supabase/auth-helpers-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,38 +10,23 @@ import {
   FormItem,
   FormLabel,
   FormControl,
-  FormDescription,
 } from "@/components/ui/form";
 import { useToast } from "@/components/ui/use-toast";
 import { Switch } from "@/components/ui/switch";
-import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { AvatarUpload } from "./register/AvatarUpload";
-import { PersonalInfoFields, formSchema, FormValues } from "./register/PersonalInfoFields";
-import { checkColumnExists, generateSequentialCode } from "@/utils/referralUtils";
+import { PersonalInfoFields, formSchema } from "./register/PersonalInfoFields";
+import { z } from "zod";
 
 export function RegisterForm() {
   const [avatar, setAvatar] = useState<string | null>(null);
   const [partnerAvatar, setPartnerAvatar] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
-  const [referralCode, setReferralCode] = useState("");
-  const [referralError, setReferralError] = useState("");
-  const [referralChecked, setReferralChecked] = useState(false);
   const { toast } = useToast();
   const navigate = useNavigate();
-  const location = useLocation();
   const user = useUser();
   
-  useEffect(() => {
-    const queryParams = new URLSearchParams(location.search);
-    const code = queryParams.get('ref');
-    if (code) {
-      setReferralCode(code);
-      checkReferralCode(code);
-    }
-  }, [location]);
-  
-  const form = useForm<FormValues>({
+  const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       fullName: "",
@@ -93,53 +78,7 @@ export function RegisterForm() {
     }
   };
 
-  const checkReferralCode = async (code: string) => {
-    if (!code.trim()) {
-      setReferralError("");
-      setReferralChecked(false);
-      return;
-    }
-    
-    try {
-      const columnsExist = await checkColumnExists('referral_code');
-      
-      if (!columnsExist) {
-        setReferralError("Sistema de indicações ainda não está disponível");
-        setReferralChecked(false);
-        return;
-      }
-      
-      try {
-        const { data, error } = await supabase
-          .from('profiles')
-          .select('id')
-          .eq('referral_code', code)
-          .single();
-        
-        if (error || !data) {
-          setReferralError("Código de indicação inválido");
-          setReferralChecked(false);
-        } else {
-          setReferralError("");
-          setReferralChecked(true);
-        }
-      } catch (error) {
-        console.error('Error checking referral code:', error);
-        setReferralError("Erro ao verificar código");
-        setReferralChecked(false);
-      }
-    } catch (error) {
-      console.error('Error checking referral code:', error);
-      setReferralError("Erro ao verificar código");
-      setReferralChecked(false);
-    }
-  };
-
-  const getSequentialCode = async (): Promise<string> => {
-    return generateSequentialCode();
-  };
-
-  const onSubmit = async (values: FormValues) => {
+  const onSubmit = async (values: z.infer<typeof formSchema>) => {
     if (!user) {
       toast({
         title: "Erro",
@@ -150,89 +89,22 @@ export function RegisterForm() {
     }
 
     try {
-      let columnsExist = false;
-      try {
-        columnsExist = await checkColumnExists('referral_code');
-      } catch (error) {
-        console.warn('Could not check if columns exist:', error);
-      }
-      
-      let referrerId = null;
-      if (referralCode.trim() && columnsExist) {
-        try {
-          const { data: referrer, error } = await supabase
-            .from('profiles')
-            .select('id')
-            .eq('referral_code', referralCode)
-            .single();
-          
-          if (!error && referrer) {
-            referrerId = referrer.id;
-            
-            try {
-              const { data: referrerProfile } = await supabase
-                .from('profiles')
-                .select('*')
-                .eq('id', referrer.id)
-                .single();
-                
-              if (referrerProfile) {
-                const currentReferrals = (referrerProfile as any).referrals || 0;
-                const { error: updateError } = await supabase
-                  .from('profiles')
-                  .update({ 
-                    referrals: currentReferrals + 1 
-                  } as any)
-                  .eq('id', referrer.id);
-                  
-                if (updateError) {
-                  console.warn('Error updating referrals count:', updateError);
-                }
-              }
-            } catch (error) {
-              console.warn('Could not update referrals count:', error);
-            }
-          } else {
-            toast({
-              title: "Aviso",
-              description: "Código de indicação inválido. Seu perfil será criado sem referência.",
-              variant: "default",
-            });
-          }
-        } catch (error) {
-          console.warn('Error checking referral code:', error);
-        }
-      }
-
-      const newReferralCode = await getSequentialCode();
-      
-      const profileData: any = {
-        id: user.id,
-        user_id: user.id,
-        full_name: values.fullName,
-        avatar_url: avatar,
-        age: parseInt(values.age),
-        city: values.city,
-        state: values.state,
-        is_couple: values.isCouple,
-        partner_name: values.partnerName,
-        partner_avatar_url: partnerAvatar,
-        marital_status: values.isCouple ? 'couple' : 'single',
-      };
-      
-      if (columnsExist) {
-        profileData.referral_code = newReferralCode;
-        profileData.referrals = 0;
-        
-        if (referrerId) {
-          profileData.referred_by = referrerId;
-        }
-      }
-      
       const { error } = await supabase
         .from('profiles')
-        .upsert(profileData);
-        
+        .upsert({
+          id: user.id,
+          user_id: user.id,  // Added this line to set the user_id field
+          full_name: values.fullName,
+          avatar_url: avatar,
+          age: parseInt(values.age),
+          city: values.city,
+          state: values.state,
+          is_couple: values.isCouple,
+          partner_name: values.partnerName,
+          partner_avatar_url: partnerAvatar,
+          marital_status: values.isCouple ? 'couple' : 'single'
+        });
+
       if (error) throw error;
 
       toast({
@@ -294,40 +166,6 @@ export function RegisterForm() {
         />
 
         <PersonalInfoFields form={form} isCouple={isCouple} />
-
-        <div className="space-y-2">
-          <FormLabel>Código de Indicação (opcional)</FormLabel>
-          <div className="flex space-x-2">
-            <Input
-              value={referralCode}
-              onChange={(e) => {
-                setReferralCode(e.target.value);
-                setReferralChecked(false);
-                setReferralError("");
-              }}
-              onBlur={() => checkReferralCode(referralCode)}
-              placeholder="Digite o código de quem te indicou"
-              className={referralError ? "border-red-500" : referralChecked && referralCode ? "border-green-500" : ""}
-            />
-            <Button 
-              type="button" 
-              variant="outline" 
-              onClick={() => checkReferralCode(referralCode)}
-              disabled={!referralCode.trim()}
-            >
-              Verificar
-            </Button>
-          </div>
-          {referralError && (
-            <p className="text-red-500 text-xs">{referralError}</p>
-          )}
-          {referralChecked && referralCode && !referralError && (
-            <p className="text-green-500 text-xs">Código válido</p>
-          )}
-          <FormDescription>
-            Se alguém te indicou, digite o código de indicação dessa pessoa aqui
-          </FormDescription>
-        </div>
 
         <Button type="submit" className="w-full" disabled={uploading}>
           {uploading ? "Enviando..." : "Atualizar Perfil"}

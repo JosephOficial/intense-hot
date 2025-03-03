@@ -28,12 +28,7 @@ export function ReferralGrid({ onJoinRanking, showJoinButton }: ReferralGridProp
       <div className="container mx-auto p-4">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
           {referrals.map((referral, index) => (
-            <ReferralCard 
-              key={referral.id} 
-              referral={referral} 
-              isTopRanked={index === 0}
-              isCurrentUser={currentUser ? referral.user_id === currentUser.user_id : false}
-            />
+            <ReferralCard key={referral.id} referral={referral} isTopRanked={index === 0} />
           ))}
         </div>
       </div>

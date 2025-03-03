@@ -1,85 +1,63 @@
 
-import { useState, useEffect, useCallback } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { useMessageSubscription } from "./useMessageSubscription";
-import { Message } from "./types";
-import { getMessages, sendMessage, transformMessage } from "@/services/chat/ChatService";
+import { Message } from "@/components/chat/types";
+import { Database } from "@/integrations/supabase/types";
 
-export function useMessages(roomId: string) {
+type MessageRow = Database['public']['Tables']['messages']['Row'];
+type DirectMessageRow = Database['public']['Tables']['direct_messages']['Row'];
+type TableName = 'messages' | 'direct_messages';
+
+interface MessageConditions {
+  [key: string]: string | number | boolean | null;
+}
+
+export function useMessages(tableName: TableName, initialConditions: MessageConditions) {
   const [messages, setMessages] = useState<Message[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<Error | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  // Use react-query to fetch messages
-  const { data, isLoading: queryLoading, error: queryError } = useQuery({
-    queryKey: ['messages', roomId],
-    queryFn: () => getMessages(roomId),
-    enabled: !!roomId,
-  });
+  const fetchMessages = async () => {
+    try {
+      let query = supabase.from(tableName).select('*');
 
-  // Update messages when data is loaded
-  useEffect(() => {
-    if (data) {
-      setMessages(data);
-      setIsLoading(false);
+      Object.entries(initialConditions).forEach(([key, value]) => {
+        if (value !== null && value !== undefined) {
+          query = query.eq(key, value);
+        }
+      });
+
+      const { data, error } = await query.order('created_at', { ascending: true });
+
+      if (error) throw error;
+
+      const formattedMessages: Message[] = (data || []).map((msg: MessageRow | DirectMessageRow) => ({
+        id: msg.id,
+        content: msg.content || msg.file_url || '',
+        sender: 'user_id' in msg ? msg.user_id : msg.sender_id,
+        timestamp: new Date(msg.created_at).toISOString(),
+        type: (msg.type || 'text') as Message["type"],
+        profile: msg.profile_data ? 
+          (typeof msg.profile_data === 'string' ? 
+            JSON.parse(msg.profile_data) : 
+            msg.profile_data
+          ) : null,
+        replyTo: 'reply_to' in msg && msg.reply_to ? {
+          id: msg.reply_to,
+          content: '',
+          sender: '',
+          timestamp: '',
+          type: 'text',
+          profile: null
+        } : null
+      }));
+
+      setMessages(formattedMessages);
+      setLoading(false);
+    } catch (error) {
+      console.error('Error fetching messages:', error);
+      setLoading(false);
     }
-  }, [data]);
-
-  // Set error state when query fails
-  useEffect(() => {
-    if (queryError) {
-      setError(queryError as Error);
-      setIsLoading(false);
-    }
-  }, [queryError]);
-
-  // Subscribe to new messages
-  useEffect(() => {
-    if (!roomId) return;
-
-    const handleNewMessage = (message: Message) => {
-      setMessages((prev) => [...prev, message]);
-    };
-
-    const subscription = useMessageSubscription(roomId, handleNewMessage);
-
-    return () => {
-      if (subscription) {
-        subscription.unsubscribe();
-      }
-    };
-  }, [roomId]);
-
-  // Send message function
-  const sendNewMessage = useCallback(
-    async (content: string, type: 'text' | 'image' | 'audio' = 'text', metadata?: any) => {
-      try {
-        const { data: userData } = await supabase.auth.getUser();
-        if (!userData.user) throw new Error("User not authenticated");
-
-        const messageData = {
-          content,
-          type,
-          metadata,
-          room_id: roomId,
-          sender_id: userData.user.id,
-        };
-
-        const newMessage = await sendMessage(messageData);
-        return transformMessage(newMessage);
-      } catch (err) {
-        setError(err as Error);
-        throw err;
-      }
-    },
-    [roomId]
-  );
-
-  return {
-    messages,
-    isLoading,
-    error,
-    sendMessage: sendNewMessage,
   };
+
+  return { messages, loading, fetchMessages, setMessages };
 }

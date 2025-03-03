@@ -1,17 +1,150 @@
 
-import { useState } from "react";
-import { useToast } from "@/components/ui/use-toast";
-import { UseReferralsResult, Referral } from "@/components/referrals/types";
-import { useCurrentUserReferral } from "./useCurrentUserReferral";
-import { useFetchReferrals } from "./useFetchReferrals";
+import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { checkColumnExists } from "@/utils/referralUtils";
+import { useToast } from "@/components/ui/use-toast";
+import { Referral } from "@/components/referrals/types";
 
-export function useReferrals(): UseReferralsResult {
+export function useReferrals() {
   const { toast } = useToast();
+  const [referrals, setReferrals] = useState<Referral[]>([]);
+  const [currentUser, setCurrentUser] = useState<Referral | null>(null);
   const [isAddingUser, setIsAddingUser] = useState(false);
-  const { currentUser } = useCurrentUserReferral();
-  const { referrals, isLoading } = useFetchReferrals();
+
+  // Fetch referral data
+  const { data, isLoading } = useQuery({
+    queryKey: ['referrals'],
+    queryFn: async () => {
+      try {
+        // Check if the referrals column exists
+        const { data: columnsData, error: columnsError } = await supabase
+          .from('profiles')
+          .select('*')
+          .limit(1);
+        
+        if (columnsError) {
+          console.error('Error checking columns:', columnsError);
+          throw columnsError;
+        }
+        
+        // Determine if we need to use a different column or default value
+        const hasReferralsColumn = columnsData.length > 0 && 'referrals' in columnsData[0];
+        
+        const { data: profileData, error } = await supabase
+          .from('profiles')
+          .select('id, user_id, full_name, avatar_url' + (hasReferralsColumn ? ', referrals' : ''));
+
+        if (error) {
+          console.error('Error fetching referrals:', error);
+          toast({
+            title: "Erro",
+            description: "Não foi possível carregar os dados",
+            variant: "destructive",
+          });
+          throw error;
+        }
+
+        // Transform data to ensure referrals field exists
+        const transformedData = profileData?.map(profile => ({
+          ...profile,
+          // Fixed TypeScript error by ensuring referrals property exists
+          referrals: hasReferralsColumn && profile && 'referrals' in profile ? profile.referrals || 0 : 0
+        })) as Referral[];
+
+        // Sort by referrals count
+        return transformedData.sort((a, b) => b.referrals - a.referrals);
+      } catch (error) {
+        console.error('Error in referrals query:', error);
+        toast({
+          title: "Erro",
+          description: "Não foi possível carregar os dados de referências",
+          variant: "destructive",
+        });
+        return [];
+      }
+    }
+  });
+
+  // Update referrals state when data is loaded
+  useEffect(() => {
+    if (data) {
+      setReferrals(data);
+    }
+  }, [data]);
+
+  // Set up real-time subscription to referral changes
+  useEffect(() => {
+    const subscription = supabase
+      .channel('referral_changes')
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'profiles'
+        },
+        (payload) => {
+          setReferrals(current => {
+            const updated = [...current];
+            const index = updated.findIndex(r => r.id === payload.new.id);
+            if (index !== -1) {
+              // Ensure referrals value exists
+              const referralsValue = 'referrals' in payload.new && payload.new.referrals !== undefined ? 
+                payload.new.referrals : 0;
+              
+              updated[index] = { 
+                ...updated[index], 
+                ...payload.new,
+                referrals: referralsValue
+              };
+              updated.sort((a, b) => b.referrals - a.referrals);
+            }
+            return updated;
+          });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  // Get current user profile
+  useEffect(() => {
+    const getCurrentUser = async () => {
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        
+        if (user) {
+          const { data, error } = await supabase
+            .from('profiles')
+            .select('id, user_id, full_name, avatar_url')
+            .eq('user_id', user.id)
+            .single();
+            
+          if (error) {
+            console.error('Error fetching current user profile:', error);
+            return;
+          }
+          
+          if (data) {
+            console.log("Current user profile:", data);
+            // Create a user object with a default referrals value of 0
+            const userWithReferrals = {
+              ...data,
+              referrals: 0 // Default value
+            };
+            setCurrentUser(userWithReferrals);
+          }
+        }
+      } catch (error) {
+        console.error('Error getting current user:', error);
+      }
+    };
+    
+    getCurrentUser();
+  }, []);
 
   // Handle joining ranking
   const handleJoinRanking = async (onJoinRanking?: () => void) => {
@@ -28,33 +161,31 @@ export function useReferrals(): UseReferralsResult {
     setIsAddingUser(true);
     
     try {
-      // Check if column exists
-      const columnsExist = await checkColumnExists('ranking_participant');
+      // Check if user is already in the list
+      const userExists = referrals.some(r => r.user_id === currentUser.user_id);
       
-      // Update user profile to mark them as a ranking participant
-      const profileUpdate: Record<string, any> = { ranking_participant: true };
-      
-      const { error: updateError } = await supabase
-        .from('profiles')
-        .update(profileUpdate)
-        .eq('user_id', currentUser.user_id);
+      if (!userExists) {
+        console.log("Adding user to referrals:", currentUser);
         
-      if (updateError) {
-        console.error('Error marking user as ranking participant:', updateError);
-        toast({
-          title: "Erro",
-          description: "Não foi possível adicionar você ao ranking",
-          variant: "destructive",
+        // Add current user to the referrals list
+        setReferrals(prev => {
+          const updated = [...prev, currentUser];
+          return updated.sort((a, b) => b.referrals - a.referrals);
         });
-        setIsAddingUser(false);
-        return;
+        
+        toast({
+          title: "Sucesso!",
+          description: "Você foi adicionado ao ranking de indicações!",
+          variant: "default",
+        });
+      } else {
+        console.log("User already exists in referrals list");
+        toast({
+          title: "Informação",
+          description: "Você já está participando do ranking!",
+          variant: "default",
+        });
       }
-      
-      toast({
-        title: "Sucesso!",
-        description: "Você foi adicionado ao ranking de indicações!",
-        variant: "default",
-      });
       
       if (onJoinRanking) {
         onJoinRanking();
