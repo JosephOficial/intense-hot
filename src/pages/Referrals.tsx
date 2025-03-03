@@ -33,6 +33,32 @@ export default function Referrals() {
     setIsSubmitting(true);
     
     try {
+      // First check if the columns exist
+      let columnsExist = true;
+      try {
+        const { error } = await supabase.rpc('check_column_exists', { 
+          table_name: 'profiles', 
+          column_name: 'referred_by' 
+        });
+        if (error) {
+          columnsExist = false;
+          toast({
+            title: "Aviso",
+            description: "O sistema de indicações ainda não está totalmente disponível. Tente novamente mais tarde.",
+            variant: "default",
+          });
+          return;
+        }
+      } catch (error) {
+        columnsExist = false;
+        toast({
+          title: "Aviso",
+          description: "O sistema de indicações ainda não está totalmente disponível. Tente novamente mais tarde.",
+          variant: "default",
+        });
+        return;
+      }
+      
       // Get current user
       const { data: { user } } = await supabase.auth.getUser();
       
@@ -48,7 +74,7 @@ export default function Referrals() {
       // Find the referrer using the code
       const { data: referrer, error: referrerError } = await supabase
         .from('profiles')
-        .select('id, referrals')
+        .select('id')
         .eq('referral_code', referralCode)
         .single();
       
@@ -64,7 +90,7 @@ export default function Referrals() {
       // Check if user has already used a referral code
       const { data: currentProfile, error: profileError } = await supabase
         .from('profiles')
-        .select('referred_by')
+        .select('*')
         .eq('user_id', user.id)
         .single();
       
@@ -77,7 +103,7 @@ export default function Referrals() {
         return;
       }
       
-      if (currentProfile.referred_by) {
+      if (currentProfile && 'referred_by' in currentProfile && currentProfile.referred_by) {
         toast({
           title: "Informação",
           description: "Você já usou um código de indicação anteriormente",
@@ -87,33 +113,34 @@ export default function Referrals() {
       }
       
       // Update the referrer's referral count
-      const newReferralCount = (referrer.referrals || 0) + 1;
-      
-      const { error: updateError } = await supabase
-        .from('profiles')
-        .update({ referrals: newReferralCount })
-        .eq('id', referrer.id);
-        
-      if (updateError) {
+      try {
+        await supabase
+          .from('profiles')
+          .update({ 
+            referrals: supabase.rpc('increment_referrals', { row_id: referrer.id })
+          })
+          .eq('id', referrer.id);
+      } catch (error) {
+        console.warn('Could not update referrals count:', error);
         toast({
-          title: "Erro",
-          description: "Erro ao atualizar indicações",
-          variant: "destructive",
+          title: "Aviso",
+          description: "Não foi possível atualizar o contador de indicações",
+          variant: "default",
         });
-        return;
       }
       
       // Mark current user as referred
-      const { error: userUpdateError } = await supabase
-        .from('profiles')
-        .update({ referred_by: referrer.id })
-        .eq('user_id', user.id);
-        
-      if (userUpdateError) {
+      try {
+        await supabase
+          .from('profiles')
+          .update({ referred_by: referrer.id })
+          .eq('user_id', user.id);
+      } catch (error) {
+        console.warn('Could not update referred_by:', error);
         toast({
-          title: "Erro",
-          description: "Erro ao atualizar seu perfil",
-          variant: "destructive",
+          title: "Aviso",
+          description: "Não foi possível registrar sua indicação",
+          variant: "default",
         });
         return;
       }

@@ -45,13 +45,29 @@ export default function Profile() {
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [photos, setPhotos] = useState<Photo[]>([]);
+  const [referralFeatureAvailable, setReferralFeatureAvailable] = useState(false);
 
   useEffect(() => {
     if (user) {
       getProfile();
       getPhotos();
+      checkReferralFeature();
     }
   }, [user]);
+
+  const checkReferralFeature = async () => {
+    try {
+      const { error } = await supabase.rpc('check_column_exists', { 
+        table_name: 'profiles', 
+        column_name: 'referral_code' 
+      });
+      if (!error) {
+        setReferralFeatureAvailable(true);
+      }
+    } catch (error) {
+      console.warn('Could not check if referral feature is available:', error);
+    }
+  };
 
   const getProfile = async () => {
     try {
@@ -67,11 +83,23 @@ export default function Profile() {
       if (error) throw error;
       
       if (data) {
-        // Generate referral code if none exists
-        if (!data.referral_code) {
-          const referralCode = generateReferralCode(data.id);
-          await updateReferralCode(data.id, referralCode);
-          data.referral_code = referralCode;
+        // Check if referral code feature is available
+        if (referralFeatureAvailable) {
+          // Generate referral code if none exists
+          if (!('referral_code' in data) || !data.referral_code) {
+            const referralCode = generateReferralCode(data.id);
+            try {
+              await updateReferralCode(data.id, referralCode);
+              data.referral_code = referralCode;
+            } catch (error) {
+              console.warn('Could not update referral code:', error);
+            }
+          }
+        }
+        
+        // Make sure referrals has a value
+        if (!('referrals' in data)) {
+          data.referrals = 0;
         }
         
         setProfile(data);
@@ -105,6 +133,7 @@ export default function Profile() {
       if (error) throw error;
     } catch (error) {
       console.error('Error updating referral code:', error);
+      throw error;
     }
   };
 
@@ -159,38 +188,40 @@ export default function Profile() {
       <StatusCards profile={profile} />
 
       <div className="container max-w-md p-6 space-y-6">
-        {/* Referral Code Card */}
-        <Card className="bg-dark-lighter border border-gray-800">
-          <CardContent className="p-4">
-            <h3 className="text-white font-semibold mb-2">Meu Código de Indicação</h3>
-            <div className="flex items-center justify-between bg-black/30 rounded p-3">
-              <span className="text-gray-300">
-                {profile.referral_code || 'Código não disponível'}
-              </span>
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                className="text-gray-400 hover:text-primary" 
-                onClick={copyReferralCode}
-              >
-                <Copy className="h-4 w-4" />
-              </Button>
-            </div>
-            <div className="mt-4 flex items-center justify-between">
-              <span className="text-gray-400">Total de Indicações:</span>
-              <span className="text-white font-bold">{profile.referrals || 0}</span>
-            </div>
-            <div className="mt-2">
-              <Button 
-                variant="outline" 
-                className="w-full text-primary border-primary hover:bg-primary/10"
-                onClick={() => navigate('/referrals')}
-              >
-                Ver Ranking de Indicações
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+        {/* Referral Code Card - Only show if feature is available */}
+        {referralFeatureAvailable && (
+          <Card className="bg-dark-lighter border border-gray-800">
+            <CardContent className="p-4">
+              <h3 className="text-white font-semibold mb-2">Meu Código de Indicação</h3>
+              <div className="flex items-center justify-between bg-black/30 rounded p-3">
+                <span className="text-gray-300">
+                  {profile.referral_code || 'Código não disponível'}
+                </span>
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  className="text-gray-400 hover:text-primary" 
+                  onClick={copyReferralCode}
+                >
+                  <Copy className="h-4 w-4" />
+                </Button>
+              </div>
+              <div className="mt-4 flex items-center justify-between">
+                <span className="text-gray-400">Total de Indicações:</span>
+                <span className="text-white font-bold">{profile.referrals || 0}</span>
+              </div>
+              <div className="mt-2">
+                <Button 
+                  variant="outline" 
+                  className="w-full text-primary border-primary hover:bg-primary/10"
+                  onClick={() => navigate('/referrals')}
+                >
+                  Ver Ranking de Indicações
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         <GallerySection
           photos={photos}

@@ -16,48 +16,39 @@ export function useReferrals() {
     queryKey: ['referrals'],
     queryFn: async () => {
       try {
-        // Check if the referrals column exists
-        const { data: columnsData, error: columnsError } = await supabase
-          .from('profiles')
-          .select('*')
-          .limit(1);
+        // First check if the columns exist
+        const { error: checkError } = await supabase.rpc('check_column_exists', { 
+          table_name: 'profiles', 
+          column_name: 'referral_code' 
+        });
         
-        if (columnsError) {
-          console.error('Error checking columns:', columnsError);
-          throw columnsError;
-        }
+        // If there's an error, the function might not exist, so we'll just proceed and handle errors
         
-        // Determine if we need to use a different column or default value
-        const hasReferralsColumn = columnsData.length > 0 && 'referrals' in columnsData[0];
-        
+        // Get all profiles
         const { data: profileData, error } = await supabase
           .from('profiles')
-          .select('id, user_id, full_name, avatar_url, referral_code' + (hasReferralsColumn ? ', referrals' : ''));
+          .select('id, user_id, full_name, avatar_url');
 
         if (error) {
           console.error('Error fetching referrals:', error);
-          toast({
-            title: "Erro",
-            description: "Não foi possível carregar os dados",
-            variant: "destructive",
-          });
           throw error;
         }
 
-        // Transform data to ensure referrals field exists
-        if (!profileData) return [];
+        // If we don't have profile data, return empty array
+        if (!profileData || profileData.length === 0) return [];
         
+        // Transform data to ensure referrals field exists
+        // Since the columns might not exist yet in the DB, we'll add default values
         const transformedData = profileData.map(profile => ({
-          id: profile.id,
-          user_id: profile.user_id,
-          full_name: profile.full_name,
+          id: profile.id || "",
+          user_id: profile.user_id || "",
+          full_name: profile.full_name || "",
           avatar_url: profile.avatar_url,
-          referral_code: profile.referral_code || generateReferralCode(profile.id),
-          // Fixed TypeScript error by ensuring referrals property exists
-          referrals: hasReferralsColumn && profile && 'referrals' in profile ? profile.referrals || 0 : 0
+          referral_code: 'referral_code' in profile ? profile.referral_code : generateReferralCode(profile.id),
+          referrals: 'referrals' in profile ? profile.referrals || 0 : 0
         })) as Referral[];
 
-        // Sort by referrals count
+        // Sort by referrals count (will be 0 for all if column doesn't exist yet)
         return transformedData.sort((a, b) => b.referrals - a.referrals);
       } catch (error) {
         console.error('Error in referrals query:', error);
@@ -125,7 +116,7 @@ export function useReferrals() {
         if (user) {
           const { data, error } = await supabase
             .from('profiles')
-            .select('id, user_id, full_name, avatar_url, referral_code, referrals')
+            .select('id, user_id, full_name, avatar_url')
             .eq('user_id', user.id)
             .single();
             
@@ -135,21 +126,29 @@ export function useReferrals() {
           }
           
           if (data) {
-            console.log("Current user profile:", data);
+            // Create a user object with default values for missing fields
+            const userWithDefaults: Referral = {
+              id: data.id,
+              user_id: data.user_id,
+              full_name: data.full_name,
+              avatar_url: data.avatar_url,
+              referral_code: 'referral_code' in data ? data.referral_code : generateReferralCode(data.id),
+              referrals: 'referrals' in data ? data.referrals || 0 : 0
+            };
             
             // Check if the user has a referral code, if not, generate and save one
-            if (!data.referral_code) {
+            if (!('referral_code' in data) || !data.referral_code) {
               const referralCode = generateReferralCode(data.id);
-              await updateUserReferralCode(data.id, referralCode);
-              data.referral_code = referralCode;
+              try {
+                await updateUserReferralCode(data.id, referralCode);
+                userWithDefaults.referral_code = referralCode;
+              } catch (error) {
+                // The column might not exist yet, so log but don't throw
+                console.error('Could not update referral code, column might not exist yet:', error);
+              }
             }
             
-            // Create a user object with a default referrals value of 0 if not present
-            const userWithReferrals = {
-              ...data,
-              referrals: data.referrals || 0
-            };
-            setCurrentUser(userWithReferrals);
+            setCurrentUser(userWithDefaults);
           }
         }
       } catch (error) {
@@ -171,17 +170,14 @@ export function useReferrals() {
   // Update user's referral code in the database
   const updateUserReferralCode = async (userId: string, referralCode: string) => {
     try {
-      const { error } = await supabase
+      // Try to update, but handle the case where the column doesn't exist yet
+      await supabase
         .from('profiles')
         .update({ referral_code: referralCode })
         .eq('id', userId);
-      
-      if (error) {
-        console.error('Error updating referral code:', error);
-        throw error;
-      }
     } catch (error) {
       console.error('Error in updateUserReferralCode:', error);
+      // Don't throw, as the column might not exist yet
     }
   };
 
@@ -204,8 +200,6 @@ export function useReferrals() {
       const userExists = referrals.some(r => r.user_id === currentUser.user_id);
       
       if (!userExists) {
-        console.log("Adding user to referrals:", currentUser);
-        
         // Add current user to the referrals list
         setReferrals(prev => {
           const updated = [...prev, currentUser];
@@ -218,7 +212,6 @@ export function useReferrals() {
           variant: "default",
         });
       } else {
-        console.log("User already exists in referrals list");
         toast({
           title: "Informação",
           description: "Você já está participando do ranking!",

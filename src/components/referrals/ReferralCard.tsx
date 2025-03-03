@@ -5,6 +5,8 @@ import { Referral } from "./types";
 import { Button } from "@/components/ui/button";
 import { Copy } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
+import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 interface ReferralCardProps {
   referral: Referral;
@@ -14,6 +16,25 @@ interface ReferralCardProps {
 
 export function ReferralCard({ referral, isTopRanked, isCurrentUser = false }: ReferralCardProps) {
   const { toast } = useToast();
+  const [referralFeatureAvailable, setReferralFeatureAvailable] = useState(false);
+
+  useEffect(() => {
+    checkReferralFeature();
+  }, []);
+
+  const checkReferralFeature = async () => {
+    try {
+      const { error } = await supabase.rpc('check_column_exists', { 
+        table_name: 'profiles', 
+        column_name: 'referral_code' 
+      });
+      if (!error) {
+        setReferralFeatureAvailable(true);
+      }
+    } catch (error) {
+      console.warn('Could not check if referral feature is available:', error);
+    }
+  };
 
   const copyReferralCode = () => {
     if (referral.referral_code) {
@@ -56,7 +77,7 @@ export function ReferralCard({ referral, isTopRanked, isCurrentUser = false }: R
           </span>
         </div>
         
-        {isCurrentUser && referral.referral_code && (
+        {isCurrentUser && referralFeatureAvailable && referral.referral_code && (
           <div className="mt-2 w-full">
             <div className="flex items-center justify-between bg-black/30 rounded p-2 text-xs">
               <span className="text-gray-300 truncate mr-1">
