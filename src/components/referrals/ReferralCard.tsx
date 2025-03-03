@@ -2,13 +2,29 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Referral } from "./types";
+import { Button } from "@/components/ui/button";
+import { Copy } from "lucide-react";
+import { useToast } from "@/components/ui/use-toast";
 
 interface ReferralCardProps {
   referral: Referral;
   isTopRanked: boolean;
+  isCurrentUser?: boolean;
 }
 
-export function ReferralCard({ referral, isTopRanked }: ReferralCardProps) {
+export function ReferralCard({ referral, isTopRanked, isCurrentUser = false }: ReferralCardProps) {
+  const { toast } = useToast();
+
+  const copyReferralCode = () => {
+    if (referral.referral_code) {
+      navigator.clipboard.writeText(referral.referral_code);
+      toast({
+        title: "Código copiado!",
+        description: "Código de indicação copiado para a área de transferência",
+      });
+    }
+  };
+
   return (
     <Card 
       className={`
@@ -18,8 +34,10 @@ export function ReferralCard({ referral, isTopRanked }: ReferralCardProps) {
         transition-all duration-300 hover:scale-105
         ${isTopRanked 
           ? 'shadow-[0_0_15px_rgba(255,255,255,0.5)] border-[1px] border-white/50' 
-          : 'shadow-lg'
-        }
+          : 'shadow-lg'}
+        ${isCurrentUser 
+          ? 'border-[1px] border-primary/50 shadow-[0_0_15px_rgba(234,56,76,0.5)]' 
+          : ''}
       `}
     >
       <CardContent className="relative z-10 p-4 flex flex-col items-center">
@@ -32,11 +50,32 @@ export function ReferralCard({ referral, isTopRanked }: ReferralCardProps) {
         <h3 className="font-bold text-sm text-center mb-2 text-white">
           @{referral.full_name}
         </h3>
-        <div className="bg-red-500 w-full py-1 rounded text-center">
+        <div className="bg-red-500 w-full py-1 rounded text-center mb-2">
           <span className="text-sm font-bold text-white">
             {referral.referrals} INDICAÇÕES
           </span>
         </div>
+        
+        {isCurrentUser && referral.referral_code && (
+          <div className="mt-2 w-full">
+            <div className="flex items-center justify-between bg-black/30 rounded p-2 text-xs">
+              <span className="text-gray-300 truncate mr-1">
+                {referral.referral_code}
+              </span>
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="h-5 w-5 text-gray-400 hover:text-primary" 
+                onClick={copyReferralCode}
+              >
+                <Copy className="h-3 w-3" />
+              </Button>
+            </div>
+            <p className="text-[10px] text-gray-400 mt-1 text-center">
+              Seu código de indicação
+            </p>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
