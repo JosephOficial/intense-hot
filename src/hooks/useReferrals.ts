@@ -32,7 +32,7 @@ export function useReferrals() {
         
         const { data: profileData, error } = await supabase
           .from('profiles')
-          .select('id, user_id, full_name, avatar_url' + (hasReferralsColumn ? ', referrals' : ''));
+          .select('id, user_id, full_name, avatar_url, referral_code' + (hasReferralsColumn ? ', referrals' : ''));
 
         if (error) {
           console.error('Error fetching referrals:', error);
@@ -45,8 +45,14 @@ export function useReferrals() {
         }
 
         // Transform data to ensure referrals field exists
-        const transformedData = profileData?.map(profile => ({
-          ...profile,
+        if (!profileData) return [];
+        
+        const transformedData = profileData.map(profile => ({
+          id: profile.id,
+          user_id: profile.user_id,
+          full_name: profile.full_name,
+          avatar_url: profile.avatar_url,
+          referral_code: profile.referral_code || generateReferralCode(profile.id),
           // Fixed TypeScript error by ensuring referrals property exists
           referrals: hasReferralsColumn && profile && 'referrals' in profile ? profile.referrals || 0 : 0
         })) as Referral[];
@@ -119,7 +125,7 @@ export function useReferrals() {
         if (user) {
           const { data, error } = await supabase
             .from('profiles')
-            .select('id, user_id, full_name, avatar_url')
+            .select('id, user_id, full_name, avatar_url, referral_code, referrals')
             .eq('user_id', user.id)
             .single();
             
@@ -130,10 +136,18 @@ export function useReferrals() {
           
           if (data) {
             console.log("Current user profile:", data);
-            // Create a user object with a default referrals value of 0
+            
+            // Check if the user has a referral code, if not, generate and save one
+            if (!data.referral_code) {
+              const referralCode = generateReferralCode(data.id);
+              await updateUserReferralCode(data.id, referralCode);
+              data.referral_code = referralCode;
+            }
+            
+            // Create a user object with a default referrals value of 0 if not present
             const userWithReferrals = {
               ...data,
-              referrals: 0 // Default value
+              referrals: data.referrals || 0
             };
             setCurrentUser(userWithReferrals);
           }
@@ -145,6 +159,31 @@ export function useReferrals() {
     
     getCurrentUser();
   }, []);
+
+  // Generate a unique referral code
+  const generateReferralCode = (userId: string): string => {
+    // Generate a number between 0 and 100000000000
+    const randomPart = Math.floor(Math.random() * 100000000000);
+    // Pad with leading zeros to ensure it starts with 00 if small number
+    return randomPart.toString().padStart(12, '0');
+  };
+
+  // Update user's referral code in the database
+  const updateUserReferralCode = async (userId: string, referralCode: string) => {
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update({ referral_code: referralCode })
+        .eq('id', userId);
+      
+      if (error) {
+        console.error('Error updating referral code:', error);
+        throw error;
+      }
+    } catch (error) {
+      console.error('Error in updateUserReferralCode:', error);
+    }
+  };
 
   // Handle joining ranking
   const handleJoinRanking = async (onJoinRanking?: () => void) => {
