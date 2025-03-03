@@ -4,6 +4,8 @@ import { useToast } from "@/components/ui/use-toast";
 import { UseReferralsResult, Referral } from "@/components/referrals/types";
 import { useCurrentUserReferral } from "./useCurrentUserReferral";
 import { useFetchReferrals } from "./useFetchReferrals";
+import { supabase } from "@/integrations/supabase/client";
+import { checkColumnExists } from "@/utils/referralUtils";
 
 export function useReferrals(): UseReferralsResult {
   const { toast } = useToast();
@@ -26,23 +28,33 @@ export function useReferrals(): UseReferralsResult {
     setIsAddingUser(true);
     
     try {
-      // Check if user is already in the list
-      const userExists = referrals.some(r => r.user_id === currentUser.user_id);
+      // Check if column exists
+      const columnsExist = await checkColumnExists('ranking_participant');
       
-      if (!userExists) {
-        // Just a toast message since the real update happens server-side
+      // Update user profile to mark them as a ranking participant
+      const { error: updateError } = await supabase
+        .from('profiles')
+        .update({ 
+          ranking_participant: true 
+        } as any)
+        .eq('user_id', currentUser.user_id);
+        
+      if (updateError) {
+        console.error('Error marking user as ranking participant:', updateError);
         toast({
-          title: "Sucesso!",
-          description: "Você foi adicionado ao ranking de indicações!",
-          variant: "default",
+          title: "Erro",
+          description: "Não foi possível adicionar você ao ranking",
+          variant: "destructive",
         });
-      } else {
-        toast({
-          title: "Informação",
-          description: "Você já está participando do ranking!",
-          variant: "default",
-        });
+        setIsAddingUser(false);
+        return;
       }
+      
+      toast({
+        title: "Sucesso!",
+        description: "Você foi adicionado ao ranking de indicações!",
+        variant: "default",
+      });
       
       if (onJoinRanking) {
         onJoinRanking();

@@ -21,7 +21,14 @@ import { PersonalInfoFields, formSchema } from "./register/PersonalInfoFields";
 import { z } from "zod";
 import { checkColumnExists, generateSequentialCode } from "@/utils/referralUtils";
 
-type FormValues = z.infer<typeof formSchema>;
+interface FormValues {
+  fullName: string;
+  age: string;
+  city: string;
+  state: string;
+  isCouple: boolean;
+  partnerName: string;
+}
 
 export function RegisterForm() {
   const [avatar, setAvatar] = useState<string | null>(null);

@@ -31,17 +31,22 @@ export function useFetchReferrals() {
         // If we don't have profile data, return empty array
         if (!profileData || profileData.length === 0) return [];
         
-        // Transform data to ensure referrals field exists
-        const transformedData = profileData.map(profile => {
-          return {
-            id: profile.id || "",
-            user_id: profile.user_id || "",
-            full_name: profile.full_name || "",
-            avatar_url: profile.avatar_url || null,
-            referral_code: (profile as any).referral_code || "",
-            referrals: (profile as any).referrals !== undefined ? (profile as any).referrals : 0
-          } as Referral;
-        });
+        // Transform data to ensure referrals field exists and only include profiles that have opted in
+        const transformedData = profileData
+          .filter(profile => {
+            // Only include profiles that have opted into the ranking system
+            return (profile as any).ranking_participant === true;
+          })
+          .map(profile => {
+            return {
+              id: profile.id || "",
+              user_id: profile.user_id || "",
+              full_name: profile.full_name || "",
+              avatar_url: profile.avatar_url || null,
+              referral_code: (profile as any).referral_code || "",
+              referrals: (profile as any).referrals !== undefined ? (profile as any).referrals : 0
+            } as Referral;
+          });
 
         // Sort by referrals count (will be 0 for all if column doesn't exist yet)
         return transformedData.sort((a, b) => b.referrals - a.referrals);
