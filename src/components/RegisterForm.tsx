@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -21,6 +20,16 @@ import { AvatarUpload } from "./register/AvatarUpload";
 import { PersonalInfoFields, formSchema } from "./register/PersonalInfoFields";
 import { z } from "zod";
 
+interface FormValues {
+  fullName: string;
+  age: string;
+  city: string;
+  state: string;
+  isCouple: boolean;
+  partnerName: string;
+  partnerAge: string;
+}
+
 export function RegisterForm() {
   const [avatar, setAvatar] = useState<string | null>(null);
   const [partnerAvatar, setPartnerAvatar] = useState<string | null>(null);
@@ -34,7 +43,6 @@ export function RegisterForm() {
   const user = useUser();
   
   useEffect(() => {
-    // Check for referral code in query params
     const queryParams = new URLSearchParams(location.search);
     const code = queryParams.get('ref');
     if (code) {
@@ -43,7 +51,7 @@ export function RegisterForm() {
     }
   }, [location]);
   
-  const form = useForm<z.infer<typeof formSchema>>({
+  const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       fullName: "",
@@ -52,6 +60,7 @@ export function RegisterForm() {
       state: "",
       isCouple: false,
       partnerName: "",
+      partnerAge: "",
     },
   });
 
@@ -123,14 +132,46 @@ export function RegisterForm() {
     }
   };
 
-  const generateReferralCode = (): string => {
-    // Generate a number between 0 and 100000000000
-    const randomPart = Math.floor(Math.random() * 100000000000);
-    // Pad with leading zeros to ensure it starts with 00 if small number
-    return randomPart.toString().padStart(12, '0');
+  const generateReferralCode = async (): Promise<string> => {
+    try {
+      const { count, error } = await supabase
+        .from('profiles')
+        .select('*', { count: 'exact', head: true });
+      
+      if (error) {
+        console.error('Error counting profiles:', error);
+        return '00';
+      }
+      
+      if (count === 0 || count === 1) {
+        return '00';
+      } else {
+        const { data, error: queryError } = await supabase
+          .from('profiles')
+          .select('referral_code')
+          .order('referral_code', { ascending: false })
+          .limit(1);
+          
+        if (queryError || !data || data.length === 0) {
+          return '01';
+        }
+        
+        const highestCode = data[0].referral_code;
+        if (!highestCode || !highestCode.match(/^\d+$/)) {
+          return '01';
+        }
+        
+        const codeNumber = parseInt(highestCode, 10);
+        const nextCode = (codeNumber + 1).toString().padStart(2, '0');
+        return nextCode;
+      }
+    } catch (error) {
+      console.error('Error generating sequential code:', error);
+      return '00';
+    }
   };
 
-  const onSubmit = async (values: z.infer<typeof formSchema>) => {
+  const onSubmit = async (values: FormValues) => {
     if (!user) {
       toast({
         title: "Erro",
@@ -141,7 +182,6 @@ export function RegisterForm() {
     }
 
     try {
-      // Check referral code if provided
       let referrerId = null;
       if (referralCode.trim()) {
         const { data: referrer, error } = await supabase
@@ -159,7 +199,6 @@ export function RegisterForm() {
         } else if (referrer) {
           referrerId = referrer.id;
           
-          // Update referrer's referrals count
           const newReferralCount = (referrer.referrals || 0) + 1;
           await supabase
             .from('profiles')
@@ -168,8 +207,7 @@ export function RegisterForm() {
         }
       }
 
-      // Generate a unique referral code for the new user
-      const newReferralCode = generateReferralCode();
+      const newReferralCode = await generateReferralCode();
       
       const { error } = await supabase
         .from('profiles')
@@ -183,6 +221,7 @@ export function RegisterForm() {
           state: values.state,
           is_couple: values.isCouple,
           partner_name: values.partnerName,
+          partner_age: values.partnerAge ? parseInt(values.partnerAge) : null,
           partner_avatar_url: partnerAvatar,
           marital_status: values.isCouple ? 'couple' : 'single',
           referral_code: newReferralCode,
@@ -252,7 +291,6 @@ export function RegisterForm() {
 
         <PersonalInfoFields form={form} isCouple={isCouple} />
 
-        {/* Referral Code Field */}
         <div className="space-y-2">
           <FormLabel>Código de Indicação (opcional)</FormLabel>
           <div className="flex space-x-2">

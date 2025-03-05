@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,12 +10,10 @@ export function useReferrals() {
   const [currentUser, setCurrentUser] = useState<Referral | null>(null);
   const [isAddingUser, setIsAddingUser] = useState(false);
 
-  // Fetch referral data
   const { data, isLoading } = useQuery({
     queryKey: ['referrals'],
     queryFn: async () => {
       try {
-        // Check if the referrals column exists
         const { data: columnsData, error: columnsError } = await supabase
           .from('profiles')
           .select('*')
@@ -27,7 +24,6 @@ export function useReferrals() {
           throw columnsError;
         }
         
-        // Determine if we need to use a different column or default value
         const hasReferralsColumn = columnsData.length > 0 && 'referrals' in columnsData[0];
         
         const { data: profileData, error } = await supabase
@@ -44,7 +40,6 @@ export function useReferrals() {
           throw error;
         }
 
-        // Transform data to ensure referrals field exists
         if (!profileData) return [];
         
         const transformedData = profileData.map(profile => ({
@@ -52,13 +47,16 @@ export function useReferrals() {
           user_id: profile.user_id,
           full_name: profile.full_name,
           avatar_url: profile.avatar_url,
-          referral_code: profile.referral_code || generateReferralCode(profile.id),
-          // Fixed TypeScript error by ensuring referrals property exists
+          referral_code: profile.referral_code || '00',
           referrals: hasReferralsColumn && profile && 'referrals' in profile ? profile.referrals || 0 : 0
         })) as Referral[];
 
-        // Sort by referrals count
-        return transformedData.sort((a, b) => b.referrals - a.referrals);
+        return transformedData.sort((a, b) => {
+          if (b.referrals !== a.referrals) {
+            return b.referrals - a.referrals;
+          }
+          return parseInt(a.referral_code || '0') - parseInt(b.referral_code || '0');
+        });
       } catch (error) {
         console.error('Error in referrals query:', error);
         toast({
@@ -71,14 +69,12 @@ export function useReferrals() {
     }
   });
 
-  // Update referrals state when data is loaded
   useEffect(() => {
     if (data) {
       setReferrals(data);
     }
   }, [data]);
 
-  // Set up real-time subscription to referral changes
   useEffect(() => {
     const subscription = supabase
       .channel('referral_changes')
@@ -94,7 +90,6 @@ export function useReferrals() {
             const updated = [...current];
             const index = updated.findIndex(r => r.id === payload.new.id);
             if (index !== -1) {
-              // Ensure referrals value exists
               const referralsValue = 'referrals' in payload.new && payload.new.referrals !== undefined ? 
                 payload.new.referrals : 0;
               
@@ -116,7 +111,6 @@ export function useReferrals() {
     };
   }, []);
 
-  // Get current user profile
   useEffect(() => {
     const getCurrentUser = async () => {
       try {
@@ -137,14 +131,12 @@ export function useReferrals() {
           if (data) {
             console.log("Current user profile:", data);
             
-            // Check if the user has a referral code, if not, generate and save one
             if (!data.referral_code) {
-              const referralCode = generateReferralCode(data.id);
+              const referralCode = await generateReferralCode();
               await updateUserReferralCode(data.id, referralCode);
               data.referral_code = referralCode;
             }
             
-            // Create a user object with a default referrals value of 0 if not present
             const userWithReferrals = {
               ...data,
               referrals: data.referrals || 0
@@ -160,15 +152,45 @@ export function useReferrals() {
     getCurrentUser();
   }, []);
 
-  // Generate a unique referral code
-  const generateReferralCode = (userId: string): string => {
-    // Generate a number between 0 and 100000000000
-    const randomPart = Math.floor(Math.random() * 100000000000);
-    // Pad with leading zeros to ensure it starts with 00 if small number
-    return randomPart.toString().padStart(12, '0');
+  const generateReferralCode = async (): Promise<string> => {
+    try {
+      const { count, error } = await supabase
+        .from('profiles')
+        .select('*', { count: 'exact', head: true });
+      
+      if (error) {
+        console.error('Error counting profiles:', error);
+        return '00';
+      }
+      
+      if (count === 0 || count === 1) {
+        return '00';
+      } else {
+        const { data, error: queryError } = await supabase
+          .from('profiles')
+          .select('referral_code')
+          .order('referral_code', { ascending: false })
+          .limit(1);
+          
+        if (queryError || !data || data.length === 0) {
+          return '01';
+        }
+        
+        const highestCode = data[0].referral_code;
+        if (!highestCode || !highestCode.match(/^\d+$/)) {
+          return '01';
+        }
+        
+        const codeNumber = parseInt(highestCode, 10);
+        const nextCode = (codeNumber + 1).toString().padStart(2, '0');
+        return nextCode;
+      }
+    } catch (error) {
+      console.error('Error generating sequential code:', error);
+      return '00';
+    }
   };
 
-  // Update user's referral code in the database
   const updateUserReferralCode = async (userId: string, referralCode: string) => {
     try {
       const { error } = await supabase
@@ -185,7 +207,6 @@ export function useReferrals() {
     }
   };
 
-  // Handle joining ranking
   const handleJoinRanking = async (onJoinRanking?: () => void) => {
     if (!currentUser) {
       console.error('Cannot join ranking: Current user not found');
@@ -200,13 +221,11 @@ export function useReferrals() {
     setIsAddingUser(true);
     
     try {
-      // Check if user is already in the list
       const userExists = referrals.some(r => r.user_id === currentUser.user_id);
       
       if (!userExists) {
         console.log("Adding user to referrals:", currentUser);
         
-        // Add current user to the referrals list
         setReferrals(prev => {
           const updated = [...prev, currentUser];
           return updated.sort((a, b) => b.referrals - a.referrals);

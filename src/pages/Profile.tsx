@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSupabaseClient, useUser } from "@supabase/auth-helpers-react";
@@ -69,7 +68,7 @@ export default function Profile() {
       if (data) {
         // Generate referral code if none exists
         if (!data.referral_code) {
-          const referralCode = generateReferralCode(data.id);
+          const referralCode = await generateReferralCode();
           await updateReferralCode(data.id, referralCode);
           data.referral_code = referralCode;
         }
@@ -88,11 +87,47 @@ export default function Profile() {
     }
   };
 
-  const generateReferralCode = (userId: string): string => {
-    // Generate a number between 0 and 100000000000
-    const randomPart = Math.floor(Math.random() * 100000000000);
-    // Pad with leading zeros to ensure it starts with 00 if small number
-    return randomPart.toString().padStart(12, '0');
+  const generateReferralCode = async (): Promise<string> => {
+    // Check if the user is the first user
+    try {
+      const { count, error } = await supabase
+        .from('profiles')
+        .select('*', { count: 'exact', head: true });
+      
+      if (error) {
+        console.error('Error counting profiles:', error);
+        return '00'; // Default to 00 if there's an error
+      }
+      
+      if (count === 0 || count === 1) {
+        return '00'; // First user gets 00
+      } else {
+        // For subsequent users, get the next available code
+        const { data, error: queryError } = await supabase
+          .from('profiles')
+          .select('referral_code')
+          .order('referral_code', { ascending: false })
+          .limit(1);
+          
+        if (queryError || !data || data.length === 0) {
+          return '01'; // Start with 01 if no previous codes
+        }
+        
+        // Get the highest existing code and increment
+        const highestCode = data[0].referral_code;
+        if (!highestCode || !highestCode.match(/^\d+$/)) {
+          return '01'; // If the format is unexpected, start with 01
+        }
+        
+        // Parse the code and increment
+        const codeNumber = parseInt(highestCode, 10);
+        const nextCode = (codeNumber + 1).toString().padStart(2, '0');
+        return nextCode;
+      }
+    } catch (error) {
+      console.error('Error generating sequential code:', error);
+      return '00'; // Default if anything goes wrong
+    }
   };
   
   const updateReferralCode = async (userId: string, referralCode: string) => {
@@ -114,6 +149,7 @@ export default function Profile() {
       toast({
         title: "Código copiado!",
         description: "Código de indicação copiado para a área de transferência",
+        variant: "default",
       });
     }
   };
