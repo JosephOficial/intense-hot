@@ -1,9 +1,72 @@
+
 import { Auth } from '@supabase/auth-ui-react';
 import { ThemeSupa } from '@supabase/auth-ui-shared';
 import { supabase } from '@/integrations/supabase/client';
-import { RegisterForm } from '@/components/RegisterForm';
+import { useEffect, useState } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 const Login = () => {
+  const [showPassword, setShowPassword] = useState(false);
+
+  useEffect(() => {
+    // Add event listener to handle password field visibility toggle
+    const setupPasswordToggle = () => {
+      const passwordInput = document.querySelector('input[type="password"]');
+      const toggleButton = document.querySelector('[data-password-toggle]');
+      
+      if (passwordInput && !toggleButton) {
+        // Create password toggle button
+        const button = document.createElement('button');
+        button.setAttribute('type', 'button');
+        button.setAttribute('data-password-toggle', 'true');
+        button.className = 'absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-200 transition-colors';
+        button.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+        
+        // Create wrapper for password field if not exists
+        const inputParent = passwordInput.parentElement;
+        if (inputParent) {
+          inputParent.style.position = 'relative';
+          inputParent.appendChild(button);
+          
+          // Add click event to toggle password visibility
+          button.addEventListener('click', () => {
+            if (passwordInput.type === 'password') {
+              passwordInput.type = 'text';
+              button.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>';
+            } else {
+              passwordInput.type = 'password';
+              button.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+            }
+          });
+        }
+      }
+    };
+
+    // We need to wait for Auth UI to render
+    const timer = setTimeout(() => {
+      setupPasswordToggle();
+    }, 1000);
+
+    // Add mutation observer to handle dynamic form changes
+    const observer = new MutationObserver(() => {
+      setupPasswordToggle();
+    });
+
+    const authElement = document.querySelector('.auth-container');
+    if (authElement) {
+      observer.observe(authElement, { 
+        childList: true, 
+        subtree: true 
+      });
+    }
+
+    return () => {
+      clearTimeout(timer);
+      observer.disconnect();
+    };
+  }, []);
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-dark to-dark-lighter p-4">
       <div className="w-full max-w-xl bg-dark-lighter/80 backdrop-blur-sm p-8 rounded-xl shadow-2xl border border-gray-800">
