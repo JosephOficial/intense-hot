@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { MapPin, Settings } from "lucide-react";
+import { MapPin, Settings, LogOut } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -8,8 +8,10 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { EditProfileDialog } from "./EditProfileDialog";
+import { useNavigate } from "react-router-dom";
 
 interface ProfileHeaderProps {
   profile: {
@@ -26,6 +28,7 @@ interface ProfileHeaderProps {
 
 export function ProfileHeader({ profile, isOwnProfile }: ProfileHeaderProps) {
   const { toast } = useToast();
+  const navigate = useNavigate();
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [editType, setEditType] = useState<'name' | 'location'>('name');
 
@@ -74,6 +77,23 @@ export function ProfileHeader({ profile, isOwnProfile }: ProfileHeaderProps) {
     setEditDialogOpen(true);
   };
   
+  const handleLogout = async () => {
+    try {
+      await supabase.auth.signOut();
+      toast({
+        title: "Logout",
+        description: "Você foi desconectado com sucesso",
+      });
+      navigate("/login");
+    } catch (error) {
+      toast({
+        title: "Erro",
+        description: "Falha ao desconectar",
+        variant: "destructive",
+      });
+    }
+  };
+  
   return (
     <div className="relative h-[70vh]">
       <div className="absolute inset-0">
@@ -110,6 +130,11 @@ export function ProfileHeader({ profile, isOwnProfile }: ProfileHeaderProps) {
                   <DropdownMenuItem onSelect={() => handleEditClick('location')}>
                     Mudar cidade
                   </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onSelect={handleLogout} className="text-red-500">
+                    <LogOut className="h-4 w-4 mr-2" />
+                    Sair
+                  </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             )}
@@ -140,6 +165,11 @@ export function ProfileHeader({ profile, isOwnProfile }: ProfileHeaderProps) {
                   </DropdownMenuItem>
                   <DropdownMenuItem onSelect={() => handleEditClick('location')}>
                     Mudar cidade
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onSelect={handleLogout} className="text-red-500">
+                    <LogOut className="h-4 w-4 mr-2" />
+                    Sair
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
