@@ -1,4 +1,3 @@
-
 import { BottomNav } from "@/components/BottomNav";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
@@ -13,14 +12,12 @@ const Index = () => {
 
   useEffect(() => {
     const fetchUserCounts = async () => {
-      // Get total users
       const { count: total } = await supabase
         .from('profiles')
         .select('*', { count: 'exact', head: true });
       
       setTotalUsers(total || 0);
 
-      // Subscribe to presence for online users
       const channel = supabase.channel('online_users')
         .on('presence', { event: 'sync' }, () => {
           const state = channel.presenceState();
@@ -73,7 +70,6 @@ const Index = () => {
 
   return (
     <div className="min-h-screen pb-16">
-      {/* Hero Section */}
       <div 
         className="relative h-[300px] w-full bg-cover p-6"
         style={{
@@ -86,7 +82,6 @@ const Index = () => {
       >
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
         <div className="relative z-10 flex h-full flex-col items-center justify-center">
-          {/* Counter Box */}
           <div className="bg-black/30 backdrop-blur-xl rounded-2xl p-6 border border-white/10 shadow-lg transition-all duration-300 hover:border-[#ea384c] hover:border-opacity-70 hover:shadow-[#ea384c]/20 mb-8">
             <div className="space-y-2 font-mono">
               <div className="flex items-center justify-between gap-4">
@@ -112,7 +107,6 @@ const Index = () => {
         </div>
       </div>
 
-      {/* Categories Section */}
       <div className="p-6">
         <h2 className="mb-4 text-xl font-semibold text-white">Categorias</h2>
         <div className="grid grid-cols-2 gap-4">
@@ -120,7 +114,7 @@ const Index = () => {
             <div
               key={category.id}
               onClick={() => navigate(category.path)}
-              className="group relative cursor-pointer overflow-hidden rounded-xl"
+              className="group relative cursor-pointer overflow-hidden rounded-xl border border-gray-800 neon-border"
             >
               <div className="aspect-[16/9]">
                 <img
@@ -146,7 +140,6 @@ const Index = () => {
         </div>
       </div>
 
-      {/* Premium Banner */}
       <div className="mx-4 my-6 overflow-hidden rounded-xl bg-gradient-to-r from-blue-600 to-purple-600">
         <div className="relative">
           <img
@@ -176,4 +169,3 @@ const Index = () => {
 };
 
 export default Index;
-

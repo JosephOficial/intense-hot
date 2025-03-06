@@ -1,3 +1,4 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -138,6 +139,7 @@
 
 .neon-border {
   transition: all 0.3s ease;
+  border: 1px solid rgba(128, 128, 128, 0.3);
 }
 
 .neon-border:hover {
