@@ -1,56 +1,57 @@
 
-/**
- * Helper functions to work with Supabase data safely
- * when there might be missing columns in TypeScript definitions
- */
+import { supabase } from "@/integrations/supabase/client";
 
-/**
- * Safely extracts a property from an object, handling cases where
- * the property may not be defined in TypeScript types
- */
-export function safeGet<T>(obj: any, prop: string, defaultValue: T): T {
-  try {
-    return prop in obj ? obj[prop] as T : defaultValue;
-  } catch (error) {
-    return defaultValue;
+// Helper function to safely get properties from potentially missing columns
+export const safeGet = <T, K extends string>(obj: any, key: K, defaultValue: T): T => {
+  if (obj && typeof obj === 'object' && key in obj) {
+    return obj[key] as T;
   }
-}
+  return defaultValue;
+};
 
-/**
- * Creates a safe copy of a profile object with additional properties
- * that might not be defined in the TypeScript types
- */
-export function createSafeProfileObject(profile: any) {
-  return {
-    ...profile,
-    referral_code: safeGet(profile, 'referral_code', null),
-    referrals: safeGet(profile, 'referrals', 0),
-    referred_by: safeGet(profile, 'referred_by', null)
-  };
-}
-
-/**
- * Safely updates a profile with properties that might not be
- * defined in the TypeScript types
- */
-export async function safeUpdateProfile(supabase: any, profileId: string, data: any) {
-  // Filter out properties that are not in the TypeScript types
-  const safeData: Record<string, any> = {};
+// Create a safe profile object that handles missing columns
+export const createSafeProfileObject = (profile: any) => {
+  if (!profile) return null;
   
-  // Add only properties that definitely exist in the database schema
-  for (const [key, value] of Object.entries(data)) {
-    if (['referral_code', 'referrals', 'referred_by'].includes(key)) {
-      // These are custom properties we know exist but aren't in the types
-      safeData[key] = value;
+  return {
+    id: safeGet(profile, 'id', ''),
+    user_id: safeGet(profile, 'user_id', ''),
+    full_name: safeGet(profile, 'full_name', ''),
+    avatar_url: safeGet(profile, 'avatar_url', ''),
+    referral_code: safeGet(profile, 'referral_code', ''),
+    referrals: safeGet(profile, 'referrals', 0),
+    // Add other profile fields as needed
+  };
+};
+
+// Helper function to safely update a profile
+export const safeUpdateProfile = async (userId: string, data: Record<string, any>) => {
+  // Check if columns exist first
+  const { data: columnsData, error: columnsError } = await supabase
+    .from('profiles')
+    .select('*')
+    .limit(1);
+  
+  if (columnsError || !columnsData || columnsData.length === 0) {
+    console.error('Error checking columns:', columnsError);
+    return { error: columnsError || new Error('No profile data found') };
+  }
+  
+  // Filter out properties that don't exist in the profiles table
+  const validData: Record<string, any> = {};
+  for (const key in data) {
+    if (key in columnsData[0]) {
+      validData[key] = data[key];
     } else {
-      // Standard properties that are in the types
-      safeData[key] = value;
+      console.warn(`Column '${key}' does not exist in profiles table, skipping`);
     }
   }
   
-  // Update the profile
-  return await supabase
+  // Update profile with valid data
+  const { data: updatedData, error } = await supabase
     .from('profiles')
-    .update(safeData)
-    .eq('id', profileId);
-}
+    .update(validData)
+    .eq('user_id', userId);
+    
+  return { data: updatedData, error };
+};
