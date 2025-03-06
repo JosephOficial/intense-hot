@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -14,6 +15,7 @@ export function useReferrals() {
     queryKey: ['referrals'],
     queryFn: async () => {
       try {
+        // First check if the required columns exist
         const { data: columnsData, error: columnsError } = await supabase
           .from('profiles')
           .select('*')
@@ -24,11 +26,18 @@ export function useReferrals() {
           throw columnsError;
         }
         
+        // Check if the referrals and referral_code columns exist
         const hasReferralsColumn = columnsData.length > 0 && 'referrals' in columnsData[0];
+        const hasReferralCodeColumn = columnsData.length > 0 && 'referral_code' in columnsData[0];
+        
+        // Adjust the select query based on existing columns
+        let selectQuery = 'id, user_id, full_name, avatar_url';
+        if (hasReferralCodeColumn) selectQuery += ', referral_code';
+        if (hasReferralsColumn) selectQuery += ', referrals';
         
         const { data: profileData, error } = await supabase
           .from('profiles')
-          .select('id, user_id, full_name, avatar_url, referral_code' + (hasReferralsColumn ? ', referrals' : ''));
+          .select(selectQuery);
 
         if (error) {
           console.error('Error fetching referrals:', error);
@@ -42,15 +51,20 @@ export function useReferrals() {
 
         if (!profileData) return [];
         
-        const transformedData = profileData.map(profile => ({
-          id: profile.id,
-          user_id: profile.user_id,
-          full_name: profile.full_name,
-          avatar_url: profile.avatar_url,
-          referral_code: profile.referral_code || '00',
-          referrals: hasReferralsColumn && profile && 'referrals' in profile ? profile.referrals || 0 : 0
-        })) as Referral[];
+        // Transform data, handling potential missing columns
+        const transformedData = profileData.map(profile => {
+          const safeProfile: Referral = {
+            id: profile.id || '',
+            user_id: profile.user_id || '',
+            full_name: profile.full_name || '',
+            avatar_url: profile.avatar_url || null,
+            referral_code: hasReferralCodeColumn && profile.referral_code ? profile.referral_code : '00',
+            referrals: hasReferralsColumn && profile.referrals !== undefined ? profile.referrals : 0
+          };
+          return safeProfile;
+        });
 
+        // Sort by referrals count (highest first)
         return transformedData.sort((a, b) => {
           if (b.referrals !== a.referrals) {
             return b.referrals - a.referrals;
@@ -95,8 +109,11 @@ export function useReferrals() {
               
               updated[index] = { 
                 ...updated[index], 
-                ...payload.new,
-                referrals: referralsValue
+                referrals: referralsValue,
+                // Safely update other fields
+                full_name: payload.new.full_name || updated[index].full_name,
+                avatar_url: payload.new.avatar_url || updated[index].avatar_url,
+                referral_code: 'referral_code' in payload.new ? payload.new.referral_code : updated[index].referral_code
               };
               updated.sort((a, b) => b.referrals - a.referrals);
             }
@@ -117,9 +134,28 @@ export function useReferrals() {
         const { data: { user } } = await supabase.auth.getUser();
         
         if (user) {
+          // Check column existence first
+          const { data: columnsData, error: columnsError } = await supabase
+            .from('profiles')
+            .select('*')
+            .limit(1);
+            
+          if (columnsError) {
+            console.error('Error checking columns:', columnsError);
+            return;
+          }
+          
+          const hasReferralCodeColumn = columnsData.length > 0 && 'referral_code' in columnsData[0];
+          const hasReferralsColumn = columnsData.length > 0 && 'referrals' in columnsData[0];
+          
+          // Adjust select query based on existing columns
+          let selectQuery = 'id, user_id, full_name, avatar_url';
+          if (hasReferralCodeColumn) selectQuery += ', referral_code';
+          if (hasReferralsColumn) selectQuery += ', referrals';
+          
           const { data, error } = await supabase
             .from('profiles')
-            .select('id, user_id, full_name, avatar_url, referral_code, referrals')
+            .select(selectQuery)
             .eq('user_id', user.id)
             .single();
             
@@ -131,16 +167,24 @@ export function useReferrals() {
           if (data) {
             console.log("Current user profile:", data);
             
-            if (!data.referral_code) {
-              const referralCode = await generateReferralCode();
-              await updateUserReferralCode(data.id, referralCode);
-              data.referral_code = referralCode;
+            let referralCode = hasReferralCodeColumn && data.referral_code ? data.referral_code : null;
+            
+            if (!referralCode && hasReferralCodeColumn) {
+              referralCode = await generateReferralCode();
+              if (referralCode) {
+                await updateUserReferralCode(data.id, referralCode);
+              }
             }
             
-            const userWithReferrals = {
-              ...data,
-              referrals: data.referrals || 0
+            const userWithReferrals: Referral = {
+              id: data.id,
+              user_id: data.user_id,
+              full_name: data.full_name,
+              avatar_url: data.avatar_url,
+              referral_code: referralCode || '00',
+              referrals: hasReferralsColumn && data.referrals !== undefined ? data.referrals : 0
             };
+            
             setCurrentUser(userWithReferrals);
           }
         }
@@ -166,6 +210,24 @@ export function useReferrals() {
       if (count === 0 || count === 1) {
         return '00';
       } else {
+        // Check if referral_code column exists first
+        const { data: columnsData, error: columnsError } = await supabase
+          .from('profiles')
+          .select('*')
+          .limit(1);
+        
+        if (columnsError || !columnsData || columnsData.length === 0) {
+          console.error('Error checking columns existence:', columnsError);
+          return '01';
+        }
+        
+        const hasReferralCodeColumn = 'referral_code' in columnsData[0];
+        
+        if (!hasReferralCodeColumn) {
+          console.error('referral_code column does not exist');
+          return '01';
+        }
+        
         const { data, error: queryError } = await supabase
           .from('profiles')
           .select('referral_code')
@@ -193,9 +255,30 @@ export function useReferrals() {
 
   const updateUserReferralCode = async (userId: string, referralCode: string) => {
     try {
+      // Check if referral_code column exists before updating
+      const { data: columnsData, error: columnsError } = await supabase
+        .from('profiles')
+        .select('*')
+        .limit(1);
+      
+      if (columnsError) {
+        console.error('Error checking columns:', columnsError);
+        return;
+      }
+      
+      const hasReferralCodeColumn = columnsData.length > 0 && 'referral_code' in columnsData[0];
+      
+      if (!hasReferralCodeColumn) {
+        console.error('Cannot update referral_code: column does not exist');
+        return;
+      }
+      
+      const updateData: any = {};
+      updateData.referral_code = referralCode;
+      
       const { error } = await supabase
         .from('profiles')
-        .update({ referral_code: referralCode })
+        .update(updateData)
         .eq('id', userId);
       
       if (error) {
