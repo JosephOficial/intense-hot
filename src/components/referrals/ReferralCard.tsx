@@ -31,14 +31,14 @@ export function ReferralCard({ referral, isTopRanked, isCurrentUser = false }: R
         relative overflow-hidden bg-dark border-0
         before:absolute before:inset-0 before:bg-white/5 before:backdrop-blur-sm
         after:absolute after:inset-0 after:m-[1px] after:bg-dark after:rounded-lg
-        transition-all duration-300 hover:scale-105
+        transition-all duration-300 
         ${isTopRanked 
           ? 'shadow-[0_0_15px_rgba(255,255,255,0.5)] border-[1px] border-white/50' 
           : 'shadow-lg'}
         ${isCurrentUser 
           ? 'border-[1px] border-white/30 shadow-[0_0_15px_rgba(255,255,255,0.3)]' 
           : ''}
-        hover:border-white hover:shadow-[0_0_20px_rgba(255,255,255,0.7)]
+        hover:scale-105 hover:border-white hover:shadow-[0_0_20px_rgba(255,255,255,0.7)]
         active:shadow-[0_0_25px_rgba(255,255,255,0.9)]
       `}
     >

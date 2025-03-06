@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { RefreshCcw } from "lucide-react";
+import { columnExists, safeGet } from "@/utils/supabaseHelpers";
 
 export default function Referrals() {
   const [showJoinButton, setShowJoinButton] = useState(true);
@@ -46,24 +47,9 @@ export default function Referrals() {
       }
       
       // Check if columns exist
-      const { data: columnsData, error: columnsError } = await supabase
-        .from('profiles')
-        .select('*')
-        .limit(1);
-      
-      if (columnsError) {
-        console.error('Error checking columns:', columnsError);
-        toast({
-          title: "Erro",
-          description: "Erro ao verificar a estrutura do banco de dados",
-          variant: "destructive",
-        });
-        return;
-      }
-      
-      const hasReferralCodeColumn = columnsData.length > 0 && 'referral_code' in columnsData[0];
-      const hasReferralsColumn = columnsData.length > 0 && 'referrals' in columnsData[0];
-      const hasReferredByColumn = columnsData.length > 0 && 'referred_by' in columnsData[0];
+      const hasReferralCodeColumn = await columnExists('profiles', 'referral_code');
+      const hasReferralsColumn = await columnExists('profiles', 'referrals');
+      const hasReferredByColumn = await columnExists('profiles', 'referred_by');
       
       if (!hasReferralCodeColumn) {
         toast({
@@ -75,13 +61,13 @@ export default function Referrals() {
       }
       
       // Find the referrer using the code
-      const { data: referrer, error: referrerError } = await supabase
+      const { data: referrerData, error: referrerError } = await supabase
         .from('profiles')
-        .select('id' + (hasReferralsColumn ? ', referrals' : ''))
+        .select(hasReferralsColumn ? 'id, referrals' : 'id')
         .eq('referral_code', referralCode)
         .single();
       
-      if (referrerError || !referrer) {
+      if (referrerError || !referrerData) {
         toast({
           title: "Erro",
           description: "Código de indicação inválido",
@@ -107,7 +93,8 @@ export default function Referrals() {
           return;
         }
         
-        if (currentProfile && currentProfile.referred_by) {
+        const referredBy = safeGet(currentProfile, 'referred_by', null);
+        if (referredBy) {
           toast({
             title: "Informação",
             description: "Você já usou um código de indicação anteriormente",
@@ -119,41 +106,45 @@ export default function Referrals() {
       
       // Update the referrer's referral count if the column exists
       if (hasReferralsColumn) {
-        const newReferralCount = (referrer.referrals || 0) + 1;
+        const referrerId = safeGet(referrerData, 'id', '');
+        const currentReferrals = safeGet(referrerData, 'referrals', 0);
+        const newReferralCount = currentReferrals + 1;
         
-        const updateData: any = { referrals: newReferralCount };
-        
-        const { error: updateError } = await supabase
-          .from('profiles')
-          .update(updateData)
-          .eq('id', referrer.id);
-          
-        if (updateError) {
-          toast({
-            title: "Erro",
-            description: "Erro ao atualizar indicações",
-            variant: "destructive",
-          });
-          return;
+        if (referrerId) {
+          const { error: updateError } = await supabase
+            .from('profiles')
+            .update({ referrals: newReferralCount })
+            .eq('id', referrerId);
+            
+          if (updateError) {
+            toast({
+              title: "Erro",
+              description: "Erro ao atualizar indicações",
+              variant: "destructive",
+            });
+            return;
+          }
         }
       }
       
       // Mark current user as referred if column exists
       if (hasReferredByColumn) {
-        const updateData: any = { referred_by: referrer.id };
+        const referrerId = safeGet(referrerData, 'id', '');
         
-        const { error: userUpdateError } = await supabase
-          .from('profiles')
-          .update(updateData)
-          .eq('user_id', user.id);
-          
-        if (userUpdateError) {
-          toast({
-            title: "Erro",
-            description: "Erro ao atualizar seu perfil",
-            variant: "destructive",
-          });
-          return;
+        if (referrerId) {
+          const { error: userUpdateError } = await supabase
+            .from('profiles')
+            .update({ referred_by: referrerId })
+            .eq('user_id', user.id);
+            
+          if (userUpdateError) {
+            toast({
+              title: "Erro",
+              description: "Erro ao atualizar seu perfil",
+              variant: "destructive",
+            });
+            return;
+          }
         }
       }
       

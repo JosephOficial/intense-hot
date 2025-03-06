@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
 import { Referral } from "@/components/referrals/types";
+import { safeGet, createSafeProfileObject, columnExists } from "@/utils/supabaseHelpers";
 
 export function useReferrals() {
   const { toast } = useToast();
@@ -53,15 +54,14 @@ export function useReferrals() {
         
         // Transform data, handling potential missing columns
         const transformedData = profileData.map(profile => {
-          const safeProfile: Referral = {
-            id: profile.id || '',
-            user_id: profile.user_id || '',
-            full_name: profile.full_name || '',
-            avatar_url: profile.avatar_url || null,
-            referral_code: hasReferralCodeColumn && profile.referral_code ? profile.referral_code : '00',
-            referrals: hasReferralsColumn && profile.referrals !== undefined ? profile.referrals : 0
-          };
-          return safeProfile;
+          return {
+            id: safeGet(profile, 'id', ''),
+            user_id: safeGet(profile, 'user_id', ''),
+            full_name: safeGet(profile, 'full_name', ''),
+            avatar_url: safeGet(profile, 'avatar_url', null),
+            referral_code: hasReferralCodeColumn ? safeGet(profile, 'referral_code', '') : '',
+            referrals: hasReferralsColumn ? safeGet(profile, 'referrals', 0) : 0
+          } as Referral;
         });
 
         // Sort by referrals count (highest first)
@@ -135,18 +135,8 @@ export function useReferrals() {
         
         if (user) {
           // Check column existence first
-          const { data: columnsData, error: columnsError } = await supabase
-            .from('profiles')
-            .select('*')
-            .limit(1);
-            
-          if (columnsError) {
-            console.error('Error checking columns:', columnsError);
-            return;
-          }
-          
-          const hasReferralCodeColumn = columnsData.length > 0 && 'referral_code' in columnsData[0];
-          const hasReferralsColumn = columnsData.length > 0 && 'referrals' in columnsData[0];
+          const hasReferralCodeColumn = await columnExists('profiles', 'referral_code');
+          const hasReferralsColumn = await columnExists('profiles', 'referrals');
           
           // Adjust select query based on existing columns
           let selectQuery = 'id, user_id, full_name, avatar_url';
@@ -167,7 +157,7 @@ export function useReferrals() {
           if (data) {
             console.log("Current user profile:", data);
             
-            let referralCode = hasReferralCodeColumn && data.referral_code ? data.referral_code : null;
+            let referralCode = hasReferralCodeColumn && 'referral_code' in data ? data.referral_code : null;
             
             if (!referralCode && hasReferralCodeColumn) {
               referralCode = await generateReferralCode();
@@ -177,12 +167,12 @@ export function useReferrals() {
             }
             
             const userWithReferrals: Referral = {
-              id: data.id,
-              user_id: data.user_id,
-              full_name: data.full_name,
-              avatar_url: data.avatar_url,
-              referral_code: referralCode || '00',
-              referrals: hasReferralsColumn && data.referrals !== undefined ? data.referrals : 0
+              id: safeGet(data, 'id', ''),
+              user_id: safeGet(data, 'user_id', ''),
+              full_name: safeGet(data, 'full_name', ''),
+              avatar_url: safeGet(data, 'avatar_url', null),
+              referral_code: referralCode || '',
+              referrals: hasReferralsColumn && 'referrals' in data ? safeGet(data, 'referrals', 0) : 0
             };
             
             setCurrentUser(userWithReferrals);
@@ -198,6 +188,13 @@ export function useReferrals() {
 
   const generateReferralCode = async (): Promise<string> => {
     try {
+      const hasReferralCodeColumn = await columnExists('profiles', 'referral_code');
+      
+      if (!hasReferralCodeColumn) {
+        console.error('referral_code column does not exist');
+        return '00';
+      }
+      
       const { count, error } = await supabase
         .from('profiles')
         .select('*', { count: 'exact', head: true });
@@ -210,31 +207,13 @@ export function useReferrals() {
       if (count === 0 || count === 1) {
         return '00';
       } else {
-        // Check if referral_code column exists first
-        const { data: columnsData, error: columnsError } = await supabase
-          .from('profiles')
-          .select('*')
-          .limit(1);
-        
-        if (columnsError || !columnsData || columnsData.length === 0) {
-          console.error('Error checking columns existence:', columnsError);
-          return '01';
-        }
-        
-        const hasReferralCodeColumn = 'referral_code' in columnsData[0];
-        
-        if (!hasReferralCodeColumn) {
-          console.error('referral_code column does not exist');
-          return '01';
-        }
-        
         const { data, error: queryError } = await supabase
           .from('profiles')
           .select('referral_code')
           .order('referral_code', { ascending: false })
           .limit(1);
           
-        if (queryError || !data || data.length === 0) {
+        if (queryError || !data || data.length === 0 || !data[0].referral_code) {
           return '01';
         }
         
@@ -255,30 +234,16 @@ export function useReferrals() {
 
   const updateUserReferralCode = async (userId: string, referralCode: string) => {
     try {
-      // Check if referral_code column exists before updating
-      const { data: columnsData, error: columnsError } = await supabase
-        .from('profiles')
-        .select('*')
-        .limit(1);
-      
-      if (columnsError) {
-        console.error('Error checking columns:', columnsError);
-        return;
-      }
-      
-      const hasReferralCodeColumn = columnsData.length > 0 && 'referral_code' in columnsData[0];
+      const hasReferralCodeColumn = await columnExists('profiles', 'referral_code');
       
       if (!hasReferralCodeColumn) {
         console.error('Cannot update referral_code: column does not exist');
         return;
       }
       
-      const updateData: any = {};
-      updateData.referral_code = referralCode;
-      
       const { error } = await supabase
         .from('profiles')
-        .update(updateData)
+        .update({ referral_code: referralCode })
         .eq('id', userId);
       
       if (error) {

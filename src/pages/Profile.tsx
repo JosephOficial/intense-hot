@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSupabaseClient, useUser } from "@supabase/auth-helpers-react";
@@ -10,6 +11,7 @@ import { StatusCards } from "@/components/profile/StatusCards";
 import { GallerySection } from "@/components/profile/GallerySection";
 import { Card, CardContent } from "@/components/ui/card";
 import { Copy } from "lucide-react";
+import { safeGet, columnExists } from "@/utils/supabaseHelpers";
 
 interface Profile {
   id: string;
@@ -57,23 +59,36 @@ export default function Profile() {
       setLoading(true);
       if (!user) return;
 
+      const hasReferralCodeColumn = await columnExists('profiles', 'referral_code');
+      const hasReferralsColumn = await columnExists('profiles', 'referrals');
+      
+      let selectQuery = '*';
+      
       const { data, error } = await supabase
         .from('profiles')
-        .select('*')
+        .select(selectQuery)
         .eq('user_id', user.id)
         .single();
 
       if (error) throw error;
       
       if (data) {
-        // Generate referral code if none exists
-        if (!data.referral_code) {
-          const referralCode = await generateReferralCode();
-          await updateReferralCode(data.id, referralCode);
-          data.referral_code = referralCode;
+        // Generate referral code if none exists and column exists
+        let referralCode = hasReferralCodeColumn ? safeGet(data, 'referral_code', null) : null;
+        
+        if (!referralCode && hasReferralCodeColumn) {
+          referralCode = await generateReferralCode();
+          if (referralCode) {
+            await updateReferralCode(data.id, referralCode);
+            data.referral_code = referralCode;
+          }
         }
         
-        setProfile(data);
+        setProfile({
+          ...data,
+          referral_code: referralCode || undefined,
+          referrals: hasReferralsColumn ? safeGet(data, 'referrals', 0) : 0
+        });
       }
     } catch (error) {
       console.error('Error fetching profile:', error);
@@ -90,6 +105,12 @@ export default function Profile() {
   const generateReferralCode = async (): Promise<string> => {
     // Check if the user is the first user
     try {
+      const hasReferralCodeColumn = await columnExists('profiles', 'referral_code');
+      
+      if (!hasReferralCodeColumn) {
+        return '00';
+      }
+      
       const { count, error } = await supabase
         .from('profiles')
         .select('*', { count: 'exact', head: true });
@@ -114,7 +135,7 @@ export default function Profile() {
         }
         
         // Get the highest existing code and increment
-        const highestCode = data[0].referral_code;
+        const highestCode = safeGet(data[0], 'referral_code', '00');
         if (!highestCode || !highestCode.match(/^\d+$/)) {
           return '01'; // If the format is unexpected, start with 01
         }
@@ -132,6 +153,13 @@ export default function Profile() {
   
   const updateReferralCode = async (userId: string, referralCode: string) => {
     try {
+      const hasReferralCodeColumn = await columnExists('profiles', 'referral_code');
+      
+      if (!hasReferralCodeColumn) {
+        console.error('Cannot update referral_code: column does not exist');
+        return;
+      }
+      
       const { error } = await supabase
         .from('profiles')
         .update({ referral_code: referralCode })

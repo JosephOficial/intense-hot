@@ -19,9 +19,6 @@ export function ReferralGrid({ onJoinRanking, showJoinButton }: ReferralGridProp
   // Filter referrals to only show those who joined the ranking
   useEffect(() => {
     try {
-      // The presence of a user in the referrals list means they've joined the ranking
-      // This assumes the handleJoinRanking function in useReferrals.ts correctly manages
-      // which users are in the ranking
       setDisplayedReferrals(referrals);
     } catch (error) {
       console.error("Error filtering referrals:", error);
