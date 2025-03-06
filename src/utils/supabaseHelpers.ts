@@ -12,10 +12,9 @@ export const safeGet = <T, K extends string>(obj: any, key: K, defaultValue: T):
 // Check if a column exists in a table
 export const columnExists = async (table: string, column: string): Promise<boolean> => {
   try {
-    const { data, error } = await supabase
-      .from(table)
-      .select('*')
-      .limit(1);
+    // Use any to bypass TypeScript's strict checking for dynamic table names
+    const query = supabase.from(table as any);
+    const { data, error } = await query.select('*').limit(1);
     
     if (error || !data || data.length === 0) {
       console.error(`Error checking if column ${column} exists in ${table}:`, error);
@@ -48,10 +47,9 @@ export const createSafeProfileObject = (profile: any) => {
 export const safeUpdateProfile = async (userId: string, data: Record<string, any>) => {
   try {
     // Check if columns exist first
-    const { data: columnsData, error: columnsError } = await supabase
-      .from('profiles')
-      .select('*')
-      .limit(1);
+    // Use any to bypass TypeScript's strict checking for table names
+    const query = supabase.from('profiles' as any);
+    const { data: columnsData, error: columnsError } = await query.select('*').limit(1);
     
     if (columnsError || !columnsData || columnsData.length === 0) {
       console.error('Error checking columns:', columnsError);
@@ -70,8 +68,8 @@ export const safeUpdateProfile = async (userId: string, data: Record<string, any
     
     // Update profile with valid data
     if (Object.keys(validData).length > 0) {
-      const { data: updatedData, error } = await supabase
-        .from('profiles')
+      const updateQuery = supabase.from('profiles' as any);
+      const { data: updatedData, error } = await updateQuery
         .update(validData)
         .eq('user_id', userId);
         

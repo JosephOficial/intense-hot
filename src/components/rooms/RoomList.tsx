@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { ChatRoomCard } from "@/components/ChatRoomCard";
 import { GroupList } from "./GroupList";
@@ -50,6 +51,44 @@ export function RoomList({ rooms, onGroupClick, groupMessageCounts }: RoomListPr
     }
   };
 
+  // Updated group images for VIP style
+  const getUpdatedGroupImage = (groupName: string, isHot: boolean) => {
+    // Map group names to specific image categories
+    if (groupName.includes("FUNK") || groupName.includes("Singles Party")) {
+      return "https://images.unsplash.com/photo-1515238152791-8216bfdf89a7?auto=format&fit=crop&w=1400&q=60";
+    }
+    else if (groupName.includes("TIKTOK") || groupName.includes("Hot Zone")) {
+      return "https://images.unsplash.com/photo-1564485377539-4af72d1f6a2f?auto=format&fit=crop&w=1400&q=60";
+    }
+    else if (groupName.includes("AMADORES") || groupName.includes("After Hours")) {
+      return "https://images.unsplash.com/photo-1543059080-f9b1272213d5?auto=format&fit=crop&w=1400&q=60";
+    }
+    else if (groupName.includes("CORNOS") || groupName.includes("Intense Hot")) {
+      return "https://images.unsplash.com/photo-1492724724894-7464c27d0ceb?auto=format&fit=crop&w=1400&q=60";
+    }
+    
+    return "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&q=80";
+  };
+
+  // Update group data with appropriate images and names
+  const processGroups = (groups: any[]) => {
+    return groups.map(group => {
+      // Simplify group names for VIP style display
+      let simplifiedName = group.name.split(' ')[0];
+      if (group.name.includes("Intense Hot")) simplifiedName = "CORNOS";
+      else if (group.name.includes("Hot Zone")) simplifiedName = "TIKTOK";
+      else if (group.name.includes("Singles Party")) simplifiedName = "FUNK";
+      else if (group.name.includes("After Hours")) simplifiedName = "AMADORES";
+      else if (group.name.includes("VIP Lounge")) simplifiedName = "PREMIUM";
+      
+      return {
+        ...group,
+        name: simplifiedName,
+        image: getUpdatedGroupImage(group.name, !!group.isHot)
+      };
+    });
+  };
+
   return (
     <div className="space-y-6">
       {rooms.map((room) => (
@@ -59,9 +98,9 @@ export function RoomList({ rooms, onGroupClick, groupMessageCounts }: RoomListPr
           </div>
           
           {selectedRoom === room.id && (
-            <div className="animate-fade-in px-4">
+            <div className="animate-fade-in p-2 bg-black/20 rounded-xl border border-white/5">
               <GroupList
-                groups={room.groups}
+                groups={processGroups(room.groups)}
                 messageCount={groupMessageCounts[room.id] || 0}
                 onGroupClick={(groupId) => 
                   onGroupClick(

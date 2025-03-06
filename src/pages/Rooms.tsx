@@ -31,35 +31,35 @@ const Rooms = () => {
       groups: [
         { 
           id: "1", 
-          name: "ADMCS'S 🔥 Intense Hot 🔥", 
+          name: "CORNOS 🔥", 
           members: 450,
-          image: "https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=800&q=80",
+          image: "https://images.unsplash.com/photo-1492724724894-7464c27d0ceb?auto=format&fit=crop&w=1400&q=60",
           isHot: true 
         },
         { 
           id: "2", 
-          name: "Hot Zone 🔥", 
+          name: "TIKTOK +18", 
           members: 380,
-          image: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=800&q=80",
+          image: "https://images.unsplash.com/photo-1564485377539-4af72d1f6a2f?auto=format&fit=crop&w=1400&q=60",
           isHot: true 
         },
         { 
           id: "3", 
-          name: "Singles Party 🎉", 
+          name: "FUNK", 
           members: 290,
-          image: "https://images.unsplash.com/photo-1487252665478-c0c7904f3b02?auto=format&fit=crop&w=800&q=80"
+          image: "https://images.unsplash.com/photo-1515238152791-8216bfdf89a7?auto=format&fit=crop&w=1400&q=60"
         },
         { 
           id: "4", 
-          name: "After Hours 🌙", 
+          name: "AMADORES", 
           members: 375,
-          image: "https://images.unsplash.com/photo-1469041797191-d5978b7c3f87?auto=format&fit=crop&w=800&q=80"
+          image: "https://images.unsplash.com/photo-1543059080-f9b1272213d5?auto=format&fit=crop&w=1400&q=60"
         },
         { 
           id: "5", 
-          name: "VIP Lounge ⭐", 
+          name: "PREMIUM ⭐", 
           members: 300,
-          image: "https://images.unsplash.com/photo-1452378174528-4d19a1c77c63?auto=format&fit=crop&w=800&q=80"
+          image: "https://images.unsplash.com/photo-1487252665478-c0c7904f3b02?auto=format&fit=crop&w=800&q=80"
         }
       ]
     },
@@ -162,7 +162,11 @@ const Rooms = () => {
   ];
 
   const isPremiumGroup = (groupName: string) => {
-    return groupName.includes("HOT") || groupName.includes("VIP");
+    return groupName.includes("VIP") || 
+           groupName.includes("PREMIUM") || 
+           groupName.includes("CORNOS") || 
+           groupName.includes("TIKTOK") || 
+           groupName.includes("HOT");
   };
 
   const handleGroupClick = async (roomId: string, groupId: string, groupName: string) => {
