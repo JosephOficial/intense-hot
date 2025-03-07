@@ -1,3 +1,4 @@
+
 import { BottomNav } from "@/components/BottomNav";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
@@ -82,7 +83,7 @@ const Index = () => {
       >
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
         <div className="relative z-10 flex h-full flex-col items-center justify-center">
-          <div className="bg-black/30 backdrop-blur-xl rounded-2xl p-6 border border-white/10 shadow-lg transition-all duration-300 hover:border-[#ea384c] hover:border-opacity-70 hover:shadow-[#ea384c]/20 mb-8">
+          <div className="bg-black/30 backdrop-blur-xl rounded-2xl p-6 border border-white/10 shadow-lg transition-all duration-300 hover:border-white hover:border-opacity-70 hover:shadow-white/20 mb-8">
             <div className="space-y-2 font-mono">
               <div className="flex items-center justify-between gap-4">
                 <div className="text-primary text-xl">
@@ -140,7 +141,26 @@ const Index = () => {
         </div>
       </div>
 
-      <div className="mx-4 my-6 overflow-hidden rounded-xl bg-gradient-to-r from-blue-600 to-purple-600">
+      {/* User counter box above premium section */}
+      <div className="mx-auto w-fit my-4">
+        <div className="bg-black/30 backdrop-blur-xl rounded-2xl p-4 border border-white/10 shadow-lg transition-all duration-300 hover:border-white hover:border-opacity-70 hover:shadow-white/20">
+          <div className="space-y-2 font-mono">
+            <div className="flex items-center justify-between gap-4">
+              <div className="text-primary text-lg">
+                <span className="opacity-70">Total:</span>
+                <span className="ml-2 text-xl">{totalUsers.toString().padStart(2, '0')}</span>
+              </div>
+              <div className="w-px h-6 bg-primary/20" />
+              <div className="text-primary text-lg">
+                <span className="opacity-70">Online:</span>
+                <span className="ml-2 text-xl">{onlineUsers.toString().padStart(2, '0')}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="mx-4 my-2 overflow-hidden rounded-xl bg-gradient-to-r from-blue-600 to-purple-600">
         <div className="relative">
           <img
             src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30"

@@ -1,4 +1,3 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -148,8 +147,8 @@
 }
 
 .neon-border:active, .neon-border:focus {
-  border-color: #1EAEDB;
-  box-shadow: 0 0 20px rgba(30,174,219,0.7);
+  border-color: #FFFFFF;
+  box-shadow: 0 0 20px rgba(255,255,255,0.7);
   animation: neonPulse 1.5s infinite;
 }
 
