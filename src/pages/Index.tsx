@@ -93,7 +93,7 @@ const Index = () => {
       </div>
 
       <div className="p-6">
-        <h2 className="mb-4 text-xl font-semibold text-white">RANKING de indicações</h2>
+        <h2 className="mb-4 text-xl font-semibold text-white">Categorias</h2>
         <div className="grid grid-cols-2 gap-4">
           {categories.map((category) => (
             <div
