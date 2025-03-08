@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -19,6 +20,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { AvatarUpload } from "./register/AvatarUpload";
 import { PersonalInfoFields, formSchema } from "./register/PersonalInfoFields";
 import { z } from "zod";
+import { safeGet, columnExists, safeUpdateProfile } from "@/utils/supabaseHelpers";
 
 interface FormValues {
   fullName: string;
@@ -112,6 +114,15 @@ export function RegisterForm() {
     }
     
     try {
+      // First check if the referral_code column exists
+      const hasReferralCodeColumn = await columnExists('profiles', 'referral_code');
+      
+      if (!hasReferralCodeColumn) {
+        setReferralError("Código de indicação não está disponível no momento");
+        setReferralChecked(false);
+        return;
+      }
+      
       const { data, error } = await supabase
         .from('profiles')
         .select('id')
@@ -134,6 +145,13 @@ export function RegisterForm() {
 
   const generateReferralCode = async (): Promise<string> => {
     try {
+      const hasReferralCodeColumn = await columnExists('profiles', 'referral_code');
+      
+      if (!hasReferralCodeColumn) {
+        console.error('referral_code column does not exist');
+        return '00';
+      }
+      
       const { count, error } = await supabase
         .from('profiles')
         .select('*', { count: 'exact', head: true });
@@ -156,7 +174,7 @@ export function RegisterForm() {
           return '01';
         }
         
-        const highestCode = data[0].referral_code;
+        const highestCode = safeGet(data[0], 'referral_code', '00');
         if (!highestCode || !highestCode.match(/^\d+$/)) {
           return '01';
         }
@@ -182,8 +200,14 @@ export function RegisterForm() {
     }
 
     try {
+      // Check if columns exist
+      const hasReferralCodeColumn = await columnExists('profiles', 'referral_code');
+      const hasReferralsColumn = await columnExists('profiles', 'referrals');
+      const hasReferredByColumn = await columnExists('profiles', 'referred_by');
+      
       let referrerId = null;
-      if (referralCode.trim()) {
+      
+      if (referralCode.trim() && hasReferralCodeColumn) {
         const { data: referrer, error } = await supabase
           .from('profiles')
           .select('id, referrals')
@@ -197,37 +221,52 @@ export function RegisterForm() {
             variant: "default",
           });
         } else if (referrer) {
-          referrerId = referrer.id;
+          referrerId = safeGet(referrer, 'id', null);
           
-          const newReferralCount = (referrer.referrals || 0) + 1;
-          await supabase
-            .from('profiles')
-            .update({ referrals: newReferralCount })
-            .eq('id', referrer.id);
+          // Update referrer's count if the column exists
+          if (hasReferralsColumn && referrerId) {
+            const currentReferrals = safeGet(referrer, 'referrals', 0);
+            const newReferralCount = currentReferrals + 1;
+            
+            await safeUpdateProfile(referrerId, { referrals: newReferralCount });
+          }
         }
       }
 
-      const newReferralCode = await generateReferralCode();
+      const newReferralCode = hasReferralCodeColumn ? await generateReferralCode() : undefined;
       
+      // Create the base profile data without referral fields
+      const profileData: any = {
+        id: user.id,
+        user_id: user.id,
+        full_name: values.fullName,
+        avatar_url: avatar,
+        age: parseInt(values.age),
+        city: values.city,
+        state: values.state,
+        is_couple: values.isCouple,
+        partner_name: values.partnerName,
+        partner_age: values.partnerAge ? parseInt(values.partnerAge) : null,
+        partner_avatar_url: partnerAvatar,
+        marital_status: values.isCouple ? 'couple' : 'single',
+      };
+      
+      // Add referral fields only if the columns exist
+      if (hasReferralCodeColumn) {
+        profileData.referral_code = newReferralCode;
+      }
+      
+      if (hasReferralsColumn) {
+        profileData.referrals = 0;
+      }
+      
+      if (hasReferredByColumn && referrerId) {
+        profileData.referred_by = referrerId;
+      }
+
       const { error } = await supabase
         .from('profiles')
-        .upsert({
-          id: user.id,
-          user_id: user.id,
-          full_name: values.fullName,
-          avatar_url: avatar,
-          age: parseInt(values.age),
-          city: values.city,
-          state: values.state,
-          is_couple: values.isCouple,
-          partner_name: values.partnerName,
-          partner_age: values.partnerAge ? parseInt(values.partnerAge) : null,
-          partner_avatar_url: partnerAvatar,
-          marital_status: values.isCouple ? 'couple' : 'single',
-          referral_code: newReferralCode,
-          referrals: 0,
-          referred_by: referrerId
-        });
+        .upsert(profileData);
 
       if (error) throw error;
 

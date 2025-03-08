@@ -157,12 +157,14 @@ export function useReferrals() {
           if (data) {
             console.log("Current user profile:", data);
             
-            let referralCode = hasReferralCodeColumn && 'referral_code' in data ? data.referral_code : null;
+            let referralCode = hasReferralCodeColumn && 'referral_code' in data 
+              ? safeGet(data, 'referral_code', null) 
+              : null;
             
             if (!referralCode && hasReferralCodeColumn) {
               referralCode = await generateReferralCode();
               if (referralCode) {
-                await updateUserReferralCode(data.id, referralCode);
+                await updateUserReferralCode(safeGet(data, 'id', ''), referralCode);
               }
             }
             
@@ -217,7 +219,7 @@ export function useReferrals() {
           return '01';
         }
         
-        const highestCode = data[0].referral_code;
+        const highestCode = safeGet(data[0], 'referral_code', '00');
         if (!highestCode || !highestCode.match(/^\d+$/)) {
           return '01';
         }
@@ -241,9 +243,14 @@ export function useReferrals() {
         return;
       }
       
+      // Use the column-aware update method
+      const updateData: Record<string, any> = {
+        referral_code: referralCode
+      };
+      
       const { error } = await supabase
         .from('profiles')
-        .update({ referral_code: referralCode })
+        .update(updateData)
         .eq('id', userId);
       
       if (error) {

@@ -1,3 +1,4 @@
+
 import { Header } from "@/components/Header";
 import { ReferralGrid } from "@/components/referrals/ReferralGrid";
 import { BottomNav } from "@/components/BottomNav";
@@ -110,8 +111,16 @@ export default function Referrals() {
         const newReferralCount = currentReferrals + 1;
         
         if (referrerId) {
-          // Use our safe update method
-          await safeUpdateProfile(referrerId, { referrals: newReferralCount });
+          // Create an update object with only the fields we want to update
+          const updateData: Record<string, any> = {};
+          if (hasReferralsColumn) {
+            updateData.referrals = newReferralCount;
+          }
+          
+          // Only update if we have data to update
+          if (Object.keys(updateData).length > 0) {
+            await safeUpdateProfile(referrerId, updateData);
+          }
         }
       }
       
@@ -120,8 +129,16 @@ export default function Referrals() {
         const referrerId = safeGet(referrerData, 'id', '');
         
         if (referrerId) {
-          // Use our safe update method
-          await safeUpdateProfile(user.id, { referred_by: referrerId });
+          // Create an update object with only the fields we want to update
+          const updateData: Record<string, any> = {};
+          if (hasReferredByColumn) {
+            updateData.referred_by = referrerId;
+          }
+          
+          // Only update if we have data to update
+          if (Object.keys(updateData).length > 0) {
+            await safeUpdateProfile(user.id, updateData);
+          }
         }
       }
       
