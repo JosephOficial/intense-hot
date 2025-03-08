@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useReferralsList } from "./referrals/useReferralsList";
 import { useCurrentUserReferral } from "./referrals/useCurrentUserReferral";
 import { useJoinRanking } from "./referrals/useJoinRanking";
@@ -12,9 +12,9 @@ export function useReferrals() {
   const [referrals, setReferrals] = useState<Referral[]>(fetchedReferrals);
 
   // Update referrals when fetchedReferrals changes
-  useState(() => {
+  useEffect(() => {
     setReferrals(fetchedReferrals);
-  });
+  }, [fetchedReferrals]);
 
   const handleJoinRanking = (onJoinRanking?: () => void) => {
     joinRankingHandler(currentUser, referrals, setReferrals, onJoinRanking);

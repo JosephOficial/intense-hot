@@ -43,7 +43,7 @@ export function useReferralCode() {
           return '01';
         }
         
-        const codeNumber = parseInt(highestCode, 10);
+        const codeNumber = parseInt(highestCode || '0', 10);
         const nextCode = (codeNumber + 1).toString().padStart(2, '0');
         return nextCode;
       }

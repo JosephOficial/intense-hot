@@ -1,131 +1,156 @@
 
 import { supabase } from "@/integrations/supabase/client";
 import { Message } from "@/components/chat/types";
+import { safeGet } from "@/utils/supabaseHelpers";
 
-export const fetchMessages = async (roomId: string): Promise<Message[]> => {
-  const { data, error } = await supabase
-    .from('messages')
-    .select(`
-      id,
-      content,
-      sender,
-      created_at,
-      type,
-      profile,
-      file_url,
-      reply_to_id,
-      reply_to->id,
-      reply_to->content,
-      reply_to->sender,
-      reply_to->created_at,
-      reply_to->type,
-      reply_to->profile
-    `)
-    .eq('room_id', roomId)
-    .order('created_at', { ascending: true });
+interface FetchMessagesParams {
+  roomId: string;
+}
 
-  if (error) {
-    console.error('Error fetching messages:', error);
+export const fetchMessages = async ({ roomId }: FetchMessagesParams) => {
+  try {
+    const { data, error } = await supabase
+      .from('messages')
+      .select(`
+        id,
+        content,
+        user_id,
+        created_at,
+        type,
+        file_url,
+        reply_to,
+        profile_data
+      `)
+      .eq('room_id', roomId)
+      .order('created_at');
+
+    if (error) {
+      console.error('Error fetching messages:', error);
+      return [];
+    }
+
+    return data.map(msg => {
+      // Handle reply to if it exists
+      let replyTo = null;
+      if (msg.reply_to) {
+        try {
+          // Check if reply_to is a string that can be parsed as JSON
+          if (typeof msg.reply_to === 'string' && msg.reply_to.startsWith('{')) {
+            const parsedReply = JSON.parse(msg.reply_to);
+            replyTo = {
+              id: safeGet(parsedReply, 'id', ''),
+              content: safeGet(parsedReply, 'content', ''),
+              sender: safeGet(parsedReply, 'sender', ''),
+              timestamp: safeGet(parsedReply, 'timestamp', ''),
+              type: safeGet(parsedReply, 'type', 'text'),
+              profile: {
+                full_name: safeGet(parsedReply, 'profile.full_name', ''),
+                avatar_url: safeGet(parsedReply, 'profile.avatar_url', ''),
+                id: safeGet(parsedReply, 'profile.id', ''),
+                is_couple: safeGet(parsedReply, 'profile.is_couple', false),
+                partner_avatar_url: safeGet(parsedReply, 'profile.partner_avatar_url', '')
+              }
+            };
+          }
+        } catch (e) {
+          console.error('Error parsing reply_to:', e);
+        }
+      }
+
+      // Parse profile data
+      let profile = null;
+      if (msg.profile_data) {
+        try {
+          if (typeof msg.profile_data === 'object') {
+            profile = {
+              id: safeGet(msg.profile_data, 'id', ''),
+              full_name: safeGet(msg.profile_data, 'full_name', ''),
+              avatar_url: safeGet(msg.profile_data, 'avatar_url', ''),
+              is_couple: safeGet(msg.profile_data, 'is_couple', false),
+              partner_avatar_url: safeGet(msg.profile_data, 'partner_avatar_url', '')
+            };
+          }
+        } catch (e) {
+          console.error('Error parsing profile data:', e);
+        }
+      }
+
+      // Build message object
+      return {
+        id: safeGet(msg, 'id', ''),
+        content: safeGet(msg, 'content', ''),
+        sender: safeGet(msg, 'user_id', ''),
+        timestamp: safeGet(msg, 'created_at', ''),
+        type: safeGet(msg, 'type', 'text') as Message['type'],
+        fileUrl: safeGet(msg, 'file_url', ''),
+        profile,
+        replyTo
+      } as Message;
+    });
+  } catch (error) {
+    console.error('Error in fetchMessages:', error);
     return [];
   }
+};
 
-  return data.map(item => {
-    // Create a properly formatted replyTo object if there's a reply
-    const replyTo = item.reply_to_id ? {
-      id: item.reply_to?.id || '',
-      content: item.reply_to?.content || '',
-      sender: item.reply_to?.sender || '',
-      timestamp: item.reply_to?.created_at || '',
-      type: (item.reply_to?.type || 'text') as "text" | "image" | "audio" | "emoji",
-      profile: item.reply_to?.profile ? {
-        id: typeof item.reply_to.profile === 'object' ? item.reply_to.profile.id : '',
-        user_id: typeof item.reply_to.profile === 'object' ? item.reply_to.profile.user_id : '',
-        username: typeof item.reply_to.profile === 'object' ? item.reply_to.profile.username : '',
-        avatar_url: typeof item.reply_to.profile === 'object' ? item.reply_to.profile.avatar_url : '',
-        full_name: typeof item.reply_to.profile === 'object' ? item.reply_to.profile.full_name : '',
-      } : undefined
-    } : undefined;
+interface SendMessageParams {
+  message: Omit<Message, 'id' | 'timestamp'>;
+  roomId: string;
+}
 
-    // Format the profile object properly
-    let profileObj = {
-      id: '',
-      user_id: '',
-      username: '',
-      avatar_url: '',
-      full_name: ''
-    };
-
-    if (item.profile && typeof item.profile === 'object') {
-      profileObj = {
-        id: item.profile.id || '',
-        user_id: item.profile.user_id || '',
-        username: item.profile.username || '',
-        avatar_url: item.profile.avatar_url || '',
-        full_name: item.profile.full_name || ''
+export const sendMessage = async ({ message, roomId }: SendMessageParams) => {
+  try {
+    // Prepare profile data for storage
+    let profileData = null;
+    if (message.profile) {
+      profileData = {
+        id: message.profile.id || '',
+        full_name: message.profile.full_name || '',
+        avatar_url: message.profile.avatar_url || '',
+        is_couple: message.profile.is_couple || false,
+        partner_avatar_url: message.profile.partner_avatar_url || ''
       };
     }
 
+    // Prepare reply data for storage if it exists
+    let replyToData = null;
+    if (message.replyTo) {
+      replyToData = JSON.stringify(message.replyTo);
+    }
+
+    // Insert message
+    const { data, error } = await supabase
+      .from('messages')
+      .insert({
+        content: message.content,
+        user_id: message.sender,
+        room_id: roomId,
+        type: message.type,
+        file_url: message.fileUrl || '',
+        profile_data: profileData,
+        reply_to: replyToData
+      })
+      .select()
+      .single();
+
+    if (error) {
+      console.error('Error sending message:', error);
+      throw error;
+    }
+
+    // Parse the returned message to match our Message type
     return {
-      id: item.id,
-      content: item.content,
-      sender: item.sender,
-      timestamp: item.created_at,
-      type: item.type as "text" | "image" | "audio" | "emoji",
-      profile: profileObj,
-      file_url: item.file_url || '',
-      replyTo
+      id: data.id,
+      content: data.content,
+      sender: data.user_id,
+      timestamp: data.created_at,
+      type: data.type as Message['type'],
+      fileUrl: data.file_url || '',
+      profile: profileData,
+      replyTo: replyToData ? JSON.parse(replyToData) : null
     } as Message;
-  });
-};
-
-export const sendMessage = async (message: Omit<Message, 'id' | 'timestamp'>): Promise<Message | null> => {
-  const { data, error } = await supabase
-    .from('messages')
-    .insert({
-      content: message.content,
-      sender: message.sender,
-      room_id: message.room_id,
-      type: message.type,
-      profile: message.profile,
-      file_url: message.file_url,
-      reply_to_id: message.replyTo?.id
-    })
-    .select()
-    .single();
-
-  if (error) {
-    console.error('Error sending message:', error);
-    return null;
+  } catch (error) {
+    console.error('Error in sendMessage:', error);
+    throw error;
   }
-
-  // Format the profile object properly
-  let profileObj = {
-    id: '',
-    user_id: '',
-    username: '',
-    avatar_url: '',
-    full_name: ''
-  };
-
-  if (data.profile && typeof data.profile === 'object') {
-    profileObj = {
-      id: data.profile.id || '',
-      user_id: data.profile.user_id || '',
-      username: data.profile.username || '',
-      avatar_url: data.profile.avatar_url || '',
-      full_name: data.profile.full_name || ''
-    };
-  }
-
-  return {
-    id: data.id,
-    content: data.content,
-    sender: data.sender,
-    timestamp: data.created_at,
-    type: data.type as "text" | "image" | "audio" | "emoji",
-    profile: profileObj,
-    file_url: data.file_url || '',
-    room_id: data.room_id,
-    replyTo: message.replyTo
-  };
 };

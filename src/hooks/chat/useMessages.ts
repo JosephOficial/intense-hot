@@ -1,105 +1,123 @@
 
-import { useState, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { Message } from "@/components/chat/types";
-import { fetchMessages, sendMessage } from "@/services/chat/ChatService";
-import { safeGet } from "@/utils/supabaseHelpers";
+import { useState, useEffect } from 'react';
+import { Message } from '@/components/chat/types';
+import { fetchMessages, sendMessage } from '@/services/chat/ChatService';
+import { supabase } from '@/integrations/supabase/client';
 
-export const useMessages = (roomId: string, groupId: string) => {
+interface UseMessagesProps {
+  roomId: string;
+}
+
+export const useMessages = ({ roomId }: UseMessagesProps) => {
   const [messages, setMessages] = useState<Message[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<Error | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [replyingTo, setReplyingTo] = useState<Message | null>(null);
 
+  // Fetch initial messages
   useEffect(() => {
-    const loadMessages = async () => {
+    const getMessages = async () => {
+      setIsLoading(true);
       try {
-        setLoading(true);
-        const data = await fetchMessages(roomId, groupId);
-        setMessages(data);
-      } catch (err) {
-        setError(err instanceof Error ? err : new Error('Failed to load messages'));
+        const fetchedMessages = await fetchMessages({ roomId });
+        setMessages(fetchedMessages);
+      } catch (error) {
+        console.error('Error fetching messages:', error);
       } finally {
-        setLoading(false);
+        setIsLoading(false);
       }
     };
 
-    loadMessages();
+    if (roomId) {
+      getMessages();
+    }
+  }, [roomId]);
 
-    // Subscribe to new messages
+  // Subscribe to new messages
+  useEffect(() => {
+    if (!roomId) return;
+
     const subscription = supabase
-      .channel(`messages:${roomId}:${groupId}`)
+      .channel(`room-${roomId}`)
       .on(
         'postgres_changes',
         {
           event: 'INSERT',
           schema: 'public',
           table: 'messages',
-          filter: `room_id=eq.${roomId}`,
+          filter: `room_id=eq.${roomId}`
         },
         (payload) => {
-          const newMessage: Message = {
-            id: safeGet(payload.new, 'id', ''),
-            content: safeGet(payload.new, 'content', ''),
-            sender: safeGet(payload.new, 'user_id', ''),
-            timestamp: safeGet(payload.new, 'created_at', ''),
-            type: safeGet(payload.new, 'type', 'text') as "text" | "image" | "audio" | "emoji",
-            profile: safeGet(payload.new, 'profile_data', null),
-            file_url: safeGet(payload.new, 'file_url', undefined)
-          };
-
-          // Handle reply_to if present
-          if (payload.new.reply_to) {
-            const replyToMessage = messages.find(m => m.id === payload.new.reply_to);
-            if (replyToMessage) {
-              newMessage.replyTo = replyToMessage;
+          try {
+            // Parse profile data
+            let profile = null;
+            if (payload.new.profile_data) {
+              profile = {
+                id: payload.new.profile_data.id || '',
+                full_name: payload.new.profile_data.full_name || '',
+                avatar_url: payload.new.profile_data.avatar_url || '',
+                is_couple: payload.new.profile_data.is_couple || false,
+                partner_avatar_url: payload.new.profile_data.partner_avatar_url || ''
+              };
             }
-          }
 
-          setMessages((prev) => [...prev, newMessage]);
+            // Parse reply data
+            let replyTo = null;
+            if (payload.new.reply_to) {
+              try {
+                if (typeof payload.new.reply_to === 'string') {
+                  replyTo = JSON.parse(payload.new.reply_to);
+                }
+              } catch (e) {
+                console.error('Error parsing reply_to in subscription:', e);
+              }
+            }
+
+            const newMessage: Message = {
+              id: payload.new.id,
+              content: payload.new.content,
+              sender: payload.new.user_id,
+              timestamp: payload.new.created_at,
+              type: payload.new.type as Message['type'],
+              fileUrl: payload.new.file_url || '',
+              profile,
+              replyTo
+            };
+
+            setMessages((prev) => [...prev, newMessage]);
+          } catch (error) {
+            console.error('Error processing new message:', error);
+          }
         }
       )
       .subscribe();
 
     return () => {
-      subscription.unsubscribe();
+      supabase.removeChannel(subscription);
     };
-  }, [roomId, groupId]);
+  }, [roomId]);
 
-  const handleSendMessage = async (
-    content: string,
-    userId: string,
-    type: "text" | "image" | "audio" | "emoji" = "text",
-    profile: any = null,
-    replyTo?: string,
-    fileUrl?: string
-  ) => {
+  // Send a message
+  const handleSendMessage = async (messageData: Omit<Message, 'id' | 'timestamp'>) => {
     try {
-      const newMessage = await sendMessage(
-        roomId,
-        groupId,
-        content,
-        userId,
-        type,
-        profile,
-        replyTo,
-        fileUrl
-      );
-
-      if (newMessage) {
-        setMessages((prev) => [...prev, newMessage]);
-      }
+      const sentMessage = await sendMessage({
+        message: messageData,
+        roomId
+      });
       
-      return newMessage;
-    } catch (err) {
-      console.error('Error sending message:', err);
-      return null;
+      // The sent message will be added via the subscription
+      setReplyingTo(null);
+      return sentMessage;
+    } catch (error) {
+      console.error('Error sending message:', error);
+      throw error;
     }
   };
 
   return {
     messages,
-    loading,
-    error,
+    isLoading,
     sendMessage: handleSendMessage,
+    replyingTo,
+    setReplyingTo,
   };
 };
