@@ -1,93 +1,162 @@
 
 import { supabase } from "@/integrations/supabase/client";
-import { Message } from "@/components/chat/types";
+import { Message, ChatUser, DirectConversation } from "@/components/chat/types";
+import { safeGet, createSafeProfileObject } from "@/utils/supabaseHelpers";
 
-export const fetchMessages = async (groupId: string, limit = 50, offset = 0): Promise<Message[]> => {
-  try {
-    const { data, error } = await supabase
-      .from('messages')
-      .select('*')
-      .eq('group_id', groupId)
-      .order('created_at', { ascending: false })
-      .limit(limit)
-      .range(offset, offset + limit - 1);
+class ChatService {
+  // Fetch messages for a direct chat between users
+  async getDirectMessages(currentUserId: string, otherUserId: string): Promise<Message[]> {
+    try {
+      const { data, error } = await supabase
+        .from('direct_messages')
+        .select(`
+          *,
+          sender_profile:profiles!sender_id(*)
+        `)
+        .or(`and(sender_id.eq.${currentUserId},receiver_id.eq.${otherUserId}),and(sender_id.eq.${otherUserId},receiver_id.eq.${currentUserId})`)
+        .order('created_at', { ascending: true });
 
-    if (error) throw error;
+      if (error) {
+        console.error('Error fetching direct messages:', error);
+        return [];
+      }
 
-    if (!data) return [];
-
-    return data.map((message: any) => ({
-      id: message.id,
-      content: message.content || '',
-      sender: message.user_id,
-      timestamp: new Date(message.created_at).toISOString(),
-      type: message.type as Message["type"],
-      profile: message.profile_data,
-      replyTo: message.reply_to ? {
-        id: message.reply_to,
-        content: '', // We don't have this info from the initial query
-        sender: '',
-        timestamp: '',
-        type: 'text',
-        profile: null
-      } : null
-    }));
-  } catch (error) {
-    console.error("Error fetching messages:", error);
-    return [];
+      return (data || []).map((msg: any) => ({
+        id: safeGet(msg, 'id', ''),
+        content: safeGet(msg, 'content', ''),
+        sender: safeGet(msg, 'sender_id', ''),
+        timestamp: safeGet(msg, 'created_at', new Date().toISOString()),
+        type: safeGet(msg, 'type', 'text') as Message['type'],
+        file_url: safeGet(msg, 'file_url', ''),
+        profile: createSafeProfileObject(safeGet(msg, 'sender_profile', null))
+      }));
+    } catch (error) {
+      console.error('Error in getDirectMessages:', error);
+      return [];
+    }
   }
-};
 
-export const sendMessage = async (
-  content: string, 
-  groupId: string, 
-  userId: string, 
-  type: string, 
-  profile: any,
-  replyTo: string | null = null
-): Promise<Message | null> => {
-  try {
-    const messageData = {
-      content,
-      group_id: groupId,
-      room_id: groupId,
-      user_id: userId,
-      type,
-      profile_data: profile,
-      reply_to: replyTo
-    };
+  // Send a direct message between users
+  async sendDirectMessage(message: {
+    sender_id: string;
+    receiver_id: string;
+    content: string;
+    type: string;
+    file_url?: string;
+  }): Promise<{ success: boolean; message?: Message; error?: any }> {
+    try {
+      const { data, error } = await supabase
+        .from('direct_messages')
+        .insert({
+          sender_id: message.sender_id,
+          receiver_id: message.receiver_id,
+          content: message.content,
+          type: message.type || 'text',
+          file_url: message.file_url || null,
+          created_at: new Date().toISOString()
+        })
+        .select(`
+          *,
+          sender_profile:profiles!sender_id(*)
+        `)
+        .single();
 
-    const { data, error } = await supabase
-      .from('messages')
-      .insert(messageData)
-      .select()
-      .single();
+      if (error) {
+        console.error('Error sending direct message:', error);
+        return { success: false, error };
+      }
 
-    if (error) throw error;
+      const sentMessage: Message = {
+        id: safeGet(data, 'id', ''),
+        content: safeGet(data, 'content', ''),
+        sender: safeGet(data, 'sender_id', ''),
+        timestamp: safeGet(data, 'created_at', new Date().toISOString()),
+        type: safeGet(data, 'type', 'text') as Message['type'],
+        file_url: safeGet(data, 'file_url', ''),
+        profile: createSafeProfileObject(safeGet(data, 'sender_profile', null))
+      };
 
-    return {
-      id: data.id,
-      content: data.content || '',
-      sender: data.user_id,
-      timestamp: new Date(data.created_at).toISOString(),
-      type: data.type as Message["type"],
-      profile: data.profile_data,
-      replyTo: data.reply_to ? {
-        id: data.reply_to,
-        content: '',
-        sender: '',
-        timestamp: '',
-        type: 'text',
-        profile: null
-      } : null
-    };
-  } catch (error) {
-    console.error("Error sending message:", error);
-    return null;
+      return { success: true, message: sentMessage };
+    } catch (error) {
+      console.error('Error in sendDirectMessage:', error);
+      return { success: false, error };
+    }
   }
-};
 
-export const getLatestMessage = async (userId: string) => {
-  // Implementation for getLatestMessage
-  return null;
-};
+  // Get a list of all users with direct conversations
+  async getDirectConversations(userId: string): Promise<DirectConversation[]> {
+    try {
+      // This is a simplified version - in a real app you would need a more complex query
+      // to fetch only conversations that have messages
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .neq('user_id', userId);
+
+      if (error) {
+        console.error('Error fetching conversations:', error);
+        return [];
+      }
+
+      return (data || []).map((profile: any) => ({
+        id: safeGet(profile, 'user_id', ''),
+        user: {
+          id: safeGet(profile, 'user_id', ''),
+          username: safeGet(profile, 'username', ''),
+          avatar_url: safeGet(profile, 'avatar_url', null),
+          full_name: safeGet(profile, 'full_name', ''),
+        },
+        unread_count: 0, // This would need to be calculated from actual message data
+      }));
+    } catch (error) {
+      console.error('Error in getDirectConversations:', error);
+      return [];
+    }
+  }
+
+  // Subscribe to new direct messages
+  subscribeToDirectMessages(
+    currentUserId: string,
+    otherUserId: string,
+    callback: (message: Message) => void
+  ) {
+    const channel = supabase
+      .channel(`direct-messages-${currentUserId}-${otherUserId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'direct_messages',
+          filter: `or(and(sender_id=eq.${currentUserId},receiver_id=eq.${otherUserId}),and(sender_id=eq.${otherUserId},receiver_id=eq.${currentUserId}))`,
+        },
+        async (payload) => {
+          // Fetch the sender's profile
+          const { data: profileData } = await supabase
+            .from('profiles')
+            .select('*')
+            .eq('user_id', payload.new.sender_id)
+            .single();
+
+          const message: Message = {
+            id: payload.new.id,
+            content: payload.new.content,
+            sender: payload.new.sender_id,
+            timestamp: payload.new.created_at,
+            type: (payload.new.type || 'text') as Message['type'],
+            file_url: payload.new.file_url,
+            profile: createSafeProfileObject(profileData)
+          };
+
+          callback(message);
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }
+}
+
+export const chatService = new ChatService();

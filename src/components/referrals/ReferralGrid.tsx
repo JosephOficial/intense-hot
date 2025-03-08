@@ -41,7 +41,7 @@ export function ReferralGrid({ onJoinRanking, showJoinButton }: ReferralGridProp
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
           {displayedReferrals.map((referral, index) => (
             <ReferralCard 
-              key={referral.id} 
+              key={safeGet(referral, 'id', '')} 
               referral={referral} 
               isTopRanked={index === 0}
               isCurrentUser={currentUser ? safeGet(referral, 'user_id', '') === safeGet(currentUser, 'user_id', '') : false}

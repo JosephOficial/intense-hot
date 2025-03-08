@@ -14,7 +14,7 @@ export const columnExists = async (table: string, column: string): Promise<boole
   try {
     // Get a single row to check its structure
     const { data, error } = await supabase
-      .from(table as any)
+      .from(table)
       .select('*')
       .limit(1);
     
@@ -51,7 +51,7 @@ export const safeUpdateProfile = async (userId: string, data: Record<string, any
   try {
     // Check if columns exist first
     const { data: columnsData, error: columnsError } = await supabase
-      .from('profiles' as any)
+      .from('profiles')
       .select('*')
       .limit(1);
     
@@ -73,7 +73,7 @@ export const safeUpdateProfile = async (userId: string, data: Record<string, any
     // Update profile with valid data
     if (Object.keys(validData).length > 0) {
       const { data: updatedData, error } = await supabase
-        .from('profiles' as any)
+        .from('profiles')
         .update(validData)
         .eq('user_id', userId);
         
@@ -95,5 +95,3 @@ export const extractDataFromResult = (result: any, defaultValue: any = {}) => {
   }
   return defaultValue;
 };
-
-// Create dummy chat types file
