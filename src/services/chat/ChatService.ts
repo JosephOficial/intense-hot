@@ -1,156 +1,194 @@
 
 import { supabase } from "@/integrations/supabase/client";
-import { Message } from "@/components/chat/types";
-import { safeGet } from "@/utils/supabaseHelpers";
+import { Message, MessageType } from "@/components/chat/types";
 
-interface FetchMessagesParams {
-  roomId: string;
+// Interface for sending message parameters
+interface SendMessageParams {
+  content: string;
+  type: MessageType;
+  room_id: string;
+  file_url?: string;
+  reply_to?: string;
 }
 
-export const fetchMessages = async ({ roomId }: FetchMessagesParams) => {
+// Fetch messages from a specific room
+export const fetchMessages = async (roomId: string): Promise<Message[]> => {
   try {
     const { data, error } = await supabase
       .from('messages')
       .select(`
         id,
         content,
-        user_id,
         created_at,
-        type,
+        user_id,
         file_url,
+        type,
         reply_to,
         profile_data
       `)
       .eq('room_id', roomId)
-      .order('created_at');
+      .order('created_at', { ascending: true });
 
     if (error) {
-      console.error('Error fetching messages:', error);
-      return [];
+      console.error("Error fetching messages:", error);
+      throw new Error(error.message);
     }
 
-    return data.map(msg => {
-      // Handle reply to if it exists
-      let replyTo = null;
-      if (msg.reply_to) {
-        try {
-          // Check if reply_to is a string that can be parsed as JSON
-          if (typeof msg.reply_to === 'string' && msg.reply_to.startsWith('{')) {
-            const parsedReply = JSON.parse(msg.reply_to);
+    if (!data) return [];
+
+    // Transform the database records into Message objects
+    const messages: Message[] = await Promise.all(
+      data.map(async (message) => {
+        // Get profile data for the sender
+        let profileData = message.profile_data;
+        
+        // If no profile data is stored with the message, try to fetch it
+        if (!profileData) {
+          const { data: profileResult } = await supabase
+            .from('profiles')
+            .select('id, user_id, username, avatar_url, full_name')
+            .eq('user_id', message.user_id)
+            .single();
+          
+          profileData = profileResult;
+        }
+
+        // Handle reply_to messages
+        let replyTo: Message['replyTo'] = undefined;
+        if (message.reply_to) {
+          const { data: replyData } = await supabase
+            .from('messages')
+            .select(`
+              id,
+              content,
+              created_at,
+              user_id,
+              file_url,
+              type,
+              profile_data
+            `)
+            .eq('id', message.reply_to)
+            .single();
+
+          if (replyData) {
+            // Get profile data for the reply sender
+            let replyProfileData = replyData.profile_data;
+            
+            if (!replyProfileData) {
+              const { data: replyProfileResult } = await supabase
+                .from('profiles')
+                .select('id, user_id, username, avatar_url, full_name')
+                .eq('user_id', replyData.user_id)
+                .single();
+              
+              replyProfileData = replyProfileResult;
+            }
+
             replyTo = {
-              id: safeGet(parsedReply, 'id', ''),
-              content: safeGet(parsedReply, 'content', ''),
-              sender: safeGet(parsedReply, 'sender', ''),
-              timestamp: safeGet(parsedReply, 'timestamp', ''),
-              type: safeGet(parsedReply, 'type', 'text'),
-              profile: {
-                full_name: safeGet(parsedReply, 'profile.full_name', ''),
-                avatar_url: safeGet(parsedReply, 'profile.avatar_url', ''),
-                id: safeGet(parsedReply, 'profile.id', ''),
-                is_couple: safeGet(parsedReply, 'profile.is_couple', false),
-                partner_avatar_url: safeGet(parsedReply, 'profile.partner_avatar_url', '')
-              }
+              id: replyData.id,
+              content: replyData.content || '',
+              sender: replyData.user_id,
+              timestamp: replyData.created_at,
+              type: replyData.type as MessageType,
+              profile: replyProfileData ? {
+                id: replyProfileData.id || '',
+                name: replyProfileData.full_name || '',
+                avatar: replyProfileData.avatar_url || '',
+                isCouple: false,
+                partnerAvatar: ''
+              } : undefined
             };
           }
-        } catch (e) {
-          console.error('Error parsing reply_to:', e);
         }
-      }
 
-      // Parse profile data
-      let profile = null;
-      if (msg.profile_data) {
-        try {
-          if (typeof msg.profile_data === 'object') {
-            profile = {
-              id: safeGet(msg.profile_data, 'id', ''),
-              full_name: safeGet(msg.profile_data, 'full_name', ''),
-              avatar_url: safeGet(msg.profile_data, 'avatar_url', ''),
-              is_couple: safeGet(msg.profile_data, 'is_couple', false),
-              partner_avatar_url: safeGet(msg.profile_data, 'partner_avatar_url', '')
-            };
-          }
-        } catch (e) {
-          console.error('Error parsing profile data:', e);
-        }
-      }
+        return {
+          id: message.id,
+          content: message.content || '',
+          sender: message.user_id,
+          timestamp: message.created_at,
+          type: message.type as MessageType,
+          file_url: message.file_url || undefined,
+          replyTo,
+          profile: profileData ? {
+            id: profileData.id || '',
+            name: profileData.full_name || '',
+            avatar: profileData.avatar_url || '',
+            isCouple: false,
+            partnerAvatar: ''
+          } : undefined
+        };
+      })
+    );
 
-      // Build message object
-      return {
-        id: safeGet(msg, 'id', ''),
-        content: safeGet(msg, 'content', ''),
-        sender: safeGet(msg, 'user_id', ''),
-        timestamp: safeGet(msg, 'created_at', ''),
-        type: safeGet(msg, 'type', 'text') as Message['type'],
-        fileUrl: safeGet(msg, 'file_url', ''),
-        profile,
-        replyTo
-      } as Message;
-    });
+    return messages;
   } catch (error) {
-    console.error('Error in fetchMessages:', error);
-    return [];
+    console.error("Error in fetchMessages:", error);
+    throw error;
   }
 };
 
-interface SendMessageParams {
-  message: Omit<Message, 'id' | 'timestamp'>;
-  roomId: string;
-}
-
-export const sendMessage = async ({ message, roomId }: SendMessageParams) => {
+// Send a new message
+export const sendMessage = async (params: SendMessageParams): Promise<Message> => {
   try {
-    // Prepare profile data for storage
-    let profileData = null;
-    if (message.profile) {
-      profileData = {
-        id: message.profile.id || '',
-        full_name: message.profile.full_name || '',
-        avatar_url: message.profile.avatar_url || '',
-        is_couple: message.profile.is_couple || false,
-        partner_avatar_url: message.profile.partner_avatar_url || ''
-      };
+    // Get current user profile to attach to message
+    const { data: { user } } = await supabase.auth.getUser();
+    
+    if (!user) {
+      throw new Error("User not authenticated");
     }
-
-    // Prepare reply data for storage if it exists
-    let replyToData = null;
-    if (message.replyTo) {
-      replyToData = JSON.stringify(message.replyTo);
-    }
-
-    // Insert message
+    
+    const { data: userProfile } = await supabase
+      .from('profiles')
+      .select('id, user_id, username, avatar_url, full_name')
+      .eq('user_id', user.id)
+      .single();
+    
+    // Prepare the message data
+    const messageData = {
+      content: params.content,
+      user_id: user.id,
+      room_id: params.room_id,
+      group_id: 'public', // Required field in the database schema
+      type: params.type,
+      file_url: params.file_url || null,
+      profile_data: userProfile || null,
+      reply_to: params.reply_to || null
+    };
+    
+    // Insert the message
     const { data, error } = await supabase
       .from('messages')
-      .insert({
-        content: message.content,
-        user_id: message.sender,
-        room_id: roomId,
-        type: message.type,
-        file_url: message.fileUrl || '',
-        profile_data: profileData,
-        reply_to: replyToData
-      })
+      .insert(messageData)
       .select()
       .single();
-
+    
     if (error) {
-      console.error('Error sending message:', error);
-      throw error;
+      console.error("Error sending message:", error);
+      throw new Error(error.message);
     }
-
-    // Parse the returned message to match our Message type
+    
+    if (!data) {
+      throw new Error("Failed to create message");
+    }
+    
+    // Return the new message in the expected format
     return {
       id: data.id,
-      content: data.content,
+      content: data.content || '',
       sender: data.user_id,
       timestamp: data.created_at,
-      type: data.type as Message['type'],
-      fileUrl: data.file_url || '',
-      profile: profileData,
-      replyTo: replyToData ? JSON.parse(replyToData) : null
-    } as Message;
+      type: data.type as MessageType,
+      file_url: data.file_url || undefined,
+      profile: userProfile ? {
+        id: userProfile.id || '',
+        name: userProfile.full_name || '',
+        avatar: userProfile.avatar_url || '',
+        isCouple: false,
+        partnerAvatar: ''
+      } : undefined
+    };
   } catch (error) {
-    console.error('Error in sendMessage:', error);
+    console.error("Error in sendMessage:", error);
     throw error;
   }
 };

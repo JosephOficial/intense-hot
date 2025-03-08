@@ -1,123 +1,89 @@
 
-import { useState, useEffect } from 'react';
-import { Message } from '@/components/chat/types';
-import { fetchMessages, sendMessage } from '@/services/chat/ChatService';
-import { supabase } from '@/integrations/supabase/client';
+import { useState, useEffect } from "react";
+import { useParams } from "react-router-dom";
+import { MessageType, Message } from "../../components/chat/types";
+import { fetchMessages, sendMessage } from "@/services/chat/ChatService";
 
-interface UseMessagesProps {
-  roomId: string;
-}
-
-export const useMessages = ({ roomId }: UseMessagesProps) => {
+export function useMessages() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [replyingTo, setReplyingTo] = useState<Message | null>(null);
+  const [error, setError] = useState<Error | null>(null);
+  const { id: roomId } = useParams<{ id: string }>();
 
-  // Fetch initial messages
+  // Fetch messages initially
   useEffect(() => {
-    const getMessages = async () => {
+    const loadMessages = async () => {
+      if (!roomId) return;
+      
       setIsLoading(true);
       try {
-        const fetchedMessages = await fetchMessages({ roomId });
+        const fetchedMessages = await fetchMessages(roomId);
         setMessages(fetchedMessages);
-      } catch (error) {
-        console.error('Error fetching messages:', error);
+        setError(null);
+      } catch (err) {
+        console.error("Error fetching messages:", err);
+        setError(err instanceof Error ? err : new Error("Failed to fetch messages"));
       } finally {
         setIsLoading(false);
       }
     };
-
-    if (roomId) {
-      getMessages();
-    }
+    
+    loadMessages();
   }, [roomId]);
 
-  // Subscribe to new messages
-  useEffect(() => {
+  // Send a new message
+  const addMessage = async (
+    content: string,
+    type: MessageType = "text",
+    file_url?: string,
+    replyToMessageId?: string
+  ) => {
     if (!roomId) return;
-
-    const subscription = supabase
-      .channel(`room-${roomId}`)
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'messages',
-          filter: `room_id=eq.${roomId}`
-        },
-        (payload) => {
-          try {
-            // Parse profile data
-            let profile = null;
-            if (payload.new.profile_data) {
-              profile = {
-                id: payload.new.profile_data.id || '',
-                full_name: payload.new.profile_data.full_name || '',
-                avatar_url: payload.new.profile_data.avatar_url || '',
-                is_couple: payload.new.profile_data.is_couple || false,
-                partner_avatar_url: payload.new.profile_data.partner_avatar_url || ''
-              };
-            }
-
-            // Parse reply data
-            let replyTo = null;
-            if (payload.new.reply_to) {
-              try {
-                if (typeof payload.new.reply_to === 'string') {
-                  replyTo = JSON.parse(payload.new.reply_to);
-                }
-              } catch (e) {
-                console.error('Error parsing reply_to in subscription:', e);
-              }
-            }
-
-            const newMessage: Message = {
-              id: payload.new.id,
-              content: payload.new.content,
-              sender: payload.new.user_id,
-              timestamp: payload.new.created_at,
-              type: payload.new.type as Message['type'],
-              fileUrl: payload.new.file_url || '',
-              profile,
-              replyTo
-            };
-
-            setMessages((prev) => [...prev, newMessage]);
-          } catch (error) {
-            console.error('Error processing new message:', error);
-          }
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(subscription);
-    };
-  }, [roomId]);
-
-  // Send a message
-  const handleSendMessage = async (messageData: Omit<Message, 'id' | 'timestamp'>) => {
+    
     try {
-      const sentMessage = await sendMessage({
-        message: messageData,
-        roomId
+      const newMessage = await sendMessage({
+        content,
+        type,
+        room_id: roomId,
+        file_url: file_url,
+        reply_to: replyToMessageId,
       });
       
-      // The sent message will be added via the subscription
-      setReplyingTo(null);
-      return sentMessage;
-    } catch (error) {
-      console.error('Error sending message:', error);
-      throw error;
+      // If there was a reply, find the original message
+      let replyToMessage: Message | undefined;
+      if (replyToMessageId) {
+        replyToMessage = messages.find(m => m.id === replyToMessageId);
+      }
+      
+      // Update local messages state
+      setMessages(prev => [
+        ...prev,
+        {
+          ...newMessage,
+          timestamp: new Date().toISOString(),
+          replyTo: replyToMessage ? {
+            id: replyToMessage.id,
+            content: replyToMessage.content,
+            sender: replyToMessage.sender,
+            timestamp: replyToMessage.timestamp,
+            type: replyToMessage.type as MessageType,
+            profile: replyToMessage.profile,
+          } : undefined
+        }
+      ]);
+      
+      return newMessage;
+    } catch (err) {
+      console.error("Error sending message:", err);
+      setError(err instanceof Error ? err : new Error("Failed to send message"));
+      throw err;
     }
   };
 
   return {
     messages,
+    addMessage,
     isLoading,
-    sendMessage: handleSendMessage,
-    replyingTo,
-    setReplyingTo,
+    error
   };
-};
+}
