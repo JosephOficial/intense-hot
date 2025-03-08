@@ -1,157 +1,102 @@
 
 import { useState, useEffect } from "react";
-import { useProfile } from "../useProfile";
-import { useMessageSubscription } from "./useMessageSubscription";
-import { Message, Reply, SimpleReply } from "../chat/types";
-import { getMessagesForRoom } from "@/services/chat/ChatService";
+import { supabase } from "@/integrations/supabase/client";
+import { Message } from "../../components/chat/types";
+import { fetchMessages, sendMessage } from "@/services/chat/ChatService";
 
-export function useMessages(roomId: string, groupId: string) {
+export function useMessages(groupId: string, limit = 50) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(true);
-  const [loadingMoreMessages, setLoadingMoreMessages] = useState(false);
-  const [page, setPage] = useState(1);
+  const [error, setError] = useState<Error | null>(null);
   const [hasMore, setHasMore] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const { userProfile } = useProfile();
-  const PAGE_SIZE = 50;
+  const [offset, setOffset] = useState(0);
+  const [newMessageCount, setNewMessageCount] = useState(0);
 
-  // Fix for excessive type instantiation by simplifying the reply structure
-  const transformReply = (reply: Reply | null): SimpleReply | null => {
-    if (!reply) return null;
-    
-    return {
-      id: reply.id,
-      content: reply.content,
-      type: reply.type,
-      file_url: reply.file_url,
-      user_id: reply.user_id,
-      display_name: reply.profile_data?.full_name || 'Unknown',
-    };
-  };
-
-  const transformMessage = (msg: any): Message => {
-    // Instead of recursively transforming replies, use a simplified approach
-    const replyTo = msg.reply_to ? {
-      id: msg.reply_to,
-      content: '',
-      type: '',
-      user_id: '',
-      file_url: null,
-      display_name: '',
-    } as SimpleReply : null;
-
-    return {
-      id: msg.id,
-      content: msg.content,
-      created_at: new Date(msg.created_at),
-      type: msg.type,
-      file_url: msg.file_url,
-      user_id: msg.user_id,
-      room_id: msg.room_id,
-      group_id: msg.group_id,
-      display_name: msg.profile_data?.full_name || 'Unknown',
-      avatar_url: msg.profile_data?.avatar_url || null,
-      reply_to: replyTo,
-      is_sender: userProfile ? msg.user_id === userProfile.id : false,
-    };
-  };
-
-  const { latestMessage } = useMessageSubscription(
-    roomId,
-    groupId,
-    (newMessage) => {
-      const transformedMessage = transformMessage(newMessage);
-      
-      setMessages((prev) => {
-        // Check if message already exists to prevent duplicates
-        const exists = prev.some((m) => m.id === transformedMessage.id);
-        if (exists) return prev;
-        return [...prev, transformedMessage];
-      });
-    }
-  );
-
+  // Initial fetch
   useEffect(() => {
-    if (roomId && groupId) {
-      loadMessages();
-    }
-  }, [roomId, groupId]);
-
-  useEffect(() => {
-    if (latestMessage) {
-      const transformedMessage = transformMessage(latestMessage);
-      
-      setMessages((prev) => {
-        // Check if message already exists
-        const exists = prev.some((m) => m.id === transformedMessage.id);
-        if (exists) return prev;
-        return [...prev, transformedMessage];
-      });
-    }
-  }, [latestMessage]);
-
-  const loadMessages = async (reset = true) => {
-    try {
-      if (reset) {
+    const loadMessages = async () => {
+      try {
         setLoading(true);
-        setPage(1);
-        setHasMore(true);
-      } else {
-        setLoadingMoreMessages(true);
+        const fetchedMessages = await fetchMessages(groupId, limit, 0);
+        setMessages(fetchedMessages);
+        setOffset(fetchedMessages.length);
+        setHasMore(fetchedMessages.length === limit);
+      } catch (err) {
+        setError(err instanceof Error ? err : new Error(String(err)));
+      } finally {
+        setLoading(false);
       }
+    };
 
-      const pageToLoad = reset ? 1 : page;
-      const { data, error } = await getMessagesForRoom(
-        roomId,
-        groupId,
-        pageToLoad,
-        PAGE_SIZE
-      );
+    loadMessages();
+  }, [groupId, limit]);
 
-      if (error) {
-        setError(error.message);
-        return;
-      }
+  // Subscribe to new messages
+  useEffect(() => {
+    const subscription = supabase
+      .channel(`messages:${groupId}`)
+      .on('postgres_changes', {
+        event: 'INSERT',
+        schema: 'public',
+        table: 'messages',
+        filter: `group_id=eq.${groupId}`
+      }, (payload) => {
+        const newMessage = {
+          id: payload.new.id,
+          content: payload.new.content || '',
+          sender: payload.new.user_id,
+          timestamp: new Date(payload.new.created_at).toISOString(),
+          type: payload.new.type as Message["type"],
+          profile: payload.new.profile_data,
+          replyTo: payload.new.reply_to ? {
+            id: payload.new.reply_to,
+            content: '',
+            sender: '',
+            timestamp: '',
+            type: 'text',
+            profile: null
+          } : null
+        };
 
-      // Process the messages after fetching
-      const transformedMessages = data.map(transformMessage);
+        setMessages(prev => [newMessage, ...prev]);
+        setNewMessageCount(prev => prev + 1);
+      })
+      .subscribe();
+
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, [groupId]);
+
+  const loadMore = async () => {
+    if (loading || !hasMore) return;
+
+    try {
+      setLoading(true);
+      const moreMessages = await fetchMessages(groupId, limit, offset);
       
-      setMessages((prev) => {
-        if (reset) return transformedMessages;
-        // Merge without duplicates
-        const existingIds = new Set(prev.map((m) => m.id));
-        const newMessages = transformedMessages.filter(
-          (m) => !existingIds.has(m.id)
-        );
-        return [...prev, ...newMessages];
-      });
-
-      setHasMore(data.length === PAGE_SIZE);
-      if (!reset) {
-        setPage((p) => p + 1);
+      if (moreMessages.length === 0) {
+        setHasMore(false);
+      } else {
+        setMessages(prev => [...prev, ...moreMessages]);
+        setOffset(prev => prev + moreMessages.length);
+        setHasMore(moreMessages.length === limit);
       }
     } catch (err) {
-      console.error("Error loading messages:", err);
-      setError("Failed to load messages");
+      setError(err instanceof Error ? err : new Error(String(err)));
     } finally {
       setLoading(false);
-      setLoadingMoreMessages(false);
-    }
-  };
-
-  const loadMoreMessages = () => {
-    if (!loadingMoreMessages && hasMore) {
-      loadMessages(false);
     }
   };
 
   return {
     messages,
     loading,
-    loadingMoreMessages,
-    hasMore,
     error,
-    loadMoreMessages,
-    refreshMessages: () => loadMessages(true),
+    hasMore,
+    loadMore,
+    newMessageCount,
+    setMessages,
+    setNewMessageCount
   };
 }

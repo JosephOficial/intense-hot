@@ -12,8 +12,9 @@ export const safeGet = <T, K extends string>(obj: any, key: K, defaultValue: T):
 // Check if a column exists in a table
 export const columnExists = async (table: string, column: string): Promise<boolean> => {
   try {
+    // Get a single row to check its structure
     const { data, error } = await supabase
-      .from(table)
+      .from(table as any)
       .select('*')
       .limit(1);
     
@@ -40,16 +41,17 @@ export const createSafeProfileObject = (profile: any) => {
     avatar_url: safeGet(profile, 'avatar_url', null),
     referral_code: safeGet(profile, 'referral_code', ''),
     referrals: safeGet(profile, 'referrals', 0),
+    referred_by: safeGet(profile, 'referred_by', null),
     // Add other profile fields as needed
   };
 };
 
-// Helper function to safely update a profile
+// Helper function to safely update a profile by including only existing columns
 export const safeUpdateProfile = async (userId: string, data: Record<string, any>) => {
   try {
     // Check if columns exist first
     const { data: columnsData, error: columnsError } = await supabase
-      .from('profiles')
+      .from('profiles' as any)
       .select('*')
       .limit(1);
     
@@ -71,7 +73,7 @@ export const safeUpdateProfile = async (userId: string, data: Record<string, any
     // Update profile with valid data
     if (Object.keys(validData).length > 0) {
       const { data: updatedData, error } = await supabase
-        .from('profiles')
+        .from('profiles' as any)
         .update(validData)
         .eq('user_id', userId);
         
@@ -93,3 +95,5 @@ export const extractDataFromResult = (result: any, defaultValue: any = {}) => {
   }
   return defaultValue;
 };
+
+// Create dummy chat types file

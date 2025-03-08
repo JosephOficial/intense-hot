@@ -1,4 +1,3 @@
-
 import { Header } from "@/components/Header";
 import { ReferralGrid } from "@/components/referrals/ReferralGrid";
 import { BottomNav } from "@/components/BottomNav";
@@ -8,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { RefreshCcw } from "lucide-react";
-import { columnExists, safeGet } from "@/utils/supabaseHelpers";
+import { columnExists, safeGet, safeUpdateProfile } from "@/utils/supabaseHelpers";
 
 export default function Referrals() {
   const [showJoinButton, setShowJoinButton] = useState(true);
@@ -111,19 +110,8 @@ export default function Referrals() {
         const newReferralCount = currentReferrals + 1;
         
         if (referrerId) {
-          const { error: updateError } = await supabase
-            .from('profiles')
-            .update({ referrals: newReferralCount })
-            .eq('id', referrerId);
-            
-          if (updateError) {
-            toast({
-              title: "Erro",
-              description: "Erro ao atualizar indicações",
-              variant: "destructive",
-            });
-            return;
-          }
+          // Use our safe update method
+          await safeUpdateProfile(referrerId, { referrals: newReferralCount });
         }
       }
       
@@ -132,19 +120,8 @@ export default function Referrals() {
         const referrerId = safeGet(referrerData, 'id', '');
         
         if (referrerId) {
-          const { error: userUpdateError } = await supabase
-            .from('profiles')
-            .update({ referred_by: referrerId })
-            .eq('user_id', user.id);
-            
-          if (userUpdateError) {
-            toast({
-              title: "Erro",
-              description: "Erro ao atualizar seu perfil",
-              variant: "destructive",
-            });
-            return;
-          }
+          // Use our safe update method
+          await safeUpdateProfile(user.id, { referred_by: referrerId });
         }
       }
       
