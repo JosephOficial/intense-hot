@@ -10,6 +10,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { RefreshCcw } from "lucide-react";
 import { columnExists, safeGet, safeUpdateProfile } from "@/utils/supabaseHelpers";
 
+type ProfileUpdateData = Record<string, any>;
+
 export default function Referrals() {
   const [showJoinButton, setShowJoinButton] = useState(true);
   const [referralCode, setReferralCode] = useState("");
@@ -93,7 +95,10 @@ export default function Referrals() {
           return;
         }
         
-        const referredBy = safeGet(currentProfile, 'referred_by', null);
+        const referredBy = currentProfile && typeof currentProfile === 'object' && 'referred_by' in currentProfile
+          ? safeGet(currentProfile, 'referred_by', null)
+          : null;
+          
         if (referredBy) {
           toast({
             title: "Informação",
@@ -105,14 +110,14 @@ export default function Referrals() {
       }
       
       // Update the referrer's referral count if the column exists
-      if (hasReferralsColumn) {
+      if (hasReferralsColumn && referrerData && typeof referrerData === 'object') {
         const referrerId = safeGet(referrerData, 'id', '');
         const currentReferrals = safeGet(referrerData, 'referrals', 0);
         const newReferralCount = currentReferrals + 1;
         
         if (referrerId) {
           // Create an update object with only the fields we want to update
-          const updateData: Record<string, any> = {};
+          const updateData: ProfileUpdateData = {};
           if (hasReferralsColumn) {
             updateData.referrals = newReferralCount;
           }
@@ -125,12 +130,12 @@ export default function Referrals() {
       }
       
       // Mark current user as referred if column exists
-      if (hasReferredByColumn) {
+      if (hasReferredByColumn && referrerData && typeof referrerData === 'object') {
         const referrerId = safeGet(referrerData, 'id', '');
         
         if (referrerId) {
           // Create an update object with only the fields we want to update
-          const updateData: Record<string, any> = {};
+          const updateData: ProfileUpdateData = {};
           if (hasReferredByColumn) {
             updateData.referred_by = referrerId;
           }
