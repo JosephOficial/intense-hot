@@ -17,6 +17,9 @@ export function EventListItem({ event, onClick }: EventListItemProps) {
       </div>
       <h5 className="text-white font-medium">{event.title}</h5>
       <p className="text-gray-400 text-sm">{event.description}</p>
+      {event.price && (
+        <p className="text-gray-400 text-xs mt-1">Ingresso: {event.price}</p>
+      )}
     </div>
   );
 }

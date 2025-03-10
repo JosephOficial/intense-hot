@@ -5,6 +5,9 @@ export interface SwingHouseEvent {
   date: string;
   time: string;
   description: string;
+  price?: string;
+  location?: string;
+  highlight?: string;
 }
 
 export interface SwingHouse {
@@ -15,4 +18,5 @@ export interface SwingHouse {
   rating: number;
   featuredEvents: SwingHouseEvent[];
   isFavorite: boolean;
+  description?: string;
 }

@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "@/components/ui/use-toast";
@@ -14,7 +15,7 @@ export default function SwingHouses() {
   const [swingHouses, setSwingHouses] = useState<SwingHouse[]>([
     {
       id: "1",
-      name: "Mansão Azul",
+      name: "Enigma Club",
       imageUrl: "https://images.unsplash.com/photo-1518770660439-4636190af475",
       location: "São Paulo, SP",
       rating: 4.8,
@@ -22,10 +23,12 @@ export default function SwingHouses() {
       featuredEvents: [
         {
           id: "101",
-          title: "Noite Temática: Fantasia",
-          date: "28/07/2023",
+          title: "CUCKOLDING",
+          date: "01/02/2024",
           time: "22:00",
-          description: "Uma noite inesquecível com temática de fantasias."
+          description: "APROVEITE ESSA NOITE FANTASIOSA PARA TER RELAÇÕES COM NOVINHAS E CASADAS",
+          price: "R$ 150,00",
+          highlight: "HOT WIVES"
         },
         {
           id: "102",
@@ -38,7 +41,7 @@ export default function SwingHouses() {
     },
     {
       id: "2",
-      name: "Castelo Secreto",
+      name: "Swing do Prazer",
       imageUrl: "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b",
       location: "Rio de Janeiro, RJ",
       rating: 4.6,
@@ -46,16 +49,18 @@ export default function SwingHouses() {
       featuredEvents: [
         {
           id: "201",
-          title: "Baile de Máscaras",
-          date: "29/07/2023",
+          title: "NOITE DO MÉNAGE",
+          date: "09/08/2023",
           time: "23:00",
-          description: "Mistério e sensualidade em uma noite com máscaras."
+          description: "CASAIS, HOMENS E MULHERES - NOITE AGITADA",
+          price: "R$ 190,00",
+          highlight: "HOT SINGLES"
         }
       ]
     },
     {
       id: "3",
-      name: "Villa Erótica",
+      name: "Enigma Club",
       imageUrl: "https://images.unsplash.com/photo-1461749280684-dccba630e2f6",
       location: "Belo Horizonte, MG",
       rating: 4.7,
@@ -63,10 +68,12 @@ export default function SwingHouses() {
       featuredEvents: [
         {
           id: "301",
-          title: "Noite de Iniciantes",
+          title: "TERÇA NELA",
           date: "30/07/2023",
           time: "21:00",
-          description: "Evento especial para casais iniciantes no lifestyle."
+          description: "DEIXE A MULHER EM FOCO, ROLE DIFERENCIADO P/ HOMENS QUE GOSTAM DE DIVIDIR SUA MULHER",
+          price: "R$ 200,00",
+          highlight: "FREE STYLE"
         },
         {
           id: "302",
@@ -74,47 +81,6 @@ export default function SwingHouses() {
           date: "12/08/2023",
           time: "15:00",
           description: "Três dias de festa com atrações especiais."
-        }
-      ]
-    },
-    {
-      id: "4",
-      name: "Paradise Club",
-      imageUrl: "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d",
-      location: "Curitiba, PR",
-      rating: 4.5,
-      isFavorite: false,
-      featuredEvents: [
-        {
-          id: "401",
-          title: "Noite Tropical",
-          date: "04/08/2023",
-          time: "22:00",
-          description: "Decoração e drinks tropicais em uma noite quente."
-        }
-      ]
-    },
-    {
-      id: "5",
-      name: "Lounge Sensual",
-      imageUrl: "https://images.unsplash.com/photo-1649972904349-6e44c42644a7",
-      location: "Brasília, DF",
-      rating: 4.9,
-      isFavorite: false,
-      featuredEvents: [
-        {
-          id: "501",
-          title: "Encontro de Casais",
-          date: "11/08/2023",
-          time: "20:00",
-          description: "Uma noite especial para conhecer novos casais."
-        },
-        {
-          id: "502",
-          title: "After Dark",
-          date: "18/08/2023",
-          time: "23:59",
-          description: "A festa começa quando a noite acaba."
         }
       ]
     }
@@ -172,7 +138,7 @@ export default function SwingHouses() {
         <ScrollArea className="h-[calc(100vh-8rem)]">
           {/* Featured House Carousel */}
           <div className="mb-6">
-            <h2 className="text-xl font-semibold text-white px-4 mb-4">CASA EM DESTAQUE</h2>
+            <h2 className="text-xl font-semibold text-white px-4 mb-2 uppercase">Casa em destaque</h2>
             <FeaturedCarousel items={featuredHouses} />
           </div>
           
