@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { Heart, Share2, ArrowRight, Star } from "lucide-react";
+import { Heart, Share2, ArrowRight, Star, Info } from "lucide-react";
 import { BottomNav } from "@/components/BottomNav";
 import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
 import { toast } from "@/components/ui/use-toast";
+import { FeaturedCarousel } from "@/components/swing/FeaturedCarousel";
 
 interface SwingHouseEvent {
   id: string;
@@ -138,6 +139,14 @@ export default function SwingHouses() {
     }
   ]);
 
+  const featuredHouses = swingHouses.map(house => ({
+    id: house.id,
+    title: house.name,
+    subtitle: house.featuredEvents[0]?.title || "Eventos exclusivos",
+    description: "Conheça como funciona uma balada liberal.",
+    imageUrl: house.imageUrl
+  }));
+
   const toggleFavorite = (id: string) => {
     setSwingHouses(
       swingHouses.map(house =>
@@ -180,47 +189,51 @@ export default function SwingHouses() {
         </div>
         
         <ScrollArea className="h-[calc(100vh-8rem)]">
+          {/* Featured House Carousel */}
+          <div className="mb-6">
+            <h2 className="text-xl font-semibold text-white px-4 mb-4">CASA EM DESTAQUE</h2>
+            <FeaturedCarousel items={featuredHouses} />
+          </div>
+          
           <div className="p-4 space-y-6">
-            {/* Featured Events Section */}
+            {/* Event Cards Section */}
             <section>
               <h2 className="text-xl font-semibold text-white mb-4">Eventos em Destaque</h2>
-              <div className="overflow-x-auto pb-4">
-                <div className="flex space-x-4 w-max">
-                  {swingHouses.flatMap(house => 
-                    house.featuredEvents.slice(0, 1).map(event => (
-                      <div 
-                        key={event.id} 
-                        className="relative flex-shrink-0 w-72 rounded-xl overflow-hidden shadow-lg cursor-pointer"
-                        onClick={() => navigateToEventDetails(house.id, event.id)}
-                      >
-                        <img 
-                          src={house.imageUrl} 
-                          alt={house.name}
-                          className="w-full h-40 object-cover"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
-                        <div className="absolute bottom-0 p-4 w-full">
-                          <div className="flex justify-between items-center mb-2">
-                            <span className="text-sm font-medium text-primary">{event.date} • {event.time}</span>
-                            <div className="flex items-center">
-                              <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-                              <span className="text-white ml-1">{house.rating}</span>
-                            </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                {swingHouses.flatMap(house => 
+                  house.featuredEvents.slice(0, 1).map(event => (
+                    <div 
+                      key={event.id} 
+                      className="relative flex-shrink-0 rounded-xl overflow-hidden shadow-lg cursor-pointer neon-border transition-all"
+                      onClick={() => navigateToEventDetails(house.id, event.id)}
+                    >
+                      <img 
+                        src={house.imageUrl} 
+                        alt={house.name}
+                        className="w-full h-48 object-cover"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+                      <div className="absolute bottom-0 p-4 w-full">
+                        <div className="flex justify-between items-center mb-2">
+                          <span className="text-sm font-medium text-primary">{event.date} • {event.time}</span>
+                          <div className="flex items-center">
+                            <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
+                            <span className="text-white ml-1">{house.rating}</span>
                           </div>
-                          <h3 className="text-white font-bold">{event.title}</h3>
-                          <p className="text-gray-300 text-sm mb-2">{house.name}</p>
-                          <Button 
-                            variant="default" 
-                            size="sm" 
-                            className="w-full mt-2 bg-primary hover:bg-primary-hover text-black"
-                          >
-                            Ver Detalhes <ArrowRight className="ml-2 h-4 w-4" />
-                          </Button>
                         </div>
+                        <h3 className="text-white font-bold text-lg">{event.title}</h3>
+                        <p className="text-gray-300 text-sm mb-2">{house.name}</p>
+                        <Button 
+                          variant="default" 
+                          size="sm" 
+                          className="w-full mt-2 bg-primary hover:bg-primary-hover text-black"
+                        >
+                          Ver Detalhes <ArrowRight className="ml-2 h-4 w-4" />
+                        </Button>
                       </div>
-                    ))
-                  )}
-                </div>
+                    </div>
+                  ))
+                )}
               </div>
             </section>
             
