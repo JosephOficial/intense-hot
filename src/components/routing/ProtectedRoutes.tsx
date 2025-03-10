@@ -8,6 +8,7 @@ import Profile from "@/pages/Profile";
 import Login from "@/pages/Login";
 import Referrals from "@/pages/Referrals";
 import SwingHouses from "@/pages/SwingHouses";
+import Parties from "@/pages/Parties";
 import { UserProfile } from "../profile/UserProfile";
 import { DirectChat } from "../chat/DirectChat";
 import { DirectMessagesList } from "../chat/DirectMessagesList";
@@ -24,6 +25,10 @@ export function ProtectedRoutes() {
       <Route 
         path="/salas" 
         element={session ? <Rooms /> : <Navigate to="/login" />} 
+      />
+      <Route 
+        path="/festas" 
+        element={session ? <Parties /> : <Navigate to="/login" />} 
       />
       <Route 
         path="/chat" 
