@@ -1,32 +1,13 @@
-
 import { useState } from "react";
-import { Heart, Share2, ArrowRight, Star, Info } from "lucide-react";
-import { BottomNav } from "@/components/BottomNav";
-import { Header } from "@/components/Header";
-import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Card } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
 import { toast } from "@/components/ui/use-toast";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Header } from "@/components/Header";
+import { BottomNav } from "@/components/BottomNav";
 import { FeaturedCarousel } from "@/components/swing/FeaturedCarousel";
-
-interface SwingHouseEvent {
-  id: string;
-  title: string;
-  date: string;
-  time: string;
-  description: string;
-}
-
-interface SwingHouse {
-  id: string;
-  name: string;
-  imageUrl: string;
-  location: string;
-  rating: number;
-  featuredEvents: SwingHouseEvent[];
-  isFavorite: boolean;
-}
+import { EventsSection } from "@/components/swing/EventsSection";
+import { HousesSection } from "@/components/swing/HousesSection";
+import { SwingHouse } from "@/types/swing";
 
 export default function SwingHouses() {
   const navigate = useNavigate();
@@ -197,116 +178,19 @@ export default function SwingHouses() {
           
           <div className="p-4 space-y-6">
             {/* Event Cards Section */}
-            <section>
-              <h2 className="text-xl font-semibold text-white mb-4">Eventos em Destaque</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                {swingHouses.flatMap(house => 
-                  house.featuredEvents.slice(0, 1).map(event => (
-                    <div 
-                      key={event.id} 
-                      className="relative flex-shrink-0 rounded-xl overflow-hidden shadow-lg cursor-pointer neon-border transition-all"
-                      onClick={() => navigateToEventDetails(house.id, event.id)}
-                    >
-                      <img 
-                        src={house.imageUrl} 
-                        alt={house.name}
-                        className="w-full h-48 object-cover"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
-                      <div className="absolute bottom-0 p-4 w-full">
-                        <div className="flex justify-between items-center mb-2">
-                          <span className="text-sm font-medium text-primary">{event.date} • {event.time}</span>
-                          <div className="flex items-center">
-                            <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-                            <span className="text-white ml-1">{house.rating}</span>
-                          </div>
-                        </div>
-                        <h3 className="text-white font-bold text-lg">{event.title}</h3>
-                        <p className="text-gray-300 text-sm mb-2">{house.name}</p>
-                        <Button 
-                          variant="default" 
-                          size="sm" 
-                          className="w-full mt-2 bg-primary hover:bg-primary-hover text-black"
-                        >
-                          Ver Detalhes <ArrowRight className="ml-2 h-4 w-4" />
-                        </Button>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </section>
+            <EventsSection 
+              swingHouses={swingHouses} 
+              onEventClick={navigateToEventDetails}
+            />
             
             {/* Swing Houses Section */}
-            <section>
-              <h2 className="text-xl font-semibold text-white mb-4">Todos os Locais</h2>
-              <div className="grid grid-cols-1 gap-6">
-                {swingHouses.map(house => (
-                  <Card 
-                    key={house.id}
-                    className="bg-dark-lighter border-gray-800 overflow-hidden neon-border"
-                  >
-                    <div className="relative">
-                      <img 
-                        src={house.imageUrl} 
-                        alt={house.name}
-                        className="w-full h-48 object-cover"
-                      />
-                      <div className="absolute top-2 right-2 flex space-x-2">
-                        <button 
-                          onClick={() => toggleFavorite(house.id)}
-                          className="p-2 bg-black/60 rounded-full backdrop-blur-sm"
-                        >
-                          <Heart className={`h-5 w-5 ${house.isFavorite ? 'text-red-500 fill-red-500' : 'text-white'}`} />
-                        </button>
-                        <button 
-                          onClick={() => shareHouse(house)}
-                          className="p-2 bg-black/60 rounded-full backdrop-blur-sm"
-                        >
-                          <Share2 className="h-5 w-5 text-white" />
-                        </button>
-                      </div>
-                    </div>
-                    
-                    <div className="p-4">
-                      <div className="flex justify-between items-center mb-2">
-                        <h3 className="text-xl font-bold text-white">{house.name}</h3>
-                        <div className="flex items-center">
-                          <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-                          <span className="text-white ml-1">{house.rating}</span>
-                        </div>
-                      </div>
-                      
-                      <p className="text-gray-400 text-sm mb-3">{house.location}</p>
-                      
-                      <h4 className="text-white font-semibold mb-2">Próximos Eventos:</h4>
-                      <div className="space-y-3 mb-4">
-                        {house.featuredEvents.map(event => (
-                          <div 
-                            key={event.id}
-                            className="p-3 rounded-lg bg-dark border border-gray-800 cursor-pointer hover:border-primary/50 transition-all"
-                            onClick={() => navigateToEventDetails(house.id, event.id)}
-                          >
-                            <div className="flex justify-between items-center mb-1">
-                              <span className="text-primary text-sm font-medium">{event.date} • {event.time}</span>
-                            </div>
-                            <h5 className="text-white font-medium">{event.title}</h5>
-                            <p className="text-gray-400 text-sm">{event.description}</p>
-                          </div>
-                        ))}
-                      </div>
-                      
-                      <Button 
-                        className="w-full bg-primary hover:bg-primary-hover text-black"
-                        onClick={() => navigate(`/swing-houses/${house.id}`)}
-                      >
-                        Ver Todos os Eventos <ArrowRight className="ml-2 h-4 w-4" />
-                      </Button>
-                    </div>
-                  </Card>
-                ))}
-              </div>
-            </section>
+            <HousesSection 
+              swingHouses={swingHouses}
+              onToggleFavorite={toggleFavorite}
+              onShare={shareHouse}
+              onEventClick={navigateToEventDetails}
+              onViewAllClick={(houseId) => navigate(`/swing-houses/${houseId}`)}
+            />
           </div>
         </ScrollArea>
       </div>
