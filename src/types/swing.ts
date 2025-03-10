@@ -20,3 +20,16 @@ export interface SwingHouse {
   isFavorite: boolean;
   description?: string;
 }
+
+export interface Party {
+  id: string;
+  title: string;
+  date: string;
+  time: string;
+  location: string;
+  imageUrl: string;
+  price: string;
+  attendees: number;
+  description: string;
+  isFeatured?: boolean;
+}
