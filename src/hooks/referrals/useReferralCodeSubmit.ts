@@ -4,7 +4,10 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { columnExists, safeGet, safeUpdateProfile } from "@/utils/supabaseHelpers";
 
-type ProfileUpdateData = Record<string, any>;
+interface ProfileUpdateData {
+  referrals?: number;
+  referred_by?: string;
+}
 
 export function useReferralCodeSubmit() {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -73,10 +76,8 @@ export function useReferralCodeSubmit() {
           .eq('user_id', user.id)
           .single();
         
-        if (currentProfile && typeof currentProfile === 'object') {
-          const referredBy = 'referred_by' in currentProfile
-            ? safeGet(currentProfile, 'referred_by', null)
-            : null;
+        if (currentProfile) {
+          const referredBy = safeGet(currentProfile, 'referred_by', null);
             
           if (referredBy) {
             toast({
@@ -90,7 +91,7 @@ export function useReferralCodeSubmit() {
       }
       
       // Update the referrer's referral count if the column exists
-      if (hasReferralsColumn && referrerData && typeof referrerData === 'object') {
+      if (hasReferralsColumn && referrerData) {
         const referrerId = safeGet(referrerData, 'id', '');
         const currentReferrals = safeGet(referrerData, 'referrals', 0);
         const newReferralCount = currentReferrals + 1;
@@ -110,7 +111,7 @@ export function useReferralCodeSubmit() {
       }
       
       // Mark current user as referred if column exists
-      if (hasReferredByColumn && referrerData && typeof referrerData === 'object') {
+      if (hasReferredByColumn && referrerData) {
         const referrerId = safeGet(referrerData, 'id', '');
         
         if (referrerId) {
