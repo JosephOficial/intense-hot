@@ -1,6 +1,6 @@
 
 import { supabase } from "@/integrations/supabase/client";
-import { safeGet, columnExists } from "@/utils/supabaseHelpers";
+import { safeGet, columnExists, safeUpdateProfile } from "@/utils/supabaseHelpers";
 
 export function useReferralCode() {
   const generateReferralCode = async (): Promise<string> => {
@@ -65,10 +65,10 @@ export function useReferralCode() {
         return;
       }
       
-      const { error } = await supabase
-        .from('profiles')
-        .update({ referral_code: referralCode })
-        .eq('id', userId);
+      // Use safeUpdateProfile to handle column existence checks
+      const { error } = await safeUpdateProfile(userId, { 
+        referral_code: referralCode 
+      });
       
       if (error) {
         console.error('Error updating referral code:', error);
