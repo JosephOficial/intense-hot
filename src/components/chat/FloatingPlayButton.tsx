@@ -47,12 +47,23 @@ export function FloatingPlayButton() {
     <>
       <audio ref={audioRef} src={AUDIO_URL} loop />
       <button
-        className="fixed top-4 right-4 z-50 rounded-full bg-red-600 p-3 shadow-lg hover:bg-red-700 transition-colors"
-        style={{ width: 48, height: 48 }}
+        className={`
+          fixed top-4 right-4 z-50 
+          rounded-full bg-white/20 backdrop-blur-lg border border-white/30 shadow-2xl
+          transition-all duration-200
+          hover:bg-white/40 hover:shadow-[0_4px_30px_rgba(0,0,0,0.2)]
+          active:scale-95
+          flex items-center justify-center
+        `}
+        style={{ width: 56, height: 56 }}
         title={playing ? "Parar música" : "Tocar música"}
         onClick={toggleAudio}
       >
-        {playing ? <StopCircle size={24} className="text-white" /> : <Play size={24} className="text-white" />}
+        {playing ? (
+          <StopCircle size={28} className="text-white drop-shadow-[0_2px_8px_rgba(255,255,255,0.8)]" />
+        ) : (
+          <Play size={28} className="text-white drop-shadow-[0_2px_8px_rgba(255,255,255,0.8)]" />
+        )}
       </button>
     </>
   );
