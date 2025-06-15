@@ -1,3 +1,4 @@
+
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -7,7 +8,25 @@ import { AuthProvider } from "./components/auth/AuthProvider";
 import { ProtectedRoutes } from "./components/routing/ProtectedRoutes";
 import { ThemeProvider } from "./components/theme/theme-provider";
 
-const queryClient = new QueryClient();
+// Optimized QueryClient configuration
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 5 * 60 * 1000, // 5 minutes
+      gcTime: 10 * 60 * 1000, // 10 minutes (formerly cacheTime)
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: true,
+      retry: (failureCount, error: any) => {
+        // Don't retry on 404s or auth errors
+        if (error?.status === 404 || error?.status === 401) return false;
+        return failureCount < 2;
+      },
+    },
+    mutations: {
+      retry: 1,
+    },
+  },
+});
 
 const App = () => {
   return (

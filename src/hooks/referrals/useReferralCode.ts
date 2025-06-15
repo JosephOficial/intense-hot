@@ -34,12 +34,14 @@ export function useReferralCode() {
           return '01';
         }
         
-        // Safely get referral_code with null check
+        // Safely get referral_code with proper null checks
         const firstItem = data[0];
-        const highestCode = firstItem && typeof firstItem === 'object' && 'referral_code' in firstItem 
-          ? safeGet(firstItem, 'referral_code', '00')
-          : '00';
-          
+        if (!firstItem || typeof firstItem !== 'object' || !('referral_code' in firstItem)) {
+          return '01';
+        }
+        
+        const highestCode = safeGet(firstItem, 'referral_code', '00');
+        
         if (!highestCode || !highestCode.match(/^\d+$/)) {
           return '01';
         }
@@ -63,14 +65,9 @@ export function useReferralCode() {
         return;
       }
       
-      // Use the column-aware update method
-      const updateData: Record<string, any> = {
-        referral_code: referralCode
-      };
-      
       const { error } = await supabase
         .from('profiles')
-        .update(updateData)
+        .update({ referral_code: referralCode })
         .eq('id', userId);
       
       if (error) {
