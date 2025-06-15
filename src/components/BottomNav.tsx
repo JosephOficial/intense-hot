@@ -12,11 +12,11 @@ export function BottomNav() {
           <Home size={24} />
           <span className="text-xs">Início</span>
         </Link>
-        <Link to="/salas" className={`bottom-nav-item ${location.pathname === "/salas" ? "active" : ""}`}>
+        <Link to="/rooms" className={`bottom-nav-item ${location.pathname.startsWith("/rooms") ? "active" : ""}`}>
           <MessageSquare size={24} />
           <span className="text-xs">Salas</span>
         </Link>
-        <Link to="/festas" className={`bottom-nav-item ${location.pathname === "/festas" ? "active" : ""}`}>
+        <Link to="/parties" className={`bottom-nav-item ${location.pathname.startsWith("/parties") ? "active" : ""}`}>
           <PartyPopper size={24} />
           <span className="text-xs">Festas</span>
         </Link>
@@ -29,7 +29,7 @@ export function BottomNav() {
           </div>
           <span className="text-xs">Chat</span>
         </Link>
-        <Link to="/perfil" className={`bottom-nav-item ${location.pathname === "/perfil" ? "active" : ""}`}>
+        <Link to="/profile" className={`bottom-nav-item ${location.pathname === "/profile" ? "active" : ""}`}>
           <User size={24} />
           <span className="text-xs">Perfil</span>
         </Link>
