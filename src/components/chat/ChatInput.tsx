@@ -1,4 +1,5 @@
-import { useState, useRef, useEffect } from "react";
+
+import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Smile, Mic, Send, X, Image, Video, GanttChart } from "lucide-react";
@@ -46,7 +47,6 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
 
   const handleSendMessage = async () => {
     if (!message.trim()) return;
-    // Se for só emoji, envie como type "emoji"
     if (/^(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}|\s)+$/u.test(message)) {
       await onSendMessage(message, "emoji");
     } else {
@@ -59,7 +59,11 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
 
   // Lida com seleção de emoji via Picker
   const handleEmojiSelect = (emoji: any) => {
-    setMessage(prev => prev + emoji.native);
+    // O Picker da versão 1.x retorna o objeto com emoji no campo 'emoji'
+    // (https://github.com/missive/emoji-mart#onemojiselect)
+    // e não .native (que era na v3).
+    const emojiChar = emoji?.native || emoji?.emoji || "";
+    setMessage(prev => prev + emojiChar);
   };
 
   // Lida com seleção de GIF
@@ -251,15 +255,17 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
             </Button>
           </PopoverTrigger>
           <PopoverContent side="top" className="w-auto bg-white/95 rounded-xl p-0 border-none">
-            <Picker
-              data={data}
-              onEmojiSelect={handleEmojiSelect}
-              theme="light"
-              autoFocus
-              navPosition="top"
-              previewPosition="none"
-              searchPosition="none"
-            />
+            {data && (
+              <Picker
+                data={data}
+                onEmojiSelect={handleEmojiSelect}
+                theme="light"
+                autoFocus
+                navPosition="top"
+                previewPosition="none"
+                searchPosition="none"
+              />
+            )}
           </PopoverContent>
         </Popover>
 
