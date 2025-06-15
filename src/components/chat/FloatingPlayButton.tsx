@@ -1,8 +1,10 @@
+
 import { useRef, useState } from "react";
 import { Play, StopCircle } from "lucide-react";
 import { useToast } from "../ui/use-toast";
 
-const AUDIO_URL = "https://us3.internet-radio.com:8004/stream"; // Exemplo de stream compatível (ver nota abaixo)
+// Novo link de stream fornecido pelo usuário
+const AUDIO_URL = "https://hts01.brascast.com:9752/live"; // EletronicaMix (link atualizado)
 
 export function FloatingPlayButton() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
