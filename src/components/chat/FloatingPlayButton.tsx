@@ -1,9 +1,8 @@
-
 import { useRef, useState } from "react";
 import { Play, StopCircle } from "lucide-react";
 import { useToast } from "../ui/use-toast";
 
-const AUDIO_URL = "https://streaming04.mtlcast.com:7080/stream"; // Exemplo de stream compatível (ver nota abaixo)
+const AUDIO_URL = "https://us3.internet-radio.com:8004/stream"; // Exemplo de stream compatível (ver nota abaixo)
 
 export function FloatingPlayButton() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -35,7 +34,7 @@ export function FloatingPlayButton() {
           console.error("Falha ao tentar tocar a música:", e);
           toast({
             title: "Falha ao tocar música",
-            description: "O navegador pode ter bloqueado o autoplay. Toque na tela para liberar o áudio.",
+            description: "O navegador pode ter bloqueado o autoplay ou a fonte do áudio não é suportada. Tente um link direto de áudio compatível.",
             variant: "destructive",
           });
         });
@@ -59,7 +58,6 @@ export function FloatingPlayButton() {
 
 /**
  * NOTA IMPORTANTE:
- * Para áudio ao vivo, alguns navegadores (principalmente em smartphones) exigem uma interação do usuário (touch/click real)
- * antes de liberar o áudio. Caso não funcione de primeira, tente tocar após alguma interação de clique na tela.
- * O stream de demonstração pode ser substituído se necessário.
+ * O player HTML5 só reproduz links diretos para streams MP3/AAC. Endereços de sites inteiros ou arquivos protegidos/CORS restrito NÃO vão funcionar.
+ * Teste clicando no Play acima. Caso funcione com o novo link, e você tenha um link de stream da EletronicaMix, envie para eu trocar.
  */
