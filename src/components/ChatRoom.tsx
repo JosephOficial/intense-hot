@@ -39,7 +39,7 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
     user,
     refetchMessages
   } = useChatRoom(groupId);
-  
+
   const { toast } = useToast();
   const [userStatus, setUserStatus] = useState<UserStatus>({
     isTyping: false,
@@ -54,8 +54,8 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
       .on('presence', { event: 'sync' }, () => {
         const state = channel.presenceState();
         const presences = Object.values(state).flat() as PresenceState[];
-        
-        const activeUser = presences.find((presence) => 
+
+        const activeUser = presences.find((presence) =>
           presence.isTyping || presence.isRecording
         );
 
@@ -102,9 +102,9 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
         .eq('group_id', groupId);
 
       if (error) throw error;
-      
+
       await refetchMessages();
-      
+
       toast({
         title: "Sucesso",
         description: "Todas as mensagens foram apagadas",
@@ -119,6 +119,9 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
     }
   };
 
+  // Move log outside return
+  console.log("[ChatRoom] Renderizando ChatRoomContent com messages:", messages);
+
   return (
     <div className="flex h-screen flex-col bg-dark">
       {/* Botão Play flutuante */}
@@ -131,9 +134,6 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
         onClearMessages={handleClearMessages}
         userStatus={userStatus}
       />
-
-      {/* Log de render das mensagens no componente de conteúdo */}
-      {console.log("[ChatRoom] Renderizando ChatRoomContent com messages:", messages)}
 
       <ChatRoomContent 
         messages={messages}
