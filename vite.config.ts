@@ -68,9 +68,10 @@ export default defineConfig(({ mode }) => ({
           query: ['@tanstack/react-query'],
         },
       },
-      external: [
-        'emoji-mart' // 👈 Add this line to treat "emoji-mart" as external so build doesn't fail
-      ],
+      // PROBLEMA: external quebrava import dinâmico!
+      // external: [
+      //   'emoji-mart'
+      // ],
     },
     chunkSizeWarningLimit: 1000,
     sourcemap: mode === 'development',
