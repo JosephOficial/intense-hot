@@ -1,10 +1,12 @@
+
+import React from "react";
 import { useParams } from "react-router-dom";
 import { ChatRoom } from "@/components/ChatRoom";
 
-const Chat = () => {
+const Chat: React.FC = () => {
   const { roomId, groupId } = useParams();
-  
-  // This would typically come from your data/API
+
+  // O nome do grupo DEVE vir da API, mas como placeholder manteremos
   const groupName = "Chat Group";
 
   return <ChatRoom groupId={groupId || ""} groupName={groupName} />;
