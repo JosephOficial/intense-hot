@@ -15,6 +15,7 @@ const Parties = lazy(() => import("@/pages/Parties"));
 const Referrals = lazy(() => import("@/pages/Referrals"));
 const DirectMessages = lazy(() => import("@/pages/DirectMessages"));
 const DirectChat = lazy(() => import("@/components/chat/DirectChat").then(module => ({ default: module.DirectChat })));
+const SwingHouses = lazy(() => import("@/pages/SwingHouses")); // Adicionada a importação correta
 
 export function ProtectedRoutes() {
   const user = useUser();
