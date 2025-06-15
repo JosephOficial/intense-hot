@@ -4,6 +4,7 @@ import { ChatRoomContent } from "./chat/ChatRoomContent";
 import { useToast } from "./ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState } from "react";
+import { FloatingPlayButton } from "./chat/FloatingPlayButton";
 
 interface ChatRoomProps {
   groupId: string;
@@ -113,6 +114,9 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
 
   return (
     <div className="flex h-screen flex-col bg-dark">
+      {/* Botão Play flutuante */}
+      <FloatingPlayButton />
+
       <ChatHeader 
         groupName={groupName}
         onlineUsers={onlineUsers}
