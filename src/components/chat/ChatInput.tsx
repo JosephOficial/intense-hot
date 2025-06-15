@@ -1,4 +1,3 @@
-
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -54,22 +53,23 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
     setShowEmoji(false);
   };
 
+  // Lida com seleção de emoji via Picker
   const handleEmojiSelect = (emoji: any) => {
     setMessage(prev => prev + emoji.native);
   };
 
-  // GIF
+  // Lida com seleção de GIF
   const handleGifSelect = async (gifUrl: string) => {
     await onSendMessage(gifUrl, "gif");
     setShowGif(false);
   };
 
-  // Mídia (foto/vídeo)
+  // Lida com upload de imagem/vídeo via MediaUploadHandler
   const handleMediaUpload = async (url: string, type: "image" | "video") => {
     await onSendMessage(url, type);
   };
 
-  // Audio
+  // Áudio (com gravação/upload já corretos usando groupId)
   const handleVoiceRecording = async (action: 'start' | 'stop') => {
     if (action === 'start') {
       try {
@@ -81,10 +81,8 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
         recorder.onstop = async () => {
           const audioBlob = new Blob(chunks, { type: 'audio/webm' });
           const file = new File([audioBlob], 'audio-message.webm', { type: 'audio/webm' });
-          
           const filePath = `${groupId}/${crypto.randomUUID()}.webm`;
-          
-          // upload para storage e recupera URL
+
           const supabase = (await import("@/integrations/supabase/client")).supabase;
           const { error: uploadError } = await supabase
             .storage
@@ -160,7 +158,6 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
               className={cn("text-gray-400 hover:text-primary", showGif && "bg-white/10")}
               aria-label="Escolher GIF"
             >
-              {/* Ícone de grafismo que lembra GIF */}
               <GanttChart className="h-6 w-6" />
             </Button>
           </PopoverTrigger>
