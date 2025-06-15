@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { Message } from "./types";
 import { MediaUploadHandler } from "./MediaUploadHandler";
 import { GifPicker } from "./GifPicker";
+import { MediaSelectionMenu } from "./MediaSelectionMenu";
 import {
   Popover,
   PopoverContent,
@@ -30,6 +31,9 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
   const [showGif, setShowGif] = useState(false);
   const typingTimeoutRef = useRef<NodeJS.Timeout>();
   const { updateTypingStatus, updateRecordingStatus } = usePresence(groupId);
+
+  const imageInputRef = useRef<HTMLInputElement>(null);
+  const videoInputRef = useRef<HTMLInputElement>(null);
 
   const handleMessageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setMessage(e.target.value);
@@ -117,6 +121,31 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
     }
   };
 
+  // handler para upload disparado por botão
+  const handleDirectFileSelect = async (event: React.ChangeEvent<HTMLInputElement>, type: "image" | "video") => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const fileExt = file.name.split('.').pop();
+    const filePath = `${groupId}/${crypto.randomUUID()}.${fileExt}`;
+
+    // Import dinamicamente o supabase (igual MediaUploadHandler)
+    const supabase = (await import("@/integrations/supabase/client")).supabase;
+    const { error: uploadError } = await supabase
+      .storage
+      .from('chat-media')
+      .upload(filePath, file);
+    if (uploadError) return;
+
+    const { data: { publicUrl } } = supabase
+      .storage
+      .from('chat-media')
+      .getPublicUrl(filePath);
+
+    await onSendMessage(publicUrl, type);
+    // Limpar input para permitir reenvio se usuário quiser o mesmo arquivo
+    event.target.value = "";
+  };
+
   return (
     <div className="fixed bottom-0 left-0 right-0 bg-dark border-t border-gray-800 p-4">
       {replyTo && (
@@ -149,6 +178,42 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
           }}
         />
 
+        {/* Botão selecionador direto para FOTO */}
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Enviar foto"
+          className="text-gray-400 hover:text-primary"
+          onClick={() => imageInputRef.current?.click()}
+        >
+          <Image className="h-6 w-6" />
+        </Button>
+        <input
+          type="file"
+          ref={imageInputRef}
+          accept="image/*"
+          onChange={(e) => handleDirectFileSelect(e, "image")}
+          style={{ display: 'none' }}
+        />
+
+        {/* Botão selecionador direto para VÍDEO */}
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Enviar vídeo"
+          className="text-gray-400 hover:text-primary"
+          onClick={() => videoInputRef.current?.click()}
+        >
+          <Video className="h-6 w-6" />
+        </Button>
+        <input
+          type="file"
+          ref={videoInputRef}
+          accept="video/*"
+          onChange={(e) => handleDirectFileSelect(e, "video")}
+          style={{ display: 'none' }}
+        />
+
         {/* GIF */}
         <Popover open={showGif} onOpenChange={setShowGif}>
           <PopoverTrigger asChild>
@@ -167,6 +232,7 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
         </Popover>
 
         {/* IMAGEM / VÍDEO */}
+        {/* Mantém também o menu/handler existente para garantir compatibilidade! */}
         <MediaUploadHandler
           groupId={groupId}
           onSendMessage={handleMediaUpload}
