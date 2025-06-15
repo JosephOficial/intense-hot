@@ -1,13 +1,14 @@
+
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Smile, Mic, Send, X } from "lucide-react";
+import { Smile, Mic, Send, X, Image, Video, GanttChart } from "lucide-react";
 import data from '@emoji-mart/data';
 import Picker from '@emoji-mart/react';
 import { cn } from "@/lib/utils";
 import { Message } from "./types";
 import { MediaUploadHandler } from "./MediaUploadHandler";
-import { supabase } from "@/integrations/supabase/client";
+import { GifPicker } from "./GifPicker";
 import {
   Popover,
   PopoverContent,
@@ -26,18 +27,15 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
   const [message, setMessage] = useState("");
   const [isRecording, setIsRecording] = useState(false);
   const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
+  const [showEmoji, setShowEmoji] = useState(false);
+  const [showGif, setShowGif] = useState(false);
   const typingTimeoutRef = useRef<NodeJS.Timeout>();
   const { updateTypingStatus, updateRecordingStatus } = usePresence(groupId);
 
   const handleMessageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setMessage(e.target.value);
-    
-    if (typingTimeoutRef.current) {
-      clearTimeout(typingTimeoutRef.current);
-    }
-
+    if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
     updateTypingStatus(true);
-
     typingTimeoutRef.current = setTimeout(() => {
       updateTypingStatus(false);
     }, 1500);
@@ -45,15 +43,33 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
 
   const handleSendMessage = async () => {
     if (!message.trim()) return;
-    await onSendMessage(message, "text");
+    // Se for só emoji, envie como type "emoji"
+    if (/^(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}|\s)+$/u.test(message)) {
+      await onSendMessage(message, "emoji");
+    } else {
+      await onSendMessage(message, "text");
+    }
     setMessage("");
     updateTypingStatus(false);
+    setShowEmoji(false);
   };
 
   const handleEmojiSelect = (emoji: any) => {
     setMessage(prev => prev + emoji.native);
   };
 
+  // GIF
+  const handleGifSelect = async (gifUrl: string) => {
+    await onSendMessage(gifUrl, "gif");
+    setShowGif(false);
+  };
+
+  // Mídia (foto/vídeo)
+  const handleMediaUpload = async (url: string, type: "image" | "video") => {
+    await onSendMessage(url, type);
+  };
+
+  // Audio
   const handleVoiceRecording = async (action: 'start' | 'stop') => {
     if (action === 'start') {
       try {
@@ -68,13 +84,17 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
           
           const filePath = `${groupId}/${crypto.randomUUID()}.webm`;
           
-          const { error: uploadError } = await supabase.storage
+          // upload para storage e recupera URL
+          const supabase = (await import("@/integrations/supabase/client")).supabase;
+          const { error: uploadError } = await supabase
+            .storage
             .from('chat-media')
             .upload(filePath, file);
 
           if (uploadError) throw uploadError;
 
-          const { data: { publicUrl } } = supabase.storage
+          const { data: { publicUrl } } = supabase
+            .storage
             .from('chat-media')
             .getPublicUrl(filePath);
 
@@ -131,22 +151,56 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
           }}
         />
 
-        <Button
-          variant="ghost"
-          size="icon"
-          className="text-gray-400 hover:text-primary"
-        >
-          GIF
-        </Button>
+        {/* GIF */}
+        <Popover open={showGif} onOpenChange={setShowGif}>
+          <PopoverTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              className={cn("text-gray-400 hover:text-primary", showGif && "bg-white/10")}
+              aria-label="Escolher GIF"
+            >
+              {/* Ícone de grafismo que lembra GIF */}
+              <GanttChart className="h-6 w-6" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-80 p-0">
+            <GifPicker onGifSelect={handleGifSelect} onClose={() => setShowGif(false)} />
+          </PopoverContent>
+        </Popover>
 
-        <Button
-          variant="ghost"
-          size="icon"
-          className="text-gray-400 hover:text-primary"
-        >
-          <Smile className="h-6 w-6" />
-        </Button>
+        {/* IMAGEM / VÍDEO */}
+        <MediaUploadHandler
+          groupId={groupId}
+          onSendMessage={handleMediaUpload}
+        />
 
+        {/* EMOJI */}
+        <Popover open={showEmoji} onOpenChange={setShowEmoji}>
+          <PopoverTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              className={cn("text-gray-400 hover:text-primary", showEmoji && "bg-white/10")}
+              aria-label="Escolher emoji"
+            >
+              <Smile className="h-6 w-6" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent side="top" className="w-auto bg-white/95 rounded-xl p-0 border-none">
+            <Picker
+              data={data}
+              onEmojiSelect={handleEmojiSelect}
+              theme="light"
+              autoFocus
+              navPosition="top"
+              previewPosition="none"
+              searchPosition="none"
+            />
+          </PopoverContent>
+        </Popover>
+
+        {/* ENVIAR */}
         {message.trim() ? (
           <Button
             onClick={handleSendMessage}
@@ -157,6 +211,7 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
             <Send className="h-6 w-6" />
           </Button>
         ) : (
+          // ÁUDIO (gravador)
           <Button
             variant="ghost"
             size="icon"
@@ -168,6 +223,7 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
             onMouseUp={() => handleVoiceRecording('stop')}
             onTouchStart={() => handleVoiceRecording('start')}
             onTouchEnd={() => handleVoiceRecording('stop')}
+            aria-label="Gravar áudio"
           >
             <Mic className="h-6 w-6" />
           </Button>
