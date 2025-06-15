@@ -1,3 +1,4 @@
+
 import { useChatRoom } from "@/hooks/useChatRoom";
 import { ChatHeader } from "./chat/ChatHeader";
 import { ChatRoomContent } from "./chat/ChatRoomContent";
@@ -25,6 +26,9 @@ interface PresenceState {
 }
 
 export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
+  // Logando para depuração
+  console.log("[ChatRoom] groupId:", groupId, "groupName:", groupName);
+
   const {
     messages,
     messageCount,
@@ -43,6 +47,9 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
   });
 
   useEffect(() => {
+    // Logando mensagens sempre que atualizam
+    console.log("[ChatRoom] messages (count):", messages?.length, messages);
+
     const channel = supabase.channel(`room_${groupId}`)
       .on('presence', { event: 'sync' }, () => {
         const state = channel.presenceState();
@@ -85,7 +92,7 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
     return () => {
       channel.unsubscribe();
     };
-  }, [groupId, refetchMessages]);
+  }, [groupId, refetchMessages, messages]);
 
   const handleClearMessages = async () => {
     try {
@@ -124,6 +131,9 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
         onClearMessages={handleClearMessages}
         userStatus={userStatus}
       />
+
+      {/* Log de render das mensagens no componente de conteúdo */}
+      {console.log("[ChatRoom] Renderizando ChatRoomContent com messages:", messages)}
 
       <ChatRoomContent 
         messages={messages}
