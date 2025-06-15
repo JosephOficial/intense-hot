@@ -1,24 +1,44 @@
 
 import { useRef, useState } from "react";
 import { Play, StopCircle } from "lucide-react";
+import { useToast } from "../ui/use-toast";
 
 const AUDIO_URL = "https://streaming04.mtlcast.com:7080/stream"; // Exemplo de stream compatível (ver nota abaixo)
 
 export function FloatingPlayButton() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState(false);
+  const { toast } = useToast();
 
   const toggleAudio = () => {
-    if (!audioRef.current) return;
+    if (!audioRef.current) {
+      toast({
+        title: "Erro",
+        description: "O reprodutor de áudio não foi inicializado.",
+        variant: "destructive",
+      });
+      return;
+    }
     if (playing) {
       audioRef.current.pause();
       setPlaying(false);
+      console.log("Áudio pausado");
     } else {
       audioRef.current.volume = 0.2;
-      audioRef.current.play().then(() => setPlaying(true)).catch((e) => {
-        setPlaying(false);
-        // Exibe erro silenciosamente se o navegador bloquear autoplay
-      });
+      audioRef.current.play()
+        .then(() => {
+          setPlaying(true);
+          console.log("Música tocando");
+        })
+        .catch((e) => {
+          setPlaying(false);
+          console.error("Falha ao tentar tocar a música:", e);
+          toast({
+            title: "Falha ao tocar música",
+            description: "O navegador pode ter bloqueado o autoplay. Toque na tela para liberar o áudio.",
+            variant: "destructive",
+          });
+        });
     }
   };
 
@@ -26,7 +46,7 @@ export function FloatingPlayButton() {
     <>
       <audio ref={audioRef} src={AUDIO_URL} loop />
       <button
-        className="fixed top-4 right-4 z-50 rounded-full bg-primary p-3 shadow-lg hover:bg-primary/80 transition-colors"
+        className="fixed top-4 right-4 z-50 rounded-full bg-red-600 p-3 shadow-lg hover:bg-red-700 transition-colors"
         style={{ width: 48, height: 48 }}
         title={playing ? "Parar música" : "Tocar música"}
         onClick={toggleAudio}
@@ -39,7 +59,7 @@ export function FloatingPlayButton() {
 
 /**
  * NOTA IMPORTANTE:
- * Caso haja restrição de CORS no áudio da https://www.eletronicamixbrasil.com.br,
- * alguns navegadores podem não permitir tocar o áudio diretamente. Se precisar de outro URL válido
- * de stream MP3/AAC aberto, substitua o valor de AUDIO_URL.
+ * Para áudio ao vivo, alguns navegadores (principalmente em smartphones) exigem uma interação do usuário (touch/click real)
+ * antes de liberar o áudio. Caso não funcione de primeira, tente tocar após alguma interação de clique na tela.
+ * O stream de demonstração pode ser substituído se necessário.
  */
