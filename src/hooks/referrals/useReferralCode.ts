@@ -36,7 +36,7 @@ export function useReferralCode() {
         
         // Safely get referral_code with proper null checks
         const firstItem = data[0];
-        if (!firstItem || typeof firstItem !== 'object' || !('referral_code' in firstItem)) {
+        if (!firstItem) {
           return '01';
         }
         
