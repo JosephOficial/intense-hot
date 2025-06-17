@@ -68,11 +68,6 @@ export default defineConfig(({ mode }) => ({
           query: ['@tanstack/react-query'],
         },
       },
-      external: [
-        'emoji-mart',
-        '@emoji-mart/data',
-        '@emoji-mart/react'
-      ],
     },
     chunkSizeWarningLimit: 1000,
     sourcemap: mode === 'development',

@@ -3,34 +3,29 @@ import React from "react";
 import { useParams } from "react-router-dom";
 import { ChatRoom } from "@/components/ChatRoom";
 
-// Força o Vite a recarregar o arquivo e loga que ele está sendo carregado
-console.log("Chat.tsx carregado!");
+console.log("Chat.tsx loaded and executed!");
 
 function Chat() {
-  try {
-    const { roomId, groupId } = useParams();
+  const { roomId, groupId } = useParams();
+  
+  console.log("[Chat] Component rendered with params:", { roomId, groupId });
 
-    // O nome do grupo DEVE vir da API, mas como placeholder manteremos
-    const groupName = "Chat Group";
-
-    // Se não houver groupId, retorna um fallback simples
-    if (!groupId) {
-      return (
-        <div className="flex items-center justify-center h-screen text-center text-xl text-white bg-dark">
-          Grupo não encontrado.
-        </div>
-      );
-    }
-
-    return <ChatRoom groupId={groupId} groupName={groupName} />;
-  } catch (e) {
-    // Caso algo quebre, retorna fallback amigável
+  // Se não houver groupId, retorna um fallback simples
+  if (!groupId) {
+    console.warn("[Chat] No groupId found in params");
     return (
       <div className="flex items-center justify-center h-screen text-center text-xl text-white bg-dark">
-        Erro ao carregar Chat: {String(e)}
+        Grupo não encontrado.
       </div>
     );
   }
+
+  // O nome do grupo DEVE vir da API, mas como placeholder manteremos
+  const groupName = "Chat Group";
+  
+  console.log("[Chat] Rendering ChatRoom with groupId:", groupId);
+
+  return <ChatRoom groupId={groupId} groupName={groupName} />;
 }
 
 export default Chat;

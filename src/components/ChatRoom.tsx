@@ -26,8 +26,7 @@ interface PresenceState {
 }
 
 export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
-  // Logando para depuração
-  console.log("[ChatRoom] groupId:", groupId, "groupName:", groupName);
+  console.log("[ChatRoom] Rendering with groupId:", groupId, "groupName:", groupName);
 
   const {
     messages,
@@ -37,7 +36,8 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
     setReplyTo,
     handleSendMessage,
     user,
-    refetchMessages
+    refetchMessages,
+    isLoading
   } = useChatRoom(groupId);
 
   const { toast } = useToast();
@@ -47,8 +47,7 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
   });
 
   useEffect(() => {
-    // Logando mensagens sempre que atualizam
-    console.log("[ChatRoom] messages (count):", messages?.length, messages);
+    console.log("[ChatRoom] Messages updated (count):", messages?.length);
 
     const channel = supabase.channel(`room_${groupId}`)
       .on('presence', { event: 'sync' }, () => {
@@ -80,10 +79,12 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
           filter: `group_id=eq.${groupId}`
         },
         () => {
+          console.log("[ChatRoom] New message detected, refetching...");
           refetchMessages();
         }
       )
       .subscribe(async (status) => {
+        console.log("[ChatRoom] Subscription status:", status);
         if (status === 'SUBSCRIBED') {
           await refetchMessages();
         }
@@ -92,7 +93,7 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
     return () => {
       channel.unsubscribe();
     };
-  }, [groupId, refetchMessages, messages]);
+  }, [groupId, refetchMessages]);
 
   const handleClearMessages = async () => {
     try {
@@ -119,12 +120,10 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
     }
   };
 
-  // Move log outside return
-  console.log("[ChatRoom] Renderizando ChatRoomContent com messages:", messages);
+  console.log("[ChatRoom] About to render ChatRoomContent with messages:", messages?.length);
 
   return (
     <div className="flex h-screen flex-col bg-dark">
-      {/* Botão Play flutuante */}
       <FloatingPlayButton />
 
       <ChatHeader 
@@ -143,6 +142,7 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
         onSendMessage={handleSendMessage}
         onCancelReply={() => setReplyTo(null)}
         groupId={groupId}
+        isLoading={isLoading}
       />
     </div>
   );

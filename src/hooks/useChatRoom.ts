@@ -1,4 +1,5 @@
-import { useState, useCallback } from "react";
+
+import { useState, useCallback, useEffect } from "react";
 import { useUser } from "@supabase/auth-helpers-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Message } from "@/components/chat/types";
@@ -10,6 +11,7 @@ export function useChatRoom(groupId: string) {
   const [messageCount, setMessageCount] = useState(0);
   const [onlineUsers] = useState(new Set<string>());
   const [replyTo, setReplyTo] = useState<Message | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
   const user = useUser();
   const { toast } = useToast();
   const { handleSendMessage } = useMessageHandling(groupId, user, setMessages, setMessageCount, setReplyTo);
@@ -17,7 +19,10 @@ export function useChatRoom(groupId: string) {
   const refetchMessages = useCallback(async () => {
     if (!groupId) return;
 
+    console.log("[useChatRoom] Fetching messages for groupId:", groupId);
+    
     try {
+      setIsLoading(true);
       const { data: messagesData, error: messagesError } = await supabase
         .from('messages')
         .select('*')
@@ -25,6 +30,8 @@ export function useChatRoom(groupId: string) {
         .order('created_at', { ascending: true });
 
       if (messagesError) throw messagesError;
+
+      console.log("[useChatRoom] Fetched messages:", messagesData?.length || 0);
 
       const formattedMessages: Message[] = messagesData.map(msg => ({
         id: msg.id,
@@ -46,6 +53,7 @@ export function useChatRoom(groupId: string) {
 
       setMessages(formattedMessages);
       setMessageCount(formattedMessages.length);
+      console.log("[useChatRoom] Messages set:", formattedMessages.length);
     } catch (error) {
       console.error('Error fetching messages:', error);
       toast({
@@ -53,8 +61,18 @@ export function useChatRoom(groupId: string) {
         description: "Falha ao carregar mensagens",
         variant: "destructive",
       });
+    } finally {
+      setIsLoading(false);
     }
   }, [groupId, toast]);
+
+  // Auto-load messages when groupId changes
+  useEffect(() => {
+    if (groupId) {
+      console.log("[useChatRoom] useEffect triggered for groupId:", groupId);
+      refetchMessages();
+    }
+  }, [groupId, refetchMessages]);
 
   return {
     messages,
@@ -64,6 +82,7 @@ export function useChatRoom(groupId: string) {
     setReplyTo,
     handleSendMessage,
     user,
-    refetchMessages
+    refetchMessages,
+    isLoading
   };
 }
