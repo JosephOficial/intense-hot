@@ -20,7 +20,7 @@ const RADIO_STATIONS: RadioStation[] = [
   {
     id: "rock",
     name: "Radio Rock",
-    url: "https://nomundodorock.com",
+    url: "https://radio.alloldieschannel.com/listen/all_oldies_channel/stream",
     icon: Guitar
   },
   {
