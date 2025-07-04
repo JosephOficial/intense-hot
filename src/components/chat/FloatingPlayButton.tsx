@@ -20,13 +20,13 @@ const RADIO_STATIONS: RadioStation[] = [
   {
     id: "rock",
     name: "Radio Rock",
-    url: "https://streaming.rcs.revma.com/aw9uqyxy2tzuv", // Exemplo de URL Rock
+    url: "https://nomundodorock.com",
     icon: Guitar
   },
   {
     id: "sertanejo",
     name: "Radio Sertanejo",
-    url: "https://streaming.rcs.revma.com/k9v73p0mztzuv", // Exemplo de URL Sertanejo
+    url: "https://sc4s.cdn.upx.com:8067/stream",
     icon: Music
   }
 ];
