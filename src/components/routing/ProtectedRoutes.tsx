@@ -8,6 +8,7 @@ import { LazyPageLoader } from "../common/LazyPageLoader";
 const Index = lazy(() => import("@/pages/Index"));
 const Login = lazy(() => import("@/pages/Login"));
 const Register = lazy(() => import("@/pages/Register"));
+const PinReset = lazy(() => import("@/pages/PinReset"));
 const Profile = lazy(() => import("@/pages/Profile"));
 const Rooms = lazy(() => import("@/pages/Rooms"));
 const Chat = lazy(() => import("@/pages/Chat"));
@@ -24,9 +25,10 @@ export function ProtectedRoutes() {
     return (
       <LazyPageLoader>
         <Routes>
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="*" element={<Navigate to="/login" replace />} />
+        <Route path="/redefinir-pin" element={<PinReset />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
       </LazyPageLoader>
     );
