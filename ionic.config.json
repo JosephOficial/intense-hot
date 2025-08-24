@@ -1,0 +1,7 @@
+{
+  "name": "intense-hot",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "react"
+}
