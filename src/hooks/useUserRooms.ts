@@ -99,6 +99,20 @@ export function useUserRooms() {
 
       if (error) throw error;
 
+      // Adicionar o criador como admin da sala
+      const { error: memberError } = await supabase
+        .from('room_members')
+        .insert({
+          room_id: newRoom.id,
+          user_id: user.id,
+          role: 'admin'
+        });
+
+      if (memberError) {
+        console.error('Error adding creator as admin:', memberError);
+        // Não falha a operação, apenas loga o erro
+      }
+
       toast({
         title: "Sucesso",
         description: "Sala criada com sucesso!",
