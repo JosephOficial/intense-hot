@@ -528,6 +528,14 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      is_room_admin: {
+        Args: { room_uuid: string; user_uuid: string }
+        Returns: boolean
+      }
+      is_room_member: {
+        Args: { room_uuid: string; user_uuid: string }
+        Returns: boolean
+      }
       log_security_event: {
         Args: {
           p_action: string
