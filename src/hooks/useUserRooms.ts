@@ -67,16 +67,20 @@ export function useUserRooms() {
 
   const createRoom = useCallback(async (data: CreateRoomData) => {
     try {
+      console.log('Starting room creation:', data);
       setCreating(true);
       const { data: { user } } = await supabase.auth.getUser();
+      console.log('User authenticated:', user?.id);
       if (!user) throw new Error('Usuário não autenticado');
 
       // Verificar se o usuário já tem 2 salas
+      console.log('Checking existing rooms for user:', user.id);
       const { data: existingRooms, error: countError } = await supabase
         .from('user_rooms')
         .select('id')
         .eq('creator_id', user.id);
 
+      console.log('Existing rooms:', existingRooms, 'Error:', countError);
       if (countError) throw countError;
 
       if (existingRooms && existingRooms.length >= 2) {
@@ -88,6 +92,7 @@ export function useUserRooms() {
         return false;
       }
 
+      console.log('Creating room with data:', { ...data, creator_id: user.id });
       const { data: newRoom, error } = await supabase
         .from('user_rooms')
         .insert({
@@ -97,9 +102,11 @@ export function useUserRooms() {
         .select()
         .single();
 
+      console.log('Room created:', newRoom, 'Error:', error);
       if (error) throw error;
 
       // Adicionar o criador como admin da sala
+      console.log('Adding creator as admin to room:', newRoom.id);
       const { error: memberError } = await supabase
         .from('room_members')
         .insert({
@@ -108,11 +115,13 @@ export function useUserRooms() {
           role: 'admin'
         });
 
+      console.log('Admin role added, error:', memberError);
       if (memberError) {
         console.error('Error adding creator as admin:', memberError);
         // Não falha a operação, apenas loga o erro
       }
 
+      console.log('Room creation successful, showing toast and refreshing');
       toast({
         title: "Sucesso",
         description: "Sala criada com sucesso!",
