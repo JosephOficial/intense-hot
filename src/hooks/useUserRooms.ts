@@ -34,8 +34,6 @@ export function useUserRooms() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
 
-      console.log('Fetching rooms for user:', user.id);
-
       // Buscar salas onde o usuário é criador OU membro
       const { data: roomsData, error } = await supabase
         .from('user_rooms')
@@ -46,16 +44,12 @@ export function useUserRooms() {
         .or(`creator_id.eq.${user.id},room_members.user_id.eq.${user.id}`)
         .order('created_at', { ascending: false });
 
-      console.log('Query result:', { roomsData, error });
-
       if (error) throw error;
 
       // Remover duplicatas (pode aparecer a mesma sala se o usuário for criador E membro)
       const uniqueRooms = roomsData?.filter((room, index, self) => 
         index === self.findIndex(r => r.id === room.id)
       ) || [];
-
-      console.log('Unique rooms:', uniqueRooms);
 
       const formattedRooms: UserRoom[] = uniqueRooms.map(room => ({
         ...room,
@@ -65,7 +59,6 @@ export function useUserRooms() {
                   (room.room_members && room.room_members.length > 0 && room.room_members[0]?.role === 'admin')
       }));
 
-      console.log('Formatted rooms:', formattedRooms);
       setRooms(formattedRooms);
     } catch (error) {
       console.error('Error fetching user rooms:', error);
