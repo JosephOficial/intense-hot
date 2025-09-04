@@ -147,7 +147,10 @@ export function useUserRooms() {
         description: "Sala criada com sucesso!",
       });
 
-      fetchUserRooms();
+      // Aguardar um pouco para o trigger processar antes de atualizar a lista
+      setTimeout(() => {
+        fetchUserRooms();
+      }, 500);
       return true;
     } catch (error) {
       console.error('Error creating room:', error);
