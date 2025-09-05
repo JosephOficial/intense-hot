@@ -57,9 +57,9 @@ export function UserRoomsList() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-semibold text-white">Meus Grupos</h2>
+          <h2 className="text-lg font-semibold text-white">Minhas Salas</h2>
           <p className="text-sm text-gray-400">
-            {rooms.length}/2 grupos criados
+            {rooms.length}/2 salas criadas
           </p>
         </div>
         <Button
@@ -68,7 +68,7 @@ export function UserRoomsList() {
           className="bg-primary text-white hover:bg-primary/90"
         >
           <Plus className="w-4 h-4 mr-2" />
-          Novo Grupo
+          Nova Sala
         </Button>
       </div>
 
@@ -78,16 +78,16 @@ export function UserRoomsList() {
           <div className="w-16 h-16 bg-[#262B38] rounded-full flex items-center justify-center mx-auto mb-4">
             <Plus className="w-8 h-8 text-gray-400" />
           </div>
-          <h3 className="text-lg font-medium text-white mb-2">Nenhum grupo ainda</h3>
+          <h3 className="text-lg font-medium text-white mb-2">Nenhuma sala ainda</h3>
           <p className="text-gray-400 mb-4">
-            Crie seu primeiro grupo para começar a conversar com outros usuários
+            Crie sua primeira sala para começar a conversar com outros usuários
           </p>
           <Button
             onClick={() => setShowCreateDialog(true)}
             className="bg-primary text-white hover:bg-primary/90"
           >
             <Plus className="w-4 h-4 mr-2" />
-            Criar Primeiro Grupo
+            Criar Primeira Sala
           </Button>
         </div>
       ) : (

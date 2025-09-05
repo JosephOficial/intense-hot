@@ -155,7 +155,7 @@ const Index = () => {
           <div className="absolute inset-0 p-6">
             <div className="flex h-full flex-col justify-center">
               <h3 className="mb-2 text-2xl font-bold text-white">Seja Premium!</h3>
-              <p className="mb-4 text-gray-200">Acesse grupos exclusivos e muito mais!</p>
+              <p className="mb-4 text-gray-200">Acesse salas exclusivas e muito mais!</p>
               <Button 
                 onClick={() => navigate("/registro")}
                 className="w-fit bg-white text-primary hover:bg-gray-100"

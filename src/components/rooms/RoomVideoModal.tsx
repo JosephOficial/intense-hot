@@ -32,7 +32,7 @@ export function RoomVideoModal({ roomId, roomName, open, onOpenChange }: RoomVid
       <DialogContent className="sm:max-w-[600px] bg-dark-lighter/60 backdrop-blur-xl border border-white/10 text-white shadow-2xl">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold text-primary">
-            Como funciona o grupo {roomName}
+            Como funciona a sala {roomName}
           </DialogTitle>
           <Button
             variant="ghost"

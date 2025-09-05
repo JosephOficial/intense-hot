@@ -50,7 +50,7 @@ export function useRoomMembers(roomId: string) {
       console.error('Error fetching room members:', error);
       toast({
         title: "Erro",
-        description: "Falha ao carregar membros do grupo",
+        description: "Falha ao carregar membros da sala",
         variant: "destructive",
       });
     } finally {
@@ -60,7 +60,7 @@ export function useRoomMembers(roomId: string) {
 
   const addMember = useCallback(async (userId: string) => {
     try {
-      // Verificar se o grupo não está cheio
+      // Verificar se a sala não está cheia
       const { data: roomData, error: roomError } = await supabase
         .from('user_rooms')
         .select('member_count, max_members')
@@ -71,8 +71,8 @@ export function useRoomMembers(roomId: string) {
 
       if (roomData.member_count >= roomData.max_members) {
         toast({
-          title: "Grupo cheio",
-          description: "O grupo já atingiu o limite máximo de membros",
+          title: "Sala cheia",
+          description: "A sala já atingiu o limite máximo de membros",
           variant: "destructive",
         });
         return false;

@@ -61,7 +61,7 @@ export function useRoomRequests(roomId?: string) {
       if (roomId) {
         query = query.eq('room_id', roomId);
       } else {
-        // Buscar pedidos dos grupos onde o usuário é admin
+        // Buscar pedidos das salas onde o usuário é admin
         const { data: userRooms } = await supabase
           .from('user_rooms')
           .select('id')
@@ -71,7 +71,7 @@ export function useRoomRequests(roomId?: string) {
         if (roomIds.length > 0) {
           query = query.in('room_id', roomIds);
         } else {
-          // Se não tem grupos, retorna vazio
+          // Se não tem salas, retorna vazio
           setRequests([]);
           setLoading(false);
           return;
@@ -159,7 +159,7 @@ export function useRoomRequests(roomId?: string) {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Usuário não autenticado');
 
-      // Verificar se o grupo não está cheio
+      // Verificar se a sala não está cheia
       const { data: roomData, error: roomError } = await supabase
         .from('user_rooms')
         .select('member_count, max_members')
@@ -170,8 +170,8 @@ export function useRoomRequests(roomId?: string) {
 
       if (roomData.member_count >= roomData.max_members) {
         toast({
-          title: "Grupo cheio",
-          description: "O grupo já atingiu o limite máximo de membros",
+          title: "Sala cheia",
+          description: "A sala já atingiu o limite máximo de membros",
           variant: "destructive",
         });
         return false;
@@ -189,7 +189,7 @@ export function useRoomRequests(roomId?: string) {
 
       toast({
         title: "Sucesso",
-        description: "Você entrou no grupo!",
+        description: "Você entrou na sala!",
       });
 
       return true;
@@ -197,7 +197,7 @@ export function useRoomRequests(roomId?: string) {
       console.error('Error joining public room:', error);
       toast({
         title: "Erro",
-        description: "Falha ao entrar no grupo",
+        description: "Falha ao entrar na sala",
         variant: "destructive",
       });
       return false;
@@ -215,7 +215,7 @@ export function useRoomRequests(roomId?: string) {
 
       if (requestError) throw requestError;
 
-      // Verificar se o grupo não está cheio
+      // Verificar se a sala não está cheia
       const { data: roomData, error: roomError } = await supabase
         .from('user_rooms')
         .select('member_count, max_members')
@@ -226,8 +226,8 @@ export function useRoomRequests(roomId?: string) {
 
       if (roomData.member_count >= roomData.max_members) {
         toast({
-          title: "Grupo cheio",
-          description: "O grupo já atingiu o limite máximo de membros",
+          title: "Sala cheia",
+          description: "A sala já atingiu o limite máximo de membros",
           variant: "destructive",
         });
         return false;
