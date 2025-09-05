@@ -591,6 +591,10 @@ export type Database = {
       }
     }
     Functions: {
+      check_room_access: {
+        Args: { room_uuid: string; user_uuid: string }
+        Returns: boolean
+      }
       delete_old_messages: {
         Args: Record<PropertyKey, never>
         Returns: undefined
