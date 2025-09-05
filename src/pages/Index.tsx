@@ -65,7 +65,7 @@ const Index = () => {
       users: "9.3k",
       icon: <Heart className="h-6 w-6 text-pink-500" />,
       image: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2",
-      path: "/casas-de-swing"
+      path: "/salas"
     },
   ];
 
