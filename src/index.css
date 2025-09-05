@@ -55,12 +55,14 @@
   }
   html, body, #root {
     @apply bg-background text-foreground;
-    height: 100%;
+    height: 100vh;
     overflow-x: hidden;
   }
   body {
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
+    overscroll-behavior: none;
+    position: relative;
   }
 }
 

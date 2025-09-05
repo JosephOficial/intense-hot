@@ -150,7 +150,7 @@ export function useUserRooms() {
       // Aguardar um pouco para o trigger processar antes de atualizar a lista
       setTimeout(() => {
         fetchUserRooms();
-      }, 500);
+      }, 1000);
       return true;
     } catch (error) {
       console.error('Error creating room:', error);
