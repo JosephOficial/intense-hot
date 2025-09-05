@@ -1,5 +1,5 @@
 
-import { Home, MessageSquare, User, MessageCircle, PartyPopper, Settings } from "lucide-react";
+import { Home, MessageSquare, User, MessageCircle, PartyPopper, Users } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 
 export function BottomNav() {
@@ -14,11 +14,11 @@ export function BottomNav() {
         </Link>
         <Link to="/rooms" className={`bottom-nav-item ${location.pathname.startsWith("/rooms") ? "active" : ""}`}>
           <MessageSquare size={20} />
-          <span className="text-xs">Salas</span>
+          <span className="text-xs">Grupos</span>
         </Link>
         <Link to="/my-rooms" className={`bottom-nav-item ${location.pathname.startsWith("/my-rooms") ? "active" : ""}`}>
-          <Settings size={20} />
-          <span className="text-xs">Minhas</span>
+          <Users size={20} />
+          <span className="text-xs">Grupos</span>
         </Link>
         <Link to="/parties" className={`bottom-nav-item ${location.pathname.startsWith("/parties") ? "active" : ""}`}>
           <PartyPopper size={20} />

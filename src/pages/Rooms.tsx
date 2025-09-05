@@ -207,7 +207,7 @@ const Rooms = () => {
 
   return (
     <div className="min-h-screen bg-dark pb-16">
-      <Header title="Salas de Bate-Papo" />
+      <Header title="Grupos de Bate-Papo" />
       <div className="mt-16 p-4">
         <RoomList
           rooms={chatRooms}

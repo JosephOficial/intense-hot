@@ -59,15 +59,15 @@ export function CreateRoomDialog({ open, onOpenChange }: CreateRoomDialogProps) 
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px] bg-[#1A1F2C] border-white/10">
         <DialogHeader>
-          <DialogTitle className="text-white">Criar Nova Sala</DialogTitle>
+          <DialogTitle className="text-white">Criar Novo Grupo</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="name" className="text-white">Nome da Sala *</Label>
+            <Label htmlFor="name" className="text-white">Nome do Grupo *</Label>
             <Input
               id="name"
-              placeholder="Digite o nome da sala"
+              placeholder="Digite o nome do grupo"
               value={formData.name}
               onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
               className="bg-[#262B38] border-white/10 text-white placeholder:text-gray-400"
@@ -79,7 +79,7 @@ export function CreateRoomDialog({ open, onOpenChange }: CreateRoomDialogProps) 
             <Label htmlFor="description" className="text-white">Descrição</Label>
             <Textarea
               id="description"
-              placeholder="Descreva sua sala (opcional)"
+              placeholder="Descreva seu grupo (opcional)"
               value={formData.description}
               onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
               className="bg-[#262B38] border-white/10 text-white placeholder:text-gray-400 resize-none"
@@ -88,7 +88,7 @@ export function CreateRoomDialog({ open, onOpenChange }: CreateRoomDialogProps) 
           </div>
 
           <div className="space-y-2">
-            <Label className="text-white">Imagem da Sala</Label>
+            <Label className="text-white">Imagem do Grupo</Label>
             <div className="flex items-center gap-2">
               {formData.image_url ? (
                 <div className="relative w-16 h-16 rounded-lg overflow-hidden">
@@ -130,7 +130,7 @@ export function CreateRoomDialog({ open, onOpenChange }: CreateRoomDialogProps) 
           </div>
 
           <div className="space-y-3">
-            <Label className="text-white">Tipo de Sala</Label>
+            <Label className="text-white">Tipo de Grupo</Label>
             <RadioGroup
               value={formData.room_type}
               onValueChange={(value: 'public' | 'private') => 
@@ -172,7 +172,7 @@ export function CreateRoomDialog({ open, onOpenChange }: CreateRoomDialogProps) 
                   Criando...
                 </>
               ) : (
-                'Criar Sala'
+                'Criar Grupo'
               )}
             </Button>
           </div>

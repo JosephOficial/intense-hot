@@ -11,9 +11,9 @@ export function DeleteRoomDialog({ open, onOpenChange, onConfirm }: DeleteRoomDi
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent className="bg-[#1A1F2C] border-white/10">
         <AlertDialogHeader>
-          <AlertDialogTitle className="text-white">Excluir Sala</AlertDialogTitle>
+          <AlertDialogTitle className="text-white">Excluir Grupo</AlertDialogTitle>
           <AlertDialogDescription className="text-gray-400">
-            Tem certeza que deseja excluir esta sala? Esta ação não pode ser desfeita.
+            Tem certeza que deseja excluir este grupo? Esta ação não pode ser desfeita.
             Todos os membros serão removidos e o histórico de mensagens será perdido.
           </AlertDialogDescription>
         </AlertDialogHeader>
@@ -25,7 +25,7 @@ export function DeleteRoomDialog({ open, onOpenChange, onConfirm }: DeleteRoomDi
             onClick={onConfirm}
             className="bg-red-500 text-white hover:bg-red-600"
           >
-            Excluir Sala
+            Excluir Grupo
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

@@ -6,7 +6,7 @@ import { UserRoomsList } from "@/components/rooms/UserRoomsList";
 const MyRooms = () => {
   return (
     <div className="min-h-screen bg-dark">
-      <Header title="Minhas Salas" />
+      <Header title="Meus Grupos" />
       <main className="container mx-auto px-4 py-8 space-y-8 pt-20 pb-20">
         <UserRoomsList />
       </main>

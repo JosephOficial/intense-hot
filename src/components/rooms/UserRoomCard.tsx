@@ -102,14 +102,14 @@ export function UserRoomCard({ room, onEdit, onDelete, onLeave, onManageMembers 
                       className="text-white hover:bg-white/10"
                     >
                       <Settings className="w-4 h-4 mr-2" />
-                      Editar Sala
+                      Editar Grupo
                     </DropdownMenuItem>
                     <DropdownMenuItem 
                       onClick={() => onDelete?.(room.id)}
                       className="text-red-400 hover:bg-red-500/10"
                     >
                       <Trash2 className="w-4 h-4 mr-2" />
-                      Excluir Sala
+                      Excluir Grupo
                     </DropdownMenuItem>
                   </>
                 )}
@@ -119,7 +119,7 @@ export function UserRoomCard({ room, onEdit, onDelete, onLeave, onManageMembers 
                     className="text-red-400 hover:bg-red-500/10"
                   >
                     <LogOut className="w-4 h-4 mr-2" />
-                    Sair da Sala
+                    Sair do Grupo
                   </DropdownMenuItem>
                 )}
               </DropdownMenuContent>

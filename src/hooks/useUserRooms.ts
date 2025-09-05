@@ -34,7 +34,7 @@ export function useUserRooms() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
 
-      // Primeiro, buscar todas as salas do usuário (criadas por ele)
+      // Primeiro, buscar todos os grupos do usuário (criados por ele)
       const { data: createdRooms, error: createdError } = await supabase
         .from('user_rooms')
         .select('*')
@@ -43,7 +43,7 @@ export function useUserRooms() {
 
       if (createdError) throw createdError;
 
-      // Depois, buscar salas onde ele é membro
+      // Depois, buscar grupos onde ele é membro
       const { data: memberRooms, error: memberError } = await supabase
         .from('room_members')
         .select(`
@@ -58,7 +58,7 @@ export function useUserRooms() {
       // Combinar os resultados
       const allRooms: UserRoom[] = [];
       
-      // Adicionar salas criadas pelo usuário
+      // Adicionar grupos criados pelo usuário
       if (createdRooms) {
         createdRooms.forEach(room => {
           allRooms.push({
@@ -69,7 +69,7 @@ export function useUserRooms() {
         });
       }
 
-      // Adicionar salas onde é membro (evitar duplicatas)
+      // Adicionar grupos onde é membro (evitar duplicatas)
       if (memberRooms) {
         memberRooms.forEach(memberRoom => {
           if (memberRoom.user_rooms && !allRooms.find(r => r.id === memberRoom.user_rooms.id)) {
@@ -90,7 +90,7 @@ export function useUserRooms() {
       console.error('Error fetching user rooms:', error);
       toast({
         title: "Erro",
-        description: "Falha ao carregar suas salas",
+        description: "Falha ao carregar seus grupos",
         variant: "destructive",
       });
     } finally {
@@ -106,7 +106,7 @@ export function useUserRooms() {
       console.log('User authenticated:', user?.id);
       if (!user) throw new Error('Usuário não autenticado');
 
-      // Verificar se o usuário já tem 2 salas
+      // Verificar se o usuário já tem 2 grupos
       console.log('Checking existing rooms for user:', user.id);
       const { data: existingRooms, error: countError } = await supabase
         .from('user_rooms')
@@ -119,7 +119,7 @@ export function useUserRooms() {
       if (existingRooms && existingRooms.length >= 2) {
         toast({
           title: "Limite atingido",
-          description: "Você só pode criar até 2 salas",
+          description: "Você só pode criar até 2 grupos",
           variant: "destructive",
         });
         return false;
@@ -144,7 +144,7 @@ export function useUserRooms() {
       console.log('Room creation successful, showing toast and refreshing');
       toast({
         title: "Sucesso",
-        description: "Sala criada com sucesso!",
+        description: "Grupo criado com sucesso!",
       });
 
       // Aguardar um pouco para o trigger processar antes de atualizar a lista
@@ -156,7 +156,7 @@ export function useUserRooms() {
       console.error('Error creating room:', error);
       toast({
         title: "Erro",
-        description: "Falha ao criar sala",
+        description: "Falha ao criar grupo",
         variant: "destructive",
       });
       return false;
@@ -176,7 +176,7 @@ export function useUserRooms() {
 
       toast({
         title: "Sucesso",
-        description: "Sala atualizada com sucesso!",
+        description: "Grupo atualizado com sucesso!",
       });
 
       fetchUserRooms();
@@ -185,7 +185,7 @@ export function useUserRooms() {
       console.error('Error updating room:', error);
       toast({
         title: "Erro",
-        description: "Falha ao atualizar sala",
+        description: "Falha ao atualizar grupo",
         variant: "destructive",
       });
       return false;
@@ -203,7 +203,7 @@ export function useUserRooms() {
 
       toast({
         title: "Sucesso",
-        description: "Sala excluída com sucesso!",
+        description: "Grupo excluído com sucesso!",
       });
 
       fetchUserRooms();
@@ -212,7 +212,7 @@ export function useUserRooms() {
       console.error('Error deleting room:', error);
       toast({
         title: "Erro",
-        description: "Falha ao excluir sala",
+        description: "Falha ao excluir grupo",
         variant: "destructive",
       });
       return false;
@@ -234,7 +234,7 @@ export function useUserRooms() {
 
       toast({
         title: "Sucesso",
-        description: "Você saiu da sala",
+        description: "Você saiu do grupo",
       });
 
       fetchUserRooms();
@@ -243,7 +243,7 @@ export function useUserRooms() {
       console.error('Error leaving room:', error);
       toast({
         title: "Erro",
-        description: "Falha ao sair da sala",
+        description: "Falha ao sair do grupo",
         variant: "destructive",
       });
       return false;

@@ -71,7 +71,7 @@ export function ManageMembersDialog({ open, onOpenChange, room }: ManageMembersD
           ) : filteredMembers.length === 0 ? (
             <div className="text-center py-8">
               <p className="text-gray-400">
-                {searchQuery ? 'Nenhum membro encontrado' : 'Nenhum membro na sala'}
+                {searchQuery ? 'Nenhum membro encontrado' : 'Nenhum membro no grupo'}
               </p>
             </div>
           ) : (
