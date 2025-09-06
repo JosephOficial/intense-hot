@@ -18,7 +18,7 @@ const HeroCarousel = () => {
   }, [slides.length]);
 
   return (
-    <div className="relative h-[300px] w-full overflow-hidden">
+    <div className="relative h-[300px] w-[412px] mx-auto overflow-hidden">
       {slides.map((slide, index) => (
         <div
           key={index}
