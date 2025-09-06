@@ -4,9 +4,9 @@ const HeroCarousel = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
 
   const slides = [
-    '/lovable-uploads/56b47731-6c87-498e-ba47-ebb6826aef6e.png',
-    '/lovable-uploads/af767b5f-c1c5-484d-bbe9-6dd5ca1fe0e0.png',
-    '/lovable-uploads/cbe80537-ef81-4ae7-9cd7-20046601c3b9.png',
+    '/lovable-uploads/cc4d8f2b-85d5-401e-9fe4-94b4b277ef27.png',
+    '/lovable-uploads/78eb4cd7-f203-4629-884f-2e3a484627d4.png',
+    '/lovable-uploads/c38c8452-ce3d-4690-ab0b-247641ba8b47.png',
   ];
 
   useEffect(() => {
@@ -29,7 +29,7 @@ const HeroCarousel = () => {
           <img
             src={slide}
             alt={`Slide ${index + 1}`}
-            className="h-full w-full object-cover"
+            className="h-full w-full object-contain"
           />
         </div>
       ))}
