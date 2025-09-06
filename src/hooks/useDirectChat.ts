@@ -22,7 +22,7 @@ export function useDirectChat(userId: string | undefined) {
         const { data: messagesData, error: messagesError } = await supabase
           .from('direct_messages')
           .select('*')
-          .or(`and(sender_id.eq.${user.id},receiver_id.eq.${userId}),and(sender_id.eq.${userId},receiver_id.eq.${user.id})`)
+          .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`)
           .order('created_at', { ascending: true });
 
         if (messagesError) throw messagesError;
@@ -55,7 +55,7 @@ export function useDirectChat(userId: string | undefined) {
           .from('profiles')
           .select('*')
           .eq('user_id', userId)
-          .maybeSingle();
+          .single();
 
         if (error) throw error;
         setProfile(data);
@@ -76,7 +76,7 @@ export function useDirectChat(userId: string | undefined) {
           event: '*',
           schema: 'public',
           table: 'direct_messages',
-          filter: `or(and(sender_id.eq.${user.id},receiver_id.eq.${userId}),and(sender_id.eq.${userId},receiver_id.eq.${user.id}))`
+          filter: `or(sender_id.eq.${user.id},receiver_id.eq.${user.id})`
         },
         async (payload) => {
           if (payload.eventType === 'INSERT') {
@@ -112,7 +112,7 @@ export function useDirectChat(userId: string | undefined) {
         .from('profiles')
         .select('*')
         .eq('user_id', user.id)
-        .maybeSingle();
+        .single();
 
       const { error } = await supabase
         .from('direct_messages')
@@ -143,7 +143,7 @@ export function useDirectChat(userId: string | undefined) {
       const { data: messagesData, error: messagesError } = await supabase
         .from('direct_messages')
         .select('*')
-        .or(`and(sender_id.eq.${user.id},receiver_id.eq.${userId}),and(sender_id.eq.${userId},receiver_id.eq.${user.id})`)
+        .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`)
         .order('created_at', { ascending: true });
 
       if (messagesError) throw messagesError;

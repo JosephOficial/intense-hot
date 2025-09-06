@@ -92,13 +92,6 @@ export type Database = {
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "gallery_photos_profile_id_fkey"
-            columns: ["profile_id"]
-            isOneToOne: false
-            referencedRelation: "public_profiles"
-            referencedColumns: ["id"]
-          },
         ]
       }
       messages: {
@@ -235,13 +228,6 @@ export type Database = {
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "profile_ratings_profile_id_fkey"
-            columns: ["profile_id"]
-            isOneToOne: false
-            referencedRelation: "public_profiles"
-            referencedColumns: ["id"]
-          },
         ]
       }
       profiles: {
@@ -316,124 +302,6 @@ export type Database = {
         }
         Relationships: []
       }
-      room_members: {
-        Row: {
-          id: string
-          joined_at: string
-          role: string
-          room_id: string
-          user_id: string
-        }
-        Insert: {
-          id?: string
-          joined_at?: string
-          role?: string
-          room_id: string
-          user_id: string
-        }
-        Update: {
-          id?: string
-          joined_at?: string
-          role?: string
-          room_id?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "room_members_room_id_fkey"
-            columns: ["room_id"]
-            isOneToOne: false
-            referencedRelation: "user_rooms"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      room_notifications: {
-        Row: {
-          admin_id: string
-          created_at: string
-          id: string
-          message: string
-          read_at: string | null
-          request_id: string | null
-          room_id: string
-          type: string
-        }
-        Insert: {
-          admin_id: string
-          created_at?: string
-          id?: string
-          message: string
-          read_at?: string | null
-          request_id?: string | null
-          room_id: string
-          type: string
-        }
-        Update: {
-          admin_id?: string
-          created_at?: string
-          id?: string
-          message?: string
-          read_at?: string | null
-          request_id?: string | null
-          room_id?: string
-          type?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "room_notifications_request_id_fkey"
-            columns: ["request_id"]
-            isOneToOne: false
-            referencedRelation: "room_requests"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "room_notifications_room_id_fkey"
-            columns: ["room_id"]
-            isOneToOne: false
-            referencedRelation: "user_rooms"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      room_requests: {
-        Row: {
-          created_at: string
-          id: string
-          message: string | null
-          room_id: string
-          status: string
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          message?: string | null
-          room_id: string
-          status?: string
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          message?: string | null
-          room_id?: string
-          status?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "room_requests_room_id_fkey"
-            columns: ["room_id"]
-            isOneToOne: false
-            referencedRelation: "user_rooms"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       security_audit_log: {
         Row: {
           action: string
@@ -494,114 +362,14 @@ export type Database = {
         }
         Relationships: []
       }
-      user_rooms: {
-        Row: {
-          created_at: string
-          creator_id: string
-          description: string | null
-          id: string
-          image_url: string | null
-          max_members: number
-          member_count: number
-          name: string
-          room_type: string
-          updated_at: string
-        }
-        Insert: {
-          created_at?: string
-          creator_id: string
-          description?: string | null
-          id?: string
-          image_url?: string | null
-          max_members?: number
-          member_count?: number
-          name: string
-          room_type?: string
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
-          creator_id?: string
-          description?: string | null
-          id?: string
-          image_url?: string | null
-          max_members?: number
-          member_count?: number
-          name?: string
-          room_type?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
     }
     Views: {
-      public_profiles: {
-        Row: {
-          availability_status: string | null
-          avatar_url: string | null
-          average_rating: number | null
-          bio: string | null
-          city: string | null
-          created_at: string | null
-          full_name: string | null
-          id: string | null
-          interests: string[] | null
-          is_couple: boolean | null
-          partner_avatar_url: string | null
-          partner_name: string | null
-          rating_count: number | null
-          state: string | null
-          user_id: string | null
-        }
-        Insert: {
-          availability_status?: string | null
-          avatar_url?: string | null
-          average_rating?: number | null
-          bio?: string | null
-          city?: string | null
-          created_at?: string | null
-          full_name?: string | null
-          id?: string | null
-          interests?: string[] | null
-          is_couple?: boolean | null
-          partner_avatar_url?: string | null
-          partner_name?: string | null
-          rating_count?: number | null
-          state?: string | null
-          user_id?: string | null
-        }
-        Update: {
-          availability_status?: string | null
-          avatar_url?: string | null
-          average_rating?: number | null
-          bio?: string | null
-          city?: string | null
-          created_at?: string | null
-          full_name?: string | null
-          id?: string | null
-          interests?: string[] | null
-          is_couple?: boolean | null
-          partner_avatar_url?: string | null
-          partner_name?: string | null
-          rating_count?: number | null
-          state?: string | null
-          user_id?: string | null
-        }
-        Relationships: []
-      }
+      [_ in never]: never
     }
     Functions: {
       delete_old_messages: {
         Args: Record<PropertyKey, never>
         Returns: undefined
-      }
-      is_room_admin: {
-        Args: { room_uuid: string; user_uuid: string }
-        Returns: boolean
-      }
-      is_room_member: {
-        Args: { room_uuid: string; user_uuid: string }
-        Returns: boolean
       }
       log_security_event: {
         Args: {

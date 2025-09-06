@@ -3,7 +3,6 @@ import { useState } from "react";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { columnExists, safeGet, safeUpdateProfile } from "@/utils/supabaseHelpers";
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "@/constants/supabase";
 
 export function useReferralOperations() {
   const { toast } = useToast();
@@ -77,11 +76,11 @@ export function useReferralOperations() {
       
       // Find the referrer using the code - using fetch to avoid TypeScript issues
       const response = await fetch(
-        `${SUPABASE_URL}/rest/v1/profiles?referral_code=eq.${encodeURIComponent(code)}&select=id,referrals`, 
+        `https://zghvcuigadcamheqnaxg.supabase.co/rest/v1/profiles?referral_code=eq.${encodeURIComponent(code)}&select=id,referrals`, 
         {
           headers: {
-            'apikey': SUPABASE_ANON_KEY,
-            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+            'apikey': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpnaHZjdWlnYWRjYW1oZXFuYXhnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzIyMTc2OTgsImV4cCI6MjA0Nzc5MzY5OH0.XYIGNBJhsacK9P_mBtG5jyyubTMoYDlFa84qdE6bp-I',
+            'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpnaHZjdWlnYWRjYW1oZXFuYXhnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzIyMTc2OTgsImV4cCI6MjA0Nzc5MzY5OH0.XYIGNBJhsacK9P_mBtG5jyyubTMoYDlFa84qdE6bp-I',
             'Content-Type': 'application/json',
           },
         }
