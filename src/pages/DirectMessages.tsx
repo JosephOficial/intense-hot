@@ -1,6 +1,6 @@
 
-import { ChatListMain } from "@/components/chat/ChatListMain";
+import { DirectMessagesList } from "@/components/chat/DirectMessagesList";
 
 export default function DirectMessages() {
-  return <ChatListMain />;
+  return <DirectMessagesList />;
 }

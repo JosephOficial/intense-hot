@@ -1,12 +1,31 @@
 
 import React from "react";
 import { useParams } from "react-router-dom";
-import { GroupChat } from "@/components/chat/GroupChat";
+import { ChatRoom } from "@/components/ChatRoom";
 
 console.log("Chat.tsx loaded and executed!");
 
 function Chat() {
-  return <GroupChat />;
+  const { roomId, groupId } = useParams();
+  
+  console.log("[Chat] Component rendered with params:", { roomId, groupId });
+
+  // Se não houver groupId, retorna um fallback simples
+  if (!groupId) {
+    console.warn("[Chat] No groupId found in params");
+    return (
+      <div className="flex items-center justify-center h-screen text-center text-xl text-white bg-dark">
+        Grupo não encontrado.
+      </div>
+    );
+  }
+
+  // O nome do grupo DEVE vir da API, mas como placeholder manteremos
+  const groupName = "Chat Group";
+  
+  console.log("[Chat] Rendering ChatRoom with groupId:", groupId);
+
+  return <ChatRoom groupId={groupId} groupName={groupName} />;
 }
 
 export default Chat;

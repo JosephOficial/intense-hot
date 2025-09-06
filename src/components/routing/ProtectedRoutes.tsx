@@ -39,8 +39,8 @@ export function ProtectedRoutes() {
         <Route path="/profile" element={<Profile />} />
         <Route path="/rooms" element={<Rooms />} />
         <Route path="/chat" element={<DirectMessages />} />
-        <Route path="/chat/direct/:userId" element={<DirectChat />} />
-        <Route path="/chat/group/:groupId" element={<Chat />} />
+        <Route path="/chat/:roomId/:groupId" element={<Chat />} />
+        <Route path="/direct/:userId" element={<DirectChat />} />
         <Route path="/swing-houses" element={<SwingHouses />} />
         
         <Route path="/referrals" element={<Referrals />} />
