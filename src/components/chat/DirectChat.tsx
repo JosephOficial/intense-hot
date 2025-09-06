@@ -66,7 +66,7 @@ export function DirectChat() {
   }
 
   return (
-    <div className="flex h-screen flex-col bg-dark">
+    <div className="flex h-screen flex-col bg-[#0B141B]">
       <ChatHeader 
         groupName={profile.full_name || profile.username || "Chat"}
         onlineUsers={onlineUsers}

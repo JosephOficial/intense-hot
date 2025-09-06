@@ -22,7 +22,7 @@ export function useDirectChat(userId: string | undefined) {
         const { data: messagesData, error: messagesError } = await supabase
           .from('direct_messages')
           .select('*')
-          .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`)
+          .or(`and(sender_id.eq.${user.id},receiver_id.eq.${userId}),and(sender_id.eq.${userId},receiver_id.eq.${user.id})`)
           .order('created_at', { ascending: true });
 
         if (messagesError) throw messagesError;
@@ -39,6 +39,9 @@ export function useDirectChat(userId: string | undefined) {
 
         setMessages(formattedMessages);
         setMessageCount(formattedMessages.length);
+
+        // Marcar mensagens como lidas quando abrir a conversa
+        await markMessagesAsRead();
       } catch (error) {
         console.error('Error fetching messages:', error);
         toast({
@@ -46,6 +49,19 @@ export function useDirectChat(userId: string | undefined) {
           description: "Falha ao carregar mensagens",
           variant: "destructive",
         });
+      }
+    };
+
+    const markMessagesAsRead = async () => {
+      try {
+        await supabase
+          .from('direct_messages')
+          .update({ read_at: new Date().toISOString() })
+          .eq('receiver_id', user.id)
+          .eq('sender_id', userId)
+          .is('read_at', null);
+      } catch (error) {
+        console.error('Error marking messages as read:', error);
       }
     };
 
@@ -76,7 +92,7 @@ export function useDirectChat(userId: string | undefined) {
           event: '*',
           schema: 'public',
           table: 'direct_messages',
-          filter: `or(sender_id.eq.${user.id},receiver_id.eq.${user.id})`
+          filter: `or(and(sender_id.eq.${user.id},receiver_id.eq.${userId}),and(sender_id.eq.${userId},receiver_id.eq.${user.id}))`
         },
         async (payload) => {
           if (payload.eventType === 'INSERT') {
@@ -91,6 +107,14 @@ export function useDirectChat(userId: string | undefined) {
             };
             setMessages(prev => [...prev, newMessage]);
             setMessageCount(prev => prev + 1);
+
+            // Se recebeu mensagem do outro usuário, marcar como lida automaticamente
+            if (payload.new.sender_id === userId) {
+              await supabase
+                .from('direct_messages')
+                .update({ read_at: new Date().toISOString() })
+                .eq('id', payload.new.id);
+            }
           } else if (payload.eventType === 'DELETE') {
             setMessages([]);
             setMessageCount(0);
@@ -143,7 +167,7 @@ export function useDirectChat(userId: string | undefined) {
       const { data: messagesData, error: messagesError } = await supabase
         .from('direct_messages')
         .select('*')
-        .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`)
+        .or(`and(sender_id.eq.${user.id},receiver_id.eq.${userId}),and(sender_id.eq.${userId},receiver_id.eq.${user.id})`)
         .order('created_at', { ascending: true });
 
       if (messagesError) throw messagesError;

@@ -85,15 +85,28 @@ export function GroupCreationDialog({ open, onOpenChange, onGroupCreated }: Grou
     if (!groupImage) return null;
 
     try {
+      // First, ensure bucket exists by calling our edge function
+      const { error: bucketError } = await supabase.functions.invoke('create-storage-bucket');
+      if (bucketError) {
+        console.warn('Bucket creation warning:', bucketError);
+        // Continue anyway as bucket might already exist
+      }
+
       const fileExt = groupImage.name.split('.').pop();
       const fileName = `${crypto.randomUUID()}.${fileExt}`;
       const filePath = `group-images/${fileName}`;
 
       const { error: uploadError } = await supabase.storage
         .from('user-content')
-        .upload(filePath, groupImage);
+        .upload(filePath, groupImage, {
+          cacheControl: '3600',
+          upsert: false
+        });
 
-      if (uploadError) throw uploadError;
+      if (uploadError) {
+        console.error('Upload error:', uploadError);
+        throw uploadError;
+      }
 
       const { data: { publicUrl } } = supabase.storage
         .from('user-content')
@@ -102,7 +115,8 @@ export function GroupCreationDialog({ open, onOpenChange, onGroupCreated }: Grou
       return publicUrl;
     } catch (error) {
       console.error('Error uploading image:', error);
-      throw error;
+      // Return null instead of throwing to allow group creation without image
+      return null;
     }
   };
 
@@ -136,12 +150,30 @@ export function GroupCreationDialog({ open, onOpenChange, onGroupCreated }: Grou
           image_url: imageUrl,
           creator_id: user.id,
           is_private: false,
-          max_members: 256
+          max_members: 256,
+          member_count: 1 + selectedMembers.length
         })
         .select()
         .single();
 
-      if (groupError) throw groupError;
+      if (groupError) {
+        console.error('Error creating group:', groupError);
+        throw groupError;
+      }
+
+      // Add creator as admin to group_members
+      const { error: creatorError } = await supabase
+        .from('group_members')
+        .insert({
+          group_id: group.id,
+          user_id: user.id,
+          role: 'admin'
+        });
+
+      if (creatorError) {
+        console.error('Error adding creator as admin:', creatorError);
+        throw creatorError;
+      }
 
       // Add selected members to the group
       if (selectedMembers.length > 0) {
@@ -155,7 +187,10 @@ export function GroupCreationDialog({ open, onOpenChange, onGroupCreated }: Grou
           .from('group_members')
           .insert(memberInserts);
 
-        if (membersError) throw membersError;
+        if (membersError) {
+          console.error('Error adding members:', membersError);
+          // Don't throw error, just log it as group was created successfully
+        }
       }
 
       toast({
