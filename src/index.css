@@ -10,7 +10,7 @@
     --card-foreground: 240 10% 3.9%;
     --popover: 0 0% 100%;
     --popover-foreground: 240 10% 3.9%;
-    --primary: 0 84% 50%;
+    --primary: 142 70% 49%;
     --primary-foreground: 0 0% 100%;
     --secondary: 240 4.8% 95.9%;
     --secondary-foreground: 240 5.9% 10%;
@@ -24,28 +24,44 @@
     --input: 240 5.9% 90%;
     --ring: 346 84% 56%;
     --radius: 0.75rem;
+    
+    /* WhatsApp Color Scheme */
+    --whatsapp-green: 142 70% 49%;
+    --whatsapp-green-dark: 142 70% 45%;
+    --whatsapp-green-light: 142 70% 55%;
+    --whatsapp-teal: 174 84% 25%;
+    --whatsapp-bg: 17 20% 12%;
+    --whatsapp-chat-bg: 11 7% 13%;
+    --whatsapp-sidebar: 17 20% 8%;
+    --whatsapp-header: 17 20% 10%;
+    --whatsapp-bubble-out: 142 70% 49%;
+    --whatsapp-bubble-in: 240 6% 25%;
+    --whatsapp-border: 240 6% 20%;
+    --whatsapp-text-muted: 240 5% 64.9%;
+    --whatsapp-online: 120 100% 40%;
+    --whatsapp-typing: 45 100% 60%;
   }
 
   .dark {
-    --background: 240 10% 3.9%;
+    --background: hsl(var(--whatsapp-bg));
     --foreground: 0 0% 98%;
-    --card: 240 10% 3.9%;
+    --card: hsl(var(--whatsapp-chat-bg));
     --card-foreground: 0 0% 98%;
-    --popover: 240 10% 3.9%;
+    --popover: hsl(var(--whatsapp-sidebar));
     --popover-foreground: 0 0% 98%;
-    --primary: 0 84% 50%;
+    --primary: hsl(var(--whatsapp-green));
     --primary-foreground: 0 0% 100%;
-    --secondary: 240 3.7% 15.9%;
+    --secondary: hsl(var(--whatsapp-bubble-in));
     --secondary-foreground: 0 0% 98%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 240 3.7% 15.9%;
+    --muted: hsl(var(--whatsapp-border));
+    --muted-foreground: hsl(var(--whatsapp-text-muted));
+    --accent: hsl(var(--whatsapp-bubble-in));
     --accent-foreground: 0 0% 98%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 346 84% 56%;
+    --border: hsl(var(--whatsapp-border));
+    --input: hsl(var(--whatsapp-border));
+    --ring: hsl(var(--whatsapp-green));
   }
 }
  
@@ -210,4 +226,198 @@
   @apply text-primary hover:text-primary-hover;
   @apply transition-all duration-200;
   @apply hover:scale-105;
+}
+
+/* WhatsApp Chat Styles */
+.whatsapp-container {
+  background: hsl(var(--whatsapp-bg));
+  height: 100vh;
+  display: flex;
+}
+
+.whatsapp-sidebar {
+  background: hsl(var(--whatsapp-sidebar));
+  border-right: 1px solid hsl(var(--whatsapp-border));
+}
+
+.whatsapp-header {
+  background: hsl(var(--whatsapp-header));
+  border-bottom: 1px solid hsl(var(--whatsapp-border));
+}
+
+.whatsapp-chat-area {
+  background-image: 
+    linear-gradient(45deg, hsl(var(--whatsapp-bg)) 25%, transparent 25%), 
+    linear-gradient(-45deg, hsl(var(--whatsapp-bg)) 25%, transparent 25%), 
+    linear-gradient(45deg, transparent 75%, hsl(var(--whatsapp-bg)) 75%), 
+    linear-gradient(-45deg, transparent 75%, hsl(var(--whatsapp-bg)) 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+  background-color: hsl(var(--whatsapp-chat-bg));
+}
+
+.whatsapp-message-out {
+  background: hsl(var(--whatsapp-bubble-out));
+  color: white;
+  margin-left: auto;
+  border-radius: 7.5px 7.5px 0px 7.5px;
+  position: relative;
+}
+
+.whatsapp-message-in {
+  background: hsl(var(--whatsapp-bubble-in));
+  color: hsl(var(--foreground));
+  margin-right: auto;
+  border-radius: 7.5px 7.5px 7.5px 0px;
+  position: relative;
+}
+
+.whatsapp-message-tail-out::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  right: -8px;
+  width: 0;
+  height: 0;
+  border: 8px solid transparent;
+  border-bottom-color: hsl(var(--whatsapp-bubble-out));
+  border-right: 0;
+  transform: rotate(0deg);
+}
+
+.whatsapp-message-tail-in::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: -8px;
+  width: 0;
+  height: 0;
+  border: 8px solid transparent;
+  border-bottom-color: hsl(var(--whatsapp-bubble-in));
+  border-left: 0;
+}
+
+.whatsapp-online-indicator {
+  width: 8px;
+  height: 8px;
+  background: hsl(var(--whatsapp-online));
+  border-radius: 50%;
+  border: 2px solid hsl(var(--whatsapp-sidebar));
+  position: absolute;
+  bottom: 0;
+  right: 0;
+}
+
+.whatsapp-typing-indicator {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.whatsapp-typing-dot {
+  width: 4px;
+  height: 4px;
+  background: hsl(var(--whatsapp-typing));
+  border-radius: 50%;
+  animation: whatsapp-typing 1.4s infinite;
+}
+
+.whatsapp-typing-dot:nth-child(1) { animation-delay: 0s; }
+.whatsapp-typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.whatsapp-typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes whatsapp-typing {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  30% {
+    transform: translateY(-10px);
+    opacity: 1;
+  }
+}
+
+.whatsapp-input-container {
+  background: hsl(var(--whatsapp-header));
+  border-top: 1px solid hsl(var(--whatsapp-border));
+}
+
+.whatsapp-input {
+  background: hsl(var(--whatsapp-bubble-in));
+  border: 1px solid hsl(var(--whatsapp-border));
+  border-radius: 20px;
+  color: hsl(var(--foreground));
+}
+
+.whatsapp-input:focus {
+  border-color: hsl(var(--whatsapp-green));
+  outline: none;
+  box-shadow: 0 0 0 2px hsl(var(--whatsapp-green) / 0.2);
+}
+
+.whatsapp-send-btn {
+  background: hsl(var(--whatsapp-green));
+  color: white;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.whatsapp-send-btn:hover {
+  background: hsl(var(--whatsapp-green-dark));
+  transform: scale(1.1);
+}
+
+.whatsapp-conversation-item {
+  border-bottom: 1px solid hsl(var(--whatsapp-border));
+  transition: background 0.2s;
+}
+
+.whatsapp-conversation-item:hover {
+  background: hsl(var(--whatsapp-border));
+}
+
+.whatsapp-conversation-item.active {
+  background: hsl(var(--whatsapp-border));
+}
+
+.whatsapp-unread-badge {
+  background: hsl(var(--whatsapp-green));
+  color: white;
+  border-radius: 10px;
+  min-width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.whatsapp-status-tick {
+  color: hsl(var(--whatsapp-text-muted));
+}
+
+.whatsapp-status-tick.read {
+  color: hsl(var(--whatsapp-green));
+}
+
+@media (max-width: 768px) {
+  .whatsapp-sidebar {
+    width: 100% !important;
+  }
+  
+  .whatsapp-chat-container {
+    display: none;
+  }
+  
+  .whatsapp-mobile-chat {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+  }
 }

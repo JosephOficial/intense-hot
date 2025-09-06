@@ -1,6 +1,6 @@
 
-import { DirectMessagesList } from "@/components/chat/DirectMessagesList";
+import { WhatsAppChat } from "@/components/chat/WhatsAppChat";
 
 export default function DirectMessages() {
-  return <DirectMessagesList />;
+  return <WhatsAppChat />;
 }
