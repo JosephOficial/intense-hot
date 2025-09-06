@@ -5,18 +5,11 @@ import { useNavigate } from "react-router-dom";
 import { Flame, Crown, Music, Heart } from "lucide-react";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 
 const Index = () => {
   const navigate = useNavigate();
   const [totalUsers, setTotalUsers] = useState(0);
   const [onlineUsers, setOnlineUsers] = useState(0);
-
-  const heroImages = [
-    "/lovable-uploads/56b47731-6c87-498e-ba47-ebb6826aef6e.png",
-    "/lovable-uploads/cbe80537-ef81-4ae7-9cd7-20046601c3b9.png",
-    "/lovable-uploads/ef4bad78-750d-40b9-a97c-730c3c656d51.png"
-  ];
 
   useEffect(() => {
     const fetchUserCounts = async () => {
@@ -72,43 +65,31 @@ const Index = () => {
       users: "9.3k",
       icon: <Heart className="h-6 w-6 text-pink-500" />,
       image: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2",
-      path: "/salas"
+      path: "/casas-de-swing"
     },
   ];
 
   return (
     <div className="min-h-screen pb-16">
-      <div className="relative h-[300px] w-full overflow-hidden">
-        <Carousel className="w-full h-full">
-          <CarouselContent>
-            {heroImages.map((image, index) => (
-              <CarouselItem key={index}>
-                <div 
-                  className="relative h-[300px] w-full bg-cover p-6"
-                  style={{
-                    backgroundImage: `url('${image}')`,
-                    backgroundColor: '#1A1F2C',
-                    backgroundSize: 'cover',
-                    backgroundPosition: 'center',
-                    backgroundRepeat: 'no-repeat'
-                  }}
-                >
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
-                  <div className="relative z-10 flex h-full flex-col items-center justify-center">
-                    <h1 className="mb-2 text-3xl font-bold text-white">
-                      INTENSE HOT
-                    </h1>
-                    <p className="text-lg text-gray-200">
-                      Sua nova experiência digital
-                    </p>
-                  </div>
-                </div>
-              </CarouselItem>
-            ))}
-          </CarouselContent>
-          <CarouselPrevious className="left-4" />
-          <CarouselNext className="right-4" />
-        </Carousel>
+      <div 
+        className="relative h-[300px] w-full bg-cover p-6"
+        style={{
+          backgroundImage: "url('/lovable-uploads/56b47731-6c87-498e-ba47-ebb6826aef6e.png')",
+          backgroundColor: '#1A1F2C',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat'
+        }}
+      >
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
+        <div className="relative z-10 flex h-full flex-col items-center justify-center">
+          <h1 className="mb-2 text-3xl font-bold text-white">
+            Bem-vindo ao INTENSE HOT
+          </h1>
+          <p className="text-lg text-gray-200">
+            Conecte-se com pessoas incríveis de todo o Brasil
+          </p>
+        </div>
       </div>
 
       <div className="p-6">

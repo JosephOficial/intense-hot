@@ -1,41 +1,50 @@
-
-export interface BaseMessageWithoutReply {
-  id: string;
-  content: string;
-  sender: string;
-  timestamp: string;
-  type: "text" | "audio" | "image" | "emoji";
-  profile: {
-    id?: string;
-    user_id?: string;
-    username?: string;
-    avatar_url?: string;
-    full_name?: string;
-    is_couple?: boolean;
-    partner_name?: string;
-    partner_avatar_url?: string;
-    age?: number;
-    city?: string;
-    state?: string;
-    created_at?: string;
-    average_rating?: number;
-    marital_status?: string;
-  } | null;
-}
+export type MessageType = "text" | "image" | "audio" | "emoji" | "gif" | "video";
 
 export interface Message {
   id: string;
   content: string;
   sender: string;
   timestamp: string;
-  type: "text" | "audio" | "image" | "emoji";
-  profile: BaseMessageWithoutReply['profile'];
-  replyTo: {
-    id: string;
+  type: MessageType;
+  profile?: {
+    id?: string;
+    user_id?: string;
+    username?: string;
+    avatar_url?: string;
+    full_name?: string;
+  };
+  replyTo?: Message;
+  file_url?: string;
+}
+
+export interface ChatUser {
+  id: string;
+  username: string;
+  avatar_url: string | null;
+  full_name: string;
+  online?: boolean;
+  last_active?: string;
+}
+
+export interface ChatGroup {
+  id: string;
+  name: string;
+  image_url: string | null;
+  members: ChatUser[];
+  last_message?: {
     content: string;
-    sender: string;
     timestamp: string;
-    type: "text" | "audio" | "image" | "emoji";
-    profile: BaseMessageWithoutReply['profile'];
-  } | null;
+    sender: string;
+  };
+}
+
+export interface DirectConversation {
+  id: string;
+  user: ChatUser;
+  unread_count: number;
+  last_message?: {
+    content: string;
+    timestamp: string;
+    sender: string;
+  };
 }

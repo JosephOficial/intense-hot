@@ -1,57 +1,55 @@
 
-import { Navigate, Route, Routes } from "react-router-dom";
-import { useSession } from '@supabase/auth-helpers-react';
-import Index from "@/pages/Index";
-import Rooms from "@/pages/Rooms";
-import Chat from "@/pages/Chat";
-import Profile from "@/pages/Profile";
-import Login from "@/pages/Login";
-import Referrals from "@/pages/Referrals";
-import { UserProfile } from "../profile/UserProfile";
-import { DirectChat } from "../chat/DirectChat";
-import { DirectMessagesList } from "../chat/DirectMessagesList";
+import { Routes, Route, Navigate } from "react-router-dom";
+import { useUser } from "@supabase/auth-helpers-react";
+import { lazy } from "react";
+import { LazyPageLoader } from "../common/LazyPageLoader";
+
+// Lazy load pages for better performance
+const Index = lazy(() => import("@/pages/Index"));
+const Login = lazy(() => import("@/pages/Login"));
+const Register = lazy(() => import("@/pages/Register"));
+const PinReset = lazy(() => import("@/pages/PinReset"));
+const Profile = lazy(() => import("@/pages/Profile"));
+const Rooms = lazy(() => import("@/pages/Rooms"));
+const Chat = lazy(() => import("@/pages/Chat"));
+const Parties = lazy(() => import("@/pages/Parties"));
+const Referrals = lazy(() => import("@/pages/Referrals"));
+const DirectMessages = lazy(() => import("@/pages/DirectMessages"));
+const DirectChat = lazy(() => import("@/components/chat/DirectChat").then(module => ({ default: module.DirectChat })));
+const SwingHouses = lazy(() => import("@/pages/SwingHouses")); // Adicionada a importação correta
 
 export function ProtectedRoutes() {
-  const session = useSession();
+  const user = useUser();
+
+  if (!user) {
+    return (
+      <LazyPageLoader>
+        <Routes>
+        <Route path="/redefinir-pin" element={<PinReset />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="*" element={<Navigate to="/login" replace />} />
+        </Routes>
+      </LazyPageLoader>
+    );
+  }
 
   return (
-    <Routes>
-      <Route 
-        path="/" 
-        element={session ? <Index /> : <Navigate to="/login" />} 
-      />
-      <Route 
-        path="/salas" 
-        element={session ? <Rooms /> : <Navigate to="/login" />} 
-      />
-      <Route 
-        path="/chat" 
-        element={session ? <DirectMessagesList /> : <Navigate to="/login" />} 
-      />
-      <Route 
-        path="/chat/:roomId/:groupId" 
-        element={session ? <Chat /> : <Navigate to="/login" />} 
-      />
-      <Route 
-        path="/chat/direct/:userId" 
-        element={session ? <DirectChat /> : <Navigate to="/login" />} 
-      />
-      <Route 
-        path="/perfil" 
-        element={session ? <Profile /> : <Navigate to="/login" />} 
-      />
-      <Route 
-        path="/perfil/:userId" 
-        element={session ? <UserProfile /> : <Navigate to="/login" />} 
-      />
-      <Route 
-        path="/referrals" 
-        element={session ? <Referrals /> : <Navigate to="/login" />} 
-      />
-      <Route 
-        path="/login" 
-        element={!session ? <Login /> : <Navigate to="/" />} 
-      />
-    </Routes>
+    <LazyPageLoader>
+      <Routes>
+        <Route path="/" element={<Index />} />
+        <Route path="/profile" element={<Profile />} />
+        <Route path="/rooms" element={<Rooms />} />
+        <Route path="/chat" element={<DirectMessages />} />
+        <Route path="/chat/:roomId/:groupId" element={<Chat />} />
+        <Route path="/direct/:userId" element={<DirectChat />} />
+        <Route path="/swing-houses" element={<SwingHouses />} />
+        <Route path="/parties" element={<Parties />} />
+        <Route path="/referrals" element={<Referrals />} />
+        <Route path="/login" element={<Navigate to="/" replace />} />
+        <Route path="/register" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </LazyPageLoader>
   );
 }

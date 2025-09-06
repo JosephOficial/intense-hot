@@ -106,6 +106,14 @@ export function MessageBubble({ message, isOwnMessage, onReply }: MessageBubbleP
           
           {message.type === "image" && <ImageMessage message={message} />}
           {message.type === "audio" && <AudioMessage message={message} />}
+          {message.type === "gif" && (
+            <img
+              src={message.content}
+              alt="GIF"
+              className="max-h-48 rounded-lg"
+              style={{ display: 'block' }}
+            />
+          )}
           {(message.type === "text" || message.type === "emoji") && (
             <TextMessage message={message} />
           )}
