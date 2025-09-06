@@ -28,7 +28,7 @@ export function ConversationItem({ conversation, currentUserId, onSelect }: Conv
   return (
     <div
       onClick={() => onSelect(otherUserId)}
-      className="flex items-center px-4 py-3 hover:bg-whatsapp-dark-gray cursor-pointer transition-colors border-b border-whatsapp-dark-gray/20"
+      className="flex items-center px-4 py-3 hover:bg-[#262B38] cursor-pointer transition-colors"
     >
       <div className="relative flex-shrink-0">
         <Avatar className="h-12 w-12 border-2 border-transparent">
@@ -38,16 +38,16 @@ export function ConversationItem({ conversation, currentUserId, onSelect }: Conv
           </AvatarFallback>
         </Avatar>
         {profile?.is_online && (
-          <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-whatsapp-green border-2 border-whatsapp-black" />
+          <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-green-500 border-2 border-[#1A1F2C]" />
         )}
       </div>
 
       <div className="flex-1 min-w-0 ml-4">
         <div className="flex justify-between items-center">
-          <h3 className="text-whatsapp-white font-medium truncate">
+          <h3 className="text-white font-medium truncate">
             {profile?.full_name || "Usuário"}
           </h3>
-          <span className="text-xs text-whatsapp-light-gray whitespace-nowrap ml-2">
+          <span className="text-xs text-gray-400 whitespace-nowrap ml-2">
             {formatDistanceToNow(new Date(conversation.last_message_time || conversation.created_at), {
               addSuffix: true,
               locale: ptBR
@@ -55,13 +55,13 @@ export function ConversationItem({ conversation, currentUserId, onSelect }: Conv
           </span>
         </div>
         
-        <p className="text-sm text-whatsapp-light-gray truncate mt-0.5">
+        <p className="text-sm text-gray-400 truncate mt-0.5">
           {conversation.last_message || conversation.content || "Nova mensagem"}
         </p>
       </div>
 
       {conversation.unread_count > 0 && (
-        <div className="ml-2 bg-whatsapp-green rounded-full h-5 w-5 flex items-center justify-center">
+        <div className="ml-2 bg-primary rounded-full h-5 w-5 flex items-center justify-center">
           <span className="text-xs text-white font-medium">{conversation.unread_count}</span>
         </div>
       )}

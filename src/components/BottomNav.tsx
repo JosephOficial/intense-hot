@@ -1,11 +1,9 @@
 
 import { Home, MessageSquare, User, MessageCircle } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
-import { useUnreadMessageCounts } from "@/hooks/useUnreadMessageCounts";
 
 export function BottomNav() {
   const location = useLocation();
-  const totalUnreadCount = useUnreadMessageCounts();
   
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-gray-800 bg-dark p-2">
@@ -21,11 +19,9 @@ export function BottomNav() {
         <Link to="/chat" className={`bottom-nav-item ${location.pathname === "/chat" ? "active" : ""}`}>
           <div className="relative">
             <MessageCircle size={24} />
-            {totalUnreadCount > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-whatsapp-green text-[10px] text-white font-medium">
-                {totalUnreadCount > 99 ? "99+" : totalUnreadCount}
-              </span>
-            )}
+            <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] text-white">
+              3
+            </span>
           </div>
           <span className="text-xs">Chat</span>
         </Link>

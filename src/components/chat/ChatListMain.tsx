@@ -233,29 +233,29 @@ export function ChatListMain() {
 
   if (loading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-whatsapp-black">
-        <Loader2 className="h-8 w-8 animate-spin text-whatsapp-green" />
+      <div className="flex h-screen items-center justify-center bg-[#1A1F2C]">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     );
   }
 
   return (
-    <div className="flex h-screen bg-whatsapp-black">
+    <div className="flex h-screen bg-[#1A1F2C]">
       <div className="flex w-full flex-col">
         {/* Header */}
-        <div className="fixed top-0 left-0 right-0 z-40 border-b border-whatsapp-dark-gray/20 bg-whatsapp-dark-green p-4">
+        <div className="fixed top-0 left-0 right-0 z-40 border-b border-white/10 bg-[#1A1F2C] p-4">
           <div className="flex items-center justify-between">
-            <h1 className="text-xl font-semibold text-whatsapp-white">WhatsApp</h1>
+            <h1 className="text-xl font-semibold text-white">WhatsApp Clone</h1>
             <div className="flex gap-2">
               <Button 
                 variant="ghost" 
                 size="icon" 
-                className="text-whatsapp-white hover:bg-whatsapp-white/10"
+                className="text-white hover:bg-white/10"
                 onClick={() => setShowGroupCreation(true)}
               >
                 <Plus className="h-5 w-5" />
               </Button>
-              <Button variant="ghost" size="icon" className="text-whatsapp-white hover:bg-whatsapp-white/10">
+              <Button variant="ghost" size="icon" className="text-white hover:bg-white/10">
                 <Settings className="h-5 w-5" />
               </Button>
             </div>
@@ -263,26 +263,26 @@ export function ChatListMain() {
           
           {/* Search Bar */}
           <div className="mt-4 relative">
-            <Search className="absolute left-3 top-2.5 h-5 w-5 text-whatsapp-light-gray" />
+            <Search className="absolute left-3 top-2.5 h-5 w-5 text-gray-400" />
             <Input
               placeholder="Pesquisar conversas"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 bg-whatsapp-dark-gray border-transparent text-whatsapp-white placeholder:text-whatsapp-light-gray focus:border-whatsapp-green"
+              className="pl-10 bg-[#262B38] border-transparent text-white placeholder:text-gray-400 focus:border-primary"
             />
           </div>
 
           {/* Tabs */}
           <Tabs value={activeTab} onValueChange={setActiveTab} className="mt-4">
-            <TabsList className="grid w-full grid-cols-3 bg-whatsapp-dark-gray">
-              <TabsTrigger value="all" className="text-whatsapp-white data-[state=active]:bg-whatsapp-green data-[state=active]:text-white">
+            <TabsList className="grid w-full grid-cols-3 bg-[#262B38]">
+              <TabsTrigger value="all" className="text-white data-[state=active]:bg-primary">
                 Todas
               </TabsTrigger>
-              <TabsTrigger value="direct" className="text-whatsapp-white data-[state=active]:bg-whatsapp-green data-[state=active]:text-white">
+              <TabsTrigger value="direct" className="text-white data-[state=active]:bg-primary">
                 <MessageCircle className="h-4 w-4 mr-1" />
                 Diretas
               </TabsTrigger>
-              <TabsTrigger value="groups" className="text-whatsapp-white data-[state=active]:bg-whatsapp-green data-[state=active]:text-white">
+              <TabsTrigger value="groups" className="text-white data-[state=active]:bg-primary">
                 <Users className="h-4 w-4 mr-1" />
                 Grupos
               </TabsTrigger>
@@ -405,12 +405,12 @@ function GroupConversationItem({ conversation, onSelect }: GroupConversationItem
 
   return (
     <div
-      className="flex items-center p-4 hover:bg-whatsapp-dark-gray cursor-pointer transition-colors border-b border-whatsapp-dark-gray/20"
+      className="flex items-center p-4 hover:bg-[#262B38] cursor-pointer transition-colors border-b border-white/5"
       onClick={() => onSelect(conversation.id)}
     >
       {/* Group Avatar */}
       <div className="relative">
-        <div className="w-12 h-12 rounded-full bg-whatsapp-green/20 flex items-center justify-center">
+        <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center">
           {conversation.image_url ? (
             <img
               src={conversation.image_url}
@@ -418,7 +418,7 @@ function GroupConversationItem({ conversation, onSelect }: GroupConversationItem
               className="w-12 h-12 rounded-full object-cover"
             />
           ) : (
-            <Users className="h-6 w-6 text-whatsapp-green" />
+            <Users className="h-6 w-6 text-primary" />
           )}
         </div>
       </div>
@@ -426,23 +426,23 @@ function GroupConversationItem({ conversation, onSelect }: GroupConversationItem
       {/* Conversation Info */}
       <div className="ml-3 flex-1">
         <div className="flex items-center justify-between">
-          <h3 className="font-medium text-whatsapp-white">
+          <h3 className="font-medium text-white">
             {conversation.name}
           </h3>
-          <span className="text-xs text-whatsapp-light-gray">
+          <span className="text-xs text-gray-400">
             {formatTime(conversation.last_message_time)}
           </span>
         </div>
         <div className="flex items-center justify-between mt-1">
-          <p className="text-sm text-whatsapp-light-gray truncate max-w-48">
+          <p className="text-sm text-gray-400 truncate max-w-48">
             {conversation.last_message}
           </p>
           <div className="flex items-center gap-2">
-            <span className="text-xs text-whatsapp-light-gray">
+            <span className="text-xs text-gray-500">
               {conversation.member_count} membros
             </span>
             {conversation.unread_count > 0 && (
-              <div className="bg-whatsapp-green text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+              <div className="bg-primary text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
                 {conversation.unread_count}
               </div>
             )}

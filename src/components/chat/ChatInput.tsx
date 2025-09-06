@@ -151,18 +151,18 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
   };
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-whatsapp-black border-t border-whatsapp-dark-gray/30 p-4">
+    <div className="fixed bottom-0 left-0 right-0 bg-dark border-t border-gray-800 p-4">
       {replyTo && (
-        <div className="flex items-center justify-between bg-whatsapp-dark-gray p-2 rounded-lg mb-2">
+        <div className="flex items-center justify-between bg-dark-lighter p-2 rounded-lg mb-2">
           <div className="flex-1">
-            <span className="text-xs text-whatsapp-light-gray">Respondendo para:</span>
-            <p className="text-sm text-whatsapp-white truncate">{replyTo.content}</p>
+            <span className="text-xs text-gray-400">Respondendo para:</span>
+            <p className="text-sm text-white truncate">{replyTo.content}</p>
           </div>
           <Button
             variant="ghost"
             size="icon"
             onClick={onCancelReply}
-            className="text-whatsapp-light-gray hover:text-whatsapp-white"
+            className="text-gray-400 hover:text-white"
           >
             <X className="h-4 w-4" />
           </Button>
@@ -174,7 +174,7 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
           value={message}
           onChange={handleMessageChange}
           placeholder="Digitar mensagem..."
-          className="flex-1 bg-whatsapp-dark-gray border-0 text-whatsapp-white placeholder-whatsapp-light-gray rounded-full focus:ring-0"
+          className="flex-1 bg-white/5 border-0 text-white placeholder-gray-400 rounded-full focus:ring-0"
           onKeyPress={(e) => {
             if (e.key === "Enter") {
               handleSendMessage();
@@ -184,12 +184,13 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
 
         {/* Botão selecionador direto para FOTO */}
         <Button
-          variant="chat-red"
+          variant="ghost"
           size="icon"
           aria-label="Enviar foto"
+          className="text-gray-400 hover:text-primary"
           onClick={() => imageInputRef.current?.click()}
         >
-          <Image className="h-5 w-5" />
+          <Image className="h-6 w-6" />
         </Button>
         <input
           type="file"
@@ -201,12 +202,13 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
 
         {/* Botão selecionador direto para VÍDEO */}
         <Button
-          variant="chat-red"
+          variant="ghost"
           size="icon"
           aria-label="Enviar vídeo"
+          className="text-gray-400 hover:text-primary"
           onClick={() => videoInputRef.current?.click()}
         >
-          <Video className="h-5 w-5" />
+          <Video className="h-6 w-6" />
         </Button>
         <input
           type="file"
@@ -220,12 +222,12 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
         <Popover open={showGif} onOpenChange={setShowGif}>
           <PopoverTrigger asChild>
             <Button
-              variant="chat-red"
+              variant="ghost"
               size="icon"
-              className={cn(showGif && "bg-red-700")}
+              className={cn("text-gray-400 hover:text-primary", showGif && "bg-white/10")}
               aria-label="Escolher GIF"
             >
-              <GanttChart className="h-5 w-5" />
+              <GanttChart className="h-6 w-6" />
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-80 p-0">
@@ -244,12 +246,12 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
         <Popover open={showEmoji} onOpenChange={setShowEmoji}>
           <PopoverTrigger asChild>
             <Button
-              variant="chat-red"
+              variant="ghost"
               size="icon"
-              className={cn(showEmoji && "bg-red-700")}
+              className={cn("text-gray-400 hover:text-primary", showEmoji && "bg-white/10")}
               aria-label="Escolher emoji"
             >
-              <Smile className="h-5 w-5" />
+              <Smile className="h-6 w-6" />
             </Button>
           </PopoverTrigger>
           <PopoverContent side="top" className="w-auto bg-white/95 rounded-xl p-0 border-none">
@@ -271,24 +273,28 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
         {message.trim() ? (
           <Button
             onClick={handleSendMessage}
-            variant="chat-red"
+            variant="ghost"
             size="icon"
+            className="text-primary hover:text-primary-hover"
           >
-            <Send className="h-5 w-5" />
+            <Send className="h-6 w-6" />
           </Button>
         ) : (
           // ÁUDIO (gravador)
           <Button
-            variant="chat-red"
+            variant="ghost"
             size="icon"
-            className={cn(isRecording && "bg-red-700")}
+            className={cn(
+              "text-gray-400 hover:text-primary",
+              isRecording && "text-primary"
+            )}
             onMouseDown={() => handleVoiceRecording('start')}
             onMouseUp={() => handleVoiceRecording('stop')}
             onTouchStart={() => handleVoiceRecording('start')}
             onTouchEnd={() => handleVoiceRecording('stop')}
             aria-label="Gravar áudio"
           >
-            <Mic className="h-5 w-5" />
+            <Mic className="h-6 w-6" />
           </Button>
         )}
       </div>
