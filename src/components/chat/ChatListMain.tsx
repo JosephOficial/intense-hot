@@ -211,11 +211,11 @@ export function ChatListMain() {
   };
 
   const handleSelectDirectConversation = (userId: string) => {
-    console.log('Direct chat functionality has been removed');
+    navigate(`/chat/direct/${userId}`);
   };
 
   const handleSelectGroupConversation = (groupId: string) => {
-    console.log('Group chat functionality has been removed');
+    navigate(`/chat/group/${groupId}`);
   };
 
   const filteredDirectConversations = directConversations.filter(conversation => 

@@ -117,7 +117,10 @@ export function UserProfile() {
     }
   };
 
-  // Removed startChat function as chat functionality was removed
+  const startChat = () => {
+    if (!currentUser || !profile) return;
+    navigate(`/chat/direct/${profile.user_id}`);
+  };
 
   const handleRatingUpdate = (newRating: number) => {
     setUserRating(newRating);
@@ -162,6 +165,7 @@ export function UserProfile() {
       {!isOwnProfile && (
         <div className="px-4 -mt-4 relative z-10">
           <ProfileActions 
+            onStartChat={startChat}
             profileId={profile.id}
             rating={profile.average_rating}
             userRating={userRating}

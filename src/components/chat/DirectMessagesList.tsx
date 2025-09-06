@@ -122,7 +122,7 @@ export function DirectMessagesList() {
   };
 
   const handleSelectConversation = (userId: string) => {
-    console.log('Chat functionality has been removed');
+    navigate(`/chat/direct/${userId}`);
   };
 
   const filteredConversations = conversations.filter(conversation => 
