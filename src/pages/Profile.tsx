@@ -62,9 +62,11 @@ export default function Profile() {
       const hasReferralCodeColumn = await columnExists('profiles', 'referral_code');
       const hasReferralsColumn = await columnExists('profiles', 'referrals');
       
+      let selectQuery = '*';
+      
       const { data, error } = await supabase
         .from('profiles')
-        .select('*')
+        .select(selectQuery)
         .eq('user_id', user.id)
         .single();
 
@@ -77,37 +79,16 @@ export default function Profile() {
         if (!referralCode && hasReferralCodeColumn) {
           referralCode = await generateReferralCode();
           if (referralCode) {
-            await updateReferralCode(safeGet(data, 'id', ''), referralCode);
+            await updateReferralCode(data.id, referralCode);
             data.referral_code = referralCode;
           }
         }
         
-        // Create a profile object with the safe data
-        const profileData: Profile = {
-          id: safeGet(data, 'id', ''),
-          user_id: safeGet(data, 'user_id', ''),
-          username: safeGet(data, 'username', ''),
-          full_name: safeGet(data, 'full_name', ''),
-          avatar_url: safeGet(data, 'avatar_url', ''),
-          age: safeGet(data, 'age', 0),
-          city: safeGet(data, 'city', ''),
-          state: safeGet(data, 'state', ''),
-          is_couple: safeGet(data, 'is_couple', false),
-          partner_name: safeGet(data, 'partner_name', null),
-          partner_age: safeGet(data, 'partner_age', null),
-          partner_avatar_url: safeGet(data, 'partner_avatar_url', null),
-        };
-        
-        // Add optional fields only if they exist
-        if (hasReferralCodeColumn) {
-          profileData.referral_code = referralCode || undefined;
-        }
-        
-        if (hasReferralsColumn) {
-          profileData.referrals = safeGet(data, 'referrals', 0);
-        }
-        
-        setProfile(profileData);
+        setProfile({
+          ...data,
+          referral_code: referralCode || undefined,
+          referrals: hasReferralsColumn ? safeGet(data, 'referrals', 0) : 0
+        });
       }
     } catch (error) {
       console.error('Error fetching profile:', error);
@@ -179,13 +160,9 @@ export default function Profile() {
         return;
       }
       
-      // Use the safeUpdateProfile helper to update only if the column exists
-      const updateData: Record<string, any> = {};
-      updateData.referral_code = referralCode;
-      
       const { error } = await supabase
         .from('profiles')
-        .update(updateData)
+        .update({ referral_code: referralCode })
         .eq('id', userId);
       
       if (error) throw error;

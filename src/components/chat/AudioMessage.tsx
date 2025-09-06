@@ -16,50 +16,38 @@ export function AudioMessage({ message }: { message: Message }) {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const audioElem = audioRef.current;
-    if (!audioElem) return;
-
-    const handleLoadedData = () => {
-      setIsLoading(false);
-      setDuration(audioElem.duration || 0);
-    };
-
-    const handleError = () => {
-      toast({
-        title: "Erro",
-        description: "Não foi possível carregar o áudio",
-        variant: "destructive",
+    if (audioRef.current) {
+      audioRef.current.addEventListener('loadeddata', () => {
+        setIsLoading(false);
+        setDuration(audioRef.current?.duration || 0);
       });
-      setIsLoading(false);
-    };
 
-    const handleEnded = () => {
-      setIsPlaying(false);
-      setProgress(0);
-    };
+      audioRef.current.addEventListener('error', () => {
+        toast({
+          title: "Erro",
+          description: "Não foi possível carregar o áudio",
+          variant: "destructive",
+        });
+        setIsLoading(false);
+      });
 
-    audioElem.addEventListener('loadeddata', handleLoadedData);
-    audioElem.addEventListener('error', handleError);
-    audioElem.addEventListener('ended', handleEnded);
-
-    return () => {
-      audioElem.removeEventListener('loadeddata', handleLoadedData);
-      audioElem.removeEventListener('error', handleError);
-      audioElem.removeEventListener('ended', handleEnded);
-    };
+      audioRef.current.addEventListener('ended', () => {
+        setIsPlaying(false);
+        setProgress(0);
+      });
+    }
   }, [toast]);
 
   const togglePlayback = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const audioElem = audioRef.current;
-    if (audioElem) {
+    if (audioRef.current) {
       if (isPlaying) {
-        audioElem.pause();
-        setIsPlaying(false);
+        audioRef.current.pause();
       } else {
-        const playPromise = audioElem.play();
+        const playPromise = audioRef.current.play();
         if (playPromise !== undefined) {
           playPromise.catch(error => {
+            console.error("Error playing audio:", error);
             toast({
               title: "Erro",
               description: "Não foi possível reproduzir o áudio",
@@ -67,15 +55,20 @@ export function AudioMessage({ message }: { message: Message }) {
             });
           });
         }
-        setIsPlaying(true);
       }
+      setIsPlaying(!isPlaying);
+    }
+  };
+
+  const handleProfileClick = () => {
+    if (message.profile?.user_id) {
+      navigate(`/perfil/${message.profile.user_id}`);
     }
   };
 
   const updateProgress = () => {
-    const audioElem = audioRef.current;
-    if (audioElem && audioElem.duration) {
-      const value = (audioElem.currentTime / audioElem.duration) * 100;
+    if (audioRef.current) {
+      const value = (audioRef.current.currentTime / audioRef.current.duration) * 100;
       setProgress(value);
     }
   };
@@ -86,18 +79,17 @@ export function AudioMessage({ message }: { message: Message }) {
     return `${minutes}:${seconds.toString().padStart(2, '0')}`;
   };
 
-  // Prefer message.file_url for audio; fallback to .content just in case
-  const audioUrl = message.file_url || message.content;
-
   return (
-    <div className="flex items-center space-x-4">
+    <div 
+      className="flex items-center space-x-4 cursor-pointer" 
+      onClick={handleProfileClick}
+    >
       <Button
         variant="ghost"
         size="icon"
         onClick={togglePlayback}
         className="text-current hover:text-primary"
         disabled={isLoading}
-        aria-label={isPlaying ? "Pausar áudio" : "Tocar áudio"}
       >
         {isPlaying ? (
           <Pause className="h-4 w-4" />
@@ -117,9 +109,9 @@ export function AudioMessage({ message }: { message: Message }) {
 
       <audio
         ref={audioRef}
-        src={audioUrl}
+        src={message.content}
         onTimeUpdate={updateProgress}
-        preload="auto"
+        onEnded={() => setIsPlaying(false)}
       />
     </div>
   );

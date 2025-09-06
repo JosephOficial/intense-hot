@@ -1,5 +1,6 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { useUser } from '@supabase/auth-helpers-react';
 import { useToast } from '@/hooks/use-toast';
 
 export interface UserGroup {
@@ -7,120 +8,58 @@ export interface UserGroup {
   name: string;
   description?: string;
   image_url?: string;
-  is_private: boolean;
   creator_id: string;
-  member_count: number;
+  is_private: boolean;
   max_members: number;
+  member_count: number;
   created_at: string;
   updated_at: string;
-  is_admin?: boolean;
-}
-
-export interface CreateGroupData {
-  name: string;
-  description?: string;
-  image_url?: string;
-  is_private: boolean;
 }
 
 export function useUserGroups() {
   const [groups, setGroups] = useState<UserGroup[]>([]);
   const [loading, setLoading] = useState(true);
-  const [creating, setCreating] = useState(false);
+  const user = useUser();
   const { toast } = useToast();
 
-  const fetchUserGroups = useCallback(async () => {
-    try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
+  const fetchGroups = async () => {
+    if (!user) return;
 
-      // Buscar grupos criados pelo usuário
-      const { data: createdGroups, error: createdError } = await supabase
+    try {
+      const { data, error } = await supabase
         .from('user_groups')
         .select('*')
         .eq('creator_id', user.id)
         .order('created_at', { ascending: false });
 
-      if (createdError) throw createdError;
-
-      // Buscar grupos onde é membro
-      const { data: memberGroups, error: memberError } = await supabase
-        .from('group_members')
-        .select(`
-          group_id,
-          role,
-          user_groups(*)
-        `)
-        .eq('user_id', user.id);
-
-      if (memberError) throw memberError;
-
-      // Combinar os resultados
-      const allGroups: UserGroup[] = [];
-      
-      // Adicionar grupos criados pelo usuário
-      if (createdGroups) {
-        createdGroups.forEach(group => {
-          allGroups.push({
-            ...group,
-            is_admin: true
-          });
-        });
-      }
-
-      // Adicionar grupos onde é membro (evitar duplicatas)
-      if (memberGroups) {
-        memberGroups.forEach(memberGroup => {
-          if (memberGroup.user_groups && !allGroups.find(g => g.id === memberGroup.user_groups.id)) {
-            allGroups.push({
-              ...memberGroup.user_groups,
-              is_admin: memberGroup.role === 'admin'
-            });
-          }
-        });
-      }
-
-      setGroups(allGroups);
+      if (error) throw error;
+      setGroups(data || []);
     } catch (error) {
-      console.error('Error fetching user groups:', error);
+      console.error('Error fetching groups:', error);
       toast({
         title: "Erro",
-        description: "Falha ao carregar seus grupos",
+        description: "Não foi possível carregar os grupos",
         variant: "destructive",
       });
     } finally {
       setLoading(false);
     }
-  }, [toast]);
+  };
 
-  const createGroup = useCallback(async (data: CreateGroupData) => {
+  const createGroup = async (groupData: {
+    name: string;
+    description?: string;
+    image_url?: string;
+    is_private: boolean;
+  }) => {
+    if (!user) return null;
+
     try {
-      setCreating(true);
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error('Usuário não autenticado');
-
-      // Verificar se o usuário já tem 1 grupo
-      const { data: existingGroups, error: countError } = await supabase
-        .from('user_groups')
-        .select('id')
-        .eq('creator_id', user.id);
-
-      if (countError) throw countError;
-
-      if (existingGroups && existingGroups.length >= 1) {
-        toast({
-          title: "Limite atingido",
-          description: "Você só pode criar até 1 grupo",
-          variant: "destructive",
-        });
-        return false;
-      }
-
-      const { data: newGroup, error } = await supabase
+      const { data, error } = await supabase
         .from('user_groups')
         .insert({
-          ...data,
-          creator_id: user.id
+          ...groupData,
+          creator_id: user.id,
         })
         .select()
         .single();
@@ -132,26 +71,24 @@ export function useUserGroups() {
         description: "Grupo criado com sucesso!",
       });
 
-      fetchUserGroups();
-      return true;
-    } catch (error) {
+      fetchGroups();
+      return data;
+    } catch (error: any) {
       console.error('Error creating group:', error);
       toast({
         title: "Erro",
-        description: "Falha ao criar grupo",
+        description: error.message || "Não foi possível criar o grupo",
         variant: "destructive",
       });
-      return false;
-    } finally {
-      setCreating(false);
+      return null;
     }
-  }, [toast, fetchUserGroups]);
+  };
 
-  const updateGroup = useCallback(async (groupId: string, data: Partial<CreateGroupData>) => {
+  const updateGroup = async (groupId: string, updates: Partial<UserGroup>) => {
     try {
       const { error } = await supabase
         .from('user_groups')
-        .update(data)
+        .update(updates)
         .eq('id', groupId);
 
       if (error) throw error;
@@ -161,20 +98,18 @@ export function useUserGroups() {
         description: "Grupo atualizado com sucesso!",
       });
 
-      fetchUserGroups();
-      return true;
-    } catch (error) {
+      fetchGroups();
+    } catch (error: any) {
       console.error('Error updating group:', error);
       toast({
         title: "Erro",
-        description: "Falha ao atualizar grupo",
+        description: error.message || "Não foi possível atualizar o grupo",
         variant: "destructive",
       });
-      return false;
     }
-  }, [toast, fetchUserGroups]);
+  };
 
-  const deleteGroup = useCallback(async (groupId: string) => {
+  const deleteGroup = async (groupId: string) => {
     try {
       const { error } = await supabase
         .from('user_groups')
@@ -188,85 +123,27 @@ export function useUserGroups() {
         description: "Grupo excluído com sucesso!",
       });
 
-      fetchUserGroups();
-      return true;
-    } catch (error) {
+      fetchGroups();
+    } catch (error: any) {
       console.error('Error deleting group:', error);
       toast({
         title: "Erro",
-        description: "Falha ao excluir grupo",
+        description: error.message || "Não foi possível excluir o grupo",
         variant: "destructive",
       });
-      return false;
     }
-  }, [toast, fetchUserGroups]);
-
-  const leaveGroup = useCallback(async (groupId: string) => {
-    try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return false;
-
-      const { error } = await supabase
-        .from('group_members')
-        .delete()
-        .eq('group_id', groupId)
-        .eq('user_id', user.id);
-
-      if (error) throw error;
-
-      toast({
-        title: "Sucesso",
-        description: "Você saiu do grupo",
-      });
-
-      fetchUserGroups();
-      return true;
-    } catch (error) {
-      console.error('Error leaving group:', error);
-      toast({
-        title: "Erro",
-        description: "Falha ao sair do grupo",
-        variant: "destructive",
-      });
-      return false;
-    }
-  }, [toast, fetchUserGroups]);
+  };
 
   useEffect(() => {
-    fetchUserGroups();
-
-    // Subscribe to real-time updates
-    const channel = supabase
-      .channel('user_groups_channel')
-      .on('postgres_changes', {
-        event: '*',
-        schema: 'public',
-        table: 'user_groups'
-      }, () => {
-        fetchUserGroups();
-      })
-      .on('postgres_changes', {
-        event: '*',
-        schema: 'public',
-        table: 'group_members'
-      }, () => {
-        fetchUserGroups();
-      })
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [fetchUserGroups]);
+    fetchGroups();
+  }, [user]);
 
   return {
     groups,
     loading,
-    creating,
     createGroup,
     updateGroup,
     deleteGroup,
-    leaveGroup,
-    refetch: fetchUserGroups
+    refetch: fetchGroups,
   };
 }

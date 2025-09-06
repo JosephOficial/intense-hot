@@ -14,12 +14,7 @@ export const formSchema = z.object({
 
 export type FormSchemaType = z.infer<typeof formSchema>;
 
-interface PersonalInfoFieldsProps {
-  form: any;
-  isCouple: boolean;
-}
-
-export const PersonalInfoFields = ({ form, isCouple }: PersonalInfoFieldsProps) => {
+export const PersonalInfoFields = ({ form, isCouple }) => {
   return (
     <div className="space-y-4">
       <FormField

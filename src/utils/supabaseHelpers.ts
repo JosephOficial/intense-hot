@@ -12,9 +12,8 @@ export const safeGet = <T, K extends string>(obj: any, key: K, defaultValue: T):
 // Check if a column exists in a table
 export const columnExists = async (table: string, column: string): Promise<boolean> => {
   try {
-    // Get a single row to check its structure
     const { data, error } = await supabase
-      .from(table as "profiles" | "messages" | "direct_messages" | "gallery_photos" | "posts" | "premium_subscriptions" | "profile_ratings")
+      .from(table)
       .select('*')
       .limit(1);
     
@@ -41,17 +40,16 @@ export const createSafeProfileObject = (profile: any) => {
     avatar_url: safeGet(profile, 'avatar_url', null),
     referral_code: safeGet(profile, 'referral_code', ''),
     referrals: safeGet(profile, 'referrals', 0),
-    referred_by: safeGet(profile, 'referred_by', null),
     // Add other profile fields as needed
   };
 };
 
-// Helper function to safely update a profile by including only existing columns
+// Helper function to safely update a profile
 export const safeUpdateProfile = async (userId: string, data: Record<string, any>) => {
   try {
     // Check if columns exist first
     const { data: columnsData, error: columnsError } = await supabase
-      .from('profiles' as const)
+      .from('profiles')
       .select('*')
       .limit(1);
     
@@ -73,7 +71,7 @@ export const safeUpdateProfile = async (userId: string, data: Record<string, any
     // Update profile with valid data
     if (Object.keys(validData).length > 0) {
       const { data: updatedData, error } = await supabase
-        .from('profiles' as const)
+        .from('profiles')
         .update(validData)
         .eq('user_id', userId);
         

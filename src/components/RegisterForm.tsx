@@ -1,7 +1,3 @@
-
-import { sanitizeText } from "@/utils/inputSanitization";
-import { useSecurityAudit } from "@/hooks/useSecurityAudit";
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "@/constants/supabase";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -23,7 +19,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { AvatarUpload } from "./register/AvatarUpload";
 import { PersonalInfoFields, formSchema } from "./register/PersonalInfoFields";
 import { z } from "zod";
-import { safeGet, columnExists, safeUpdateProfile } from "@/utils/supabaseHelpers";
 
 interface FormValues {
   fullName: string;
@@ -36,7 +31,6 @@ interface FormValues {
 }
 
 export function RegisterForm() {
-  const { logSuspiciousActivity } = useSecurityAudit();
   const [avatar, setAvatar] = useState<string | null>(null);
   const [partnerAvatar, setPartnerAvatar] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -117,32 +111,14 @@ export function RegisterForm() {
       return;
     }
     
-      try {
-        // First check if the referral_code column exists
-        const hasReferralCodeColumn = await columnExists('profiles', 'referral_code');
-        
-        if (!hasReferralCodeColumn) {
-          setReferralError("Código de indicação não está disponível no momento");
-          setReferralChecked(false);
-          return;
-        }
-        
-        // Simple fetch without complex type inference
-        const response = await fetch(
-          `${SUPABASE_URL}/rest/v1/profiles?referral_code=eq.${encodeURIComponent(code)}&select=id&limit=1`,
-          {
-            headers: {
-              'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-              'apikey': SUPABASE_ANON_KEY,
-              'Accept': 'application/json',
-            }
-          }
-        );
-        
-        const data = response.ok ? await response.json() : null;
-        const error = !response.ok ? new Error(`HTTP ${response.status}`) : null;
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('id')
+        .eq('referral_code', code)
+        .single();
       
-      if (error || !data || data.length === 0) {
+      if (error || !data) {
         setReferralError("Código de indicação inválido");
         setReferralChecked(false);
       } else {
@@ -158,13 +134,6 @@ export function RegisterForm() {
 
   const generateReferralCode = async (): Promise<string> => {
     try {
-      const hasReferralCodeColumn = await columnExists('profiles', 'referral_code');
-      
-      if (!hasReferralCodeColumn) {
-        console.error('referral_code column does not exist');
-        return '00';
-      }
-      
       const { count, error } = await supabase
         .from('profiles')
         .select('*', { count: 'exact', head: true });
@@ -187,7 +156,7 @@ export function RegisterForm() {
           return '01';
         }
         
-        const highestCode = safeGet(data[0], 'referral_code', '00');
+        const highestCode = data[0].referral_code;
         if (!highestCode || !highestCode.match(/^\d+$/)) {
           return '01';
         }
@@ -213,91 +182,52 @@ export function RegisterForm() {
     }
 
     try {
-      // Check if columns exist
-      const hasReferralCodeColumn = await columnExists('profiles', 'referral_code');
-      const hasReferralsColumn = await columnExists('profiles', 'referrals');
-      const hasReferredByColumn = await columnExists('profiles', 'referred_by');
-      
       let referrerId = null;
-      
-      if (referralCode.trim() && hasReferralCodeColumn) {
-        // Use same fetch approach to avoid TypeScript issues
-        try {
-          const response = await fetch(
-            `${SUPABASE_URL}/rest/v1/profiles?referral_code=eq.${encodeURIComponent(referralCode)}&select=id,referrals&limit=1`,
-            {
-              headers: {
-                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-                'apikey': SUPABASE_ANON_KEY,
-                'Accept': 'application/json',
-              }
-            }
-          );
-          
-          if (response.ok) {
-            const referrerData = await response.json();
-            if (referrerData && referrerData.length > 0) {
-              const referrer = referrerData[0];
-              referrerId = referrer.id;
-              
-              // Update referrer's count if the column exists
-              if (hasReferralsColumn && referrerId) {
-                const currentReferrals = referrer.referrals || 0;
-                const newReferralCount = currentReferrals + 1;
-                
-                await safeUpdateProfile(referrerId, { referrals: newReferralCount });
-              }
-            }
-          } else {
-            toast({
-              title: "Aviso",
-              description: "Código de indicação inválido. Seu perfil será criado sem referência.",
-              variant: "default",
-            });
-          }
-        } catch (error) {
+      if (referralCode.trim()) {
+        const { data: referrer, error } = await supabase
+          .from('profiles')
+          .select('id, referrals')
+          .eq('referral_code', referralCode)
+          .single();
+        
+        if (error) {
           toast({
             title: "Aviso",
             description: "Código de indicação inválido. Seu perfil será criado sem referência.",
             variant: "default",
           });
+        } else if (referrer) {
+          referrerId = referrer.id;
+          
+          const newReferralCount = (referrer.referrals || 0) + 1;
+          await supabase
+            .from('profiles')
+            .update({ referrals: newReferralCount })
+            .eq('id', referrer.id);
         }
       }
 
-      const newReferralCode = hasReferralCodeColumn ? await generateReferralCode() : undefined;
+      const newReferralCode = await generateReferralCode();
       
-      // Create the base profile data without referral fields - sanitize inputs
-      const profileData: any = {
-        id: user.id,
-        user_id: user.id,
-        full_name: sanitizeText(values.fullName),
-        avatar_url: avatar,
-        age: parseInt(values.age),
-        city: sanitizeText(values.city),
-        state: sanitizeText(values.state),
-        is_couple: values.isCouple,
-        partner_name: values.partnerName ? sanitizeText(values.partnerName) : null,
-        partner_age: values.partnerAge ? parseInt(values.partnerAge) : null,
-        partner_avatar_url: partnerAvatar,
-        marital_status: values.isCouple ? 'couple' : 'single',
-      };
-      
-      // Add referral fields only if the columns exist
-      if (hasReferralCodeColumn) {
-        profileData.referral_code = newReferralCode;
-      }
-      
-      if (hasReferralsColumn) {
-        profileData.referrals = 0;
-      }
-      
-      if (hasReferredByColumn && referrerId) {
-        profileData.referred_by = referrerId;
-      }
-
       const { error } = await supabase
         .from('profiles')
-        .upsert(profileData);
+        .upsert({
+          id: user.id,
+          user_id: user.id,
+          full_name: values.fullName,
+          avatar_url: avatar,
+          age: parseInt(values.age),
+          city: values.city,
+          state: values.state,
+          is_couple: values.isCouple,
+          partner_name: values.partnerName,
+          partner_age: values.partnerAge ? parseInt(values.partnerAge) : null,
+          partner_avatar_url: partnerAvatar,
+          marital_status: values.isCouple ? 'couple' : 'single',
+          referral_code: newReferralCode,
+          referrals: 0,
+          referred_by: referrerId
+        });
 
       if (error) throw error;
 
@@ -367,15 +297,13 @@ export function RegisterForm() {
             <Input
               value={referralCode}
               onChange={(e) => {
-                const sanitizedValue = sanitizeText(e.target.value);
-                setReferralCode(sanitizedValue);
+                setReferralCode(e.target.value);
                 setReferralChecked(false);
                 setReferralError("");
               }}
               onBlur={() => checkReferralCode(referralCode)}
               placeholder="Digite o código de quem te indicou"
               className={referralError ? "border-red-500" : referralChecked && referralCode ? "border-green-500" : ""}
-              maxLength={10}
             />
             <Button 
               type="button" 

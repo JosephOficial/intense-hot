@@ -1,58 +1,26 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
+import { Header } from "@/components/Header";
 import { BottomNav } from "@/components/BottomNav";
+import { Button } from "@/components/ui/button";
 import { CreateGroupDialog } from "@/components/groups/CreateGroupDialog";
-import { EditGroupDialog } from "@/components/groups/EditGroupDialog";
-import { DeleteGroupDialog } from "@/components/groups/DeleteGroupDialog";
-import { ManageGroupMembersDialog } from "@/components/groups/ManageGroupMembersDialog";
 import { GroupCard } from "@/components/groups/GroupCard";
 import { useUserGroups, UserGroup } from "@/hooks/useUserGroups";
-import { useNavigate } from "react-router-dom";
+import { Loader2, Users } from "lucide-react";
 
-export default function MyGroups() {
-  const navigate = useNavigate();
-  const { groups, loading } = useUserGroups();
-  const [createDialogOpen, setCreateDialogOpen] = useState(false);
-  const [editDialogOpen, setEditDialogOpen] = useState(false);
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [membersDialogOpen, setMembersDialogOpen] = useState(false);
-  const [selectedGroup, setSelectedGroup] = useState<UserGroup | null>(null);
+const MyGroups = () => {
+  const { groups, loading, deleteGroup } = useUserGroups();
 
-  const handleEditGroup = (group: UserGroup) => {
-    setSelectedGroup(group);
-    setEditDialogOpen(true);
-  };
-
-  const handleDeleteGroup = (groupId: string) => {
-    const group = groups.find(g => g.id === groupId);
-    if (group) {
-      setSelectedGroup(group);
-      setDeleteDialogOpen(true);
-    }
-  };
-
-  const handleLeaveGroup = (groupId: string) => {
-    // Implement leave group logic
-    console.log('Leave group:', groupId);
-  };
-
-  const handleManageMembers = (group: UserGroup) => {
-    setSelectedGroup(group);
-    setMembersDialogOpen(true);
-  };
-
-  const handleGroupClick = (group: UserGroup) => {
-    navigate(`/groups/${group.id}`);
+  const handleGroupUpdate = (updatedGroup: UserGroup) => {
+    // The hook will automatically refetch the data
+    console.log('Group updated:', updatedGroup);
   };
 
   if (loading) {
     return (
-      <div className="min-h-screen pb-16 bg-background">
-        <div className="p-6">
-          <div className="flex justify-center items-center h-64">
-            <div className="text-muted-foreground">Carregando grupos...</div>
-          </div>
+      <div className="min-h-screen bg-background">
+        <Header title="Meus Grupos" />
+        <div className="flex items-center justify-center min-h-[calc(100vh-8rem)]">
+          <Loader2 className="h-8 w-8 animate-spin" />
         </div>
         <BottomNav />
       </div>
@@ -60,69 +28,54 @@ export default function MyGroups() {
   }
 
   return (
-    <div className="min-h-screen pb-16 bg-background">
-      <div className="p-6">
-        <div className="flex items-center justify-between mb-6">
-          <h1 className="text-2xl font-bold">Meus Grupos</h1>
-          <Button onClick={() => setCreateDialogOpen(true)}>
-            <Plus className="h-4 w-4 mr-2" />
-            Criar Grupo
-          </Button>
+    <div className="min-h-screen bg-background pb-16">
+      <Header title="Meus Grupos" />
+      
+      <div className="mt-16 p-4">
+        <div className="mb-6">
+          <CreateGroupDialog />
         </div>
 
         {groups.length === 0 ? (
           <div className="text-center py-12">
-            <div className="text-muted-foreground mb-4">
-              Você ainda não faz parte de nenhum grupo
+            <div className="flex justify-center mb-4">
+              <div className="bg-muted p-6 rounded-full">
+                <Users className="h-12 w-12 text-muted-foreground" />
+              </div>
             </div>
-            <Button onClick={() => setCreateDialogOpen(true)}>
-              <Plus className="h-4 w-4 mr-2" />
-              Criar Primeiro Grupo
-            </Button>
+            <h3 className="text-xl font-semibold mb-2">Nenhum grupo criado</h3>
+            <p className="text-muted-foreground mb-6">
+              Você ainda não criou nenhum grupo. Crie seu primeiro grupo para começar!
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Você pode criar até 1 grupo
+            </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid gap-4">
             {groups.map((group) => (
               <GroupCard
                 key={group.id}
                 group={group}
-                onEdit={handleEditGroup}
-                onDelete={handleDeleteGroup}
-                onLeave={handleLeaveGroup}
-                onManageMembers={handleManageMembers}
-                onClick={handleGroupClick}
+                onEdit={handleGroupUpdate}
+                onDelete={deleteGroup}
               />
             ))}
           </div>
         )}
+
+        {groups.length > 0 && (
+          <div className="mt-4 text-center">
+            <p className="text-sm text-muted-foreground">
+              {groups.length}/1 grupos criados
+            </p>
+          </div>
+        )}
       </div>
-
-      <CreateGroupDialog
-        open={createDialogOpen}
-        onOpenChange={setCreateDialogOpen}
-      />
-
-      {selectedGroup && (
-        <>
-          <EditGroupDialog
-            group={selectedGroup}
-            open={editDialogOpen}
-            onOpenChange={setEditDialogOpen}
-          />
-          <DeleteGroupDialog
-            group={selectedGroup}
-            open={deleteDialogOpen}
-            onOpenChange={setDeleteDialogOpen}
-          />
-          <ManageGroupMembersDialog
-            group={selectedGroup}
-            open={membersDialogOpen}
-            onOpenChange={setMembersDialogOpen}
-          />
-        </>
-      )}
 
       <BottomNav />
     </div>
   );
-}
+};
+
+export default MyGroups;

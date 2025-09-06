@@ -1,130 +1,146 @@
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Users, Lock, Globe, MoreVertical, Settings, Trash2, LogOut } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { 
+  Users, 
+  Settings, 
+  Trash2, 
+  Lock,
+  Globe,
+  MoreVertical,
+  MessageSquare
+} from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { UserGroup } from "@/hooks/useUserGroups";
+import { useState } from "react";
+import { EditGroupDialog } from "./EditGroupDialog";
+import { DeleteGroupDialog } from "./DeleteGroupDialog";
+import { ManageGroupMembersDialog } from "./ManageGroupMembersDialog";
 
 interface GroupCardProps {
   group: UserGroup;
   onEdit: (group: UserGroup) => void;
   onDelete: (groupId: string) => void;
-  onLeave: (groupId: string) => void;
-  onManageMembers: (group: UserGroup) => void;
-  onClick: (group: UserGroup) => void;
 }
 
-export function GroupCard({ group, onEdit, onDelete, onLeave, onManageMembers, onClick }: GroupCardProps) {
-  return (
-    <Card className="group cursor-pointer overflow-hidden transition-all hover:shadow-lg hover:scale-105">
-      <div className="relative aspect-video">
-        {group.image_url ? (
-          <img
-            src={group.image_url}
-            alt={group.name}
-            className="h-full w-full object-cover"
-            onClick={() => onClick(group)}
-          />
-        ) : (
-          <div 
-            className="flex h-full w-full items-center justify-center bg-gradient-to-br from-primary/20 to-primary/40"
-            onClick={() => onClick(group)}
-          >
-            <Users className="h-16 w-16 text-primary" />
-          </div>
-        )}
-        
-        <div className="absolute top-2 left-2">
-          {group.is_private ? (
-            <Badge variant="secondary" className="flex items-center gap-1">
-              <Lock className="h-3 w-3" />
-              Privado
-            </Badge>
-          ) : (
-            <Badge variant="outline" className="flex items-center gap-1 bg-background/80">
-              <Globe className="h-3 w-3" />
-              Público
-            </Badge>
-          )}
-        </div>
+export function GroupCard({ group, onEdit, onDelete }: GroupCardProps) {
+  const [showEditDialog, setShowEditDialog] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [showMembersDialog, setShowMembersDialog] = useState(false);
 
-        <div className="absolute top-2 right-2">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-8 w-8 bg-background/80">
-                <MoreVertical className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {group.is_admin ? (
+  return (
+    <>
+      <Card className="group relative overflow-hidden transition-all hover:scale-[1.02] hover:shadow-lg">
+        <div className="aspect-video relative">
+          {group.image_url ? (
+            <img
+              src={group.image_url}
+              alt={group.name}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <div className="h-full w-full bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">
+              <Users className="h-12 w-12 text-primary/60" />
+            </div>
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+          
+          {/* Privacy indicator */}
+          <div className="absolute top-2 left-2">
+            <Badge variant={group.is_private ? "destructive" : "secondary"} className="text-xs">
+              {group.is_private ? (
                 <>
-                  <DropdownMenuItem onClick={() => onEdit(group)}>
-                    <Settings className="h-4 w-4 mr-2" />
-                    Editar
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => onManageMembers(group)}>
-                    <Users className="h-4 w-4 mr-2" />
-                    Gerenciar Membros
-                  </DropdownMenuItem>
-                  <DropdownMenuItem 
-                    onClick={() => onDelete(group.id)}
-                    className="text-destructive"
-                  >
-                    <Trash2 className="h-4 w-4 mr-2" />
-                    Excluir Grupo
-                  </DropdownMenuItem>
+                  <Lock className="h-3 w-3 mr-1" />
+                  Privado
                 </>
               ) : (
-                <DropdownMenuItem 
-                  onClick={() => onLeave(group.id)}
-                  className="text-destructive"
-                >
-                  <LogOut className="h-4 w-4 mr-2" />
-                  Sair do Grupo
-                </DropdownMenuItem>
+                <>
+                  <Globe className="h-3 w-3 mr-1" />
+                  Público
+                </>
               )}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-
-        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-4">
-          <div className="flex items-center justify-between">
-            <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
-              {group.image_url ? (
-                <img
-                  src={group.image_url}
-                  alt={group.name}
-                  className="w-full h-full object-cover rounded-full"
-                />
-              ) : (
-                <Users className="h-4 w-4 text-white" />
-              )}
-            </div>
-            <Badge variant="secondary" className="bg-background/80">
-              {group.member_count}/{group.max_members}
             </Badge>
           </div>
-        </div>
-      </div>
 
-      <CardContent className="p-4" onClick={() => onClick(group)}>
-        <div className="space-y-2">
-          <h3 className="font-semibold truncate">{group.name}</h3>
-          {group.description && (
-            <p className="text-sm text-muted-foreground line-clamp-2">
-              {group.description}
-            </p>
-          )}
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>{group.member_count} membros</span>
-            {group.is_admin && (
-              <Badge variant="outline" className="text-xs">
-                Admin
-              </Badge>
-            )}
+          {/* Actions menu */}
+          <div className="absolute top-2 right-2">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="bg-black/20 hover:bg-black/40 text-white">
+                  <MoreVertical className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => setShowMembersDialog(true)}>
+                  <Users className="mr-2 h-4 w-4" />
+                  Gerenciar Membros
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setShowEditDialog(true)}>
+                  <Settings className="mr-2 h-4 w-4" />
+                  Editar Grupo
+                </DropdownMenuItem>
+                <DropdownMenuItem 
+                  onClick={() => setShowDeleteDialog(true)}
+                  className="text-destructive"
+                >
+                  <Trash2 className="mr-2 h-4 w-4" />
+                  Excluir Grupo
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
-      </CardContent>
-    </Card>
+
+        <CardContent className="p-4">
+          <div className="flex items-center justify-between">
+            <div className="flex-1 min-w-0">
+              <h3 className="font-semibold text-lg truncate">{group.name}</h3>
+              {group.description && (
+                <p className="text-sm text-muted-foreground line-clamp-2 mt-1">
+                  {group.description}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between mt-4">
+            <div className="flex items-center text-sm text-muted-foreground">
+              <Users className="h-4 w-4 mr-1" />
+              {group.member_count}/{group.max_members} membros
+            </div>
+            
+            <Button variant="outline" size="sm">
+              <MessageSquare className="h-4 w-4 mr-1" />
+              Abrir Chat
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      <EditGroupDialog
+        group={group}
+        open={showEditDialog}
+        onOpenChange={setShowEditDialog}
+        onUpdate={onEdit}
+      />
+
+      <DeleteGroupDialog
+        groupName={group.name}
+        open={showDeleteDialog}
+        onOpenChange={setShowDeleteDialog}
+        onConfirm={() => onDelete(group.id)}
+      />
+
+      <ManageGroupMembersDialog
+        group={group}
+        open={showMembersDialog}
+        onOpenChange={setShowMembersDialog}
+      />
+    </>
   );
 }

@@ -4,7 +4,6 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { ReferralCard } from "./ReferralCard";
 import { ReferralGridProps } from "./types";
 import { useReferrals } from "@/hooks/useReferrals";
-import { safeGet } from "@/utils/supabaseHelpers";
 
 export function ReferralGrid({ onJoinRanking, showJoinButton }: ReferralGridProps) {
   const { referrals, isLoading, currentUser, isAddingUser, handleJoinRanking } = useReferrals();
@@ -36,19 +35,19 @@ export function ReferralGrid({ onJoinRanking, showJoinButton }: ReferralGridProp
   }
 
   return (
-    <div className="h-[calc(100vh-8rem)] overflow-y-auto overflow-x-hidden" style={{ WebkitOverflowScrolling: 'touch' }}>
+    <ScrollArea className="h-[calc(100vh-8rem)]">
       <div className="container mx-auto p-4">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
           {displayedReferrals.map((referral, index) => (
             <ReferralCard 
-              key={safeGet(referral, 'id', '')} 
+              key={referral.id} 
               referral={referral} 
               isTopRanked={index === 0}
-              isCurrentUser={currentUser ? safeGet(referral, 'user_id', '') === safeGet(currentUser, 'user_id', '') : false}
+              isCurrentUser={currentUser ? referral.user_id === currentUser.user_id : false}
             />
           ))}
         </div>
       </div>
-    </div>
+    </ScrollArea>
   );
 }
