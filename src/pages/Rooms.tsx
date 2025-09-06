@@ -180,7 +180,12 @@ const Rooms = () => {
         const subscription = await checkSubscriptionStatus(user.id);
         
         if (subscription) {
-          navigate(`/chat/${roomId}/${groupId}`);
+          console.log('Chat functionality has been removed');
+          toast({
+            title: "Funcionalidade removida",
+            description: "O sistema de chat foi removido",
+            variant: "destructive",
+          });
         } else {
           setPendingNavigation({ roomId, groupId });
           setShowPremiumDialog(true);
@@ -194,15 +199,23 @@ const Rooms = () => {
         });
       }
     } else {
-      navigate(`/chat/${roomId}/${groupId}`);
+      console.log('Chat functionality has been removed');
+      toast({
+        title: "Funcionalidade removida", 
+        description: "O sistema de chat foi removido",
+        variant: "destructive",
+      });
     }
   };
 
   const handlePaymentSuccess = () => {
-    if (pendingNavigation) {
-      navigate(`/chat/${pendingNavigation.roomId}/${pendingNavigation.groupId}`);
-      setPendingNavigation(null);
-    }
+    console.log('Chat functionality has been removed');
+    toast({
+      title: "Funcionalidade removida",
+      description: "O sistema de chat foi removido",
+      variant: "destructive",
+    });
+    setPendingNavigation(null);
   };
 
   return (

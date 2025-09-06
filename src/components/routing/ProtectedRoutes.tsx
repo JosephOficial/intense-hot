@@ -10,12 +10,8 @@ const Login = lazy(() => import("@/pages/Login"));
 const Register = lazy(() => import("@/pages/Register"));
 const Profile = lazy(() => import("@/pages/Profile"));
 const Rooms = lazy(() => import("@/pages/Rooms"));
-const Chat = lazy(() => import("@/pages/Chat"));
-
 const Referrals = lazy(() => import("@/pages/Referrals"));
-const DirectMessages = lazy(() => import("@/pages/DirectMessages"));
-const DirectChat = lazy(() => import("@/components/chat/DirectChat").then(module => ({ default: module.DirectChat })));
-const SwingHouses = lazy(() => import("@/pages/SwingHouses")); // Adicionada a importação correta
+const SwingHouses = lazy(() => import("@/pages/SwingHouses"));
 
 export function ProtectedRoutes() {
   const user = useUser();
@@ -38,11 +34,7 @@ export function ProtectedRoutes() {
         <Route path="/" element={<Index />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/rooms" element={<Rooms />} />
-        <Route path="/chat" element={<DirectMessages />} />
-        <Route path="/chat/direct/:userId" element={<DirectChat />} />
-        <Route path="/chat/group/:groupId" element={<Chat />} />
         <Route path="/swing-houses" element={<SwingHouses />} />
-        
         <Route path="/referrals" element={<Referrals />} />
         <Route path="/login" element={<Navigate to="/" replace />} />
         <Route path="/register" element={<Navigate to="/" replace />} />

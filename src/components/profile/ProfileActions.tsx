@@ -2,7 +2,6 @@ import { Button } from "@/components/ui/button";
 import { ProfileRating } from "./ProfileRating";
 
 interface ProfileActionsProps {
-  onStartChat: () => void;
   profileId: string;
   rating?: number;
   userRating?: number;
@@ -10,7 +9,6 @@ interface ProfileActionsProps {
 }
 
 export function ProfileActions({ 
-  onStartChat, 
   profileId,
   rating = 0,
   userRating,
@@ -26,13 +24,6 @@ export function ProfileActions({
           onRatingUpdate={onRatingUpdate}
           className="mb-6"
         />
-        
-        <Button 
-          onClick={onStartChat}
-          className="w-full bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-600 hover:to-cyan-700 text-white py-6 text-xl font-bold rounded-xl shadow-lg uppercase tracking-wider"
-        >
-          Iniciar Conversa
-        </Button>
       </div>
     </div>
   );
