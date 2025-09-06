@@ -1,39 +1,21 @@
 
 import { useState } from "react";
-import { Heart, Share2, ArrowRight, Star, Info } from "lucide-react";
-import { BottomNav } from "@/components/BottomNav";
-import { Header } from "@/components/Header";
-import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Card } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
 import { toast } from "@/components/ui/use-toast";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Header } from "@/components/Header";
+import { BottomNav } from "@/components/BottomNav";
 import { FeaturedCarousel } from "@/components/swing/FeaturedCarousel";
-
-interface SwingHouseEvent {
-  id: string;
-  title: string;
-  date: string;
-  time: string;
-  description: string;
-}
-
-interface SwingHouse {
-  id: string;
-  name: string;
-  imageUrl: string;
-  location: string;
-  rating: number;
-  featuredEvents: SwingHouseEvent[];
-  isFavorite: boolean;
-}
+import { EventsSection } from "@/components/swing/EventsSection";
+import { HousesSection } from "@/components/swing/HousesSection";
+import { SwingHouse } from "@/types/swing";
 
 export default function SwingHouses() {
   const navigate = useNavigate();
   const [swingHouses, setSwingHouses] = useState<SwingHouse[]>([
     {
       id: "1",
-      name: "Mansão Azul",
+      name: "Enigma Club",
       imageUrl: "https://images.unsplash.com/photo-1518770660439-4636190af475",
       location: "São Paulo, SP",
       rating: 4.8,
@@ -41,10 +23,12 @@ export default function SwingHouses() {
       featuredEvents: [
         {
           id: "101",
-          title: "Noite Temática: Fantasia",
-          date: "28/07/2023",
+          title: "CUCKOLDING",
+          date: "01/02/2024",
           time: "22:00",
-          description: "Uma noite inesquecível com temática de fantasias."
+          description: "APROVEITE ESSA NOITE FANTASIOSA PARA TER RELAÇÕES COM NOVINHAS E CASADAS",
+          price: "R$ 150,00",
+          highlight: "HOT WIVES"
         },
         {
           id: "102",
@@ -57,7 +41,7 @@ export default function SwingHouses() {
     },
     {
       id: "2",
-      name: "Castelo Secreto",
+      name: "Swing do Prazer",
       imageUrl: "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b",
       location: "Rio de Janeiro, RJ",
       rating: 4.6,
@@ -65,16 +49,18 @@ export default function SwingHouses() {
       featuredEvents: [
         {
           id: "201",
-          title: "Baile de Máscaras",
-          date: "29/07/2023",
+          title: "NOITE DO MÉNAGE",
+          date: "09/08/2023",
           time: "23:00",
-          description: "Mistério e sensualidade em uma noite com máscaras."
+          description: "CASAIS, HOMENS E MULHERES - NOITE AGITADA",
+          price: "R$ 190,00",
+          highlight: "HOT SINGLES"
         }
       ]
     },
     {
       id: "3",
-      name: "Villa Erótica",
+      name: "Enigma Club",
       imageUrl: "https://images.unsplash.com/photo-1461749280684-dccba630e2f6",
       location: "Belo Horizonte, MG",
       rating: 4.7,
@@ -82,10 +68,12 @@ export default function SwingHouses() {
       featuredEvents: [
         {
           id: "301",
-          title: "Noite de Iniciantes",
+          title: "TERÇA NELA",
           date: "30/07/2023",
           time: "21:00",
-          description: "Evento especial para casais iniciantes no lifestyle."
+          description: "DEIXE A MULHER EM FOCO, ROLE DIFERENCIADO P/ HOMENS QUE GOSTAM DE DIVIDIR SUA MULHER",
+          price: "R$ 200,00",
+          highlight: "FREE STYLE"
         },
         {
           id: "302",
@@ -93,47 +81,6 @@ export default function SwingHouses() {
           date: "12/08/2023",
           time: "15:00",
           description: "Três dias de festa com atrações especiais."
-        }
-      ]
-    },
-    {
-      id: "4",
-      name: "Paradise Club",
-      imageUrl: "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d",
-      location: "Curitiba, PR",
-      rating: 4.5,
-      isFavorite: false,
-      featuredEvents: [
-        {
-          id: "401",
-          title: "Noite Tropical",
-          date: "04/08/2023",
-          time: "22:00",
-          description: "Decoração e drinks tropicais em uma noite quente."
-        }
-      ]
-    },
-    {
-      id: "5",
-      name: "Lounge Sensual",
-      imageUrl: "https://images.unsplash.com/photo-1649972904349-6e44c42644a7",
-      location: "Brasília, DF",
-      rating: 4.9,
-      isFavorite: false,
-      featuredEvents: [
-        {
-          id: "501",
-          title: "Encontro de Casais",
-          date: "11/08/2023",
-          time: "20:00",
-          description: "Uma noite especial para conhecer novos casais."
-        },
-        {
-          id: "502",
-          title: "After Dark",
-          date: "18/08/2023",
-          time: "23:59",
-          description: "A festa começa quando a noite acaba."
         }
       ]
     }
@@ -191,122 +138,25 @@ export default function SwingHouses() {
         <ScrollArea className="h-[calc(100vh-8rem)]">
           {/* Featured House Carousel */}
           <div className="mb-6">
-            <h2 className="text-xl font-semibold text-white px-4 mb-4">CASA EM DESTAQUE</h2>
+            <h2 className="text-xl font-semibold text-white px-4 mb-2 uppercase">Casa em destaque</h2>
             <FeaturedCarousel items={featuredHouses} />
           </div>
           
           <div className="p-4 space-y-6">
             {/* Event Cards Section */}
-            <section>
-              <h2 className="text-xl font-semibold text-white mb-4">Eventos em Destaque</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                {swingHouses.flatMap(house => 
-                  house.featuredEvents.slice(0, 1).map(event => (
-                    <div 
-                      key={event.id} 
-                      className="relative flex-shrink-0 rounded-xl overflow-hidden shadow-lg cursor-pointer neon-border transition-all"
-                      onClick={() => navigateToEventDetails(house.id, event.id)}
-                    >
-                      <img 
-                        src={house.imageUrl} 
-                        alt={house.name}
-                        className="w-full h-48 object-cover"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
-                      <div className="absolute bottom-0 p-4 w-full">
-                        <div className="flex justify-between items-center mb-2">
-                          <span className="text-sm font-medium text-primary">{event.date} • {event.time}</span>
-                          <div className="flex items-center">
-                            <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-                            <span className="text-white ml-1">{house.rating}</span>
-                          </div>
-                        </div>
-                        <h3 className="text-white font-bold text-lg">{event.title}</h3>
-                        <p className="text-gray-300 text-sm mb-2">{house.name}</p>
-                        <Button 
-                          variant="default" 
-                          size="sm" 
-                          className="w-full mt-2 bg-primary hover:bg-primary-hover text-black"
-                        >
-                          Ver Detalhes <ArrowRight className="ml-2 h-4 w-4" />
-                        </Button>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </section>
+            <EventsSection 
+              swingHouses={swingHouses} 
+              onEventClick={navigateToEventDetails}
+            />
             
             {/* Swing Houses Section */}
-            <section>
-              <h2 className="text-xl font-semibold text-white mb-4">Todos os Locais</h2>
-              <div className="grid grid-cols-1 gap-6">
-                {swingHouses.map(house => (
-                  <Card 
-                    key={house.id}
-                    className="bg-dark-lighter border-gray-800 overflow-hidden neon-border"
-                  >
-                    <div className="relative">
-                      <img 
-                        src={house.imageUrl} 
-                        alt={house.name}
-                        className="w-full h-48 object-cover"
-                      />
-                      <div className="absolute top-2 right-2 flex space-x-2">
-                        <button 
-                          onClick={() => toggleFavorite(house.id)}
-                          className="p-2 bg-black/60 rounded-full backdrop-blur-sm"
-                        >
-                          <Heart className={`h-5 w-5 ${house.isFavorite ? 'text-red-500 fill-red-500' : 'text-white'}`} />
-                        </button>
-                        <button 
-                          onClick={() => shareHouse(house)}
-                          className="p-2 bg-black/60 rounded-full backdrop-blur-sm"
-                        >
-                          <Share2 className="h-5 w-5 text-white" />
-                        </button>
-                      </div>
-                    </div>
-                    
-                    <div className="p-4">
-                      <div className="flex justify-between items-center mb-2">
-                        <h3 className="text-xl font-bold text-white">{house.name}</h3>
-                        <div className="flex items-center">
-                          <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-                          <span className="text-white ml-1">{house.rating}</span>
-                        </div>
-                      </div>
-                      
-                      <p className="text-gray-400 text-sm mb-3">{house.location}</p>
-                      
-                      <h4 className="text-white font-semibold mb-2">Próximos Eventos:</h4>
-                      <div className="space-y-3 mb-4">
-                        {house.featuredEvents.map(event => (
-                          <div 
-                            key={event.id}
-                            className="p-3 rounded-lg bg-dark border border-gray-800 cursor-pointer hover:border-primary/50 transition-all"
-                            onClick={() => navigateToEventDetails(house.id, event.id)}
-                          >
-                            <div className="flex justify-between items-center mb-1">
-                              <span className="text-primary text-sm font-medium">{event.date} • {event.time}</span>
-                            </div>
-                            <h5 className="text-white font-medium">{event.title}</h5>
-                            <p className="text-gray-400 text-sm">{event.description}</p>
-                          </div>
-                        ))}
-                      </div>
-                      
-                      <Button 
-                        className="w-full bg-primary hover:bg-primary-hover text-black"
-                        onClick={() => navigate(`/swing-houses/${house.id}`)}
-                      >
-                        Ver Todos os Eventos <ArrowRight className="ml-2 h-4 w-4" />
-                      </Button>
-                    </div>
-                  </Card>
-                ))}
-              </div>
-            </section>
+            <HousesSection 
+              swingHouses={swingHouses}
+              onToggleFavorite={toggleFavorite}
+              onShare={shareHouse}
+              onEventClick={navigateToEventDetails}
+              onViewAllClick={(houseId) => navigate(`/swing-houses/${houseId}`)}
+            />
           </div>
         </ScrollArea>
       </div>

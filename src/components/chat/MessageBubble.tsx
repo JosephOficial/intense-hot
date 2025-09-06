@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { sanitizeText } from "@/utils/inputSanitization";
 import { Message } from "./types";
 import { ImageMessage } from "./ImageMessage";
 import { AudioMessage } from "./AudioMessage";
@@ -100,12 +101,20 @@ export function MessageBubble({ message, isOwnMessage, onReply }: MessageBubbleP
           {message.replyTo && (
             <div className="mb-1 rounded bg-black/20 px-2 py-1 text-sm">
               <span className="text-xs opacity-70">Resposta para:</span>
-              <p className="truncate">{message.replyTo.content}</p>
+              <p className="truncate">{sanitizeText(message.replyTo.content || '')}</p>
             </div>
           )}
           
           {message.type === "image" && <ImageMessage message={message} />}
           {message.type === "audio" && <AudioMessage message={message} />}
+          {message.type === "gif" && (
+            <img
+              src={sanitizeText(message.content || '')}
+              alt="GIF"
+              className="max-h-48 rounded-lg"
+              style={{ display: 'block' }}
+            />
+          )}
           {(message.type === "text" || message.type === "emoji") && (
             <TextMessage message={message} />
           )}

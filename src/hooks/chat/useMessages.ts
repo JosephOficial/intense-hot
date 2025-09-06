@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { useParams } from "react-router-dom";
 import { MessageType, Message } from "../../components/chat/types";
 import { fetchMessages, sendMessage } from "@/services/chat/ChatService";
@@ -10,52 +10,56 @@ export function useMessages() {
   const [error, setError] = useState<Error | null>(null);
   const { id: roomId } = useParams<{ id: string }>();
 
-  // Fetch messages initially
-  useEffect(() => {
-    const loadMessages = async () => {
-      if (!roomId) return;
-      
-      setIsLoading(true);
-      try {
-        const fetchedMessages = await fetchMessages(roomId);
-        setMessages(fetchedMessages);
-        setError(null);
-      } catch (err) {
-        console.error("Error fetching messages:", err);
-        setError(err instanceof Error ? err : new Error("Failed to fetch messages"));
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    
-    loadMessages();
-  }, [roomId]);
+  // Memoize the room ID to prevent unnecessary re-renders
+  const memoizedRoomId = useMemo(() => roomId, [roomId]);
 
-  // Send a new message
-  const addMessage = async (
+  // Fetch messages with useCallback to prevent re-creation
+  const loadMessages = useCallback(async () => {
+    if (!memoizedRoomId) return;
+    
+    setIsLoading(true);
+    try {
+      const fetchedMessages = await fetchMessages(memoizedRoomId);
+      setMessages(fetchedMessages);
+      setError(null);
+    } catch (err) {
+      console.error("Error fetching messages:", err);
+      setError(err instanceof Error ? err : new Error("Failed to fetch messages"));
+    } finally {
+      setIsLoading(false);
+    }
+  }, [memoizedRoomId]);
+
+  // Load messages on mount and room change
+  useEffect(() => {
+    loadMessages();
+  }, [loadMessages]);
+
+  // Optimized addMessage function
+  const addMessage = useCallback(async (
     content: string,
     type: MessageType = "text",
     file_url?: string,
     replyToMessageId?: string
   ) => {
-    if (!roomId) return;
+    if (!memoizedRoomId) return;
     
     try {
       const newMessage = await sendMessage({
         content,
         type,
-        room_id: roomId,
+        room_id: memoizedRoomId,
         file_url: file_url,
         reply_to: replyToMessageId,
       });
       
-      // If there was a reply, find the original message
+      // Find reply message if needed
       let replyToMessage: Message | undefined;
       if (replyToMessageId) {
         replyToMessage = messages.find(m => m.id === replyToMessageId);
       }
       
-      // Update local messages state
+      // Optimized state update
       setMessages(prev => [
         ...prev,
         {
@@ -78,7 +82,7 @@ export function useMessages() {
       setError(err instanceof Error ? err : new Error("Failed to send message"));
       throw err;
     }
-  };
+  }, [memoizedRoomId, messages]);
 
   return {
     messages,

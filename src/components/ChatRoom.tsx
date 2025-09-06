@@ -1,9 +1,11 @@
+
 import { useChatRoom } from "@/hooks/useChatRoom";
 import { ChatHeader } from "./chat/ChatHeader";
 import { ChatRoomContent } from "./chat/ChatRoomContent";
 import { useToast } from "./ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState } from "react";
+import { FloatingPlayButton } from "./chat/FloatingPlayButton";
 
 interface ChatRoomProps {
   groupId: string;
@@ -24,6 +26,8 @@ interface PresenceState {
 }
 
 export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
+  console.log("[ChatRoom] Rendering with groupId:", groupId, "groupName:", groupName);
+
   const {
     messages,
     messageCount,
@@ -32,9 +36,10 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
     setReplyTo,
     handleSendMessage,
     user,
-    refetchMessages
+    refetchMessages,
+    isLoading
   } = useChatRoom(groupId);
-  
+
   const { toast } = useToast();
   const [userStatus, setUserStatus] = useState<UserStatus>({
     isTyping: false,
@@ -42,12 +47,14 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
   });
 
   useEffect(() => {
+    console.log("[ChatRoom] Messages updated (count):", messages?.length);
+
     const channel = supabase.channel(`room_${groupId}`)
       .on('presence', { event: 'sync' }, () => {
         const state = channel.presenceState();
         const presences = Object.values(state).flat() as PresenceState[];
-        
-        const activeUser = presences.find((presence) => 
+
+        const activeUser = presences.find((presence) =>
           presence.isTyping || presence.isRecording
         );
 
@@ -72,10 +79,12 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
           filter: `group_id=eq.${groupId}`
         },
         () => {
+          console.log("[ChatRoom] New message detected, refetching...");
           refetchMessages();
         }
       )
       .subscribe(async (status) => {
+        console.log("[ChatRoom] Subscription status:", status);
         if (status === 'SUBSCRIBED') {
           await refetchMessages();
         }
@@ -94,9 +103,9 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
         .eq('group_id', groupId);
 
       if (error) throw error;
-      
+
       await refetchMessages();
-      
+
       toast({
         title: "Sucesso",
         description: "Todas as mensagens foram apagadas",
@@ -111,8 +120,12 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
     }
   };
 
+  console.log("[ChatRoom] About to render ChatRoomContent with messages:", messages?.length);
+
   return (
     <div className="flex h-screen flex-col bg-dark">
+      <FloatingPlayButton />
+
       <ChatHeader 
         groupName={groupName}
         onlineUsers={onlineUsers}
@@ -129,6 +142,7 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
         onSendMessage={handleSendMessage}
         onCancelReply={() => setReplyTo(null)}
         groupId={groupId}
+        isLoading={isLoading}
       />
     </div>
   );

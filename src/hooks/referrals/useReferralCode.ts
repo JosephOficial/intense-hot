@@ -1,6 +1,6 @@
 
 import { supabase } from "@/integrations/supabase/client";
-import { safeGet, columnExists } from "@/utils/supabaseHelpers";
+import { safeGet, columnExists, safeUpdateProfile } from "@/utils/supabaseHelpers";
 
 export function useReferralCode() {
   const generateReferralCode = async (): Promise<string> => {
@@ -34,16 +34,19 @@ export function useReferralCode() {
           return '01';
         }
         
-        // Safely get referral_code
-        const highestCode = data[0] && typeof data[0] === 'object' && 'referral_code' in data[0] 
-          ? safeGet(data[0], 'referral_code', '00')
-          : '00';
-          
+        // Safely get referral_code with proper null checks
+        const firstItem = data[0];
+        if (!firstItem) {
+          return '01';
+        }
+        
+        const highestCode = safeGet(firstItem, 'referral_code', '00');
+        
         if (!highestCode || !highestCode.match(/^\d+$/)) {
           return '01';
         }
         
-        const codeNumber = parseInt(highestCode || '0', 10);
+        const codeNumber = parseInt(highestCode, 10);
         const nextCode = (codeNumber + 1).toString().padStart(2, '0');
         return nextCode;
       }
@@ -62,15 +65,10 @@ export function useReferralCode() {
         return;
       }
       
-      // Use the column-aware update method
-      const updateData: Record<string, any> = {
-        referral_code: referralCode
-      };
-      
-      const { error } = await supabase
-        .from('profiles')
-        .update(updateData)
-        .eq('id', userId);
+      // Use safeUpdateProfile to handle column existence checks
+      const { error } = await safeUpdateProfile(userId, { 
+        referral_code: referralCode 
+      });
       
       if (error) {
         console.error('Error updating referral code:', error);

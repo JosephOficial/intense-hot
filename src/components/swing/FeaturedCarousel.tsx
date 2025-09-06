@@ -76,12 +76,11 @@ export function FeaturedCarousel({ items }: FeaturedCarouselProps) {
               className="w-full h-full object-cover" 
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/50 to-transparent">
-              <div className="absolute bottom-0 left-0 p-8 w-full">
+              <div className="absolute bottom-12 left-0 p-8 w-full">
                 <div className="max-w-2xl">
-                  <h3 className="text-white font-bold text-3xl mb-2">{item.title}</h3>
-                  <div className="text-primary font-semibold mb-2">{item.subtitle}</div>
-                  <p className="text-white mb-4">{item.description}</p>
-                  <Button className="bg-primary text-black hover:bg-primary-hover">
+                  <div className="text-white text-lg mb-2">Conheça <span className="text-primary font-bold">como funciona</span> uma</div>
+                  <div className="text-primary font-bold text-lg mb-4">balada liberal.</div>
+                  <Button className="bg-primary text-black hover:bg-primary-hover hidden md:inline-flex">
                     Saiba Mais
                   </Button>
                 </div>

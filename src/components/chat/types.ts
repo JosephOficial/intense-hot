@@ -1,10 +1,11 @@
+export type MessageType = "text" | "image" | "audio" | "emoji" | "gif" | "video";
 
 export interface Message {
   id: string;
   content: string;
   sender: string;
   timestamp: string;
-  type: "text" | "image" | "audio" | "emoji";
+  type: MessageType;
   profile?: {
     id?: string;
     user_id?: string;

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { columnExists, safeGet, safeUpdateProfile } from "@/utils/supabaseHelpers";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "@/constants/supabase";
 
 export function useReferralOperations() {
   const { toast } = useToast();
@@ -74,14 +75,21 @@ export function useReferralOperations() {
         return false;
       }
       
-      // Find the referrer using the code
-      const { data: referrerData, error: referrerError } = await supabase
-        .from('profiles')
-        .select('id, referrals')
-        .eq('referral_code', code)
-        .single();
+      // Find the referrer using the code - using fetch to avoid TypeScript issues
+      const response = await fetch(
+        `${SUPABASE_URL}/rest/v1/profiles?referral_code=eq.${encodeURIComponent(code)}&select=id,referrals`, 
+        {
+          headers: {
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+            'Content-Type': 'application/json',
+          },
+        }
+      );
       
-      if (referrerError || !referrerData) {
+      const referrerProfiles = await response.json();
+      
+      if (!response.ok || !referrerProfiles || referrerProfiles.length === 0) {
         toast({
           title: "Erro",
           description: "Código de indicação inválido",
@@ -89,6 +97,8 @@ export function useReferralOperations() {
         });
         return false;
       }
+      
+      const referrerData = referrerProfiles[0];
       
       // Check if user has already used a referral code
       if (hasReferredByColumn) {

@@ -2,7 +2,15 @@
 import { supabase } from "@/integrations/supabase/client";
 import { Message, MessageType } from "@/components/chat/types";
 
-// Interface for sending message parameters
+// Cache for profiles to avoid repeated queries
+const profileCache = new Map<string, any>();
+const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
+
+interface CachedProfile {
+  data: any;
+  timestamp: number;
+}
+
 interface SendMessageParams {
   content: string;
   type: MessageType;
@@ -11,7 +19,76 @@ interface SendMessageParams {
   reply_to?: string;
 }
 
-// Fetch messages from a specific room
+// Helper to safely extract profile data
+const safeGetProfile = (profileData: any) => {
+  if (!profileData || typeof profileData !== 'object') return null;
+  
+  return {
+    id: profileData.id || '',
+    user_id: profileData.user_id || '',
+    username: profileData.username || '',
+    avatar_url: profileData.avatar_url || '',
+    full_name: profileData.full_name || ''
+  };
+};
+
+// Optimized profile fetching with cache
+const fetchProfileWithCache = async (userId: string) => {
+  const cached = profileCache.get(userId) as CachedProfile;
+  const now = Date.now();
+  
+  if (cached && (now - cached.timestamp) < CACHE_DURATION) {
+    return cached.data;
+  }
+  
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('id, user_id, username, avatar_url, full_name')
+    .eq('user_id', userId)
+    .single();
+  
+  if (profile) {
+    profileCache.set(userId, { data: profile, timestamp: now });
+  }
+  
+  return profile;
+};
+
+// Batch fetch profiles for multiple users
+const batchFetchProfiles = async (userIds: string[]) => {
+  const uniqueUserIds = [...new Set(userIds)];
+  const uncachedIds: string[] = [];
+  const profiles: Record<string, any> = {};
+  const now = Date.now();
+  
+  // Check cache first
+  uniqueUserIds.forEach(userId => {
+    const cached = profileCache.get(userId) as CachedProfile;
+    if (cached && (now - cached.timestamp) < CACHE_DURATION) {
+      profiles[userId] = cached.data;
+    } else {
+      uncachedIds.push(userId);
+    }
+  });
+  
+  // Fetch uncached profiles in one query
+  if (uncachedIds.length > 0) {
+    const { data: fetchedProfiles } = await supabase
+      .from('profiles')
+      .select('id, user_id, username, avatar_url, full_name')
+      .in('user_id', uncachedIds);
+    
+    if (fetchedProfiles) {
+      fetchedProfiles.forEach(profile => {
+        profiles[profile.user_id] = profile;
+        profileCache.set(profile.user_id, { data: profile, timestamp: now });
+      });
+    }
+  }
+  
+  return profiles;
+};
+
 export const fetchMessages = async (roomId: string): Promise<Message[]> => {
   try {
     const { data, error } = await supabase
@@ -36,22 +113,21 @@ export const fetchMessages = async (roomId: string): Promise<Message[]> => {
 
     if (!data) return [];
 
-    // Transform the database records into Message objects
+    // Get all unique user IDs for batch profile fetching
+    const userIds = [...new Set(data.map(msg => msg.user_id))];
+    const profiles = await batchFetchProfiles(userIds);
+
+    // Transform messages with optimized profile handling
     const messages: Message[] = await Promise.all(
       data.map(async (message) => {
-        // Get profile data for the sender
         let profileData = message.profile_data;
         
-        // If no profile data is stored with the message, try to fetch it
+        // Use cached profile if message doesn't have profile data
         if (!profileData) {
-          const { data: profileResult } = await supabase
-            .from('profiles')
-            .select('id, user_id, username, avatar_url, full_name')
-            .eq('user_id', message.user_id)
-            .single();
-          
-          profileData = profileResult;
+          profileData = profiles[message.user_id];
         }
+
+        const safeProfile = safeGetProfile(profileData);
 
         // Handle reply_to messages
         let replyTo: Message['replyTo'] = undefined;
@@ -71,18 +147,13 @@ export const fetchMessages = async (roomId: string): Promise<Message[]> => {
             .single();
 
           if (replyData) {
-            // Get profile data for the reply sender
             let replyProfileData = replyData.profile_data;
             
             if (!replyProfileData) {
-              const { data: replyProfileResult } = await supabase
-                .from('profiles')
-                .select('id, user_id, username, avatar_url, full_name')
-                .eq('user_id', replyData.user_id)
-                .single();
-              
-              replyProfileData = replyProfileResult;
+              replyProfileData = profiles[replyData.user_id];
             }
+
+            const safeReplyProfile = safeGetProfile(replyProfileData);
 
             replyTo = {
               id: replyData.id,
@@ -90,13 +161,7 @@ export const fetchMessages = async (roomId: string): Promise<Message[]> => {
               sender: replyData.user_id,
               timestamp: replyData.created_at,
               type: replyData.type as MessageType,
-              profile: replyProfileData ? {
-                id: replyProfileData.id || '',
-                name: replyProfileData.full_name || '',
-                avatar: replyProfileData.avatar_url || '',
-                isCouple: false,
-                partnerAvatar: ''
-              } : undefined
+              profile: safeReplyProfile
             };
           }
         }
@@ -109,13 +174,7 @@ export const fetchMessages = async (roomId: string): Promise<Message[]> => {
           type: message.type as MessageType,
           file_url: message.file_url || undefined,
           replyTo,
-          profile: profileData ? {
-            id: profileData.id || '',
-            name: profileData.full_name || '',
-            avatar: profileData.avatar_url || '',
-            isCouple: false,
-            partnerAvatar: ''
-          } : undefined
+          profile: safeProfile
         };
       })
     );
@@ -127,35 +186,28 @@ export const fetchMessages = async (roomId: string): Promise<Message[]> => {
   }
 };
 
-// Send a new message
 export const sendMessage = async (params: SendMessageParams): Promise<Message> => {
   try {
-    // Get current user profile to attach to message
     const { data: { user } } = await supabase.auth.getUser();
     
     if (!user) {
       throw new Error("User not authenticated");
     }
     
-    const { data: userProfile } = await supabase
-      .from('profiles')
-      .select('id, user_id, username, avatar_url, full_name')
-      .eq('user_id', user.id)
-      .single();
+    // Use cached profile or fetch if not available
+    const userProfile = await fetchProfileWithCache(user.id);
     
-    // Prepare the message data
     const messageData = {
       content: params.content,
       user_id: user.id,
       room_id: params.room_id,
-      group_id: 'public', // Required field in the database schema
+      group_id: 'public',
       type: params.type,
       file_url: params.file_url || null,
       profile_data: userProfile || null,
       reply_to: params.reply_to || null
     };
     
-    // Insert the message
     const { data, error } = await supabase
       .from('messages')
       .insert(messageData)
@@ -171,7 +223,8 @@ export const sendMessage = async (params: SendMessageParams): Promise<Message> =
       throw new Error("Failed to create message");
     }
     
-    // Return the new message in the expected format
+    const safeProfile = safeGetProfile(userProfile);
+    
     return {
       id: data.id,
       content: data.content || '',
@@ -179,13 +232,7 @@ export const sendMessage = async (params: SendMessageParams): Promise<Message> =
       timestamp: data.created_at,
       type: data.type as MessageType,
       file_url: data.file_url || undefined,
-      profile: userProfile ? {
-        id: userProfile.id || '',
-        name: userProfile.full_name || '',
-        avatar: userProfile.avatar_url || '',
-        isCouple: false,
-        partnerAvatar: ''
-      } : undefined
+      profile: safeProfile
     };
   } catch (error) {
     console.error("Error in sendMessage:", error);
