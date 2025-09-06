@@ -14,21 +14,19 @@ export function DirectChatContent({
   onSendMessage 
 }: DirectChatContentProps) {
   return (
-    <div className="flex flex-col h-screen bg-[#0B141B]">
-      <div className="flex-1 pt-16 pb-20">
-        <MessageList 
-          messages={messages}
-          userId={userId}
-          onReply={() => {}}
-        />
-      </div>
+    <>
+      <MessageList 
+        messages={messages}
+        userId={userId}
+        onReply={() => {}}
+      />
 
-      <div className="fixed bottom-0 left-0 right-0 z-40 bg-[#1F2C34] border-t border-[#2A3942] p-3">
+      <div className="fixed bottom-0 left-0 right-0 bg-dark-lighter p-4">
         <ChatInput
           groupId={userId || ""}
           onSendMessage={onSendMessage}
         />
       </div>
-    </div>
+    </>
   );
 }

@@ -240,65 +240,54 @@ export function ChatListMain() {
   }
 
   return (
-    <div className="flex h-screen bg-[#0B141B]">
+    <div className="flex h-screen bg-whatsapp-black">
       <div className="flex w-full flex-col">
         {/* Header */}
-        <div className="fixed top-0 left-0 right-0 z-40 bg-[#2A3942] border-b border-[#374151]">
-          <div className="p-4">
-            <div className="flex items-center justify-between mb-4">
-              <h1 className="text-xl font-semibold text-[#E9EDEF]">WhatsApp</h1>
-              <div className="flex gap-2">
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  className="text-[#8696A0] hover:bg-[#374151]"
-                  onClick={() => setShowGroupCreation(true)}
-                >
-                  <Plus className="h-5 w-5" />
-                </Button>
-                <Button variant="ghost" size="icon" className="text-[#8696A0] hover:bg-[#374151]">
-                  <Settings className="h-5 w-5" />
-                </Button>
-              </div>
+        <div className="fixed top-0 left-0 right-0 z-40 border-b border-whatsapp-dark-gray/20 bg-whatsapp-dark-green p-4">
+          <div className="flex items-center justify-between">
+            <h1 className="text-xl font-semibold text-whatsapp-white">WhatsApp</h1>
+            <div className="flex gap-2">
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="text-whatsapp-white hover:bg-whatsapp-white/10"
+                onClick={() => setShowGroupCreation(true)}
+              >
+                <Plus className="h-5 w-5" />
+              </Button>
+              <Button variant="ghost" size="icon" className="text-whatsapp-white hover:bg-whatsapp-white/10">
+                <Settings className="h-5 w-5" />
+              </Button>
             </div>
-            
-            {/* Search Bar */}
-            <div className="relative mb-4">
-              <Search className="absolute left-3 top-2.5 h-5 w-5 text-[#8696A0]" />
-              <Input
-                placeholder="Pesquisar conversas"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 bg-[#1F2C34] border-[#374151] text-[#E9EDEF] placeholder:text-[#8696A0] rounded-lg"
-              />
-            </div>
-
-            {/* Tabs */}
-            <Tabs value={activeTab} onValueChange={setActiveTab}>
-              <TabsList className="grid w-full grid-cols-3 bg-[#1F2C34] border-[#374151]">
-                <TabsTrigger 
-                  value="all" 
-                  className="text-[#8696A0] data-[state=active]:bg-[#25D366] data-[state=active]:text-[#111B21]"
-                >
-                  Todas
-                </TabsTrigger>
-                <TabsTrigger 
-                  value="direct" 
-                  className="text-[#8696A0] data-[state=active]:bg-[#25D366] data-[state=active]:text-[#111B21]"
-                >
-                  <MessageCircle className="h-4 w-4 mr-1" />
-                  Diretas
-                </TabsTrigger>
-                <TabsTrigger 
-                  value="groups" 
-                  className="text-[#8696A0] data-[state=active]:bg-[#25D366] data-[state=active]:text-[#111B21]"
-                >
-                  <Users className="h-4 w-4 mr-1" />
-                  Grupos
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
           </div>
+          
+          {/* Search Bar */}
+          <div className="mt-4 relative">
+            <Search className="absolute left-3 top-2.5 h-5 w-5 text-whatsapp-light-gray" />
+            <Input
+              placeholder="Pesquisar conversas"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10 bg-whatsapp-dark-gray border-transparent text-whatsapp-white placeholder:text-whatsapp-light-gray focus:border-whatsapp-green"
+            />
+          </div>
+
+          {/* Tabs */}
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="mt-4">
+            <TabsList className="grid w-full grid-cols-3 bg-whatsapp-dark-gray">
+              <TabsTrigger value="all" className="text-whatsapp-white data-[state=active]:bg-whatsapp-green data-[state=active]:text-white">
+                Todas
+              </TabsTrigger>
+              <TabsTrigger value="direct" className="text-whatsapp-white data-[state=active]:bg-whatsapp-green data-[state=active]:text-white">
+                <MessageCircle className="h-4 w-4 mr-1" />
+                Diretas
+              </TabsTrigger>
+              <TabsTrigger value="groups" className="text-whatsapp-white data-[state=active]:bg-whatsapp-green data-[state=active]:text-white">
+                <Users className="h-4 w-4 mr-1" />
+                Grupos
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
         </div>
 
         {/* Conversations List */}

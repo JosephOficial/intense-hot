@@ -22,54 +22,49 @@ const announcements = ["Seja bem-vindo ao nosso grupo! 🎉", "Respeite todos os
 export function ChatHeader({
   groupName,
   onlineUsers,
-  avatarUrl,
   userStatus
 }: ChatHeaderProps) {
   const navigate = useNavigate();
 
-  return (
-    <div className="fixed top-0 left-0 right-0 z-50 bg-[#2A3942]">
-      <div className="flex items-center h-16 px-4">
-        <Button 
-          variant="ghost" 
-          size="icon" 
-          className="text-[#E9EDEF] hover:bg-[#374151] mr-3" 
-          onClick={() => navigate(-1)}
-        >
-          <ChevronLeft className="h-6 w-6" />
-        </Button>
-        
-        <div className="flex items-center flex-1">
-          <div className="w-10 h-10 bg-[#6B7280] rounded-full flex items-center justify-center mr-3">
-            {avatarUrl ? (
-              <img src={avatarUrl} alt={groupName} className="w-10 h-10 rounded-full object-cover" />
-            ) : (
-              <span className="text-[#E9EDEF] font-medium text-sm">
-                {groupName.charAt(0).toUpperCase()}
-              </span>
-            )}
-          </div>
-          
-          <div className="flex-1">
-            <h2 className="text-[#E9EDEF] font-medium text-lg leading-tight">{groupName}</h2>
-            <p className="text-[#8696A0] text-sm">
-              {userStatus?.isTyping ? "digitando..." : 
-               userStatus?.isRecording ? "gravando áudio..." : 
-               "online"}
-            </p>
+  return <div className="fixed top-0 left-0 right-0 z-10">
+      <div className="bg-cover bg-center h-40 max-w-4xl mx-auto" style={{
+      backgroundImage: `url(${getGroupImage(groupName)})`,
+      position: 'relative'
+    }}>
+        <div className="absolute inset-0 bg-gradient-to-b from-black/60 to-transparent">
+          <div className="p-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-3">
+                <Button variant="ghost" size="icon" className="text-white hover:bg-white/20" onClick={() => navigate(-1)}>
+                  <ChevronLeft className="h-6 w-6" />
+                </Button>
+                <h2 className="text-xl font-semibold text-white">{groupName}</h2>
+              </div>
+              <Button variant="ghost" size="icon" className="text-white hover:bg-white/20">
+                <MoreVertical className="h-5 w-5" />
+              </Button>
+            </div>
           </div>
         </div>
-
-        <Button 
-          variant="ghost" 
-          size="icon" 
-          className="text-[#E9EDEF] hover:bg-[#374151]"
-        >
-          <MoreVertical className="h-5 w-5" />
-        </Button>
       </div>
-    </div>
-  );
+      
+      <div className="bg-dark border-b border-gray-800 overflow-hidden">
+        <div className="py-3 px-4 relative overflow-hidden">
+          <div className="marquee-container overflow-hidden w-full">
+            <div className="sequential-marquee flex">
+              {announcements.map((announcement, index) => (
+                <span 
+                  key={index} 
+                  className="inline-block whitespace-nowrap px-8 sequential-marquee-item"
+                >
+                  {announcement}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>;
 }
 
 function getGroupImage(groupName: string): string {
