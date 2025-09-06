@@ -1,9 +1,11 @@
 
-import { Home, MessageSquare, User, MessageCircle, PartyPopper, Settings } from "lucide-react";
+import { Home, MessageSquare, User, MessageCircle, PartyPopper, Users } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
+import { useDirectMessageCounts } from "@/hooks/useDirectMessageCounts";
 
 export function BottomNav() {
   const location = useLocation();
+  const { unreadCount } = useDirectMessageCounts();
   
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-gray-800 bg-dark p-2">
@@ -16,9 +18,9 @@ export function BottomNav() {
           <MessageSquare size={20} />
           <span className="text-xs">Salas</span>
         </Link>
-        <Link to="/my-rooms" className={`bottom-nav-item ${location.pathname.startsWith("/my-rooms") ? "active" : ""}`}>
-          <Settings size={20} />
-          <span className="text-xs">Minhas</span>
+        <Link to="/my-groups" className={`bottom-nav-item ${location.pathname.startsWith("/my-groups") ? "active" : ""}`}>
+          <Users size={20} />
+          <span className="text-xs">Meus Grupos</span>
         </Link>
         <Link to="/parties" className={`bottom-nav-item ${location.pathname.startsWith("/parties") ? "active" : ""}`}>
           <PartyPopper size={20} />
@@ -27,9 +29,11 @@ export function BottomNav() {
         <Link to="/chat" className={`bottom-nav-item ${location.pathname === "/chat" ? "active" : ""}`}>
           <div className="relative">
             <MessageCircle size={20} />
-            <span className="absolute -right-1 -top-1 flex h-3 w-3 items-center justify-center rounded-full bg-primary text-[9px] text-white">
-              3
-            </span>
+            {unreadCount > 0 && (
+              <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] text-white">
+                {unreadCount > 99 ? '99+' : unreadCount}
+              </span>
+            )}
           </div>
           <span className="text-xs">Chat</span>
         </Link>

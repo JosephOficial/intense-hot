@@ -60,9 +60,9 @@ export function FeaturedCarousel({ items }: FeaturedCarouselProps) {
   if (items.length === 0) return null;
 
   return (
-    <div className="relative w-full h-[350px] group">
+    <div className="relative w-full h-[300px] group overflow-hidden rounded-xl">
       {/* Main Image */}
-      <div className="relative w-full h-full overflow-hidden">
+      <div className="relative w-full h-full">
         {items.map((item, index) => (
           <div 
             key={item.id}
@@ -75,23 +75,13 @@ export function FeaturedCarousel({ items }: FeaturedCarouselProps) {
               alt={item.title}
               className="w-full h-full object-cover" 
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/50 to-transparent">
-              <div className="absolute bottom-12 left-0 p-8 w-full">
-                <div className="max-w-2xl">
-                  <div className="text-white text-lg mb-2">Conheça <span className="text-primary font-bold">como funciona</span> uma</div>
-                  <div className="text-primary font-bold text-lg mb-4">balada liberal.</div>
-                  <Button className="bg-primary text-black hover:bg-primary-hover hidden md:inline-flex">
-                    Saiba Mais
-                  </Button>
-                </div>
-              </div>
-            </div>
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
           </div>
         ))}
       </div>
 
       {/* Navigation Controls */}
-      <div className="absolute inset-0 flex items-center justify-between px-4">
+      <div className="absolute inset-0 flex items-center justify-between px-4 opacity-0 group-hover:opacity-100 transition-opacity">
         <Button 
           variant="ghost" 
           size="icon" 
@@ -115,7 +105,7 @@ export function FeaturedCarousel({ items }: FeaturedCarouselProps) {
         {items.map((_, index) => (
           <button
             key={index}
-            className={`w-2 h-2 rounded-full ${
+            className={`w-2 h-2 rounded-full transition-colors ${
               currentIndex === index ? "bg-primary" : "bg-white/50"
             }`}
             onClick={() => goToSlide(index)}

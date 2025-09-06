@@ -5,11 +5,36 @@ import { useNavigate } from "react-router-dom";
 import { Flame, Crown, Music, Heart } from "lucide-react";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { FeaturedCarousel } from "@/components/swing/FeaturedCarousel";
 
 const Index = () => {
   const navigate = useNavigate();
   const [totalUsers, setTotalUsers] = useState(0);
   const [onlineUsers, setOnlineUsers] = useState(0);
+
+  const carouselItems = [
+    {
+      id: '1',
+      title: 'Intense Hot',
+      subtitle: 'Sua diversão começa aqui',
+      description: 'Entre para maior Comunidade do Meio Liberal',
+      imageUrl: '/lovable-uploads/708b869f-0ce3-4463-aa1b-cd235fd120cb.png'
+    },
+    {
+      id: '2', 
+      title: 'Intense Hot',
+      subtitle: 'Sua diversão começa aqui',
+      description: 'Conecte-se com pessoas incríveis',
+      imageUrl: '/lovable-uploads/a5f51946-0c65-436b-8197-2d63ce12e545.png'
+    },
+    {
+      id: '3',
+      title: 'Intense Hot', 
+      subtitle: 'Sua diversão começa aqui',
+      description: 'Descubra experiências únicas',
+      imageUrl: '/lovable-uploads/8704069a-f6d6-4b4d-9e3b-3b3df7f3347c.png'
+    }
+  ];
 
   useEffect(() => {
     const fetchUserCounts = async () => {
@@ -71,25 +96,8 @@ const Index = () => {
 
   return (
     <div className="min-h-screen pb-16">
-      <div 
-        className="relative h-[300px] w-full bg-cover p-6"
-        style={{
-          backgroundImage: "url('/lovable-uploads/56b47731-6c87-498e-ba47-ebb6826aef6e.png')",
-          backgroundColor: '#1A1F2C',
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          backgroundRepeat: 'no-repeat'
-        }}
-      >
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
-        <div className="relative z-10 flex h-full flex-col items-center justify-center">
-          <h1 className="mb-2 text-3xl font-bold text-white">
-            Bem-vindo ao INTENSE HOT
-          </h1>
-          <p className="text-lg text-gray-200">
-            Conecte-se com pessoas incríveis de todo o Brasil
-          </p>
-        </div>
+      <div className="p-4">
+        <FeaturedCarousel items={carouselItems} />
       </div>
 
       <div className="p-6">
