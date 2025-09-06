@@ -2,16 +2,10 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from './types';
 
-const SUPABASE_URL = "https://zghvcuigadcamheqnaxg.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpnaHZjdWlnYWRjYW1oZXFuYXhnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzIyMTc2OTgsImV4cCI6MjA0Nzc5MzY5OH0.XYIGNBJhsacK9P_mBtG5jyyubTMoYDlFa84qdE6bp-I";
+const supabaseUrl = "https://zghvcuigadcamheqnaxg.supabase.co";
+const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpnaHZjdWlnYWRjYW1oZXFuYXhnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzIyMTc2OTgsImV4cCI6MjA0Nzc5MzY5OH0.XYIGNBJhsacK9P_mBtG5jyyubTMoYDlFa84qdE6bp-I";
 
 // Import the supabase client like this:
 // import { supabase } from "@/integrations/supabase/client";
 
-export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-  auth: {
-    storage: localStorage,
-    persistSession: true,
-    autoRefreshToken: true,
-  }
-});
+export const supabase = createClient<Database>(supabaseUrl, supabaseKey);

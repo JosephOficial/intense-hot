@@ -113,35 +113,23 @@ export function RegisterForm() {
       return;
     }
     
-      try {
-        // First check if the referral_code column exists
-        const hasReferralCodeColumn = await columnExists('profiles', 'referral_code');
-        
-        if (!hasReferralCodeColumn) {
-          setReferralError("Código de indicação não está disponível no momento");
-          setReferralChecked(false);
-          return;
-        }
-        
-        // Simple fetch without complex type inference
-        const supabaseUrl = "https://zghvcuigadcamheqnaxg.supabase.co";
-        const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpnaHZjdWlnYWRjYW1oZXFuYXhnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzIyMTc2OTgsImV4cCI6MjA0Nzc5MzY5OH0.XYIGNBJhsacK9P_mBtG5jyyubTMoYDlFa84qdE6bp-I";
-        
-        const response = await fetch(
-          `${supabaseUrl}/rest/v1/profiles?referral_code=eq.${encodeURIComponent(code)}&select=id&limit=1`,
-          {
-            headers: {
-              'Authorization': `Bearer ${supabaseKey}`,
-              'apikey': supabaseKey,
-              'Accept': 'application/json',
-            }
-          }
-        );
-        
-        const data = response.ok ? await response.json() : null;
-        const error = !response.ok ? new Error(`HTTP ${response.status}`) : null;
+    try {
+      // First check if the referral_code column exists
+      const hasReferralCodeColumn = await columnExists('profiles', 'referral_code');
       
-      if (error || !data || data.length === 0) {
+      if (!hasReferralCodeColumn) {
+        setReferralError("Código de indicação não está disponível no momento");
+        setReferralChecked(false);
+        return;
+      }
+      
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('id')
+        .eq('referral_code', code)
+        .single();
+      
+      if (error || !data) {
         setReferralError("Código de indicação inválido");
         setReferralChecked(false);
       } else {
@@ -220,49 +208,28 @@ export function RegisterForm() {
       let referrerId = null;
       
       if (referralCode.trim() && hasReferralCodeColumn) {
-        // Use same fetch approach to avoid TypeScript issues
-        const supabaseUrl = "https://zghvcuigadcamheqnaxg.supabase.co";
-        const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpnaHZjdWlnYWRjYW1oZXFuYXhnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzIyMTc2OTgsImV4cCI6MjA0Nzc5MzY5OH0.XYIGNBJhsacK9P_mBtG5jyyubTMoYDlFa84qdE6bp-I";
+        const { data: referrer, error } = await supabase
+          .from('profiles')
+          .select('id, referrals')
+          .eq('referral_code', referralCode)
+          .single();
         
-        try {
-          const response = await fetch(
-            `${supabaseUrl}/rest/v1/profiles?referral_code=eq.${encodeURIComponent(referralCode)}&select=id,referrals&limit=1`,
-            {
-              headers: {
-                'Authorization': `Bearer ${supabaseKey}`,
-                'apikey': supabaseKey,
-                'Accept': 'application/json',
-              }
-            }
-          );
-          
-          if (response.ok) {
-            const referrerData = await response.json();
-            if (referrerData && referrerData.length > 0) {
-              const referrer = referrerData[0];
-              referrerId = referrer.id;
-              
-              // Update referrer's count if the column exists
-              if (hasReferralsColumn && referrerId) {
-                const currentReferrals = referrer.referrals || 0;
-                const newReferralCount = currentReferrals + 1;
-                
-                await safeUpdateProfile(referrerId, { referrals: newReferralCount });
-              }
-            }
-          } else {
-            toast({
-              title: "Aviso",
-              description: "Código de indicação inválido. Seu perfil será criado sem referência.",
-              variant: "default",
-            });
-          }
-        } catch (error) {
+        if (error) {
           toast({
             title: "Aviso",
             description: "Código de indicação inválido. Seu perfil será criado sem referência.",
             variant: "default",
           });
+        } else if (referrer) {
+          referrerId = safeGet(referrer, 'id', null);
+          
+          // Update referrer's count if the column exists
+          if (hasReferralsColumn && referrerId) {
+            const currentReferrals = safeGet(referrer, 'referrals', 0);
+            const newReferralCount = currentReferrals + 1;
+            
+            await safeUpdateProfile(referrerId, { referrals: newReferralCount });
+          }
         }
       }
 

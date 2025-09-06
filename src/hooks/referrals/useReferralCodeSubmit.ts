@@ -1,5 +1,13 @@
+
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import { columnExists, safeGet, safeUpdateProfile } from "@/utils/supabaseHelpers";
+
+interface ProfileUpdateData {
+  referrals?: number;
+  referred_by?: string;
+}
 
 export function useReferralCodeSubmit() {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -18,8 +26,107 @@ export function useReferralCodeSubmit() {
     setIsSubmitting(true);
     
     try {
-      // Simulate processing
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      // Get current user
+      const { data: { user } } = await supabase.auth.getUser();
+      
+      if (!user) {
+        toast({
+          title: "Erro",
+          description: "Você precisa estar logado para usar um código de indicação",
+          variant: "destructive",
+        });
+        return false;
+      }
+      
+      // Check if columns exist
+      const hasReferralCodeColumn = await columnExists('profiles', 'referral_code');
+      const hasReferralsColumn = await columnExists('profiles', 'referrals');
+      const hasReferredByColumn = await columnExists('profiles', 'referred_by');
+      
+      if (!hasReferralCodeColumn) {
+        toast({
+          title: "Erro",
+          description: "Sistema de indicações não está disponível no momento",
+          variant: "destructive",
+        });
+        return false;
+      }
+      
+      // Find the referrer using the code
+      const { data: referrerData, error: referrerError } = await supabase
+        .from('profiles')
+        .select(hasReferralsColumn ? 'id, referrals' : 'id')
+        .eq('referral_code', referralCode)
+        .single();
+      
+      if (referrerError || !referrerData) {
+        toast({
+          title: "Erro",
+          description: "Código de indicação inválido",
+          variant: "destructive",
+        });
+        return false;
+      }
+      
+      // Check if user has already used a referral code (if column exists)
+      if (hasReferredByColumn) {
+        const { data: currentProfile } = await supabase
+          .from('profiles')
+          .select('referred_by')
+          .eq('user_id', user.id)
+          .single();
+        
+        if (currentProfile) {
+          const referredBy = safeGet(currentProfile, 'referred_by', null);
+            
+          if (referredBy) {
+            toast({
+              title: "Informação",
+              description: "Você já usou um código de indicação anteriormente",
+              variant: "default",
+            });
+            return false;
+          }
+        }
+      }
+      
+      // Update the referrer's referral count if the column exists
+      if (hasReferralsColumn && referrerData) {
+        const referrerId = safeGet(referrerData, 'id', '');
+        const currentReferrals = safeGet(referrerData, 'referrals', 0);
+        const newReferralCount = currentReferrals + 1;
+        
+        if (referrerId) {
+          // Create an update object with only the fields we want to update
+          const updateData: ProfileUpdateData = {};
+          if (hasReferralsColumn) {
+            updateData.referrals = newReferralCount;
+          }
+          
+          // Only update if we have data to update
+          if (Object.keys(updateData).length > 0) {
+            await safeUpdateProfile(referrerId, updateData);
+          }
+        }
+      }
+      
+      // Mark current user as referred if column exists
+      if (hasReferredByColumn && referrerData) {
+        const referrerId = safeGet(referrerData, 'id', '');
+        
+        if (referrerId) {
+          // Create an update object with only the fields we want to update
+          const updateData: ProfileUpdateData = {};
+          if (hasReferredByColumn) {
+            updateData.referred_by = referrerId;
+          }
+          
+          // Only update if we have data to update
+          if (Object.keys(updateData).length > 0) {
+            await safeUpdateProfile(user.id, updateData);
+          }
+        }
+      }
       
       toast({
         title: "Sucesso!",

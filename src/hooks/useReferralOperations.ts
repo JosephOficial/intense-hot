@@ -74,24 +74,14 @@ export function useReferralOperations() {
         return false;
       }
       
-      // Find the referrer using the code - using fetch to avoid TypeScript issues
-      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-      const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+      // Find the referrer using the code
+      const { data: referrerData, error: referrerError } = await supabase
+        .from('profiles')
+        .select('id, referrals')
+        .eq('referral_code', code)
+        .single();
       
-      const response = await fetch(
-        `${supabaseUrl}/rest/v1/profiles?referral_code=eq.${code}&select=id,referrals`, 
-        {
-          headers: {
-            'apikey': supabaseKey,
-            'Authorization': `Bearer ${supabaseKey}`,
-            'Content-Type': 'application/json',
-          },
-        }
-      );
-      
-      const referrerData = await response.json();
-      
-      if (!response.ok || !referrerData || referrerData.length === 0) {
+      if (referrerError || !referrerData) {
         toast({
           title: "Erro",
           description: "Código de indicação inválido",
@@ -99,7 +89,7 @@ export function useReferralOperations() {
         });
         return false;
       }
-        const referrerRecord = referrerData[0];
+      
       // Check if user has already used a referral code
       if (hasReferredByColumn) {
         const { data: currentProfile, error: profileError } = await supabase
@@ -130,8 +120,8 @@ export function useReferralOperations() {
       
       // Update the referrer's referral count if the column exists
       if (hasReferralsColumn) {
-        const referrerId = safeGet(referrerRecord, 'id', '');
-        const currentReferrals = safeGet(referrerRecord, 'referrals', 0);
+        const referrerId = safeGet(referrerData, 'id', '');
+        const currentReferrals = safeGet(referrerData, 'referrals', 0);
         const newReferralCount = currentReferrals + 1;
         
         if (referrerId) {
@@ -143,7 +133,7 @@ export function useReferralOperations() {
       
       // Mark current user as referred if column exists
       if (hasReferredByColumn) {
-        const referrerId = safeGet(referrerRecord, 'id', '');
+        const referrerId = safeGet(referrerData, 'id', '');
         if (referrerId) {
           await safeUpdateProfile(userId, { 
             referred_by: referrerId 
