@@ -38,13 +38,22 @@ export default {
           DEFAULT: "#ffffff",
           darker: "#f5f5f5",
         },
+        whatsapp: {
+          green: "#25D366",
+          "dark-green": "#075E54",
+          black: "#111B21",
+          "dark-gray": "#2A3942",
+          white: "#E9EDEF",
+          "light-gray": "#8696A0",
+        },
         chat: {
           active: "#4CAF50",
           inactive: "#9e9e9e",
           bubble: {
-            own: "#FEF7CD",
-            other: "#2A2F3C",
-          }
+            own: "#DCF8C6",
+            other: "#FFFFFF",
+          },
+          red: "#DC2626",
         }
       },
       backgroundImage: {
