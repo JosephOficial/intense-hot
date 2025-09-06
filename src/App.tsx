@@ -7,7 +7,6 @@ import { BrowserRouter } from "react-router-dom";
 import { AuthProvider } from "./components/auth/AuthProvider";
 import { ProtectedRoutes } from "./components/routing/ProtectedRoutes";
 import { ThemeProvider } from "./components/theme/theme-provider";
-import { FloatingPlayButton } from "./components/chat/FloatingPlayButton";
 
 // Optimized QueryClient configuration
 const queryClient = new QueryClient({
@@ -39,7 +38,6 @@ const App = () => {
             <Sonner />
             <BrowserRouter>
               <ProtectedRoutes />
-              <FloatingPlayButton />
             </BrowserRouter>
           </TooltipProvider>
         </AuthProvider>
