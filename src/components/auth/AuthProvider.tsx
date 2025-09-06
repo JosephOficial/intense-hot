@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { SessionContextProvider } from '@supabase/auth-helpers-react';
 import { supabase } from "@/integrations/supabase/client";
 import { PinLock } from "../PinLock";
+import { BiometricAuth } from "../BiometricAuth";
 
 interface AuthProviderProps {
   children: React.ReactNode;
@@ -9,6 +10,7 @@ interface AuthProviderProps {
 
 export function AuthProvider({ children }: AuthProviderProps) {
   const [isLocked, setIsLocked] = useState(true);
+  const [showBiometric, setShowBiometric] = useState(false);
   const [session, setSession] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -41,7 +43,19 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }
 
   if (isLocked) {
-    return <PinLock onUnlock={() => setIsLocked(false)} />;
+    return <PinLock onUnlock={() => {
+      setIsLocked(false);
+      setShowBiometric(true);
+    }} />;
+  }
+
+  if (showBiometric) {
+    return (
+      <BiometricAuth 
+        onSuccess={() => setShowBiometric(false)}
+        onSkip={() => setShowBiometric(false)}
+      />
+    );
   }
 
   return (
