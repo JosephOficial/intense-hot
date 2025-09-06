@@ -13,6 +13,19 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [needsBiometric, setNeedsBiometric] = useState(false);
   const [session, setSession] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    // Detect if it's a mobile device
+    const checkMobile = () => {
+      const userAgent = navigator.userAgent;
+      const isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent);
+      const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+      setIsMobile(isMobileDevice || isTouchDevice);
+    };
+
+    checkMobile();
+  }, []);
 
   useEffect(() => {
     const initSession = async () => {
@@ -67,7 +80,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return <div>Loading...</div>;
   }
 
-  if (needsBiometric && session) {
+  if (needsBiometric && session && isMobile) {
     return (
       <BiometricAuth 
         onSuccess={() => setNeedsBiometric(false)}
