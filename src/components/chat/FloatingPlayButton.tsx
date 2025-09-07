@@ -63,17 +63,14 @@ export function FloatingPlayButton() {
     if (playing) {
       audioRef.current.pause();
       setPlaying(false);
-      console.log("Áudio pausado");
     } else {
       audioRef.current.volume = 0.2;
       audioRef.current.play()
         .then(() => {
           setPlaying(true);
-          console.log(`Tocando: ${selectedRadio.name}`);
         })
         .catch((e) => {
           setPlaying(false);
-          console.error("Falha ao tentar tocar a música:", e);
           toast({
             title: "Falha ao tocar música",
             description: "O navegador pode ter bloqueado o autoplay ou a fonte do áudio não é suportada.",
@@ -105,10 +102,8 @@ export function FloatingPlayButton() {
           audioRef.current.play()
             .then(() => {
               setPlaying(true);
-              console.log(`Tocando: ${radio.name}`);
             })
             .catch((e) => {
-              console.error("Erro ao trocar rádio:", e);
               toast({
                 title: "Erro ao trocar rádio",
                 description: "Não foi possível tocar a rádio selecionada.",

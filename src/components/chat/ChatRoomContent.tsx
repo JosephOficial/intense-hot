@@ -24,8 +24,6 @@ export function ChatRoomContent({
   groupId,
   isLoading = false
 }: ChatRoomContentProps) {
-  console.log("[ChatRoomContent] Rendering with messages:", messages?.length || 0);
-  
   return (
     <div className="flex flex-col h-screen pt-36">
       {isLoading ? (

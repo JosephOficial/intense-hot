@@ -26,7 +26,6 @@ interface PresenceState {
 }
 
 export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
-  console.log("[ChatRoom] Rendering with groupId:", groupId, "groupName:", groupName);
 
   const {
     messages,
@@ -47,7 +46,6 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
   });
 
   useEffect(() => {
-    console.log("[ChatRoom] Messages updated (count):", messages?.length);
 
     const channel = supabase.channel(`room_${groupId}`)
       .on('presence', { event: 'sync' }, () => {
@@ -79,12 +77,10 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
           filter: `group_id=eq.${groupId}`
         },
         () => {
-          console.log("[ChatRoom] New message detected, refetching...");
           refetchMessages();
         }
       )
       .subscribe(async (status) => {
-        console.log("[ChatRoom] Subscription status:", status);
         if (status === 'SUBSCRIBED') {
           await refetchMessages();
         }
@@ -119,8 +115,6 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
       });
     }
   };
-
-  console.log("[ChatRoom] About to render ChatRoomContent with messages:", messages?.length);
 
   return (
     <div className="flex h-screen flex-col bg-dark">

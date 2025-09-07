@@ -33,12 +33,14 @@ interface FormValues {
 }
 
 export function RegisterForm() {
-  const [avatar, setAvatar] = useState<string | null>(null);
-  const [partnerAvatar, setPartnerAvatar] = useState<string | null>(null);
-  const [uploading, setUploading] = useState(false);
-  const [referralCode, setReferralCode] = useState("");
-  const [referralError, setReferralError] = useState("");
-  const [referralChecked, setReferralChecked] = useState(false);
+  const [formState, setFormState] = useState({
+    avatar: null,
+    partnerAvatar: null,
+    uploading: false,
+    referralCode: "",
+    referralError: "",
+    referralChecked: false
+  });
   const { toast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
@@ -48,7 +50,7 @@ export function RegisterForm() {
     const queryParams = new URLSearchParams(location.search);
     const code = queryParams.get('ref');
     if (code) {
-      setReferralCode(code);
+      setFormState(prev => ({ ...prev, referralCode: code }));
       checkReferralCode(code);
     }
   }, [location]);
@@ -68,7 +70,7 @@ export function RegisterForm() {
 
   const handleAvatarChange = async (event: React.ChangeEvent<HTMLInputElement>, isPartner = false) => {
     try {
-      setUploading(true);
+      setFormState(prev => ({ ...prev, uploading: true }));
       const file = event.target.files?.[0];
       if (!file || !user) return;
 
@@ -86,9 +88,9 @@ export function RegisterForm() {
         .getPublicUrl(filePath);
 
       if (isPartner) {
-        setPartnerAvatar(publicUrl);
+        setFormState(prev => ({ ...prev, partnerAvatar: publicUrl }));
       } else {
-        setAvatar(publicUrl);
+        setFormState(prev => ({ ...prev, avatar: publicUrl }));
       }
       
       toast({
@@ -102,24 +104,25 @@ export function RegisterForm() {
         variant: "destructive",
       });
     } finally {
-      setUploading(false);
+      setFormState(prev => ({ ...prev, uploading: false }));
     }
   };
   
   const checkReferralCode = async (code: string) => {
     if (!code.trim()) {
-      setReferralError("");
-      setReferralChecked(false);
+      setFormState(prev => ({ ...prev, referralError: "", referralChecked: false }));
       return;
     }
     
     try {
-      // First check if the referral_code column exists
       const hasReferralCodeColumn = await columnExists('profiles', 'referral_code');
       
       if (!hasReferralCodeColumn) {
-        setReferralError("Código de indicação não está disponível no momento");
-        setReferralChecked(false);
+        setFormState(prev => ({ 
+          ...prev, 
+          referralError: "Código de indicação não está disponível no momento", 
+          referralChecked: false 
+        }));
         return;
       }
       
@@ -130,16 +133,24 @@ export function RegisterForm() {
         .single();
       
       if (error || !data) {
-        setReferralError("Código de indicação inválido");
-        setReferralChecked(false);
+        setFormState(prev => ({ 
+          ...prev, 
+          referralError: "Código de indicação inválido", 
+          referralChecked: false 
+        }));
       } else {
-        setReferralError("");
-        setReferralChecked(true);
+        setFormState(prev => ({ 
+          ...prev, 
+          referralError: "", 
+          referralChecked: true 
+        }));
       }
     } catch (error) {
-      console.error('Error checking referral code:', error);
-      setReferralError("Erro ao verificar código");
-      setReferralChecked(false);
+      setFormState(prev => ({ 
+        ...prev, 
+        referralError: "Erro ao verificar código", 
+        referralChecked: false 
+      }));
     }
   };
 
@@ -157,7 +168,6 @@ export function RegisterForm() {
         .select('*', { count: 'exact', head: true });
       
       if (error) {
-        console.error('Error counting profiles:', error);
         return '00';
       }
       
@@ -184,7 +194,6 @@ export function RegisterForm() {
         return nextCode;
       }
     } catch (error) {
-      console.error('Error generating sequential code:', error);
       return '00';
     }
   };
@@ -207,11 +216,11 @@ export function RegisterForm() {
       
       let referrerId = null;
       
-      if (referralCode.trim() && hasReferralCodeColumn) {
+      if (formState.referralCode.trim() && hasReferralCodeColumn) {
         const { data: referrer, error } = await supabase
           .from('profiles')
           .select('id, referrals')
-          .eq('referral_code', referralCode)
+          .eq('referral_code', formState.referralCode)
           .single();
         
         if (error) {
@@ -240,14 +249,14 @@ export function RegisterForm() {
         id: user.id,
         user_id: user.id,
         full_name: values.fullName,
-        avatar_url: avatar,
+        avatar_url: formState.avatar,
         age: parseInt(values.age),
         city: values.city,
         state: values.state,
         is_couple: values.isCouple,
         partner_name: values.partnerName,
         partner_age: values.partnerAge ? parseInt(values.partnerAge) : null,
-        partner_avatar_url: partnerAvatar,
+        partner_avatar_url: formState.partnerAvatar,
         marital_status: values.isCouple ? 'couple' : 'single',
       };
       
@@ -293,15 +302,15 @@ export function RegisterForm() {
         <div className="flex justify-center">
           <div className="flex space-x-4">
             <AvatarUpload
-              avatar={avatar}
-              uploading={uploading}
+              avatar={formState.avatar}
+              uploading={formState.uploading}
               onAvatarChange={handleAvatarChange}
             />
             {isCouple && (
               <AvatarUpload
-                avatar={partnerAvatar}
+                avatar={formState.partnerAvatar}
                 isPartner
-                uploading={uploading}
+                uploading={formState.uploading}
                 onAvatarChange={handleAvatarChange}
               />
             )}
@@ -334,29 +343,32 @@ export function RegisterForm() {
           <FormLabel>Código de Indicação (opcional)</FormLabel>
           <div className="flex space-x-2">
             <Input
-              value={referralCode}
+              value={formState.referralCode}
               onChange={(e) => {
-                setReferralCode(e.target.value);
-                setReferralChecked(false);
-                setReferralError("");
+                setFormState(prev => ({ 
+                  ...prev, 
+                  referralCode: e.target.value, 
+                  referralChecked: false, 
+                  referralError: "" 
+                }));
               }}
-              onBlur={() => checkReferralCode(referralCode)}
+              onBlur={() => checkReferralCode(formState.referralCode)}
               placeholder="Digite o código de quem te indicou"
-              className={referralError ? "border-red-500" : referralChecked && referralCode ? "border-green-500" : ""}
+              className={formState.referralError ? "border-red-500" : formState.referralChecked && formState.referralCode ? "border-green-500" : ""}
             />
             <Button 
               type="button" 
               variant="outline" 
-              onClick={() => checkReferralCode(referralCode)}
-              disabled={!referralCode.trim()}
+              onClick={() => checkReferralCode(formState.referralCode)}
+              disabled={!formState.referralCode.trim()}
             >
               Verificar
             </Button>
           </div>
-          {referralError && (
-            <p className="text-red-500 text-xs">{referralError}</p>
+          {formState.referralError && (
+            <p className="text-red-500 text-xs">{formState.referralError}</p>
           )}
-          {referralChecked && referralCode && !referralError && (
+          {formState.referralChecked && formState.referralCode && !formState.referralError && (
             <p className="text-green-500 text-xs">Código válido</p>
           )}
           <FormDescription>
@@ -364,8 +376,8 @@ export function RegisterForm() {
           </FormDescription>
         </div>
 
-        <Button type="submit" className="w-full" disabled={uploading}>
-          {uploading ? "Enviando..." : "Atualizar Perfil"}
+        <Button type="submit" className="w-full" disabled={formState.uploading}>
+          {formState.uploading ? "Enviando..." : "Atualizar Perfil"}
         </Button>
       </form>
     </Form>

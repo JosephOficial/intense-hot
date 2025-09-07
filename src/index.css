@@ -4,29 +4,7 @@
  
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 240 10% 3.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
-    --primary: 346 84% 56%;
-    --primary-foreground: 355.7 100% 97.3%;
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
-    --accent: 240 4.8% 95.9%;
-    --accent-foreground: 240 5.9% 10%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 346 84% 56%;
-    --radius: 0.75rem;
-  }
-
-  .dark {
+    /* Core colors - Optimized palette */
     --background: 240 10% 3.9%;
     --foreground: 0 0% 98%;
     --card: 240 10% 3.9%;
@@ -35,6 +13,7 @@
     --popover-foreground: 0 0% 98%;
     --primary: 346 84% 56%;
     --primary-foreground: 355.7 100% 97.3%;
+    --primary-glow: 346 84% 70%;
     --secondary: 240 3.7% 15.9%;
     --secondary-foreground: 0 0% 98%;
     --muted: 240 3.7% 15.9%;
@@ -46,15 +25,65 @@
     --border: 240 3.7% 15.9%;
     --input: 240 3.7% 15.9%;
     --ring: 346 84% 56%;
+    --radius: 0.75rem;
+
+    /* Performance gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)));
+    --gradient-card: linear-gradient(135deg, hsl(var(--card)), hsl(var(--secondary)));
+    --gradient-subtle: linear-gradient(180deg, hsl(var(--background)), hsl(var(--card)));
+
+    /* Enhanced shadows */
+    --shadow-elegant: 0 10px 30px -10px hsl(var(--primary) / 0.3);
+    --shadow-card: 0 4px 20px -8px hsl(0 0% 0% / 0.4);
+    --shadow-glow: 0 0 40px hsl(var(--primary-glow) / 0.4);
+
+    /* Smooth transitions */
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-fast: all 0.15s ease-out;
+  }
+
+  .light {
+    --background: 0 0% 100%;
+    --foreground: 240 10% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 3.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 3.9%;
+    --secondary: 240 4.8% 95.9%;
+    --secondary-foreground: 240 5.9% 10%;
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
+    --accent: 240 4.8% 95.9%;
+    --accent-foreground: 240 5.9% 10%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
   }
 }
  
 @layer base {
   * {
-    @apply border-border transition-colors duration-200;
+    @apply border-border;
+    transition: var(--transition-fast);
   }
+  
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans antialiased;
+    scroll-behavior: smooth;
+  }
+
+  /* Performance optimized animations */
+  @media (prefers-reduced-motion: no-preference) {
+    * {
+      transition: var(--transition-smooth);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none;
+    }
   }
 }
 
@@ -82,124 +111,79 @@
   flex-shrink: 0;
 }
 
+/* Optimized component styles */
 .chat-room-card {
-  @apply relative overflow-hidden rounded-xl bg-dark-lighter p-4 transition-all hover:scale-105;
-  @apply border border-gray-800 hover:border-primary/50;
-  @apply active:scale-95 active:border-primary;
-  @apply cursor-pointer;
+  @apply relative overflow-hidden rounded-xl bg-card p-4;
+  @apply border border-border hover:border-primary/50;
+  @apply cursor-pointer transform-gpu;
+  background: var(--gradient-card);
+  box-shadow: var(--shadow-card);
+  transition: var(--transition-smooth);
+  will-change: transform, box-shadow;
 }
 
-.chat-room-card::before {
-  content: '';
-  @apply absolute inset-0 bg-card-gradient opacity-50;
-  @apply transition-opacity duration-300;
+.chat-room-card:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: var(--shadow-elegant);
+  border-color: hsl(var(--primary) / 0.6);
 }
 
-.chat-room-card:hover::before {
-  @apply opacity-70;
+.chat-room-card:active {
+  transform: scale(0.98);
 }
 
 .bottom-nav-item {
-  @apply flex flex-col items-center justify-center space-y-1 text-gray-400;
-  @apply transition-all duration-200;
-  @apply hover:text-primary hover:scale-105;
-  @apply active:scale-95;
+  @apply flex flex-col items-center justify-center space-y-1 text-muted-foreground;
+  @apply cursor-pointer transform-gpu;
+  transition: var(--transition-fast);
+  will-change: transform, color;
+}
+
+.bottom-nav-item:hover {
+  @apply text-primary scale-105;
 }
 
 .bottom-nav-item.active {
-  @apply text-primary;
-  @apply scale-105;
-}
-
-.chat-input {
-  @apply transition-all duration-200;
-  @apply focus-within:scale-[1.02];
-  @apply hover:border-primary/50;
-  @apply rounded-full bg-dark-lighter;
-}
-
-.chat-action-button {
-  @apply transition-all duration-200;
-  @apply hover:scale-110 hover:text-primary;
-  @apply active:scale-95;
-}
-
-.message-bubble {
-  @apply transition-all duration-200;
-  @apply hover:scale-[1.02];
-  @apply active:scale-[0.98];
-}
-
-@keyframes neonPulse {
-  0% { box-shadow: 0 0 5px rgba(255,255,255,0.3); }
-  50% { box-shadow: 0 0 15px rgba(255,255,255,0.7), 0 0 25px rgba(255,255,255,0.5); }
-  100% { box-shadow: 0 0 5px rgba(255,255,255,0.3); }
-}
-
-.neon-border {
-  transition: all 0.3s ease;
-  border: 1px solid rgba(128, 128, 128, 0.3);
-}
-
-.neon-border:hover {
-  border-color: #FFFFFF;
-  box-shadow: 0 0 15px rgba(255,255,255,0.5), 0 0 25px rgba(255,255,255,0.3);
-  transform: translateY(-5px) scale(1.02);
-}
-
-.neon-border:active, .neon-border:focus {
-  border-color: #FFFFFF;
-  box-shadow: 0 0 20px rgba(255,255,255,0.7), 0 0 30px rgba(255,255,255,0.4);
-  animation: neonPulse 1.5s infinite;
-}
-
-@media (max-width: 640px) {
-  .neon-border:hover, .neon-border:active, .neon-border:focus {
-    box-shadow: 0 0 10px rgba(255,255,255,0.3);
-    transform: translateY(-2px) scale(1.01);
-  }
+  @apply text-primary scale-110;
+  filter: drop-shadow(0 0 8px hsl(var(--primary) / 0.6));
 }
 
 .auth-container {
-  @apply space-y-4;
+  @apply space-y-6;
 }
 
 .auth-button {
-  @apply w-full rounded-lg py-3 font-medium;
-  @apply transition-all duration-200;
-  @apply hover:scale-105 active:scale-95;
+  @apply w-full rounded-lg py-3 px-4 font-medium;
+  @apply bg-primary text-primary-foreground;
+  @apply transform-gpu cursor-pointer;
+  transition: var(--transition-smooth);
+  will-change: transform, background;
+}
+
+.auth-button:hover {
+  @apply scale-105;
+  background: var(--gradient-primary);
+  box-shadow: var(--shadow-glow);
+}
+
+.auth-button:active {
+  @apply scale-95;
 }
 
 .auth-input {
-  @apply w-full rounded-lg border bg-dark px-4 py-3 text-white placeholder-gray-400;
-  @apply transition-all duration-200;
+  @apply w-full rounded-lg border border-input bg-background px-4 py-3;
+  @apply text-foreground placeholder-muted-foreground;
   @apply focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20;
-  @apply hover:border-primary/50;
+  transition: var(--transition-smooth);
 }
 
 .supabase-auth-ui_ui-button {
-  @apply bg-primary hover:bg-primary-hover text-white;
-  @apply transition-all duration-200;
-  @apply hover:scale-105 active:scale-95;
+  @apply bg-primary text-primary-foreground;
+  transition: var(--transition-smooth);
+  transform: translateZ(0);
 }
 
-.supabase-auth-ui_ui-divider {
-  @apply border-gray-700;
-}
-
-.supabase-auth-ui_ui-label {
-  @apply text-gray-300;
-}
-
-.supabase-auth-ui_ui-input {
-  @apply bg-dark border-gray-700 text-white;
-  @apply transition-all duration-200;
-  @apply focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20;
-  @apply hover:border-primary/50;
-}
-
-.supabase-auth-ui_ui-anchor {
-  @apply text-primary hover:text-primary-hover;
-  @apply transition-all duration-200;
-  @apply hover:scale-105;
+.supabase-auth-ui_ui-button:hover {
+  background: var(--gradient-primary) !important;
+  transform: scale(1.05) translateZ(0);
 }

@@ -63,8 +63,8 @@ export default defineConfig(({ mode }) => ({
       output: {
         manualChunks: {
           vendor: ['react', 'react-dom'],
-          supabase: ['@supabase/supabase-js', '@supabase/auth-helpers-react'],
-          ui: ['@radix-ui/react-toast', '@radix-ui/react-dialog', '@radix-ui/react-dropdown-menu'],
+          supabase: ['@supabase/supabase-js'],
+          ui: ['@radix-ui/react-toast', '@radix-ui/react-dialog'],
           router: ['react-router-dom'],
           query: ['@tanstack/react-query'],
         },
@@ -73,12 +73,14 @@ export default defineConfig(({ mode }) => ({
     chunkSizeWarningLimit: 1000,
     sourcemap: mode === 'development',
     minify: mode === 'production' ? 'terser' : false,
-    terserOptions: mode === 'production' ? {
-      compress: {
-        drop_console: true,
-        drop_debugger: true,
+    ...(mode === 'production' && {
+      terserOptions: {
+        compress: {
+          drop_console: true,
+          drop_debugger: true,
+        },
       },
-    } : undefined,
+    }),
   },
   esbuild: {
     drop: mode === 'production' ? ['console', 'debugger'] : [],
