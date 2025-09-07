@@ -1,7 +1,4 @@
 
-import { sanitizeText } from "@/utils/inputSanitization";
-import { useSecurityAudit } from "@/hooks/useSecurityAudit";
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "@/constants/supabase";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -36,7 +33,6 @@ interface FormValues {
 }
 
 export function RegisterForm() {
-  const { logSuspiciousActivity } = useSecurityAudit();
   const [avatar, setAvatar] = useState<string | null>(null);
   const [partnerAvatar, setPartnerAvatar] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -128,12 +124,15 @@ export function RegisterForm() {
         }
         
         // Simple fetch without complex type inference
+        const supabaseUrl = "https://zghvcuigadcamheqnaxg.supabase.co";
+        const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpnaHZjdWlnYWRjYW1oZXFuYXhnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzIyMTc2OTgsImV4cCI6MjA0Nzc5MzY5OH0.XYIGNBJhsacK9P_mBtG5jyyubTMoYDlFa84qdE6bp-I";
+        
         const response = await fetch(
-          `${SUPABASE_URL}/rest/v1/profiles?referral_code=eq.${encodeURIComponent(code)}&select=id&limit=1`,
+          `${supabaseUrl}/rest/v1/profiles?referral_code=eq.${encodeURIComponent(code)}&select=id&limit=1`,
           {
             headers: {
-              'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-              'apikey': SUPABASE_ANON_KEY,
+              'Authorization': `Bearer ${supabaseKey}`,
+              'apikey': supabaseKey,
               'Accept': 'application/json',
             }
           }
@@ -222,13 +221,16 @@ export function RegisterForm() {
       
       if (referralCode.trim() && hasReferralCodeColumn) {
         // Use same fetch approach to avoid TypeScript issues
+        const supabaseUrl = "https://zghvcuigadcamheqnaxg.supabase.co";
+        const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpnaHZjdWlnYWRjYW1oZXFuYXhnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzIyMTc2OTgsImV4cCI6MjA0Nzc5MzY5OH0.XYIGNBJhsacK9P_mBtG5jyyubTMoYDlFa84qdE6bp-I";
+        
         try {
           const response = await fetch(
-            `${SUPABASE_URL}/rest/v1/profiles?referral_code=eq.${encodeURIComponent(referralCode)}&select=id,referrals&limit=1`,
+            `${supabaseUrl}/rest/v1/profiles?referral_code=eq.${encodeURIComponent(referralCode)}&select=id,referrals&limit=1`,
             {
               headers: {
-                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-                'apikey': SUPABASE_ANON_KEY,
+                'Authorization': `Bearer ${supabaseKey}`,
+                'apikey': supabaseKey,
                 'Accept': 'application/json',
               }
             }
@@ -266,17 +268,17 @@ export function RegisterForm() {
 
       const newReferralCode = hasReferralCodeColumn ? await generateReferralCode() : undefined;
       
-      // Create the base profile data without referral fields - sanitize inputs
+      // Create the base profile data without referral fields
       const profileData: any = {
         id: user.id,
         user_id: user.id,
-        full_name: sanitizeText(values.fullName),
+        full_name: values.fullName,
         avatar_url: avatar,
         age: parseInt(values.age),
-        city: sanitizeText(values.city),
-        state: sanitizeText(values.state),
+        city: values.city,
+        state: values.state,
         is_couple: values.isCouple,
-        partner_name: values.partnerName ? sanitizeText(values.partnerName) : null,
+        partner_name: values.partnerName,
         partner_age: values.partnerAge ? parseInt(values.partnerAge) : null,
         partner_avatar_url: partnerAvatar,
         marital_status: values.isCouple ? 'couple' : 'single',
@@ -367,15 +369,13 @@ export function RegisterForm() {
             <Input
               value={referralCode}
               onChange={(e) => {
-                const sanitizedValue = sanitizeText(e.target.value);
-                setReferralCode(sanitizedValue);
+                setReferralCode(e.target.value);
                 setReferralChecked(false);
                 setReferralError("");
               }}
               onBlur={() => checkReferralCode(referralCode)}
               placeholder="Digite o código de quem te indicou"
               className={referralError ? "border-red-500" : referralChecked && referralCode ? "border-green-500" : ""}
-              maxLength={10}
             />
             <Button 
               type="button" 

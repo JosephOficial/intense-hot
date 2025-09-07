@@ -302,39 +302,6 @@ export type Database = {
         }
         Relationships: []
       }
-      security_audit_log: {
-        Row: {
-          action: string
-          created_at: string | null
-          id: string
-          ip_address: unknown | null
-          resource_id: string | null
-          resource_type: string | null
-          user_agent: string | null
-          user_id: string | null
-        }
-        Insert: {
-          action: string
-          created_at?: string | null
-          id?: string
-          ip_address?: unknown | null
-          resource_id?: string | null
-          resource_type?: string | null
-          user_agent?: string | null
-          user_id?: string | null
-        }
-        Update: {
-          action?: string
-          created_at?: string | null
-          id?: string
-          ip_address?: unknown | null
-          resource_id?: string | null
-          resource_type?: string | null
-          user_agent?: string | null
-          user_id?: string | null
-        }
-        Relationships: []
-      }
       user_pins: {
         Row: {
           biometric_enabled: boolean | null
@@ -369,14 +336,6 @@ export type Database = {
     Functions: {
       delete_old_messages: {
         Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
-      log_security_event: {
-        Args: {
-          p_action: string
-          p_resource_id?: string
-          p_resource_type?: string
-        }
         Returns: undefined
       }
     }
