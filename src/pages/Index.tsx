@@ -79,8 +79,8 @@ const Index = () => {
             <CarouselItem>
               <div className="relative h-[252px] w-full overflow-hidden rounded-xl">
                 <img 
-                  src="/placeholder.svg" 
-                  alt="Slide 1" 
+                  src="/lovable-uploads/0171a9bf-3a05-4a62-8e57-7e4804179a94.png" 
+                  alt="INTENSE HOT - Conecte-se com pessoas incríveis" 
                   className="h-full w-full object-cover"
                 />
               </div>
@@ -88,8 +88,8 @@ const Index = () => {
             <CarouselItem>
               <div className="relative h-[252px] w-full overflow-hidden rounded-xl">
                 <img 
-                  src="/placeholder.svg" 
-                  alt="Slide 2" 
+                  src="/lovable-uploads/4ff0c02f-592e-4507-927b-eee69d05077b.png" 
+                  alt="Promoções especiais INTENSE HOT" 
                   className="h-full w-full object-cover"
                 />
               </div>
@@ -97,8 +97,8 @@ const Index = () => {
             <CarouselItem>
               <div className="relative h-[252px] w-full overflow-hidden rounded-xl">
                 <img 
-                  src="/placeholder.svg" 
-                  alt="Slide 3" 
+                  src="/lovable-uploads/5623de5b-bc32-4006-b205-bfbab21f7f40.png" 
+                  alt="INTENSE HOT - Sua plataforma de encontros" 
                   className="h-full w-full object-cover"
                 />
               </div>

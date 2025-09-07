@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Header } from "@/components/Header";
 import { BottomNav } from "@/components/BottomNav";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Button } from "@/components/ui/button";
 import { CreatorCard } from "@/components/divulgacoes/CreatorCard";
 import { CreatorProfile } from "@/types/divulgacoes";
 import { supabase } from "@/integrations/supabase/client";
@@ -83,6 +84,16 @@ const Divulgacoes = () => {
       <ScrollArea className="h-[calc(100vh-120px)]">
         <div className="p-4">
           <h1 className="text-2xl font-bold text-white mb-6">Divulgações</h1>
+          
+          <div className="mb-6 flex justify-center">
+            <Button 
+              onClick={() => window.location.href = '/divulgue-aqui'}
+              className="bg-primary text-primary-foreground hover:bg-primary-hover px-8 py-3 text-lg font-semibold"
+            >
+              Divulgue aqui
+            </Button>
+          </div>
+          
           <div className="grid grid-cols-2 gap-4">
             {creators.map((creator, index) => (
               <CreatorCard
