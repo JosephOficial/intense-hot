@@ -62,18 +62,8 @@ export function useMessageHandling(
 
       if (messageError) throw messageError;
 
-      const newMessage: Message = {
-        id: message.id,
-        content: message.content || '',
-        sender: message.user_id,
-        timestamp: new Date(message.created_at).toISOString(),
-        type: message.type as Message["type"],
-        profile: message.profile_data as Profile,
-        replyTo: null
-      };
-
-      setMessages(prev => [...prev, newMessage]);
-      setMessageCount(prev => prev + 1);
+      // Don't add to local state here - let real-time subscription handle it
+      console.log("[useMessageHandling] Message sent successfully:", message);
       setReplyTo(null);
 
     } catch (error) {

@@ -123,13 +123,14 @@ export function RegisterForm() {
         return;
       }
       
-      const { data, error } = await supabase
+      // @ts-ignore
+      const response = await supabase
         .from('profiles')
         .select('id')
         .eq('referral_code', code)
         .single();
       
-      if (error || !data) {
+      if (response.error || !response.data) {
         setReferralError("Código de indicação inválido");
         setReferralChecked(false);
       } else {

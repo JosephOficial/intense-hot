@@ -1,4 +1,3 @@
-
 import { useState, useCallback, useEffect } from "react";
 import { useUser } from "@supabase/auth-helpers-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -33,7 +32,7 @@ export function useChatRoom(groupId: string) {
 
       console.log("[useChatRoom] Fetched messages:", messagesData?.length || 0);
 
-      const formattedMessages: Message[] = messagesData.map(msg => ({
+      const formattedMessages: Message[] = (messagesData || []).map(msg => ({
         id: msg.id,
         content: msg.content || msg.file_url || '',
         sender: msg.user_id,
@@ -66,12 +65,73 @@ export function useChatRoom(groupId: string) {
     }
   }, [groupId, toast]);
 
-  // Auto-load messages when groupId changes
+  // Auto-load messages and setup real-time subscription
   useEffect(() => {
-    if (groupId) {
-      console.log("[useChatRoom] useEffect triggered for groupId:", groupId);
-      refetchMessages();
-    }
+    if (!groupId) return;
+    
+    console.log("[useChatRoom] Setting up room:", groupId);
+    refetchMessages();
+
+    // Setup real-time subscription
+    const channel = supabase
+      .channel(`room_${groupId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'messages',
+          filter: `group_id=eq.${groupId}`
+        },
+        (payload) => {
+          console.log("[useChatRoom] New message received:", payload);
+          const newMessage: Message = {
+            id: payload.new.id,
+            content: payload.new.content || payload.new.file_url || '',
+            sender: payload.new.user_id,
+            timestamp: new Date(payload.new.created_at).toISOString(),
+            type: payload.new.type as Message["type"],
+            profile: payload.new.profile_data,
+            replyTo: payload.new.reply_to ? {
+              id: payload.new.reply_to,
+              content: '',
+              sender: '',
+              timestamp: '',
+              type: 'text',
+              profile: null,
+              replyTo: null
+            } : null
+          };
+          
+          setMessages(prev => {
+            // Check if message already exists to avoid duplicates
+            if (prev.some(m => m.id === newMessage.id)) {
+              return prev;
+            }
+            return [...prev, newMessage];
+          });
+          setMessageCount(prev => prev + 1);
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: 'DELETE',
+          schema: 'public',
+          table: 'messages',
+          filter: `group_id=eq.${groupId}`
+        },
+        () => {
+          console.log("[useChatRoom] Messages deleted, refetching...");
+          refetchMessages();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      console.log("[useChatRoom] Cleaning up subscription");
+      supabase.removeChannel(channel);
+    };
   }, [groupId, refetchMessages]);
 
   return {
