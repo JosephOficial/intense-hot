@@ -71,7 +71,24 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
       .on(
         'postgres_changes',
         {
-          event: '*',
+          event: 'INSERT',
+          schema: 'public',
+          table: 'messages',
+          filter: `group_id=eq.${groupId}`
+        },
+        (payload) => {
+          console.log("[ChatRoom] New message received:", payload.new);
+          
+          // Only add if it's not from current user (avoid duplicate from optimistic update)
+          if (payload.new.user_id !== user?.id) {
+            refetchMessages();
+          }
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: 'DELETE',
           schema: 'public',
           table: 'messages',
           filter: `group_id=eq.${groupId}`

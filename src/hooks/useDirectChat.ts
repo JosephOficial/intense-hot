@@ -22,7 +22,7 @@ export function useDirectChat(userId: string | undefined) {
         const { data: messagesData, error: messagesError } = await supabase
           .from('direct_messages')
           .select('*')
-          .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`)
+          .or(`and(sender_id.eq.${user.id},receiver_id.eq.${userId}),and(sender_id.eq.${userId},receiver_id.eq.${user.id})`)
           .order('created_at', { ascending: true });
 
         if (messagesError) throw messagesError;
@@ -69,6 +69,24 @@ export function useDirectChat(userId: string | undefined) {
     fetchMessages();
     fetchProfile();
 
+    // Mark messages as read when entering the chat
+    const markMessagesAsRead = async () => {
+      if (!userId || !user?.id) return;
+      
+      try {
+        await supabase
+          .from('direct_messages')
+          .update({ read_at: new Date().toISOString() })
+          .eq('sender_id', userId)
+          .eq('receiver_id', user.id)
+          .is('read_at', null);
+      } catch (error) {
+        console.error('Error marking messages as read:', error);
+      }
+    };
+
+    markMessagesAsRead();
+
     const channel = supabase.channel(`direct_chat:${userId}`)
       .on(
         'postgres_changes',
@@ -76,7 +94,7 @@ export function useDirectChat(userId: string | undefined) {
           event: '*',
           schema: 'public',
           table: 'direct_messages',
-          filter: `or(sender_id.eq.${user.id},receiver_id.eq.${user.id})`
+          filter: `or(and(sender_id.eq.${user.id},receiver_id.eq.${userId}),and(sender_id.eq.${userId},receiver_id.eq.${user.id}))`
         },
         async (payload) => {
           if (payload.eventType === 'INSERT') {
@@ -140,11 +158,11 @@ export function useDirectChat(userId: string | undefined) {
     if (!userId || !user?.id) return;
 
     try {
-      const { data: messagesData, error: messagesError } = await supabase
-        .from('direct_messages')
-        .select('*')
-        .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`)
-        .order('created_at', { ascending: true });
+        const { data: messagesData, error: messagesError } = await supabase
+          .from('direct_messages')
+          .select('*')
+          .or(`and(sender_id.eq.${user.id},receiver_id.eq.${userId}),and(sender_id.eq.${userId},receiver_id.eq.${user.id})`)
+          .order('created_at', { ascending: true });
 
       if (messagesError) throw messagesError;
 

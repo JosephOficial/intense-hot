@@ -72,12 +72,18 @@ export function useMessageHandling(
         replyTo: null
       };
 
+      // Optimistic update - add message immediately
       setMessages(prev => [...prev, newMessage]);
       setMessageCount(prev => prev + 1);
       setReplyTo(null);
 
     } catch (error) {
       console.error('Error sending message:', error);
+      
+      // Rollback optimistic update on error
+      setMessages(prev => prev.slice(0, -1));
+      setMessageCount(prev => prev - 1);
+      
       toast({
         title: "Erro",
         description: "Falha ao enviar mensagem",

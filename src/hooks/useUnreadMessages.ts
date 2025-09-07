@@ -11,22 +11,14 @@ export function useUnreadMessages() {
 
     const fetchUnreadCount = async () => {
       try {
-        // Count unread direct messages
+        // Count only unread direct messages (private messages between users)
         const { count: directCount } = await supabase
           .from('direct_messages')
           .select('*', { count: 'exact', head: true })
           .eq('receiver_id', user.id)
           .is('read_at', null);
 
-        // Count unread group messages (assuming we track last read per user)
-        const { data: groupMessages, count: groupCount } = await supabase
-          .from('group_messages')
-          .select('*', { count: 'exact', head: true })
-          .neq('user_id', user.id)
-          .order('created_at', { ascending: false });
-
-        const total = (directCount || 0) + (groupCount || 0);
-        setUnreadCount(total);
+        setUnreadCount(directCount || 0);
       } catch (error) {
         console.error('Error fetching unread count:', error);
       }
@@ -65,27 +57,8 @@ export function useUnreadMessages() {
       )
       .subscribe();
 
-    // Subscribe to new group messages
-    const groupChannel = supabase
-      .channel('unread_group_messages')
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'group_messages'
-        },
-        (payload) => {
-          if (payload.new.user_id !== user.id) {
-            setUnreadCount(prev => prev + 1);
-          }
-        }
-      )
-      .subscribe();
-
     return () => {
       supabase.removeChannel(directChannel);
-      supabase.removeChannel(groupChannel);
     };
   }, [user?.id]);
 

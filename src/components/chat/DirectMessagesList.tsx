@@ -78,7 +78,7 @@ export function DirectMessagesList() {
       // Create a map of user_id to profile data
       const profileMap = new Map(profiles?.map(profile => [profile.user_id, profile]));
 
-      // Process messages into conversations
+      // Process messages into conversations with proper unread count
       const conversationMap = new Map();
       messages?.forEach(message => {
         const otherUserId = message.sender_id === user.id ? message.receiver_id : message.sender_id;
@@ -91,12 +91,27 @@ export function DirectMessagesList() {
             profile_data: profileMap.get(otherUserId),
             last_message: message.content,
             last_message_time: message.created_at,
-            unread_count: !message.read_at && message.receiver_id === user.id ? 1 : 0
+            unread_count: 0 // Will be calculated separately
           });
         }
       });
 
-      setConversations(Array.from(conversationMap.values()));
+      // Calculate unread count for each conversation
+      const conversationsArray = Array.from(conversationMap.values());
+      for (const conversation of conversationsArray) {
+        const otherUserId = conversation.sender_id === user.id ? conversation.receiver_id : conversation.sender_id;
+        
+        // Count unread messages from the other user
+        const unreadMessages = messages?.filter(msg => 
+          msg.sender_id === otherUserId && 
+          msg.receiver_id === user.id && 
+          !msg.read_at
+        );
+        
+        conversation.unread_count = unreadMessages?.length || 0;
+      }
+
+      setConversations(conversationsArray);
     } catch (error) {
       console.error('Error fetching conversations:', error);
     } finally {
