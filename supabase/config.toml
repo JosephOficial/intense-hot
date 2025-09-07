@@ -1,9 +1,1 @@
-
 project_id = "zghvcuigadcamheqnaxg"
-
-[migrations]
-profiles_changes = [
-  "ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS referral_code TEXT",
-  "ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS referrals INTEGER DEFAULT 0",
-  "ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS referred_by UUID REFERENCES public.profiles(id)"
-]

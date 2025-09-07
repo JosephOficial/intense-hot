@@ -5,7 +5,6 @@ import { useNavigate } from "react-router-dom";
 import { Flame, Crown, Music, Heart } from "lucide-react";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import HeroCarousel from "@/components/HeroCarousel";
 
 const Index = () => {
   const navigate = useNavigate();
@@ -72,7 +71,26 @@ const Index = () => {
 
   return (
     <div className="min-h-screen pb-16">
-      <HeroCarousel />
+      <div 
+        className="relative h-[300px] w-full bg-cover p-6"
+        style={{
+          backgroundImage: "url('/lovable-uploads/56b47731-6c87-498e-ba47-ebb6826aef6e.png')",
+          backgroundColor: '#1A1F2C',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat'
+        }}
+      >
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
+        <div className="relative z-10 flex h-full flex-col items-center justify-center">
+          <h1 className="mb-2 text-3xl font-bold text-white">
+            Bem-vindo ao INTENSE HOT
+          </h1>
+          <p className="text-lg text-gray-200">
+            Conecte-se com pessoas incríveis de todo o Brasil
+          </p>
+        </div>
+      </div>
 
       <div className="p-6">
         <h2 className="mb-4 text-xl font-semibold text-white">Categorias</h2>
@@ -140,7 +158,7 @@ const Index = () => {
               <p className="mb-4 text-gray-200">Acesse salas exclusivas e muito mais!</p>
               <Button 
                 onClick={() => navigate("/registro")}
-                className="w-fit bg-red-600 text-white hover:bg-red-700"
+                className="w-fit bg-white text-primary hover:bg-gray-100"
               >
                 Assinar Agora
               </Button>

@@ -1,9 +1,9 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { ConversationItem } from "./ConversationItem";
 import { EmptyConversations } from "./EmptyConversations";
+import { UserRoomsList } from "../rooms/UserRoomsList";
 import { Loader2, Search, Settings } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -51,7 +51,6 @@ export function DirectMessagesList() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
 
-      // First, get all direct messages
       const { data: messages, error: messagesError } = await supabase
         .from('direct_messages')
         .select('*')
@@ -60,14 +59,12 @@ export function DirectMessagesList() {
 
       if (messagesError) throw messagesError;
 
-      // Get unique user IDs from messages
       const userIds = new Set<string>();
       messages?.forEach(message => {
         if (message.sender_id !== user.id) userIds.add(message.sender_id);
         if (message.receiver_id !== user.id) userIds.add(message.receiver_id);
       });
 
-      // Fetch profiles for all users
       const { data: profiles, error: profilesError } = await supabase
         .from('profiles')
         .select('*')
@@ -75,10 +72,8 @@ export function DirectMessagesList() {
 
       if (profilesError) throw profilesError;
 
-      // Create a map of user_id to profile data
       const profileMap = new Map(profiles?.map(profile => [profile.user_id, profile]));
 
-      // Process messages into conversations
       const conversationMap = new Map();
       messages?.forEach(message => {
         const otherUserId = message.sender_id === user.id ? message.receiver_id : message.sender_id;
@@ -140,16 +135,14 @@ export function DirectMessagesList() {
   return (
     <div className="flex h-screen bg-[#1A1F2C]">
       <div className="flex w-full flex-col">
-        {/* Header */}
         <div className="fixed top-0 left-0 right-0 z-40 border-b border-white/10 bg-[#1A1F2C] p-4">
           <div className="flex items-center justify-between">
-            <h1 className="text-xl font-semibold text-white">Conversas</h1>
+            <h1 className="text-xl font-semibold text-white">Bate Papo</h1>
             <Button variant="ghost" size="icon" className="text-white hover:bg-white/10">
               <Settings className="h-5 w-5" />
             </Button>
           </div>
           
-          {/* Search Bar */}
           <div className="mt-4 relative">
             <Search className="absolute left-3 top-2.5 h-5 w-5 text-gray-400" />
             <Input
@@ -161,25 +154,30 @@ export function DirectMessagesList() {
           </div>
         </div>
 
-        {/* Conversations List */}
-        <div className="flex-1 overflow-y-auto pt-28 pb-20">
-          {filteredConversations.length === 0 && !loading ? (
-            <EmptyConversations />
-          ) : (
-            <div className="space-y-px">
-              {filteredConversations.map((conversation) => (
-                <ConversationItem
-                  key={conversation.id}
-                  conversation={conversation}
-                  currentUserId={conversation.sender_id}
-                  onSelect={handleSelectConversation}
-                />
-              ))}
-            </div>
-          )}
+        <div className="flex-1 overflow-y-auto pt-28 pb-20 px-4">
+          <UserRoomsList />
+          
+          <div className="border-t border-white/10 my-6"></div>
+          
+          <div>
+            <h2 className="text-lg font-semibold text-white mb-4">Conversas Diretas</h2>
+            {filteredConversations.length === 0 ? (
+              <EmptyConversations />
+            ) : (
+              <div className="space-y-px">
+                {filteredConversations.map((conversation) => (
+                  <ConversationItem
+                    key={conversation.id}
+                    conversation={conversation}
+                    currentUserId={conversation.sender_id}
+                    onSelect={handleSelectConversation}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* Bottom Navigation */}
         <BottomNav />
       </div>
     </div>
