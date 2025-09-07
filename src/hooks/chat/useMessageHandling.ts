@@ -18,6 +18,7 @@ export function useMessageHandling(
 
   const handleSendMessage = async (content: string, type: string, fileUrl?: string) => {
     if (!user) {
+      console.error("[useMessageHandling] No user found");
       toast({
         title: "Erro",
         description: "Você precisa estar logado para enviar mensagens",
@@ -26,16 +27,22 @@ export function useMessageHandling(
       return;
     }
 
+    console.log("[useMessageHandling] Sending message:", { content, type, groupId, userId: user.id });
+
     try {
       const { data: profile, error: profileError } = await supabase
         .from('profiles')
         .select('*')
         .eq('user_id', user.id)
-        .single();
+        .maybeSingle();
 
-      if (profileError) throw profileError;
+      if (profileError) {
+        console.error("[useMessageHandling] Profile error:", profileError);
+        throw profileError;
+      }
 
       if (!profile) {
+        console.error("[useMessageHandling] No profile found for user");
         toast({
           title: "Erro",
           description: "Perfil não encontrado",
@@ -45,14 +52,17 @@ export function useMessageHandling(
       }
 
       const messageData = {
-        content: type === 'text' || type === 'emoji' ? content : fileUrl,
+        content: type === 'text' || type === 'emoji' ? content : (fileUrl || content),
         group_id: groupId,
         room_id: groupId,
         user_id: user.id,
         type,
-        profile_data: profile as Profile,
-        reply_to: null
+        profile_data: profile,
+        reply_to: null,
+        file_url: type !== 'text' && type !== 'emoji' ? (fileUrl || content) : null
       };
+
+      console.log("[useMessageHandling] Message data to insert:", messageData);
 
       const { data: message, error: messageError } = await supabase
         .from('messages')
@@ -60,17 +70,26 @@ export function useMessageHandling(
         .select()
         .single();
 
-      if (messageError) throw messageError;
+      if (messageError) {
+        console.error("[useMessageHandling] Insert error:", messageError);
+        throw messageError;
+      }
 
-      // Don't add to local state here - let real-time subscription handle it
       console.log("[useMessageHandling] Message sent successfully:", message);
       setReplyTo(null);
+
+      // Show success feedback
+      toast({
+        title: "Sucesso",
+        description: "Mensagem enviada",
+        variant: "default",
+      });
 
     } catch (error) {
       console.error('Error sending message:', error);
       toast({
         title: "Erro",
-        description: "Falha ao enviar mensagem",
+        description: `Falha ao enviar mensagem: ${error.message || 'Erro desconhecido'}`,
         variant: "destructive",
       });
     }

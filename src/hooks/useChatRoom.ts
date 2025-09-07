@@ -16,7 +16,10 @@ export function useChatRoom(groupId: string) {
   const { handleSendMessage } = useMessageHandling(groupId, user, setMessages, setMessageCount, setReplyTo);
 
   const refetchMessages = useCallback(async () => {
-    if (!groupId) return;
+    if (!groupId) {
+      console.log("[useChatRoom] No groupId provided");
+      return;
+    }
 
     console.log("[useChatRoom] Fetching messages for groupId:", groupId);
     
@@ -28,9 +31,12 @@ export function useChatRoom(groupId: string) {
         .eq('group_id', groupId)
         .order('created_at', { ascending: true });
 
-      if (messagesError) throw messagesError;
+      if (messagesError) {
+        console.error("[useChatRoom] Fetch error:", messagesError);
+        throw messagesError;
+      }
 
-      console.log("[useChatRoom] Fetched messages:", messagesData?.length || 0);
+      console.log("[useChatRoom] Fetched messages:", messagesData?.length || 0, messagesData);
 
       const formattedMessages: Message[] = (messagesData || []).map(msg => ({
         id: msg.id,
@@ -52,12 +58,12 @@ export function useChatRoom(groupId: string) {
 
       setMessages(formattedMessages);
       setMessageCount(formattedMessages.length);
-      console.log("[useChatRoom] Messages set:", formattedMessages.length);
+      console.log("[useChatRoom] Messages set successfully:", formattedMessages.length);
     } catch (error) {
       console.error('Error fetching messages:', error);
       toast({
         title: "Erro",
-        description: "Falha ao carregar mensagens",
+        description: `Falha ao carregar mensagens: ${error.message || 'Erro desconhecido'}`,
         variant: "destructive",
       });
     } finally {
