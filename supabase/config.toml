@@ -1,1 +1,13 @@
 project_id = "zghvcuigadcamheqnaxg"
+
+[functions.create-pix-payment]
+verify_jwt = true
+
+[functions.pix-webhook]
+verify_jwt = false
+
+[functions.create-content-purchase]
+verify_jwt = true
+
+[functions.process-withdrawal]
+verify_jwt = false

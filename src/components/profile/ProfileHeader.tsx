@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { MapPin, Settings, LogOut } from "lucide-react";
+import { MapPin, Settings, LogOut, Wallet } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -130,6 +130,9 @@ export function ProfileHeader({ profile, isOwnProfile }: ProfileHeaderProps) {
                   <DropdownMenuItem onSelect={() => handleEditClick('location')}>
                     Mudar cidade
                   </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => navigate('/edit-divulgacao')}>
+                    Editar divulgação
+                  </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onSelect={handleLogout} className="text-red-500">
                     <LogOut className="h-4 w-4 mr-2" />
@@ -166,6 +169,9 @@ export function ProfileHeader({ profile, isOwnProfile }: ProfileHeaderProps) {
                   <DropdownMenuItem onSelect={() => handleEditClick('location')}>
                     Mudar cidade
                   </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => navigate('/edit-divulgacao')}>
+                    Editar divulgação
+                  </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onSelect={handleLogout} className="text-red-500">
                     <LogOut className="h-4 w-4 mr-2" />
@@ -180,6 +186,16 @@ export function ProfileHeader({ profile, isOwnProfile }: ProfileHeaderProps) {
       
       <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
         <div className="flex justify-between items-end">
+          <div className="flex items-center gap-4">
+            {isOwnProfile && (
+              <button
+                onClick={() => navigate('/balance')}
+                className="bg-black/50 p-2 rounded-full hover:bg-black/70 transition-colors"
+              >
+                <Wallet className="h-5 w-5 text-white" />
+              </button>
+            )}
+          </div>
           <div>
             <h1 className="text-3xl font-bold mb-2">{profile.full_name}</h1>
             {profile.is_couple && profile.partner_name && (

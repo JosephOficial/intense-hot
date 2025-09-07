@@ -140,11 +140,13 @@ const DivulgueAqui = () => {
         });
       }
 
+      const currentUser = (await supabase.auth.getUser()).data.user;
+      
       // Criar perfil de criador
       const { data: profile, error: profileError } = await supabase
         .from('creator_profiles')
         .insert({
-          user_id: (await supabase.auth.getUser()).data.user?.id,
+          user_id: currentUser?.id,
           display_name: formData.displayName,
           username: formData.username,
           bio: formData.bio,
@@ -161,6 +163,14 @@ const DivulgueAqui = () => {
         .single();
 
       if (profileError) throw profileError;
+
+      // Link the creator profile to the user's main profile
+      if (currentUser) {
+        await supabase
+          .from('profiles')
+          .update({ creator_profile_id: profile.id })
+          .eq('user_id', currentUser.id);
+      }
 
       // Criar itens de conteúdo
       for (const content of contentUrls) {

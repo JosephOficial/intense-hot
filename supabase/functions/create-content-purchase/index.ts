@@ -41,8 +41,8 @@ serve(async (req) => {
 
     console.log('Creating content purchase:', { creator_id, content_id, amount_cents, buyer_id: user.id });
 
-    // Calculate shares (70% for creator, 30% for app)
-    const creatorShare = Math.floor(amount_cents * 0.7);
+    // Calculate shares (60% for creator, 40% for app)
+    const creatorShare = Math.floor(amount_cents * 0.6);
     const appShare = amount_cents - creatorShare;
 
     // Check if user already purchased this content

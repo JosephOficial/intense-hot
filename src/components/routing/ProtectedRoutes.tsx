@@ -19,6 +19,9 @@ const SwingHouses = lazy(() => import("@/pages/SwingHouses"));
 const Divulgacoes = lazy(() => import("@/pages/Divulgacoes"));
 const DivulgueAqui = lazy(() => import("@/pages/DivulgueAqui"));
 const CreatorContent = lazy(() => import("@/pages/CreatorContent"));
+const Balance = lazy(() => import("@/pages/Balance"));
+const Withdraw = lazy(() => import("@/pages/Withdraw"));
+const EditDivulgacao = lazy(() => import("@/pages/EditDivulgacao"));
 
 export function ProtectedRoutes() {
   const user = useUser();
@@ -50,6 +53,9 @@ export function ProtectedRoutes() {
         <Route path="/creator/:creatorId" element={<CreatorContent />} />
         <Route path="/parties" element={<Parties />} />
         <Route path="/referrals" element={<Referrals />} />
+        <Route path="/balance" element={<Balance />} />
+        <Route path="/withdraw" element={<Withdraw />} />
+        <Route path="/edit-divulgacao" element={<EditDivulgacao />} />
         <Route path="/login" element={<Navigate to="/" replace />} />
         <Route path="/register" element={<Navigate to="/" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />

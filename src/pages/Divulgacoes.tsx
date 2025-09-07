@@ -19,6 +19,8 @@ const Divulgacoes = () => {
 
   const fetchCreators = async () => {
     try {
+      const { data: { user } } = await supabase.auth.getUser();
+      
       const { data, error } = await supabase
         .from('creator_profiles')
         .select('*')
@@ -26,7 +28,18 @@ const Divulgacoes = () => {
         .order('total_sales', { ascending: false });
 
       if (error) throw error;
-      setCreators(data || []);
+      
+      // Move user's own profile to first position if it exists
+      let sortedCreators = data || [];
+      if (user) {
+        const userProfileIndex = sortedCreators.findIndex(c => c.user_id === user.id);
+        if (userProfileIndex > 0) {
+          const userProfile = sortedCreators.splice(userProfileIndex, 1)[0];
+          sortedCreators.unshift(userProfile);
+        }
+      }
+      
+      setCreators(sortedCreators);
     } catch (error) {
       console.error('Error fetching creators:', error);
       toast({

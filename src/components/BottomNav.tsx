@@ -16,10 +16,6 @@ export function BottomNav() {
           <MessageSquare size={24} />
           <span className="text-xs">Salas</span>
         </Link>
-        <Link to="/divulgacoes" className={`bottom-nav-item ${location.pathname.startsWith("/divulgacoes") || location.pathname.startsWith("/creator") ? "active" : ""}`}>
-          <Heart size={24} />
-          <span className="text-xs">Divulgações</span>
-        </Link>
         <Link to="/chat" className={`bottom-nav-item ${location.pathname === "/chat" ? "active" : ""}`}>
           <div className="relative">
             <MessageCircle size={24} />
