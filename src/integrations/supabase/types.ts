@@ -14,6 +14,157 @@ export type Database = {
   }
   public: {
     Tables: {
+      content_items: {
+        Row: {
+          content_type: string
+          content_url: string
+          created_at: string
+          creator_id: string | null
+          description: string | null
+          id: string
+          is_preview: boolean | null
+          title: string
+        }
+        Insert: {
+          content_type: string
+          content_url: string
+          created_at?: string
+          creator_id?: string | null
+          description?: string | null
+          id?: string
+          is_preview?: boolean | null
+          title: string
+        }
+        Update: {
+          content_type?: string
+          content_url?: string
+          created_at?: string
+          creator_id?: string | null
+          description?: string | null
+          id?: string
+          is_preview?: boolean | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_items_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "creator_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      content_purchases: {
+        Row: {
+          amount_cents: number
+          app_share_cents: number
+          buyer_id: string | null
+          completed_at: string | null
+          created_at: string
+          creator_id: string | null
+          creator_share_cents: number
+          id: string
+          payment_id: string | null
+          status: string | null
+        }
+        Insert: {
+          amount_cents: number
+          app_share_cents: number
+          buyer_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          creator_id?: string | null
+          creator_share_cents: number
+          id?: string
+          payment_id?: string | null
+          status?: string | null
+        }
+        Update: {
+          amount_cents?: number
+          app_share_cents?: number
+          buyer_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          creator_id?: string | null
+          creator_share_cents?: number
+          id?: string
+          payment_id?: string | null
+          status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_purchases_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "creator_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      creator_profiles: {
+        Row: {
+          bio: string | null
+          created_at: string
+          display_name: string
+          id: string
+          instagram_url: string | null
+          is_active: boolean | null
+          onlyfans_url: string | null
+          preview_image_url: string | null
+          preview_video_url: string | null
+          price_cents: number
+          privacy_url: string | null
+          rating: number | null
+          telegram_url: string | null
+          total_sales: number | null
+          updated_at: string
+          user_id: string | null
+          username: string
+          xvideos_url: string | null
+        }
+        Insert: {
+          bio?: string | null
+          created_at?: string
+          display_name: string
+          id?: string
+          instagram_url?: string | null
+          is_active?: boolean | null
+          onlyfans_url?: string | null
+          preview_image_url?: string | null
+          preview_video_url?: string | null
+          price_cents?: number
+          privacy_url?: string | null
+          rating?: number | null
+          telegram_url?: string | null
+          total_sales?: number | null
+          updated_at?: string
+          user_id?: string | null
+          username: string
+          xvideos_url?: string | null
+        }
+        Update: {
+          bio?: string | null
+          created_at?: string
+          display_name?: string
+          id?: string
+          instagram_url?: string | null
+          is_active?: boolean | null
+          onlyfans_url?: string | null
+          preview_image_url?: string | null
+          preview_video_url?: string | null
+          price_cents?: number
+          privacy_url?: string | null
+          rating?: number | null
+          telegram_url?: string | null
+          total_sales?: number | null
+          updated_at?: string
+          user_id?: string | null
+          username?: string
+          xvideos_url?: string | null
+        }
+        Relationships: []
+      }
       direct_messages: {
         Row: {
           content: string | null
