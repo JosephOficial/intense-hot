@@ -78,7 +78,7 @@ export function useChatRoom(groupId: string) {
     console.log("[useChatRoom] Setting up room:", groupId);
     refetchMessages();
 
-    // Setup real-time subscription
+    // Setup real-time subscription for new messages
     const channel = supabase
       .channel(`room_${groupId}`)
       .on(
@@ -90,33 +90,37 @@ export function useChatRoom(groupId: string) {
           filter: `group_id=eq.${groupId}`
         },
         (payload) => {
-          console.log("[useChatRoom] New message received:", payload);
-          const newMessage: Message = {
-            id: payload.new.id,
-            content: payload.new.content || payload.new.file_url || '',
-            sender: payload.new.user_id,
-            timestamp: new Date(payload.new.created_at).toISOString(),
-            type: payload.new.type as Message["type"],
-            profile: payload.new.profile_data,
-            replyTo: payload.new.reply_to ? {
-              id: payload.new.reply_to,
-              content: '',
-              sender: '',
-              timestamp: '',
-              type: 'text',
-              profile: null,
-              replyTo: null
-            } : null
-          };
+          console.log("[useChatRoom] Real-time new message:", payload);
           
-          setMessages(prev => {
-            // Check if message already exists to avoid duplicates
-            if (prev.some(m => m.id === newMessage.id)) {
-              return prev;
-            }
-            return [...prev, newMessage];
-          });
-          setMessageCount(prev => prev + 1);
+          // Only add if it's not from the current user (to avoid duplicates)
+          if (payload.new.user_id !== user?.id) {
+            const newMessage: Message = {
+              id: payload.new.id,
+              content: payload.new.content || payload.new.file_url || '',
+              sender: payload.new.user_id,
+              timestamp: new Date(payload.new.created_at).toISOString(),
+              type: payload.new.type as Message["type"],
+              profile: typeof payload.new.profile_data === 'string' ? JSON.parse(payload.new.profile_data) : (payload.new.profile_data as any),
+              replyTo: payload.new.reply_to ? {
+                id: payload.new.reply_to,
+                content: '',
+                sender: '',
+                timestamp: '',
+                type: 'text',
+                profile: null,
+                replyTo: null
+              } : null
+            };
+            
+            setMessages(prev => {
+              // Check if message already exists to avoid duplicates
+              if (prev.some(m => m.id === newMessage.id)) {
+                return prev;
+              }
+              return [...prev, newMessage];
+            });
+            setMessageCount(prev => prev + 1);
+          }
         }
       )
       .on(
@@ -138,7 +142,7 @@ export function useChatRoom(groupId: string) {
       console.log("[useChatRoom] Cleaning up subscription");
       supabase.removeChannel(channel);
     };
-  }, [groupId, refetchMessages]);
+  }, [groupId, refetchMessages, user?.id]);
 
   return {
     messages,

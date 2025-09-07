@@ -76,14 +76,27 @@ export function useMessageHandling(
       }
 
       console.log("[useMessageHandling] Message sent successfully:", message);
-      setReplyTo(null);
 
-      // Show success feedback
-      toast({
-        title: "Sucesso",
-        description: "Mensagem enviada",
-        variant: "default",
+      // Add message immediately to local state for instant feedback
+      const newMessage: Message = {
+        id: message.id,
+        content: message.content || message.file_url || '',
+        sender: message.user_id,
+        timestamp: new Date(message.created_at).toISOString(),
+        type: message.type as Message["type"],
+        profile: typeof message.profile_data === 'string' ? JSON.parse(message.profile_data) : (message.profile_data as any),
+        replyTo: null
+      };
+
+      setMessages(prev => {
+        // Check if message already exists to avoid duplicates
+        if (prev.some(m => m.id === newMessage.id)) {
+          return prev;
+        }
+        return [...prev, newMessage];
       });
+      setMessageCount(prev => prev + 1);
+      setReplyTo(null);
 
     } catch (error) {
       console.error('Error sending message:', error);
