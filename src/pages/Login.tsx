@@ -152,7 +152,7 @@ const Login = () => {
                   },
                 }}
                 providers={['google']}
-                redirectTo={`${window.location.origin}/registro`}
+                redirectTo={`${window.location.origin}/`}
               />
             </div>
           </div>
