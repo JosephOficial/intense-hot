@@ -83,8 +83,6 @@ export function useChatRoom(groupId: string) {
     handleSendMessage,
     user,
     refetchMessages,
-    isLoading,
-    setMessages,
-    setMessageCount
+    isLoading
   };
 }

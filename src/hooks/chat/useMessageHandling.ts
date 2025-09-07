@@ -54,25 +54,30 @@ export function useMessageHandling(
         reply_to: null
       };
 
-      console.log('[useMessageHandling] Sending message:', { content, type, fileUrl, groupId });
-
-      const { data: insertedMessage, error: messageError } = await supabase
+      const { data: message, error: messageError } = await supabase
         .from('messages')
         .insert(messageData)
-        .select('*')
+        .select()
         .single();
 
-      if (messageError) {
-        console.error('[useMessageHandling] Insert error:', messageError);
-        throw messageError;
-      }
+      if (messageError) throw messageError;
 
-      console.log('[useMessageHandling] Message sent successfully:', insertedMessage);
+      const newMessage: Message = {
+        id: message.id,
+        content: message.content || '',
+        sender: message.user_id,
+        timestamp: new Date(message.created_at).toISOString(),
+        type: message.type as Message["type"],
+        profile: message.profile_data as Profile,
+        replyTo: null
+      };
+
+      setMessages(prev => [...prev, newMessage]);
+      setMessageCount(prev => prev + 1);
       setReplyTo(null);
 
     } catch (error) {
       console.error('Error sending message:', error);
-      
       toast({
         title: "Erro",
         description: "Falha ao enviar mensagem",

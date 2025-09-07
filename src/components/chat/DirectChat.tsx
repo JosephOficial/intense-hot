@@ -2,7 +2,6 @@ import { useParams } from "react-router-dom";
 import { ChatHeader } from "./ChatHeader";
 import { DirectChatContent } from "./DirectChatContent";
 import { useDirectChat } from "@/hooks/useDirectChat";
-import { useAutoMarkAsRead } from "@/hooks/useAutoMarkAsRead";
 import { Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
@@ -10,9 +9,6 @@ import { useToast } from "@/components/ui/use-toast";
 export function DirectChat() {
   const { userId } = useParams();
   const { toast } = useToast();
-  
-  // Automatically mark messages as read while viewing this chat
-  useAutoMarkAsRead(userId);
   const { 
     messages, 
     messageCount, 
