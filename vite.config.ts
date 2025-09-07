@@ -34,20 +34,27 @@ export default defineConfig(({ mode }) => ({
       },
       includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'masked-icon.svg'],
       manifest: {
-        name: 'Chat App',
-        short_name: 'Chat',
-        description: 'Chat Application',
-        theme_color: '#ffffff',
+        name: 'intense-hot',
+        short_name: 'intense-hot',
+        description: 'Mobile Chat Application',
+        theme_color: '#1A1F2C',
+        background_color: '#1A1F2C',
+        display: 'standalone',
+        orientation: 'portrait',
+        start_url: '/',
+        scope: '/',
         icons: [
           {
             src: 'pwa-192x192.png',
             sizes: '192x192',
-            type: 'image/png'
+            type: 'image/png',
+            purpose: 'any maskable'
           },
           {
             src: 'pwa-512x512.png',
             sizes: '512x512',
-            type: 'image/png'
+            type: 'image/png',
+            purpose: 'any maskable'
           }
         ]
       }
