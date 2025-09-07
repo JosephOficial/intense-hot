@@ -61,6 +61,7 @@ export type Database = {
           app_share_cents: number
           buyer_id: string | null
           completed_at: string | null
+          content_id: string | null
           created_at: string
           creator_id: string | null
           creator_share_cents: number
@@ -73,6 +74,7 @@ export type Database = {
           app_share_cents: number
           buyer_id?: string | null
           completed_at?: string | null
+          content_id?: string | null
           created_at?: string
           creator_id?: string | null
           creator_share_cents: number
@@ -85,6 +87,7 @@ export type Database = {
           app_share_cents?: number
           buyer_id?: string | null
           completed_at?: string | null
+          content_id?: string | null
           created_at?: string
           creator_id?: string | null
           creator_share_cents?: number
@@ -93,6 +96,13 @@ export type Database = {
           status?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "content_purchases_content_id_fkey"
+            columns: ["content_id"]
+            isOneToOne: false
+            referencedRelation: "content_items"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "content_purchases_creator_id_fkey"
             columns: ["creator_id"]

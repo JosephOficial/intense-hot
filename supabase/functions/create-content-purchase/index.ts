@@ -13,59 +13,64 @@ serve(async (req) => {
   }
 
   try {
-    const authHeader = req.headers.get('Authorization')!;
-    const token = authHeader.replace('Bearer ', '');
+    // Create Supabase client with service role for bypassing RLS
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     
-    // Create Supabase client
-    const supabaseClient = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
-      { auth: { persistSession: false } }
-    );
+    const supabase = createClient(supabaseUrl, supabaseServiceKey, {
+      auth: {
+        autoRefreshToken: false,
+        persistSession: false
+      }
+    });
 
-    // Get authenticated user
-    const { data: userData, error: userError } = await supabaseClient.auth.getUser(token);
-    if (userError || !userData.user) {
-      throw new Error('User not authenticated');
+    // Get user from auth header
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) {
+      throw new Error('No authorization header');
     }
 
-    const { creator_id, amount_cents } = await req.json();
-
-    if (!creator_id || !amount_cents) {
-      throw new Error('Missing required parameters');
+    const token = authHeader.replace('Bearer ', '');
+    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
+    
+    if (authError || !user) {
+      throw new Error('Invalid authentication');
     }
 
-    // Calculate revenue split (60% creator, 40% app)
-    const creatorShare = Math.floor(amount_cents * 0.6);
+    const { creator_id, content_id, amount_cents } = await req.json();
+
+    console.log('Creating content purchase:', { creator_id, content_id, amount_cents, buyer_id: user.id });
+
+    // Calculate shares (70% for creator, 30% for app)
+    const creatorShare = Math.floor(amount_cents * 0.7);
     const appShare = amount_cents - creatorShare;
 
-    // Check if user already purchased this creator's content
-    const { data: existingPurchase } = await supabaseClient
+    // Check if user already purchased this content
+    const { data: existingPurchase } = await supabase
       .from('content_purchases')
       .select('id')
-      .eq('buyer_id', userData.user.id)
+      .eq('buyer_id', user.id)
       .eq('creator_id', creator_id)
+      .eq('content_id', content_id)
       .eq('status', 'completed')
-      .maybeSingle();
+      .single();
 
     if (existingPurchase) {
-      return new Response(
-        JSON.stringify({ 
-          error: 'Você já possui acesso ao conteúdo deste criador' 
-        }),
-        { 
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          status: 400 
-        }
-      );
+      return new Response(JSON.stringify({ 
+        error: 'Você já possui acesso a este conteúdo' 
+      }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        status: 400,
+      });
     }
 
     // Create purchase record
-    const { data: purchase, error: purchaseError } = await supabaseClient
+    const { data: purchase, error: purchaseError } = await supabase
       .from('content_purchases')
       .insert({
-        buyer_id: userData.user.id,
+        buyer_id: user.id,
         creator_id,
+        content_id,
         amount_cents,
         creator_share_cents: creatorShare,
         app_share_cents: appShare,
@@ -75,35 +80,51 @@ serve(async (req) => {
       .single();
 
     if (purchaseError) {
+      console.error('Purchase creation error:', purchaseError);
       throw purchaseError;
     }
 
-    // In a real implementation, you would integrate with a PIX payment gateway here
-    // For now, we'll simulate the payment process
-    const pixPaymentUrl = `https://payment-gateway.example.com/pix?amount=${amount_cents}&purchase_id=${purchase.id}`;
-
-    console.log(`Purchase created: ${purchase.id} for user ${userData.user.id}`);
-
-    return new Response(
-      JSON.stringify({ 
-        purchase_id: purchase.id,
-        payment_url: pixPaymentUrl,
-        amount_formatted: `R$ ${(amount_cents / 100).toFixed(2).replace('.', ',')}`
-      }),
-      { 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 200 
+    // Simulate PIX payment (in real implementation, integrate with payment gateway)
+    const paymentUrl = `https://app.picpay.com/pix/qr-code?amount=${(amount_cents / 100).toFixed(2)}&description=Compra%20de%20conte%C3%BAdo`;
+    
+    // In a real implementation, you would:
+    // 1. Create actual PIX payment with your payment provider
+    // 2. Store payment ID
+    // 3. Set up webhook to update purchase status when payment is confirmed
+    
+    // For simulation, we'll mark as completed after 30 seconds
+    setTimeout(async () => {
+      try {
+        await supabase
+          .from('content_purchases')
+          .update({ 
+            status: 'completed',
+            completed_at: new Date().toISOString()
+          })
+          .eq('id', purchase.id);
+        
+        console.log('Purchase completed:', purchase.id);
+      } catch (error) {
+        console.error('Error completing purchase:', error);
       }
-    );
+    }, 30000);
+
+    return new Response(JSON.stringify({
+      purchase_id: purchase.id,
+      payment_url: paymentUrl,
+      amount_formatted: `R$ ${(amount_cents / 100).toFixed(2).replace('.', ',')}`
+    }), {
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      status: 200,
+    });
 
   } catch (error) {
-    console.error('Error creating purchase:', error);
-    return new Response(
-      JSON.stringify({ error: error.message }),
-      { 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 500 
-      }
-    );
+    console.error('Error:', error);
+    return new Response(JSON.stringify({ 
+      error: error.message || 'Erro interno do servidor' 
+    }), {
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      status: 500,
+    });
   }
 });

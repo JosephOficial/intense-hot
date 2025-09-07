@@ -18,6 +18,7 @@ const DirectChat = lazy(() => import("@/components/chat/DirectChat").then(module
 const SwingHouses = lazy(() => import("@/pages/SwingHouses"));
 const Divulgacoes = lazy(() => import("@/pages/Divulgacoes"));
 const DivulgueAqui = lazy(() => import("@/pages/DivulgueAqui"));
+const CreatorContent = lazy(() => import("@/pages/CreatorContent"));
 
 export function ProtectedRoutes() {
   const user = useUser();
@@ -46,6 +47,7 @@ export function ProtectedRoutes() {
         <Route path="/swing-houses" element={<SwingHouses />} />
         <Route path="/divulgacoes" element={<Divulgacoes />} />
         <Route path="/divulgue-aqui" element={<DivulgueAqui />} />
+        <Route path="/creator/:creatorId" element={<CreatorContent />} />
         <Route path="/parties" element={<Parties />} />
         <Route path="/referrals" element={<Referrals />} />
         <Route path="/login" element={<Navigate to="/" replace />} />

@@ -14,8 +14,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 
 interface ContentPurchase {
   id: string;
-  content_id: string;
+  content_id?: string;
+  creator_id: string;
+  buyer_id: string;
   status: string;
+  amount_cents: number;
+  creator_share_cents: number;
+  app_share_cents: number;
 }
 
 export default function CreatorContent() {
@@ -58,7 +63,7 @@ export default function CreatorContent() {
         .order('created_at', { ascending: false });
 
       if (contentError) throw contentError;
-      setContents(contentData || []);
+      setContents((contentData || []) as ContentItem[]);
 
       // Buscar compras do usuário atual (se não for o criador)
       if (user && user.id !== creatorData.user_id) {
@@ -149,7 +154,7 @@ export default function CreatorContent() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header />
+      <Header title={creator.display_name} />
       
       <ScrollArea className="flex-1 pb-20">
         <div className="container mx-auto p-4 max-w-6xl">
