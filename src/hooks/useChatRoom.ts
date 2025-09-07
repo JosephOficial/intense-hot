@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Message } from "@/components/chat/types";
 import { useToast } from "@/components/ui/use-toast";
 import { useMessageHandling } from "./chat/useMessageHandling";
+import { useMessageSubscription } from "./chat/useMessageSubscription";
 
 export function useChatRoom(groupId: string) {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -65,6 +66,28 @@ export function useChatRoom(groupId: string) {
       setIsLoading(false);
     }
   }, [groupId, toast]);
+
+  // Real-time subscription for new messages
+  useMessageSubscription({
+    tableName: 'messages',
+    conditions: { group_id: groupId },
+    onNewMessage: (newMessage) => {
+      console.log("[useChatRoom] New message received:", newMessage);
+      setMessages(prev => {
+        // Avoid duplicates
+        const exists = prev.some(msg => msg.id === newMessage.id);
+        if (exists) return prev;
+        
+        const updated = [...prev, newMessage];
+        setMessageCount(updated.length);
+        return updated;
+      });
+    },
+    onDeleteMessages: () => {
+      console.log("[useChatRoom] Messages deleted, refetching...");
+      refetchMessages();
+    }
+  });
 
   // Auto-load messages when groupId changes
   useEffect(() => {

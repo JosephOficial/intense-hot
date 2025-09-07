@@ -416,7 +416,7 @@ export type Database = {
           marital_status: string
           partner_avatar_url: string | null
           partner_name: string | null
-          privacy_settings: Json | null
+          privacy_settings: Json
           rating_count: number | null
           rating_sum: number | null
           state: string
@@ -439,7 +439,7 @@ export type Database = {
           marital_status: string
           partner_avatar_url?: string | null
           partner_name?: string | null
-          privacy_settings?: Json | null
+          privacy_settings?: Json
           rating_count?: number | null
           rating_sum?: number | null
           state: string
@@ -462,7 +462,7 @@ export type Database = {
           marital_status?: string
           partner_avatar_url?: string | null
           partner_name?: string | null
-          privacy_settings?: Json | null
+          privacy_settings?: Json
           rating_count?: number | null
           rating_sum?: number | null
           state?: string
@@ -626,6 +626,7 @@ export type Database = {
         Row: {
           biometric_enabled: boolean
           created_at: string
+          data_encrypted: boolean | null
           face_data: string | null
           fingerprint_data: string | null
           id: string
@@ -635,6 +636,7 @@ export type Database = {
         Insert: {
           biometric_enabled?: boolean
           created_at?: string
+          data_encrypted?: boolean | null
           face_data?: string | null
           fingerprint_data?: string | null
           id?: string
@@ -644,6 +646,7 @@ export type Database = {
         Update: {
           biometric_enabled?: boolean
           created_at?: string
+          data_encrypted?: boolean | null
           face_data?: string | null
           fingerprint_data?: string | null
           id?: string

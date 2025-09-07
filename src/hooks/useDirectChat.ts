@@ -154,7 +154,7 @@ export function useDirectChat(userId: string | undefined) {
       setMessages(prev => [...prev, tempMessage]);
       setMessageCount(prev => prev + 1);
 
-      const { error } = await supabase
+      const { data: insertedMessage, error } = await supabase
         .from('direct_messages')
         .insert({
           content: type === 'text' || type === 'emoji' ? content : null,
@@ -163,9 +163,16 @@ export function useDirectChat(userId: string | undefined) {
           receiver_id: userId,
           type,
           profile_data: profile
-        });
+        })
+        .select()
+        .single();
 
       if (error) throw error;
+
+      console.log('[DirectChat] Message sent successfully:', insertedMessage);
+      
+      // Remove the temp message since real one will come via subscription
+      setMessages(prev => prev.filter(msg => !msg.id.startsWith('temp_')));
     } catch (error) {
       console.error('Error sending message:', error);
       

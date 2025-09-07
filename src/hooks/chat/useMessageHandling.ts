@@ -54,12 +54,15 @@ export function useMessageHandling(
         reply_to: null
       };
 
-      const { error: messageError } = await supabase
+      const { data: insertedMessage, error: messageError } = await supabase
         .from('messages')
-        .insert(messageData);
+        .insert(messageData)
+        .select()
+        .single();
 
       if (messageError) throw messageError;
 
+      console.log('[useMessageHandling] Message sent successfully:', insertedMessage);
       setReplyTo(null);
 
     } catch (error) {
