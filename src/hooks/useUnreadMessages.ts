@@ -26,9 +26,11 @@ export function useUnreadMessages() {
 
     fetchUnreadCount();
 
+    console.log('[useUnreadMessages] Setting up real-time subscription for user:', user.id);
+
     // Subscribe to new direct messages
     const directChannel = supabase
-      .channel('unread_direct_messages')
+      .channel(`unread_direct_messages_${user.id}`)
       .on(
         'postgres_changes',
         {
@@ -38,6 +40,7 @@ export function useUnreadMessages() {
           filter: `receiver_id=eq.${user.id}`
         },
         (payload) => {
+          console.log('[useUnreadMessages] New message received:', payload.new);
           setUnreadCount(prev => prev + 1);
         }
       )
@@ -50,6 +53,7 @@ export function useUnreadMessages() {
           filter: `receiver_id=eq.${user.id}`
         },
         (payload) => {
+          console.log('[useUnreadMessages] Message updated:', payload.new, payload.old);
           if (payload.new.read_at && !payload.old.read_at) {
             setUnreadCount(prev => Math.max(0, prev - 1));
           }
@@ -58,6 +62,7 @@ export function useUnreadMessages() {
       .subscribe();
 
     return () => {
+      console.log('[useUnreadMessages] Cleaning up subscription for user:', user.id);
       supabase.removeChannel(directChannel);
     };
   }, [user?.id]);

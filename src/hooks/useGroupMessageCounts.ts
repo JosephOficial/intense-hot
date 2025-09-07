@@ -7,6 +7,8 @@ export function useGroupMessageCounts() {
   useEffect(() => {
     // Initial fetch of message counts per group
     const fetchMessageCounts = async () => {
+      console.log('[useGroupMessageCounts] Fetching initial message counts...');
+      
       const { data, error } = await supabase
         .from('messages')
         .select('group_id')
@@ -17,17 +19,23 @@ export function useGroupMessageCounts() {
         return;
       }
 
+      console.log('[useGroupMessageCounts] Fetched data:', data?.length);
+
       // Count messages per group
       const counts: Record<string, number> = {};
       data.forEach(message => {
         counts[message.group_id] = (counts[message.group_id] || 0) + 1;
       });
+      
+      console.log('[useGroupMessageCounts] Calculated counts:', counts);
       setMessageCounts(counts);
     };
 
     fetchMessageCounts();
 
     // Subscribe to new messages
+    console.log('[useGroupMessageCounts] Setting up real-time subscription...');
+    
     const channel = supabase
       .channel('group_message_counts')
       .on(
@@ -38,6 +46,8 @@ export function useGroupMessageCounts() {
           table: 'messages',
         },
         (payload) => {
+          console.log('[useGroupMessageCounts] Real-time event:', payload.eventType, payload);
+          
           if (payload.eventType === 'INSERT') {
             setMessageCounts(prev => ({
               ...prev,

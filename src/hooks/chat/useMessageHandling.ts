@@ -54,13 +54,18 @@ export function useMessageHandling(
         reply_to: null
       };
 
+      console.log('[useMessageHandling] Sending message:', { content, type, fileUrl, groupId });
+
       const { data: insertedMessage, error: messageError } = await supabase
         .from('messages')
         .insert(messageData)
-        .select()
+        .select('*')
         .single();
 
-      if (messageError) throw messageError;
+      if (messageError) {
+        console.error('[useMessageHandling] Insert error:', messageError);
+        throw messageError;
+      }
 
       console.log('[useMessageHandling] Message sent successfully:', insertedMessage);
       setReplyTo(null);

@@ -22,6 +22,8 @@ export function useMessageSubscription({
       return;
     }
     
+    console.log('[useMessageSubscription] Setting up subscription for:', tableName, conditions);
+    
     let filter = '';
     let channelName = '';
     
@@ -39,7 +41,7 @@ export function useMessageSubscription({
       channelName = `${tableName}_${Object.values(conditions).join('_')}`;
     }
 
-    console.log('[useMessageSubscription] Setting up subscription:', { tableName, channelName, filter });
+    console.log('[useMessageSubscription] Channel details:', { tableName, channelName, filter });
 
     const channel = supabase
       .channel(channelName)

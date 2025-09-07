@@ -1,31 +1,40 @@
-import { useState, useEffect } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useUser } from "@supabase/auth-helpers-react";
 import { supabase } from "@/integrations/supabase/client";
+import { Message, ChatUser } from "@/components/chat/types";
 import { useToast } from "@/components/ui/use-toast";
-import { Message } from "@/components/chat/types";
 
-export function useDirectChat(userId: string | undefined) {
+export function useDirectChat(userId: string) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [messageCount, setMessageCount] = useState(0);
-  const [profile, setProfile] = useState<any>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<Error | null>(null);
+  const [profile, setProfile] = useState<ChatUser | null>(null);
   const [onlineUsers] = useState(new Set<string>());
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const user = useUser();
   const { toast } = useToast();
 
+  // Fetch messages and profile
   useEffect(() => {
-    if (!userId || !user?.id) return;
-
     const fetchMessages = async () => {
+      if (!user?.id || !userId) return;
+      
+      console.log('[DirectChat] Fetching messages between:', user.id, 'and', userId);
+      
       try {
+        setIsLoading(true);
         const { data: messagesData, error: messagesError } = await supabase
           .from('direct_messages')
           .select('*')
           .or(`and(sender_id.eq.${user.id},receiver_id.eq.${userId}),and(sender_id.eq.${userId},receiver_id.eq.${user.id})`)
           .order('created_at', { ascending: true });
 
-        if (messagesError) throw messagesError;
+        if (messagesError) {
+          console.error('[DirectChat] Error fetching messages:', messagesError);
+          throw messagesError;
+        }
+
+        console.log('[DirectChat] Fetched messages:', messagesData?.length || 0);
 
         const formattedMessages: Message[] = messagesData.map(msg => ({
           id: msg.id,
@@ -33,35 +42,49 @@ export function useDirectChat(userId: string | undefined) {
           sender: msg.sender_id,
           timestamp: new Date(msg.created_at).toISOString(),
           type: msg.type as Message["type"],
-          profile: msg.profile_data as Message["profile"],
+          profile: typeof msg.profile_data === 'string' 
+            ? JSON.parse(msg.profile_data) 
+            : msg.profile_data as Message["profile"],
           replyTo: null
         }));
 
         setMessages(formattedMessages);
         setMessageCount(formattedMessages.length);
+        setError(null);
       } catch (error) {
         console.error('Error fetching messages:', error);
+        setError('Falha ao carregar mensagens');
         toast({
           title: "Erro",
           description: "Falha ao carregar mensagens",
           variant: "destructive",
         });
+      } finally {
+        setIsLoading(false);
       }
     };
 
     const fetchProfile = async () => {
+      if (!userId) return;
+      
       try {
-        const { data, error } = await supabase
+        const { data: profileData, error: profileError } = await supabase
           .from('profiles')
           .select('*')
           .eq('user_id', userId)
           .single();
 
-        if (error) throw error;
-        setProfile(data);
+        if (profileError) throw profileError;
+
+        setProfile({
+          id: profileData.id,
+          username: profileData.username || '',
+          avatar_url: profileData.avatar_url,
+          full_name: profileData.full_name,
+          online: false
+        });
       } catch (error) {
-        setError(error as Error);
-      } finally {
+        console.error('Error fetching profile:', error);
         setIsLoading(false);
       }
     };
@@ -87,6 +110,7 @@ export function useDirectChat(userId: string | undefined) {
 
     markMessagesAsRead();
 
+    // Real-time subscription
     const channel = supabase.channel(`direct_chat:${userId}`)
       .on(
         'postgres_changes',
@@ -94,44 +118,54 @@ export function useDirectChat(userId: string | undefined) {
           event: '*',
           schema: 'public',
           table: 'direct_messages',
-          filter: `or(and(sender_id.eq.${user.id},receiver_id.eq.${userId}),and(sender_id.eq.${userId},receiver_id.eq.${user.id}))`
+          filter: `or(and(sender_id.eq.${user?.id || ''},receiver_id.eq.${userId}),and(sender_id.eq.${userId},receiver_id.eq.${user?.id || ''}))`
         },
         async (payload) => {
+          console.log('[DirectChat] Real-time update:', payload);
+          
           if (payload.eventType === 'INSERT') {
-            // Remove any temporary message first
-            setMessages(prev => prev.filter(msg => !msg.id.startsWith('temp_')));
-            
             const newMessage: Message = {
               id: payload.new.id,
               content: payload.new.content || payload.new.file_url || '',
               sender: payload.new.sender_id,
               timestamp: new Date(payload.new.created_at).toISOString(),
               type: payload.new.type as Message["type"],
-              profile: payload.new.profile_data as Message["profile"],
+              profile: typeof payload.new.profile_data === 'string' 
+                ? JSON.parse(payload.new.profile_data) 
+                : payload.new.profile_data as Message["profile"],
               replyTo: null
             };
             
-            // Only add if not already exists
+            // Mark message as read if it's from the other user
+            if (payload.new.sender_id === userId) {
+              await supabase
+                .from('direct_messages')
+                .update({ read_at: new Date().toISOString() })
+                .eq('id', payload.new.id);
+            }
+
             setMessages(prev => {
-              if (prev.some(msg => msg.id === newMessage.id)) return prev;
+              const exists = prev.some(msg => msg.id === newMessage.id);
+              if (exists) return prev;
               return [...prev, newMessage];
             });
             setMessageCount(prev => prev + 1);
           } else if (payload.eventType === 'DELETE') {
-            setMessages([]);
-            setMessageCount(0);
+            fetchMessages();
           }
         }
       )
       .subscribe();
 
     return () => {
-      channel.unsubscribe();
+      supabase.removeChannel(channel);
     };
   }, [userId, user?.id, toast]);
 
   const sendMessage = async (content: string, type: string, fileUrl?: string) => {
     if (!user || !userId) return;
+
+    console.log('[DirectChat] Sending message:', { content, type, fileUrl, userId });
 
     try {
       const { data: profile } = await supabase
@@ -140,7 +174,12 @@ export function useDirectChat(userId: string | undefined) {
         .eq('user_id', user.id)
         .single();
 
-      // Optimistic update - add message immediately
+      if (!profile) {
+        console.error('[DirectChat] Profile not found');
+        return;
+      }
+
+      // Optimistic update
       const tempMessage: Message = {
         id: `temp_${Date.now()}`,
         content: type === 'text' || type === 'emoji' ? content : fileUrl || '',
@@ -152,33 +191,39 @@ export function useDirectChat(userId: string | undefined) {
       };
 
       setMessages(prev => [...prev, tempMessage]);
-      setMessageCount(prev => prev + 1);
+
+      const messageData = {
+        content: type === 'text' || type === 'emoji' ? content : null,
+        file_url: fileUrl || null,
+        sender_id: user.id,
+        receiver_id: userId,
+        type,
+        profile_data: profile
+      };
+
+      console.log('[DirectChat] Inserting message data:', messageData);
 
       const { data: insertedMessage, error } = await supabase
         .from('direct_messages')
-        .insert({
-          content: type === 'text' || type === 'emoji' ? content : null,
-          file_url: fileUrl || null,
-          sender_id: user.id,
-          receiver_id: userId,
-          type,
-          profile_data: profile
-        })
-        .select()
+        .insert(messageData)
+        .select('*')
         .single();
 
-      if (error) throw error;
+      if (error) {
+        console.error('[DirectChat] Insert error:', error);
+        throw error;
+      }
 
       console.log('[DirectChat] Message sent successfully:', insertedMessage);
-      
-      // Remove the temp message since real one will come via subscription
+
+      // Remove temp message
       setMessages(prev => prev.filter(msg => !msg.id.startsWith('temp_')));
+
     } catch (error) {
       console.error('Error sending message:', error);
       
-      // Remove optimistic message on error
+      // Remove temp message on error
       setMessages(prev => prev.filter(msg => !msg.id.startsWith('temp_')));
-      setMessageCount(prev => Math.max(0, prev - 1));
       
       toast({
         title: "Erro",
@@ -188,15 +233,15 @@ export function useDirectChat(userId: string | undefined) {
     }
   };
 
-  const refetchMessages = async () => {
-    if (!userId || !user?.id) return;
+  const refetchMessages = useCallback(async () => {
+    if (!user?.id || !userId) return;
 
     try {
-        const { data: messagesData, error: messagesError } = await supabase
-          .from('direct_messages')
-          .select('*')
-          .or(`and(sender_id.eq.${user.id},receiver_id.eq.${userId}),and(sender_id.eq.${userId},receiver_id.eq.${user.id})`)
-          .order('created_at', { ascending: true });
+      const { data: messagesData, error: messagesError } = await supabase
+        .from('direct_messages')
+        .select('*')
+        .or(`and(sender_id.eq.${user.id},receiver_id.eq.${userId}),and(sender_id.eq.${userId},receiver_id.eq.${user.id})`)
+        .order('created_at', { ascending: true });
 
       if (messagesError) throw messagesError;
 
@@ -206,16 +251,18 @@ export function useDirectChat(userId: string | undefined) {
         sender: msg.sender_id,
         timestamp: new Date(msg.created_at).toISOString(),
         type: msg.type as Message["type"],
-        profile: msg.profile_data as Message["profile"],
+        profile: typeof msg.profile_data === 'string' 
+          ? JSON.parse(msg.profile_data) 
+          : msg.profile_data as Message["profile"],
         replyTo: null
       }));
 
       setMessages(formattedMessages);
       setMessageCount(formattedMessages.length);
     } catch (error) {
-      console.error('Error fetching messages:', error);
+      console.error('Error refetching messages:', error);
     }
-  };
+  }, [user?.id, userId]);
 
   return {
     messages,

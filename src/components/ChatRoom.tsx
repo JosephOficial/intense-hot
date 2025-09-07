@@ -1,11 +1,11 @@
-
+import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { useChatRoom } from "@/hooks/useChatRoom";
 import { ChatHeader } from "./chat/ChatHeader";
 import { ChatRoomContent } from "./chat/ChatRoomContent";
-import { useToast } from "./ui/use-toast";
-import { supabase } from "@/integrations/supabase/client";
-import { useEffect, useState } from "react";
 import { FloatingPlayButton } from "./chat/FloatingPlayButton";
+import { useToast } from "@/components/ui/use-toast";
+import { Message } from "./chat/types";
 
 interface ChatRoomProps {
   groupId: string;
@@ -26,7 +26,6 @@ interface PresenceState {
 }
 
 export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
-
   const {
     messages,
     messageCount,
@@ -36,7 +35,9 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
     handleSendMessage,
     user,
     refetchMessages,
-    isLoading
+    isLoading,
+    setMessages,
+    setMessageCount
   } = useChatRoom(groupId);
 
   const { toast } = useToast();
@@ -45,11 +46,15 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
     isRecording: false
   });
 
+  // Real-time subscription for messages and presence
   useEffect(() => {
+    console.log("[ChatRoom] Setting up subscriptions for groupId:", groupId);
+    
+    if (!groupId) return;
 
-    const channel = supabase.channel(`room_${groupId}`)
+    const presenceChannel = supabase.channel(`room_presence_${groupId}`)
       .on('presence', { event: 'sync' }, () => {
-        const state = channel.presenceState();
+        const state = presenceChannel.presenceState();
         const presences = Object.values(state).flat() as PresenceState[];
 
         const activeUser = presences.find((presence) =>
@@ -58,8 +63,8 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
 
         if (activeUser) {
           setUserStatus({
-            isTyping: activeUser.isTyping || false,
-            isRecording: activeUser.isRecording || false
+            isTyping: activeUser.isTyping,
+            isRecording: activeUser.isRecording
           });
         } else {
           setUserStatus({
@@ -68,17 +73,43 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
           });
         }
       })
+      .subscribe();
+
+    // Real-time subscription for new messages  
+    const messagesChannel = supabase
+      .channel(`room_messages_${groupId}`)
       .on(
         'postgres_changes',
         {
           event: 'INSERT',
-          schema: 'public',
+          schema: 'public', 
           table: 'messages',
           filter: `group_id=eq.${groupId}`
         },
         (payload) => {
-          console.log("[ChatRoom] New message received:", payload.new);
-          refetchMessages();
+          console.log("[ChatRoom] New message received via real-time:", payload.new);
+          
+          const newMessage: Message = {
+            id: payload.new.id,
+            content: payload.new.content || payload.new.file_url || '',
+            sender: payload.new.user_id,
+            timestamp: new Date(payload.new.created_at).toISOString(),
+            type: payload.new.type as Message["type"],
+            profile: typeof payload.new.profile_data === 'string' 
+              ? JSON.parse(payload.new.profile_data) 
+              : payload.new.profile_data,
+            replyTo: payload.new.reply_to
+          };
+
+          // Update messages state directly  
+          setMessages((prev: Message[]) => {
+            const exists = prev.some(msg => msg.id === newMessage.id);
+            if (exists) return prev;
+            const updated = [...prev, newMessage];
+            setMessageCount(updated.length);
+            console.log("[ChatRoom] Added new message, total:", updated.length);
+            return updated;
+          });
         }
       )
       .on(
@@ -90,17 +121,16 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
           filter: `group_id=eq.${groupId}`
         },
         () => {
+          console.log("[ChatRoom] Messages deleted, refetching...");
           refetchMessages();
         }
       )
-      .subscribe(async (status) => {
-        if (status === 'SUBSCRIBED') {
-          await refetchMessages();
-        }
-      });
+      .subscribe();
 
     return () => {
-      channel.unsubscribe();
+      console.log("[ChatRoom] Cleaning up subscriptions for groupId:", groupId);
+      supabase.removeChannel(presenceChannel);
+      supabase.removeChannel(messagesChannel);
     };
   }, [groupId, refetchMessages]);
 
@@ -120,35 +150,43 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
         description: "Todas as mensagens foram apagadas",
       });
     } catch (error) {
-      console.error('Error clearing messages:', error);
+      console.error("Error clearing messages:", error);
       toast({
         title: "Erro",
-        description: "Falha ao limpar mensagens",
+        description: "Falha ao apagar mensagens",
         variant: "destructive",
       });
     }
   };
 
+  const handleReply = (message: Message) => {
+    setReplyTo(message);
+  };
+
+  const handleCancelReply = () => {
+    setReplyTo(null);
+  };
+
   return (
-    <div className="flex h-screen flex-col bg-dark">
-      <ChatHeader 
+    <div className="flex flex-col h-screen">
+      <ChatHeader
         groupName={groupName}
         onlineUsers={onlineUsers}
         messageCount={messageCount}
         onClearMessages={handleClearMessages}
         userStatus={userStatus}
       />
-
-      <ChatRoomContent 
+      <ChatRoomContent
         messages={messages}
         userId={user?.id}
         replyTo={replyTo}
-        onReply={setReplyTo}
+        onReply={handleReply}
         onSendMessage={handleSendMessage}
-        onCancelReply={() => setReplyTo(null)}
+        onCancelReply={handleCancelReply}
         groupId={groupId}
         isLoading={isLoading}
       />
+      <FloatingPlayButton />
     </div>
   );
 }
