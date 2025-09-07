@@ -25,31 +25,37 @@ export default {
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         primary: {
-          DEFAULT: "#FEF7CD",
-          hover: "#F97316",
-          light: "#FEF9E7",
+          DEFAULT: "hsl(var(--primary))",
+          foreground: "hsl(var(--primary-foreground))",
         },
-        dark: {
-          DEFAULT: "#1A1F2C",
-          lighter: "#2A2F3C",
-          lightest: "#3A3F4C",
+        secondary: {
+          DEFAULT: "hsl(var(--secondary))",
+          foreground: "hsl(var(--secondary-foreground))",
         },
-        light: {
-          DEFAULT: "#ffffff",
-          darker: "#f5f5f5",
+        destructive: {
+          DEFAULT: "hsl(var(--destructive))",
+          foreground: "hsl(var(--destructive-foreground))",
         },
-        chat: {
-          active: "#4CAF50",
-          inactive: "#9e9e9e",
-          bubble: {
-            own: "#FEF7CD",
-            other: "#2A2F3C",
-          }
-        }
+        muted: {
+          DEFAULT: "hsl(var(--muted))",
+          foreground: "hsl(var(--muted-foreground))",
+        },
+        accent: {
+          DEFAULT: "hsl(var(--accent))",
+          foreground: "hsl(var(--accent-foreground))",
+        },
+        popover: {
+          DEFAULT: "hsl(var(--popover))",
+          foreground: "hsl(var(--popover-foreground))",
+        },
+        card: {
+          DEFAULT: "hsl(var(--card))",
+          foreground: "hsl(var(--card-foreground))",
+        },
       },
       backgroundImage: {
-        'hero-pattern': "linear-gradient(45deg, #FEF7CD 0%, #F97316 100%)",
-        'card-gradient': "linear-gradient(180deg, rgba(26,31,44,0.8) 0%, rgba(26,31,44,0.9) 100%)",
+        'hero-pattern': "var(--gradient-primary)",
+        'card-gradient': "var(--gradient-card)",
       },
       borderRadius: {
         lg: "var(--radius)",
