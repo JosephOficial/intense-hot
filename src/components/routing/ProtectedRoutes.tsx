@@ -15,7 +15,8 @@ const Parties = lazy(() => import("@/pages/Parties"));
 const Referrals = lazy(() => import("@/pages/Referrals"));
 const DirectMessages = lazy(() => import("@/pages/DirectMessages"));
 const DirectChat = lazy(() => import("@/components/chat/DirectChat").then(module => ({ default: module.DirectChat })));
-const SwingHouses = lazy(() => import("@/pages/SwingHouses")); // Adicionada a importação correta
+const SwingHouses = lazy(() => import("@/pages/SwingHouses"));
+const Divulgacoes = lazy(() => import("@/pages/Divulgacoes"));
 
 export function ProtectedRoutes() {
   const user = useUser();
@@ -42,6 +43,7 @@ export function ProtectedRoutes() {
         <Route path="/chat/:roomId/:groupId" element={<Chat />} />
         <Route path="/direct/:userId" element={<DirectChat />} />
         <Route path="/swing-houses" element={<SwingHouses />} />
+        <Route path="/divulgacoes" element={<Divulgacoes />} />
         <Route path="/parties" element={<Parties />} />
         <Route path="/referrals" element={<Referrals />} />
         <Route path="/login" element={<Navigate to="/" replace />} />

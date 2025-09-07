@@ -45,11 +45,11 @@ const Index = () => {
     },
     {
       id: 2,
-      title: "Premium",
+      title: "Divulgações",
       users: "8.7k",
       icon: <Crown className="h-6 w-6 text-yellow-500" />,
       image: "https://images.unsplash.com/photo-1516571748831-5d81767b788d",
-      path: "/salas"
+      path: "/divulgacoes"
     },
     {
       id: 3,

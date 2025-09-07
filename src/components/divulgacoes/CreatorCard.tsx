@@ -1,0 +1,115 @@
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { CreatorProfile } from "@/types/divulgacoes";
+import { ExternalLink, Star, Users } from "lucide-react";
+import { useState } from "react";
+import { CreatorLinksDialog } from "./CreatorLinksDialog";
+
+interface CreatorCardProps {
+  creator: CreatorProfile;
+  position: number;
+  onPurchase: () => void;
+}
+
+export function CreatorCard({ creator, position, onPurchase }: CreatorCardProps) {
+  const [showLinks, setShowLinks] = useState(false);
+  
+  const formatPrice = (cents: number) => {
+    return `R$ ${(cents / 100).toFixed(2).replace('.', ',')}`;
+  };
+
+  const getPositionColor = (pos: number) => {
+    switch (pos) {
+      case 1: return "bg-yellow-500";
+      case 2: return "bg-green-500";
+      case 3: return "bg-orange-500";
+      case 4: return "bg-purple-500";
+      default: return "bg-gray-500";
+    }
+  };
+
+  return (
+    <>
+      <Card className="relative overflow-hidden bg-gray-900 border-gray-800 hover:border-primary/50 transition-all duration-300">
+        {/* Position Badge */}
+        <div className={`absolute top-3 right-3 z-10 rounded-full w-8 h-8 flex items-center justify-center text-white font-bold text-sm ${getPositionColor(position)}`}>
+          {position}°
+        </div>
+
+        {/* Preview Image/Video */}
+        <div className="aspect-[4/5] relative overflow-hidden">
+          {creator.preview_video_url ? (
+            <video
+              src={creator.preview_video_url}
+              className="w-full h-full object-cover"
+              autoPlay
+              muted
+              loop
+              playsInline
+            />
+          ) : (
+            <img
+              src={creator.preview_image_url || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400"}
+              alt={creator.display_name}
+              className="w-full h-full object-cover"
+            />
+          )}
+          
+          {/* Gradient Overlay */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+          
+          {/* Creator Info */}
+          <div className="absolute bottom-0 left-0 right-0 p-4">
+            <h3 className="text-white font-bold text-lg mb-1">{creator.display_name}</h3>
+            <p className="text-gray-300 text-sm mb-2">@{creator.username}</p>
+            
+            {/* Stats */}
+            <div className="flex items-center gap-3 mb-3">
+              {creator.rating > 0 && (
+                <div className="flex items-center gap-1">
+                  <Star size={14} className="text-yellow-400 fill-current" />
+                  <span className="text-white text-xs">{creator.rating.toFixed(1)}</span>
+                </div>
+              )}
+              <div className="flex items-center gap-1">
+                <Users size={14} className="text-gray-400" />
+                <span className="text-white text-xs">{creator.total_sales}</span>
+              </div>
+            </div>
+
+            {/* Price and Actions */}
+            <div className="flex items-center justify-between">
+              <Badge variant="secondary" className="bg-primary/20 text-primary">
+                {formatPrice(creator.price_cents)}
+              </Badge>
+              <div className="flex gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setShowLinks(true)}
+                  className="border-white/20 text-white hover:bg-white/10"
+                >
+                  <ExternalLink size={14} />
+                </Button>
+                <Button
+                  size="sm"
+                  onClick={onPurchase}
+                  className="bg-primary hover:bg-primary/90 text-white"
+                >
+                  Comprar
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </Card>
+
+      <CreatorLinksDialog
+        creator={creator}
+        open={showLinks}
+        onOpenChange={setShowLinks}
+      />
+    </>
+  );
+}
