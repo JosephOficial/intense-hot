@@ -78,11 +78,7 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
         },
         (payload) => {
           console.log("[ChatRoom] New message received:", payload.new);
-          
-          // Only add if it's not from current user (avoid duplicate from optimistic update)
-          if (payload.new.user_id !== user?.id) {
-            refetchMessages();
-          }
+          refetchMessages();
         }
       )
       .on(

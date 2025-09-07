@@ -98,6 +98,9 @@ export function useDirectChat(userId: string | undefined) {
         },
         async (payload) => {
           if (payload.eventType === 'INSERT') {
+            // Remove any temporary message first
+            setMessages(prev => prev.filter(msg => !msg.id.startsWith('temp_')));
+            
             const newMessage: Message = {
               id: payload.new.id,
               content: payload.new.content || payload.new.file_url || '',
@@ -107,7 +110,12 @@ export function useDirectChat(userId: string | undefined) {
               profile: payload.new.profile_data as Message["profile"],
               replyTo: null
             };
-            setMessages(prev => [...prev, newMessage]);
+            
+            // Only add if not already exists
+            setMessages(prev => {
+              if (prev.some(msg => msg.id === newMessage.id)) return prev;
+              return [...prev, newMessage];
+            });
             setMessageCount(prev => prev + 1);
           } else if (payload.eventType === 'DELETE') {
             setMessages([]);
@@ -132,6 +140,20 @@ export function useDirectChat(userId: string | undefined) {
         .eq('user_id', user.id)
         .single();
 
+      // Optimistic update - add message immediately
+      const tempMessage: Message = {
+        id: `temp_${Date.now()}`,
+        content: type === 'text' || type === 'emoji' ? content : fileUrl || '',
+        sender: user.id,
+        timestamp: new Date().toISOString(),
+        type: type as Message["type"],
+        profile: profile as Message["profile"],
+        replyTo: null
+      };
+
+      setMessages(prev => [...prev, tempMessage]);
+      setMessageCount(prev => prev + 1);
+
       const { error } = await supabase
         .from('direct_messages')
         .insert({
@@ -146,6 +168,11 @@ export function useDirectChat(userId: string | undefined) {
       if (error) throw error;
     } catch (error) {
       console.error('Error sending message:', error);
+      
+      // Remove optimistic message on error
+      setMessages(prev => prev.filter(msg => !msg.id.startsWith('temp_')));
+      setMessageCount(prev => Math.max(0, prev - 1));
+      
       toast({
         title: "Erro",
         description: "Falha ao enviar mensagem",

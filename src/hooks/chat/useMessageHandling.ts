@@ -54,35 +54,16 @@ export function useMessageHandling(
         reply_to: null
       };
 
-      const { data: message, error: messageError } = await supabase
+      const { error: messageError } = await supabase
         .from('messages')
-        .insert(messageData)
-        .select()
-        .single();
+        .insert(messageData);
 
       if (messageError) throw messageError;
 
-      const newMessage: Message = {
-        id: message.id,
-        content: message.content || '',
-        sender: message.user_id,
-        timestamp: new Date(message.created_at).toISOString(),
-        type: message.type as Message["type"],
-        profile: message.profile_data as Profile,
-        replyTo: null
-      };
-
-      // Optimistic update - add message immediately
-      setMessages(prev => [...prev, newMessage]);
-      setMessageCount(prev => prev + 1);
       setReplyTo(null);
 
     } catch (error) {
       console.error('Error sending message:', error);
-      
-      // Rollback optimistic update on error
-      setMessages(prev => prev.slice(0, -1));
-      setMessageCount(prev => prev - 1);
       
       toast({
         title: "Erro",

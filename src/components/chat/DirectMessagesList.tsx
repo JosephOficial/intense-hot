@@ -136,7 +136,25 @@ export function DirectMessagesList() {
     };
   };
 
-  const handleSelectConversation = (userId: string) => {
+  const handleSelectConversation = async (userId: string) => {
+    // Mark messages as read when opening conversation
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        await supabase
+          .from('direct_messages')
+          .update({ read_at: new Date().toISOString() })
+          .eq('sender_id', userId)
+          .eq('receiver_id', user.id)
+          .is('read_at', null);
+        
+        // Refresh conversations to update unread count
+        fetchConversations();
+      }
+    } catch (error) {
+      console.error('Error marking messages as read:', error);
+    }
+    
     navigate(`/chat/direct/${userId}`);
   };
 
