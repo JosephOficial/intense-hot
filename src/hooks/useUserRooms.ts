@@ -34,39 +34,58 @@ export function useUserRooms() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
 
-      console.log('Fetching rooms for user:', user.id);
-
-      // Buscar salas onde o usuário é criador OU membro
-      const { data: roomsData, error } = await supabase
+      // Primeiro, buscar todas as salas do usuário (criadas por ele)
+      const { data: createdRooms, error: createdError } = await supabase
         .from('user_rooms')
-        .select(`
-          *,
-          room_members(role)
-        `)
-        .or(`creator_id.eq.${user.id},room_members.user_id.eq.${user.id}`)
+        .select('*')
+        .eq('creator_id', user.id)
         .order('created_at', { ascending: false });
 
-      console.log('Query result:', { roomsData, error });
+      if (createdError) throw createdError;
 
-      if (error) throw error;
+      // Depois, buscar salas onde ele é membro
+      const { data: memberRooms, error: memberError } = await supabase
+        .from('room_members')
+        .select(`
+          room_id,
+          role,
+          user_rooms(*)
+        `)
+        .eq('user_id', user.id);
 
-      // Remover duplicatas (pode aparecer a mesma sala se o usuário for criador E membro)
-      const uniqueRooms = roomsData?.filter((room, index, self) => 
-        index === self.findIndex(r => r.id === room.id)
-      ) || [];
+      if (memberError) throw memberError;
 
-      console.log('Unique rooms:', uniqueRooms);
+      // Combinar os resultados
+      const allRooms: UserRoom[] = [];
+      
+      // Adicionar salas criadas pelo usuário
+      if (createdRooms) {
+        createdRooms.forEach(room => {
+          allRooms.push({
+            ...room,
+            room_type: room.room_type as 'public' | 'private',
+            is_admin: true // É criador, então é admin
+          });
+        });
+      }
 
-      const formattedRooms: UserRoom[] = uniqueRooms.map(room => ({
-        ...room,
-        room_type: room.room_type as 'public' | 'private',
-        // Se é criador da sala OU tem role de admin na room_members
-        is_admin: room.creator_id === user.id || 
-                  (room.room_members && room.room_members.length > 0 && room.room_members[0]?.role === 'admin')
-      }));
+      // Adicionar salas onde é membro (evitar duplicatas)
+      if (memberRooms) {
+        memberRooms.forEach(memberRoom => {
+          if (memberRoom.user_rooms && !allRooms.find(r => r.id === memberRoom.user_rooms.id)) {
+            allRooms.push({
+              ...memberRoom.user_rooms,
+              room_type: memberRoom.user_rooms.room_type as 'public' | 'private',
+              is_admin: memberRoom.role === 'admin'
+            });
+          }
+        });
+      }
 
-      console.log('Formatted rooms:', formattedRooms);
-      setRooms(formattedRooms);
+      // Ordenar por data de criação
+      allRooms.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+
+      setRooms(allRooms);
     } catch (error) {
       console.error('Error fetching user rooms:', error);
       toast({
@@ -119,21 +138,8 @@ export function useUserRooms() {
       console.log('Room created:', newRoom, 'Error:', error);
       if (error) throw error;
 
-      // Adicionar o criador como admin da sala
-      console.log('Adding creator as admin to room:', newRoom.id);
-      const { error: memberError } = await supabase
-        .from('room_members')
-        .insert({
-          room_id: newRoom.id,
-          user_id: user.id,
-          role: 'admin'
-        });
-
-      console.log('Admin role added, error:', memberError);
-      if (memberError) {
-        console.error('Error adding creator as admin:', memberError);
-        // Não falha a operação, apenas loga o erro
-      }
+      // O trigger handle_room_creation() já adiciona automaticamente o criador como admin
+      // Então não precisamos fazer isso manualmente aqui
 
       console.log('Room creation successful, showing toast and refreshing');
       toast({
@@ -141,7 +147,10 @@ export function useUserRooms() {
         description: "Sala criada com sucesso!",
       });
 
-      fetchUserRooms();
+      // Aguardar um pouco para o trigger processar antes de atualizar a lista
+      setTimeout(() => {
+        fetchUserRooms();
+      }, 500);
       return true;
     } catch (error) {
       console.error('Error creating room:', error);
