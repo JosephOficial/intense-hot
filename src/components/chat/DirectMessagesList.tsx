@@ -164,49 +164,72 @@ export function DirectMessagesList() {
 
   if (loading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-[#1A1F2C]">
+      <div className="flex h-screen items-center justify-center bg-background">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     );
   }
 
   return (
-    <div className="flex h-screen bg-[#1A1F2C]">
+    <div className="flex h-screen bg-background">
       <div className="flex w-full flex-col">
-        {/* Header */}
-        <div className="fixed top-0 left-0 right-0 z-40 border-b border-white/10 bg-[#1A1F2C] p-4">
-          <div className="flex items-center justify-between">
-            <h1 className="text-xl font-semibold text-white">Conversas</h1>
-            <Button variant="ghost" size="icon" className="text-white hover:bg-white/10">
-              <Settings className="h-5 w-5" />
-            </Button>
-          </div>
-          
-          {/* Search Bar */}
-          <div className="mt-4 relative">
-            <Search className="absolute left-3 top-2.5 h-5 w-5 text-gray-400" />
-            <Input
-              placeholder="Pesquisar"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 bg-[#262B38] border-transparent text-white placeholder:text-gray-400 focus:border-primary"
-            />
+        {/* Modern Header */}
+        <div className="fixed top-0 left-0 right-0 z-40 bg-background/95 backdrop-blur-lg border-b border-border/50 shadow-lg">
+          <div className="p-4">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h1 className="text-2xl font-bold text-foreground">Conversas</h1>
+                <p className="text-sm text-muted-foreground">
+                  {filteredConversations.length} conversa{filteredConversations.length !== 1 ? 's' : ''}
+                </p>
+              </div>
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="h-10 w-10 rounded-full hover:bg-card/80 transition-all duration-200"
+              >
+                <Settings className="h-5 w-5" />
+              </Button>
+            </div>
+            
+            {/* Enhanced Search Bar */}
+            <div className="relative">
+              <div className="absolute left-3 top-1/2 -translate-y-1/2">
+                <Search className="h-4 w-4 text-muted-foreground" />
+              </div>
+              <Input
+                placeholder="Buscar conversas..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className={`
+                  pl-10 pr-4 py-3 rounded-xl border-0 bg-card/50 
+                  text-foreground placeholder:text-muted-foreground
+                  focus:bg-card focus:ring-2 focus:ring-primary/20
+                  transition-all duration-200
+                `}
+              />
+            </div>
           </div>
         </div>
 
-        {/* Conversations List */}
-        <div className="flex-1 overflow-y-auto pt-28 pb-20">
+        {/* Enhanced Conversations List */}
+        <div className="flex-1 overflow-y-auto pt-32 pb-20">
           {filteredConversations.length === 0 && !loading ? (
             <EmptyConversations />
           ) : (
-            <div className="space-y-px">
-              {filteredConversations.map((conversation) => (
-                <ConversationItem
+            <div className="divide-y divide-border/30">
+              {filteredConversations.map((conversation, index) => (
+                <div 
                   key={conversation.id}
-                  conversation={conversation}
-                  currentUserId={conversation.sender_id}
-                  onSelect={handleSelectConversation}
-                />
+                  className="animate-in fade-in-0 slide-in-from-top-1"
+                  style={{ animationDelay: `${index * 50}ms` }}
+                >
+                  <ConversationItem
+                    conversation={conversation}
+                    currentUserId={conversation.sender_id}
+                    onSelect={handleSelectConversation}
+                  />
+                </div>
               ))}
             </div>
           )}
