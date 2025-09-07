@@ -1,9 +1,8 @@
 
 import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { SecureInput } from "@/components/security/SecureInput";
+import { Input } from "@/components/ui/input";
 import { Smile, Mic, Send, X, Image, Video, GanttChart } from "lucide-react";
-import { sanitizeText } from "@/utils/inputSanitization";
 import data from '@emoji-mart/data';
 import Picker from '@emoji-mart/react';
 import { cn } from "@/lib/utils";
@@ -37,8 +36,8 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
   const imageInputRef = useRef<HTMLInputElement>(null);
   const videoInputRef = useRef<HTMLInputElement>(null);
 
-  const handleMessageChange = (sanitizedValue: string) => {
-    setMessage(sanitizedValue);
+  const handleMessageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setMessage(e.target.value);
     if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
     updateTypingStatus(true);
     typingTimeoutRef.current = setTimeout(() => {
@@ -48,14 +47,10 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
 
   const handleSendMessage = async () => {
     if (!message.trim()) return;
-    
-    // Sanitize message content before sending for security
-    const sanitizedMessage = sanitizeText(message);
-    
-    if (/^(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}|\s)+$/u.test(sanitizedMessage)) {
-      await onSendMessage(sanitizedMessage, "emoji");
+    if (/^(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}|\s)+$/u.test(message)) {
+      await onSendMessage(message, "emoji");
     } else {
-      await onSendMessage(sanitizedMessage, "text");
+      await onSendMessage(message, "text");
     }
     setMessage("");
     updateTypingStatus(false);
@@ -161,7 +156,7 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
         <div className="flex items-center justify-between bg-dark-lighter p-2 rounded-lg mb-2">
           <div className="flex-1">
             <span className="text-xs text-gray-400">Respondendo para:</span>
-            <p className="text-sm text-white truncate">{sanitizeText(replyTo.content || '')}</p>
+            <p className="text-sm text-white truncate">{replyTo.content}</p>
           </div>
           <Button
             variant="ghost"
@@ -175,10 +170,9 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
       )}
 
       <div className="flex items-center space-x-2">
-        <SecureInput
+        <Input
           value={message}
-          onSecureChange={handleMessageChange}
-          sanitationType="text"
+          onChange={handleMessageChange}
           placeholder="Digitar mensagem..."
           className="flex-1 bg-white/5 border-0 text-white placeholder-gray-400 rounded-full focus:ring-0"
           onKeyPress={(e) => {
