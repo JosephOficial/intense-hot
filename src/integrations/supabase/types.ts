@@ -112,6 +112,36 @@ export type Database = {
           },
         ]
       }
+      creator_balances: {
+        Row: {
+          available_balance_cents: number
+          created_at: string
+          id: string
+          pending_balance_cents: number
+          total_earned_cents: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          available_balance_cents?: number
+          created_at?: string
+          id?: string
+          pending_balance_cents?: number
+          total_earned_cents?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          available_balance_cents?: number
+          created_at?: string
+          id?: string
+          pending_balance_cents?: number
+          total_earned_cents?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       creator_profiles: {
         Row: {
           bio: string | null
@@ -172,6 +202,51 @@ export type Database = {
           user_id?: string | null
           username?: string
           xvideos_url?: string | null
+        }
+        Relationships: []
+      }
+      creator_withdrawals: {
+        Row: {
+          account_holder_document: string
+          account_holder_name: string
+          account_number: string
+          account_type: string
+          agency: string
+          amount_cents: number
+          bank_name: string
+          created_at: string
+          id: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          account_holder_document: string
+          account_holder_name: string
+          account_number: string
+          account_type: string
+          agency: string
+          amount_cents: number
+          bank_name: string
+          created_at?: string
+          id?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          account_holder_document?: string
+          account_holder_name?: string
+          account_number?: string
+          account_type?: string
+          agency?: string
+          amount_cents?: number
+          bank_name?: string
+          created_at?: string
+          id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -570,6 +645,7 @@ export type Database = {
           city: string
           contact_info: Json | null
           created_at: string
+          creator_profile_id: string | null
           full_name: string
           id: string
           interests: string[] | null
@@ -593,6 +669,7 @@ export type Database = {
           city: string
           contact_info?: Json | null
           created_at?: string
+          creator_profile_id?: string | null
           full_name: string
           id?: string
           interests?: string[] | null
@@ -616,6 +693,7 @@ export type Database = {
           city?: string
           contact_info?: Json | null
           created_at?: string
+          creator_profile_id?: string | null
           full_name?: string
           id?: string
           interests?: string[] | null
@@ -630,7 +708,15 @@ export type Database = {
           user_id?: string | null
           username?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profiles_creator_profile_id_fkey"
+            columns: ["creator_profile_id"]
+            isOneToOne: false
+            referencedRelation: "creator_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       room_members: {
         Row: {
