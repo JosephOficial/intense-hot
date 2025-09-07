@@ -25,9 +25,9 @@ export default {
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         primary: {
-          DEFAULT: "#FEF7CD",
-          hover: "#F97316",
-          light: "#FEF9E7",
+          DEFAULT: "hsl(346, 84%, 56%)",
+          foreground: "hsl(355.7, 100%, 97.3%)",
+          hover: "hsl(346, 84%, 46%)",
         },
         dark: {
           DEFAULT: "#1A1F2C",

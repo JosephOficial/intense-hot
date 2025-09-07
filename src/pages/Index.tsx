@@ -1,6 +1,7 @@
 
 import { BottomNav } from "@/components/BottomNav";
 import { Button } from "@/components/ui/button";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { useNavigate } from "react-router-dom";
 import { Flame, Crown, Music, Heart } from "lucide-react";
 import { useState, useEffect } from "react";
@@ -71,25 +72,41 @@ const Index = () => {
 
   return (
     <div className="min-h-screen pb-16">
-      <div 
-        className="relative h-[300px] w-full bg-cover p-6"
-        style={{
-          backgroundImage: "url('/lovable-uploads/56b47731-6c87-498e-ba47-ebb6826aef6e.png')",
-          backgroundColor: '#1A1F2C',
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          backgroundRepeat: 'no-repeat'
-        }}
-      >
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
-        <div className="relative z-10 flex h-full flex-col items-center justify-center">
-          <h1 className="mb-2 text-3xl font-bold text-white">
-            Bem-vindo ao INTENSE HOT
-          </h1>
-          <p className="text-lg text-gray-200">
-            Conecte-se com pessoas incríveis de todo o Brasil
-          </p>
-        </div>
+      {/* Carrossel de imagens */}
+      <div className="relative h-[300px] w-full p-6">
+        <Carousel className="h-full w-full">
+          <CarouselContent>
+            <CarouselItem>
+              <div className="relative h-[252px] w-full overflow-hidden rounded-xl">
+                <img 
+                  src="/placeholder.svg" 
+                  alt="Slide 1" 
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            </CarouselItem>
+            <CarouselItem>
+              <div className="relative h-[252px] w-full overflow-hidden rounded-xl">
+                <img 
+                  src="/placeholder.svg" 
+                  alt="Slide 2" 
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            </CarouselItem>
+            <CarouselItem>
+              <div className="relative h-[252px] w-full overflow-hidden rounded-xl">
+                <img 
+                  src="/placeholder.svg" 
+                  alt="Slide 3" 
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            </CarouselItem>
+          </CarouselContent>
+          <CarouselPrevious className="left-2" />
+          <CarouselNext className="right-2" />
+        </Carousel>
       </div>
 
       <div className="p-6">
