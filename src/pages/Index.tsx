@@ -94,6 +94,17 @@ const Index = () => {
 
       <div className="p-6">
         <h2 className="mb-4 text-xl font-semibold text-white">Categorias</h2>
+        
+        {/* Botão de Teste - remover após correção */}
+        <div className="mb-6">
+          <Button 
+            onClick={() => navigate('/test-chat')}
+            className="w-full bg-gradient-to-r from-red-500 to-pink-500 hover:from-red-600 hover:to-pink-600 text-white font-semibold py-3 px-6 rounded-lg shadow-lg"
+          >
+            🔧 TESTE DE CHAT (Dev)
+          </Button>
+        </div>
+        
         <div className="grid grid-cols-2 gap-4">
           {categories.map((category) => (
             <div
