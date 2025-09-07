@@ -36,7 +36,7 @@ export function ReferralGrid({ onJoinRanking, showJoinButton }: ReferralGridProp
   }
 
   return (
-    <div className="h-[calc(100vh-8rem)] overflow-y-auto overflow-x-hidden" style={{ WebkitOverflowScrolling: 'touch' }}>
+    <ScrollArea className="h-[calc(100vh-8rem)]">
       <div className="container mx-auto p-4">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
           {displayedReferrals.map((referral, index) => (
@@ -49,6 +49,6 @@ export function ReferralGrid({ onJoinRanking, showJoinButton }: ReferralGridProp
           ))}
         </div>
       </div>
-    </div>
+    </ScrollArea>
   );
 }

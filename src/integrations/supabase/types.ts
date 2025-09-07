@@ -92,13 +92,6 @@ export type Database = {
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "gallery_photos_profile_id_fkey"
-            columns: ["profile_id"]
-            isOneToOne: false
-            referencedRelation: "public_profiles"
-            referencedColumns: ["id"]
-          },
         ]
       }
       messages: {
@@ -233,13 +226,6 @@ export type Database = {
             columns: ["profile_id"]
             isOneToOne: false
             referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "profile_ratings_profile_id_fkey"
-            columns: ["profile_id"]
-            isOneToOne: false
-            referencedRelation: "public_profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -535,73 +521,12 @@ export type Database = {
       }
     }
     Views: {
-      public_profiles: {
-        Row: {
-          availability_status: string | null
-          avatar_url: string | null
-          average_rating: number | null
-          bio: string | null
-          city: string | null
-          created_at: string | null
-          full_name: string | null
-          id: string | null
-          interests: string[] | null
-          is_couple: boolean | null
-          partner_avatar_url: string | null
-          partner_name: string | null
-          rating_count: number | null
-          state: string | null
-          user_id: string | null
-        }
-        Insert: {
-          availability_status?: string | null
-          avatar_url?: string | null
-          average_rating?: number | null
-          bio?: string | null
-          city?: string | null
-          created_at?: string | null
-          full_name?: string | null
-          id?: string | null
-          interests?: string[] | null
-          is_couple?: boolean | null
-          partner_avatar_url?: string | null
-          partner_name?: string | null
-          rating_count?: number | null
-          state?: string | null
-          user_id?: string | null
-        }
-        Update: {
-          availability_status?: string | null
-          avatar_url?: string | null
-          average_rating?: number | null
-          bio?: string | null
-          city?: string | null
-          created_at?: string | null
-          full_name?: string | null
-          id?: string | null
-          interests?: string[] | null
-          is_couple?: boolean | null
-          partner_avatar_url?: string | null
-          partner_name?: string | null
-          rating_count?: number | null
-          state?: string | null
-          user_id?: string | null
-        }
-        Relationships: []
-      }
+      [_ in never]: never
     }
     Functions: {
       delete_old_messages: {
         Args: Record<PropertyKey, never>
         Returns: undefined
-      }
-      is_room_admin: {
-        Args: { room_uuid: string; user_uuid: string }
-        Returns: boolean
-      }
-      is_room_member: {
-        Args: { room_uuid: string; user_uuid: string }
-        Returns: boolean
       }
       log_security_event: {
         Args: {

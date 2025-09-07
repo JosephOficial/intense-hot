@@ -12,7 +12,7 @@ export function MessageList({ messages, userId, onReply }: MessageListProps) {
   const reversedMessages = [...messages].reverse();
 
   return (
-    <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 space-y-1 mt-16 mb-20 flex flex-col-reverse" style={{ WebkitOverflowScrolling: 'touch' }}>
+    <div className="flex-1 overflow-y-auto p-4 space-y-1 mt-16 mb-20 flex flex-col-reverse">
       {reversedMessages.map((message) => (
         <MessageBubble
           key={message.id}

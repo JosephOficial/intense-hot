@@ -25,15 +25,9 @@ export function CreateRoomDialog({ open, onOpenChange }: CreateRoomDialogProps) 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    console.log('Form submitted with data:', formData);
-    if (!formData.name.trim()) {
-      console.log('Form validation failed: name is empty');
-      return;
-    }
+    if (!formData.name.trim()) return;
 
-    console.log('Calling createRoom...');
     const success = await createRoom(formData);
-    console.log('createRoom result:', success);
     if (success) {
       onOpenChange(false);
       setFormData({
