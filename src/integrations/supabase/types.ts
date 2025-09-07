@@ -302,33 +302,6 @@ export type Database = {
         }
         Relationships: []
       }
-      user_pins: {
-        Row: {
-          biometric_enabled: boolean | null
-          created_at: string
-          id: string
-          pin_hash: string
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          biometric_enabled?: boolean | null
-          created_at?: string
-          id?: string
-          pin_hash: string
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          biometric_enabled?: boolean | null
-          created_at?: string
-          id?: string
-          pin_hash?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
     }
     Views: {
       [_ in never]: never

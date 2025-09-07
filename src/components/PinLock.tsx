@@ -3,24 +3,18 @@ import { useState, useEffect } from "react";
 import { useToast } from "@/components/ui/use-toast";
 import { PinDots } from "./pin/PinDots";
 import { PinPad } from "./pin/PinPad";
-import { PinSetup } from "./pin/PinSetup";
-import { PinResetDialog } from "./pin/PinResetDialog";
 import { supabase } from "@/integrations/supabase/client";
-import { Eye, EyeOff, Fingerprint, RotateCcw } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { Button } from "./ui/button";
 
 const PIN_LENGTH = 4;
+const CORRECT_PIN = "1234"; // Em uma aplicação real, isso viria do backend/storage
 
 export function PinLock({ onUnlock }: { onUnlock: () => void }) {
   const [pin, setPin] = useState("");
   const [totalUsers, setTotalUsers] = useState(0);
   const [onlineUsers, setOnlineUsers] = useState(0);
   const [showPin, setShowPin] = useState(false);
-  const [showSetup, setShowSetup] = useState(false);
-  const [showResetDialog, setShowResetDialog] = useState(false);
-  const [userPin, setUserPin] = useState<string | null>(null);
-  const [biometricEnabled, setBiometricEnabled] = useState(false);
-  const [isFirstTime, setIsFirstTime] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -45,71 +39,25 @@ export function PinLock({ onUnlock }: { onUnlock: () => void }) {
       };
     };
 
-    const loadUserPin = async () => {
-      try {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) {
-          setIsFirstTime(true);
-          return;
-        }
-
-        const { data: pinData } = await supabase
-          .from('user_pins')
-          .select('pin_hash, biometric_enabled')
-          .eq('user_id', user.id)
-          .maybeSingle();
-
-        if (pinData) {
-          setUserPin(pinData.pin_hash);
-          setBiometricEnabled(pinData.biometric_enabled);
-        } else {
-          setIsFirstTime(true);
-        }
-      } catch (error) {
-        console.error('Error loading PIN:', error);
-        setIsFirstTime(true);
-      }
-    };
-
     fetchUserCounts();
-    loadUserPin();
   }, []);
 
-  const hashPin = async (pinValue: string): Promise<string> => {
-    const encoder = new TextEncoder();
-    const data = encoder.encode(pinValue);
-    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-  };
-
-  const handleNumberClick = async (number: string) => {
+  const handleNumberClick = (number: string) => {
     if (pin.length < PIN_LENGTH) {
       const newPin = pin + number;
       setPin(newPin);
       
       if (newPin.length === PIN_LENGTH) {
-        try {
-          const hashedPin = await hashPin(newPin);
-          
-          if (hashedPin === userPin) {
-            toast({
-              title: "PIN correto",
-              description: "Bem-vindo de volta!",
-            });
-            onUnlock();
-          } else {
-            toast({
-              title: "PIN incorreto",
-              description: "Por favor, tente novamente",
-              variant: "destructive",
-            });
-            setPin("");
-          }
-        } catch (error) {
+        if (newPin === CORRECT_PIN) {
           toast({
-            title: "Erro",
-            description: "Falha ao verificar PIN",
+            title: "PIN correto",
+            description: "Bem-vindo de volta!",
+          });
+          onUnlock();
+        } else {
+          toast({
+            title: "PIN incorreto",
+            description: "Por favor, tente novamente",
             variant: "destructive",
           });
           setPin("");
@@ -125,80 +73,6 @@ export function PinLock({ onUnlock }: { onUnlock: () => void }) {
   const togglePinVisibility = () => {
     setShowPin(!showPin);
   };
-
-  const handleBiometric = async () => {
-    if ('credentials' in navigator) {
-      try {
-        const credential = await navigator.credentials.create({
-          publicKey: {
-            challenge: new Uint8Array(32),
-            rp: { name: "Intense App" },
-            user: {
-              id: new Uint8Array(16),
-              name: "user@example.com",
-              displayName: "User",
-            },
-            pubKeyCredParams: [{ alg: -7, type: "public-key" }],
-            authenticatorSelection: {
-              authenticatorAttachment: "platform",
-            },
-          },
-        });
-
-        if (credential) {
-          toast({
-            title: "Autenticação biométrica",
-            description: "Bem-vindo de volta!",
-          });
-          onUnlock();
-        }
-      } catch (error) {
-        toast({
-          title: "Erro na biometria",
-          description: "Use seu PIN para entrar",
-          variant: "destructive",
-        });
-      }
-    } else {
-      toast({
-        title: "Biometria não disponível",
-        description: "Use seu PIN para entrar",
-        variant: "destructive",
-      });
-    }
-  };
-
-  const handleSetupComplete = (success: boolean) => {
-    if (success) {
-      setShowSetup(false);
-      // Reload user PIN after setup
-      const loadUserPin = async () => {
-        try {
-          const { data: { user } } = await supabase.auth.getUser();
-          if (user) {
-            const { data: pinData } = await supabase
-              .from('user_pins')
-              .select('pin_hash, biometric_enabled')
-              .eq('user_id', user.id)
-              .maybeSingle();
-
-            if (pinData) {
-              setUserPin(pinData.pin_hash);
-              setBiometricEnabled(pinData.biometric_enabled);
-              setIsFirstTime(false);
-            }
-          }
-        } catch (error) {
-          console.error('Error reloading PIN:', error);
-        }
-      };
-      loadUserPin();
-    }
-  };
-
-  if (showSetup || isFirstTime) {
-    return <PinSetup onComplete={handleSetupComplete} />;
-  }
 
   return (
     <div 
@@ -252,41 +126,10 @@ export function PinLock({ onUnlock }: { onUnlock: () => void }) {
                 {showPin ? <EyeOff size={18} /> : <Eye size={18} />}
               </Button>
             </div>
-            
-            {/* Biometric and Reset buttons */}
-            <div className="flex space-x-4 w-full max-w-xs">
-              {biometricEnabled && (
-                <Button
-                  onClick={handleBiometric}
-                  variant="ghost"
-                  className="flex-1 text-white hover:bg-white/20 flex items-center gap-2"
-                >
-                  <Fingerprint size={18} />
-                  Biometria
-                </Button>
-              )}
-              <Button
-                onClick={() => setShowResetDialog(true)}
-                variant="ghost"
-                className="flex-1 text-white hover:bg-white/20 flex items-center gap-2"
-              >
-                <RotateCcw size={16} />
-                Redefinir
-              </Button>
-            </div>
           </div>
 
           <PinPad onNumberClick={handleNumberClick} onClear={handleClear} />
         </div>
-        
-        <PinResetDialog 
-          open={showResetDialog}
-          onClose={() => setShowResetDialog(false)}
-          onSuccess={() => {
-            setShowResetDialog(false);
-            setShowSetup(true);
-          }}
-        />
       </div>
     </div>
   );
