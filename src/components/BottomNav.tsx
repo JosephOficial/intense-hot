@@ -1,8 +1,9 @@
 
 import { Home, MessageSquare, User, MessageCircle, PartyPopper, Heart } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
+import { memo } from "react";
 
-export function BottomNav() {
+export const BottomNav = memo(function BottomNav() {
   const location = useLocation();
   
   return (
@@ -32,4 +33,4 @@ export function BottomNav() {
       </div>
     </nav>
   );
-}
+});

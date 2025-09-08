@@ -8,44 +8,48 @@ import { AuthProvider } from "./components/auth/AuthProvider";
 import { ProtectedRoutes } from "./components/routing/ProtectedRoutes";
 import { ThemeProvider } from "./components/theme/theme-provider";
 import { FloatingPlayButton } from "./components/chat/FloatingPlayButton";
+import { ErrorBoundary } from "./components/common/ErrorBoundary";
+import { memo, useMemo } from "react";
 
-// Optimized QueryClient configuration
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 5 * 60 * 1000, // 5 minutes
-      gcTime: 10 * 60 * 1000, // 10 minutes (formerly cacheTime)
-      refetchOnWindowFocus: false,
-      refetchOnReconnect: true,
-      retry: (failureCount, error: any) => {
-        // Don't retry on 404s or auth errors
-        if (error?.status === 404 || error?.status === 401) return false;
-        return failureCount < 2;
+const App = memo(function App() {
+  // Memoize QueryClient to prevent recreation on every render
+  const queryClient = useMemo(() => new QueryClient({
+    defaultOptions: {
+      queries: {
+        staleTime: 5 * 60 * 1000, // 5 minutes
+        gcTime: 10 * 60 * 1000, // 10 minutes (formerly cacheTime)
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: true,
+        retry: (failureCount, error: any) => {
+          // Don't retry on 404s or auth errors
+          if (error?.status === 404 || error?.status === 401) return false;
+          return failureCount < 2;
+        },
+      },
+      mutations: {
+        retry: 1,
       },
     },
-    mutations: {
-      retry: 1,
-    },
-  },
-});
+  }), []);
 
-const App = () => {
   return (
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider defaultTheme="dark" enableSystem>
-        <AuthProvider>
-          <TooltipProvider>
-            <Toaster />
-            <Sonner />
-            <BrowserRouter>
-              <ProtectedRoutes />
-              <FloatingPlayButton />
-            </BrowserRouter>
-          </TooltipProvider>
-        </AuthProvider>
-      </ThemeProvider>
-    </QueryClientProvider>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider defaultTheme="dark" enableSystem>
+          <AuthProvider>
+            <TooltipProvider>
+              <Toaster />
+              <Sonner />
+              <BrowserRouter>
+                <ProtectedRoutes />
+                <FloatingPlayButton />
+              </BrowserRouter>
+            </TooltipProvider>
+          </AuthProvider>
+        </ThemeProvider>
+      </QueryClientProvider>
+    </ErrorBoundary>
   );
-};
+});
 
 export default App;

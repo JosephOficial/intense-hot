@@ -1,16 +1,21 @@
 import { ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { ThemeToggle } from "./ThemeToggle";
+import { memo, useCallback } from "react";
 
-export function Header({ title }: { title: string }) {
+export const Header = memo(function Header({ title }: { title: string }) {
   const navigate = useNavigate();
+
+  const handleBack = useCallback(() => {
+    navigate(-1);
+  }, [navigate]);
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 border-b border-gray-800 bg-dark p-4 dark:bg-dark">
       <div className="mx-auto flex max-w-md items-center justify-between">
         <div className="flex items-center">
           <button
-            onClick={() => navigate(-1)}
+            onClick={handleBack}
             className="mr-4 rounded-full p-1 hover:bg-gray-800"
           >
             <ArrowLeft className="h-6 w-6 text-gray-400" />
@@ -21,4 +26,4 @@ export function Header({ title }: { title: string }) {
       </div>
     </header>
   );
-}
+});
