@@ -22,6 +22,7 @@ const CreatorContent = lazy(() => import("@/pages/CreatorContent"));
 const Balance = lazy(() => import("@/pages/Balance"));
 const Withdraw = lazy(() => import("@/pages/Withdraw"));
 const EditDivulgacao = lazy(() => import("@/pages/EditDivulgacao"));
+const Store = lazy(() => import("@/pages/Store"));
 
 export function ProtectedRoutes() {
   const user = useUser();
@@ -48,14 +49,17 @@ export function ProtectedRoutes() {
         <Route path="/chat/:roomId/:groupId" element={<Chat />} />
         <Route path="/direct/:userId" element={<DirectChat />} />
         <Route path="/swing-houses" element={<SwingHouses />} />
+        <Route path="/casas-de-swing" element={<SwingHouses />} />
         <Route path="/divulgacoes" element={<Divulgacoes />} />
         <Route path="/divulgue-aqui" element={<DivulgueAqui />} />
         <Route path="/creator/:creatorId" element={<CreatorContent />} />
         <Route path="/parties" element={<Parties />} />
+        <Route path="/salas" element={<Parties />} />
         <Route path="/referrals" element={<Referrals />} />
         <Route path="/balance" element={<Balance />} />
         <Route path="/withdraw" element={<Withdraw />} />
         <Route path="/edit-divulgacao" element={<EditDivulgacao />} />
+        <Route path="/loja" element={<Store />} />
         <Route path="/login" element={<Navigate to="/" replace />} />
         <Route path="/register" element={<Navigate to="/" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />

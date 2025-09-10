@@ -1,7 +1,6 @@
-
 import { BottomNav } from "@/components/BottomNav";
 import { useNavigate } from "react-router-dom";
-import { Flame, Crown, Music, Heart } from "lucide-react";
+import { Flame, Crown, Music, Heart, ShoppingBag } from "lucide-react";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { CategoryCard } from "@/components/common/CategoryCard";
@@ -119,6 +118,24 @@ const Index = () => {
               onClick={() => handleCategoryClick(category.path)}
             />
           ))}
+        </div>
+
+        {/* Loja Intense Hot */}
+        <div className="mt-6 flex justify-center">
+          <div
+            onClick={() => navigate("/loja")}
+            className="group relative cursor-pointer overflow-hidden rounded-xl border border-red-500 neon-border bg-gradient-to-br from-red-500/20 to-orange-500/20 p-4 transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-red-500/25"
+          >
+            <div className="flex items-center justify-center space-x-3">
+              <ShoppingBag className="h-8 w-8 text-red-500" />
+              <span className="text-xl font-bold text-white">
+                LOJA INTENSE HOT 🔥
+              </span>
+            </div>
+            <p className="mt-2 text-center text-sm text-gray-300">
+              Produtos exclusivos para você
+            </p>
+          </div>
         </div>
       </div>
 
