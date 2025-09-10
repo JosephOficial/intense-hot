@@ -100,10 +100,35 @@ const Index = () => {
     },
   ], []);
 
+  // Sound effect for clicks
+  const playClickSound = useCallback(() => {
+    try {
+      const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+      const audioContext = new AudioContextClass();
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+      
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+      
+      oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+      oscillator.frequency.exponentialRampToValueAtTime(400, audioContext.currentTime + 0.1);
+      
+      gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+      
+      oscillator.start(audioContext.currentTime);
+      oscillator.stop(audioContext.currentTime + 0.1);
+    } catch (error) {
+      console.log('Audio not supported');
+    }
+  }, []);
+
   // Optimize navigation handlers with useCallback
   const handleCategoryClick = useCallback((path: string) => {
+    playClickSound();
     navigate(path);
-  }, [navigate]);
+  }, [navigate, playClickSound]);
 
   const handleSubscribeClick = useCallback(() => {
     navigate("/registro");
@@ -130,7 +155,7 @@ const Index = () => {
         
         {/* Loja no meio (centralizada) */}
         <div className="flex justify-center my-4">
-          <div className="w-full max-w-sm">
+          <div className="w-full max-w-md mx-auto">
             <CategoryCard
               key={categories[2].id}
               {...categories[2]}
