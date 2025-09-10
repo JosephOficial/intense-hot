@@ -76,6 +76,14 @@ const Index = () => {
     },
     {
       id: 3,
+      title: "LOJA INTENSE HOT 🔥",
+      users: "VIP",
+      icon: <ShoppingBag className="h-6 w-6 text-red-500" />,
+      image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8",
+      path: "/loja"
+    },
+    {
+      id: 4,
       title: "Festas",
       users: "12.4k",
       icon: <Music className="h-6 w-6 text-purple-500" />,
@@ -83,7 +91,7 @@ const Index = () => {
       path: "/salas"
     },
     {
-      id: 4,
+      id: 5,
       title: "Casas de Swing",
       users: "9.3k",
       icon: <Heart className="h-6 w-6 text-pink-500" />,
@@ -110,8 +118,8 @@ const Index = () => {
 
       <div className="p-6">
         <h2 className="mb-4 text-xl font-semibold text-white">Categorias</h2>
-        <div className="grid grid-cols-2 gap-4">
-          {categories.map((category) => (
+        <div className="grid grid-cols-2 gap-4 max-w-md mx-auto">
+          {categories.slice(0, 2).map((category) => (
             <CategoryCard
               key={category.id}
               {...category}
@@ -119,23 +127,26 @@ const Index = () => {
             />
           ))}
         </div>
-
-        {/* Loja Intense Hot */}
-        <div className="mt-6 flex justify-center">
-          <div
-            onClick={() => navigate("/loja")}
-            className="group relative cursor-pointer overflow-hidden rounded-xl border border-red-500 neon-border bg-gradient-to-br from-red-500/20 to-orange-500/20 p-4 transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-red-500/25"
-          >
-            <div className="flex items-center justify-center space-x-3">
-              <ShoppingBag className="h-8 w-8 text-red-500" />
-              <span className="text-xl font-bold text-white">
-                LOJA INTENSE HOT 🔥
-              </span>
-            </div>
-            <p className="mt-2 text-center text-sm text-gray-300">
-              Produtos exclusivos para você
-            </p>
+        
+        {/* Loja no meio (centralizada) */}
+        <div className="flex justify-center my-4">
+          <div className="w-full max-w-sm">
+            <CategoryCard
+              key={categories[2].id}
+              {...categories[2]}
+              onClick={() => handleCategoryClick(categories[2].path)}
+            />
           </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-4 max-w-md mx-auto">
+          {categories.slice(3).map((category) => (
+            <CategoryCard
+              key={category.id}
+              {...category}
+              onClick={() => handleCategoryClick(category.path)}
+            />
+          ))}
         </div>
       </div>
 
