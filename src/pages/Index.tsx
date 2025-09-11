@@ -155,7 +155,8 @@ const Index = () => {
         
         {/* Loja no meio (centralizada) */}
         <div className="flex justify-center my-4">
-          <div className="w-full max-w-md mx-auto">
+          <div className="grid grid-cols-2 gap-4 max-w-md mx-auto">
+            <div></div>
             <CategoryCard
               key={categories[2].id}
               {...categories[2]}
