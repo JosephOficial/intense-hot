@@ -39,7 +39,7 @@ export const AutoCarousel = memo(function AutoCarousel({
       <CarouselContent>
         {slides.map((slide) => (
           <CarouselItem key={slide.id}>
-            <div className={`relative ${height} w-full overflow-hidden rounded-xl`}>
+            <div className={`relative ${height} w-full overflow-hidden`}>
               <img 
                 src={slide.src} 
                 alt={slide.alt}

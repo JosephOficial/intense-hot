@@ -137,7 +137,7 @@ const Index = () => {
   return (
     <div className="min-h-screen pb-16">
       {/* Carrossel de imagens */}
-      <div className="relative h-[300px] w-full p-6">
+      <div className="relative h-[300px] w-full">
         <AutoCarousel slides={carouselSlides} />
       </div>
 
@@ -155,8 +155,7 @@ const Index = () => {
         
         {/* Loja no meio (centralizada) */}
         <div className="flex justify-center my-4">
-          <div className="grid grid-cols-2 gap-4 max-w-md mx-auto">
-            <div></div>
+          <div className="w-[calc(50%-0.5rem)]">
             <CategoryCard
               key={categories[2].id}
               {...categories[2]}
