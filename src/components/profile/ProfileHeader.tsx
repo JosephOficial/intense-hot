@@ -37,14 +37,42 @@ export function ProfileHeader({ profile, isOwnProfile }: ProfileHeaderProps) {
       const file = event.target.files?.[0];
       if (!file) return;
 
+      // Validar tipo de arquivo
+      if (!file.type.startsWith('image/')) {
+        toast({
+          title: "Erro",
+          description: "Por favor, selecione apenas arquivos de imagem",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // Validar tamanho do arquivo (máximo 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        toast({
+          title: "Erro",
+          description: "A imagem deve ter no máximo 5MB",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      toast({
+        title: "Carregando...",
+        description: "Fazendo upload da nova foto",
+      });
+
       const fileExt = file.name.split('.').pop();
-      const filePath = `${profile.user_id}/${crypto.randomUUID()}.${fileExt}`;
+      const filePath = `avatars/${profile.user_id}/${crypto.randomUUID()}.${fileExt}`;
 
       const { error: uploadError } = await supabase.storage
         .from('user-content')
         .upload(filePath, file);
 
-      if (uploadError) throw uploadError;
+      if (uploadError) {
+        console.error('Upload error:', uploadError);
+        throw uploadError;
+      }
 
       const { data: { publicUrl } } = supabase.storage
         .from('user-content')
@@ -55,18 +83,25 @@ export function ProfileHeader({ profile, isOwnProfile }: ProfileHeaderProps) {
         .update({ avatar_url: publicUrl })
         .eq('user_id', profile.user_id);
 
-      if (updateError) throw updateError;
+      if (updateError) {
+        console.error('Profile update error:', updateError);
+        throw updateError;
+      }
 
       toast({
         title: "Sucesso",
         description: "Foto de perfil atualizada com sucesso",
       });
 
-      window.location.reload();
-    } catch (error) {
+      // Recarregar a página após um breve delay para mostrar o toast
+      setTimeout(() => {
+        window.location.reload();
+      }, 1500);
+    } catch (error: any) {
+      console.error('Avatar change error:', error);
       toast({
         title: "Erro",
-        description: "Falha ao atualizar foto de perfil",
+        description: `Falha ao atualizar foto de perfil: ${error.message || 'Erro desconhecido'}`,
         variant: "destructive",
       });
     }
