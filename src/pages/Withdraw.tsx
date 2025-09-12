@@ -138,7 +138,7 @@ const Withdraw = () => {
   };
 
   return (
-    <div className="min-h-screen pb-16">
+    <div className="min-h-screen bg-dark pb-16">
       <Header title="Solicitar Saque" />
       <ScrollArea className="h-[calc(100vh-120px)]">
         <div className="p-4">

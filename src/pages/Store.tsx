@@ -87,9 +87,9 @@ const Store = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-6">
+    <div className="min-h-screen bg-dark pb-6">
       {/* Header */}
-      <div className="sticky top-0 z-10 bg-background/95 backdrop-blur-sm border-b border-border">
+      <div className="sticky top-0 z-10 bg-dark/95 backdrop-blur-sm border-b border-gray-800">
         <div className="flex items-center justify-between p-4">
           <Button
             variant="ghost"
@@ -98,7 +98,7 @@ const Store = () => {
           >
             <ArrowLeft className="h-6 w-6" />
           </Button>
-          <h1 className="text-xl font-bold text-foreground">LOJA INTENSE HOT 🔥</h1>
+          <h1 className="text-xl font-bold text-white">LOJA INTENSE HOT 🔥</h1>
           <div></div>
         </div>
       </div>

@@ -130,10 +130,10 @@ export default function CreatorContent() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="min-h-screen bg-dark flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-muted-foreground">Carregando conteúdos...</p>
+          <p className="text-gray-400">Carregando conteúdos...</p>
         </div>
       </div>
     );
@@ -141,9 +141,9 @@ export default function CreatorContent() {
 
   if (!creator) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="min-h-screen bg-dark flex items-center justify-center">
         <div className="text-center">
-          <p className="text-muted-foreground">Criador não encontrado</p>
+          <p className="text-gray-400">Criador não encontrado</p>
           <Button onClick={() => navigate('/divulgacoes')} className="mt-4">
             Voltar
           </Button>
@@ -153,7 +153,7 @@ export default function CreatorContent() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-dark">
       <Header title={creator.display_name} />
       
       <ScrollArea className="flex-1 pb-20">

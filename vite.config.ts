@@ -44,15 +44,15 @@ export default defineConfig(({ mode }) => ({
         scope: '/',
         icons: [
           {
-            src: '/lovable-uploads/556c8852-eb05-4978-bfa8-71479481beeb.png',
+            src: '/lovable-uploads/new-app-icon.jpg',
             sizes: '192x192',
-            type: 'image/png',
+            type: 'image/jpeg',
             purpose: 'any maskable'
           },
           {
-            src: '/lovable-uploads/556c8852-eb05-4978-bfa8-71479481beeb.png',
+            src: '/lovable-uploads/new-app-icon.jpg',
             sizes: '512x512',
-            type: 'image/png',
+            type: 'image/jpeg',
             purpose: 'any maskable'
           }
         ]

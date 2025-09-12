@@ -126,7 +126,7 @@ const EditDivulgacao = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen pb-16">
+      <div className="min-h-screen bg-dark pb-16">
         <Header title="Editar Divulgação" />
         <div className="flex items-center justify-center h-64">
           <div className="text-white">Carregando...</div>
@@ -138,7 +138,7 @@ const EditDivulgacao = () => {
 
   if (!creatorProfile) {
     return (
-      <div className="min-h-screen pb-16">
+      <div className="min-h-screen bg-dark pb-16">
         <Header title="Editar Divulgação" />
         <div className="flex flex-col items-center justify-center h-64 text-center p-6">
           <div className="text-white text-xl mb-4">Você ainda não possui uma divulgação</div>
@@ -155,7 +155,7 @@ const EditDivulgacao = () => {
   }
 
   return (
-    <div className="min-h-screen pb-16">
+    <div className="min-h-screen bg-dark pb-16">
       <Header title="Editar Divulgação" />
       <ScrollArea className="h-[calc(100vh-120px)]">
         <div className="p-4 space-y-6">

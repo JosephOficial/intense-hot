@@ -135,7 +135,7 @@ const Index = () => {
   }, [navigate]);
 
   return (
-    <div className="min-h-screen pb-16">
+    <div className="min-h-screen bg-dark pb-16">
       {/* Carrossel de imagens */}
       <div className="relative h-[300px] w-full">
         <AutoCarousel slides={carouselSlides} />

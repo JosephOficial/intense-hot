@@ -203,7 +203,7 @@ const DivulgueAqui = () => {
   };
 
   return (
-    <div className="min-h-screen pb-16">
+    <div className="min-h-screen bg-dark pb-16">
       <Header title="Divulgue Aqui" />
       <ScrollArea className="h-[calc(100vh-120px)]">
         <div className="p-4 max-w-2xl mx-auto">

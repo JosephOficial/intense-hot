@@ -81,7 +81,7 @@ const Divulgacoes = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen pb-16">
+      <div className="min-h-screen bg-dark pb-16">
         <Header title="Divulgações" />
         <div className="flex items-center justify-center h-64">
           <div className="text-white">Carregando perfis...</div>
@@ -92,7 +92,7 @@ const Divulgacoes = () => {
   }
 
   return (
-    <div className="min-h-screen pb-16">
+    <div className="min-h-screen bg-dark pb-16">
       <Header title="Divulgações" />
       <ScrollArea className="h-[calc(100vh-120px)]">
         <div className="p-4">
