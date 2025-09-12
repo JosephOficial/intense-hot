@@ -23,6 +23,8 @@ const Balance = lazy(() => import("@/pages/Balance"));
 const Withdraw = lazy(() => import("@/pages/Withdraw"));
 const EditDivulgacao = lazy(() => import("@/pages/EditDivulgacao"));
 const Store = lazy(() => import("@/pages/Store"));
+const Perfil = lazy(() => import("@/components/profile/UserProfile").then(module => ({ default: module.UserProfile })));
+
 
 export function ProtectedRoutes() {
   const user = useUser();
@@ -44,6 +46,7 @@ export function ProtectedRoutes() {
       <Routes>
         <Route path="/" element={<Index />} />
         <Route path="/profile" element={<Profile />} />
+        <Route path="/perfil/:userId" element={<Perfil />} />
         <Route path="/rooms" element={<Rooms />} />
         <Route path="/chat" element={<DirectMessages />} />
         <Route path="/chat/:roomId/:groupId" element={<Chat />} />

@@ -119,7 +119,7 @@ export function UserProfile() {
 
   const startChat = () => {
     if (!currentUser || !profile) return;
-    navigate(`/chat/direct/${profile.user_id}`);
+    navigate(`/direct/${profile.user_id}`);
   };
 
   const handleRatingUpdate = (newRating: number) => {

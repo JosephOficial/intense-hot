@@ -67,7 +67,7 @@ export function ProfileHeader({ profile, isOwnProfile }: ProfileHeaderProps) {
 
       const { error: uploadError } = await supabase.storage
         .from('user-content')
-        .upload(filePath, file);
+        .upload(filePath, file, { upsert: true, contentType: file.type, cacheControl: '3600' });
 
       if (uploadError) {
         console.error('Upload error:', uploadError);
@@ -92,6 +92,7 @@ export function ProfileHeader({ profile, isOwnProfile }: ProfileHeaderProps) {
         title: "Sucesso",
         description: "Foto de perfil atualizada com sucesso",
       });
+      (event.target as HTMLInputElement).value = "";
 
       // Recarregar a página após um breve delay para mostrar o toast
       setTimeout(() => {
@@ -99,6 +100,7 @@ export function ProfileHeader({ profile, isOwnProfile }: ProfileHeaderProps) {
       }, 1500);
     } catch (error: any) {
       console.error('Avatar change error:', error);
+      (event.target as HTMLInputElement).value = "";
       toast({
         title: "Erro",
         description: `Falha ao atualizar foto de perfil: ${error.message || 'Erro desconhecido'}`,

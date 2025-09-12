@@ -87,7 +87,7 @@ export function MessageBubble({ message, isOwnMessage, onReply }: MessageBubbleP
           <Reply className="h-4 w-4" />
         </Button>
 
-        <span className="text-sm font-medium text-primary">
+        <span className="text-sm font-medium text-primary cursor-pointer hover:underline" onClick={handleProfileClick}>
           {message.profile?.full_name || 'Anonymous'}
         </span>
         

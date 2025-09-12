@@ -2,6 +2,7 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { useNavigate } from "react-router-dom";
 
 interface ConversationItemProps {
   conversation: {
@@ -24,6 +25,7 @@ export function ConversationItem({ conversation, currentUserId, onSelect }: Conv
   const isReceiver = conversation.receiver_id === currentUserId;
   const profile = conversation.profile_data;
   const otherUserId = isReceiver ? conversation.sender_id : conversation.receiver_id;
+  const navigate = useNavigate();
 
   return (
     <div
@@ -31,7 +33,7 @@ export function ConversationItem({ conversation, currentUserId, onSelect }: Conv
       className="flex items-center px-4 py-3 hover:bg-[#262B38] cursor-pointer transition-colors"
     >
       <div className="relative flex-shrink-0">
-        <Avatar className="h-12 w-12 border-2 border-transparent">
+        <Avatar className="h-12 w-12 border-2 border-transparent cursor-pointer" onClick={(e) => { e.stopPropagation(); navigate(`/perfil/${otherUserId}`); }}>
           <AvatarImage src={profile?.avatar_url} />
           <AvatarFallback className="bg-primary/10 text-primary">
             {profile?.full_name?.[0]?.toUpperCase()}
@@ -44,7 +46,7 @@ export function ConversationItem({ conversation, currentUserId, onSelect }: Conv
 
       <div className="flex-1 min-w-0 ml-4">
         <div className="flex justify-between items-center">
-          <h3 className="text-white font-medium truncate">
+          <h3 className="text-white font-medium truncate cursor-pointer hover:underline" onClick={(e) => { e.stopPropagation(); navigate(`/perfil/${otherUserId}`); }}>
             {profile?.full_name || "Usuário"}
           </h3>
           <span className="text-xs text-gray-400 whitespace-nowrap ml-2">
