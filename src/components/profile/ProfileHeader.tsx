@@ -63,7 +63,7 @@ export function ProfileHeader({ profile, isOwnProfile }: ProfileHeaderProps) {
       });
 
       const fileExt = file.name.split('.').pop();
-      const filePath = `avatars/${profile.user_id}/${crypto.randomUUID()}.${fileExt}`;
+      const filePath = `${profile.user_id}/${crypto.randomUUID()}.${fileExt}`;
 
       const { error: uploadError } = await supabase.storage
         .from('user-content')
