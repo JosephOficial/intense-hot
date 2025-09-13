@@ -136,9 +136,72 @@
   100% { box-shadow: 0 0 5px rgba(255,255,255,0.3); }
 }
 
+@keyframes borderLight {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes rotateBorder {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
 .neon-border {
   transition: all 0.3s ease;
   border: 1px solid rgba(128, 128, 128, 0.3);
+}
+
+.categories-border {
+  position: relative;
+  padding: 2px;
+  border-radius: 16px;
+  background: linear-gradient(45deg, 
+    hsl(var(--primary)), 
+    transparent, 
+    hsl(var(--primary)), 
+    transparent, 
+    hsl(var(--primary))
+  );
+  background-size: 400% 400%;
+  animation: borderLight 3s ease-in-out infinite;
+}
+
+.categories-border::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 16px;
+  background: conic-gradient(
+    from 0deg,
+    transparent,
+    hsl(var(--primary)),
+    transparent,
+    hsl(var(--primary)),
+    transparent
+  );
+  animation: rotateBorder 4s linear infinite;
+  z-index: -1;
+}
+
+.categories-content {
+  background: #1E2836;
+  border-radius: 14px;
+  padding: 1.5rem;
+  position: relative;
 }
 
 .neon-border:hover {

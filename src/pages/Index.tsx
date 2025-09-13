@@ -143,35 +143,40 @@ const Index = () => {
 
       <div className="p-6">
         <h2 className="mb-4 text-xl font-semibold text-white">Categorias</h2>
-        <div className="grid grid-cols-2 gap-4 max-w-md mx-auto">
-          {categories.slice(0, 2).map((category) => (
-            <CategoryCard
-              key={category.id}
-              {...category}
-              onClick={() => handleCategoryClick(category.path)}
-            />
-          ))}
-        </div>
         
-        {/* Loja no meio (centralizada) */}
-        <div className="flex justify-center my-4">
-          <div className="w-[calc(50%-0.5rem)]">
-            <CategoryCard
-              key={categories[2].id}
-              {...categories[2]}
-              onClick={() => handleCategoryClick(categories[2].path)}
-            />
-          </div>
-        </div>
+        <div className="categories-border max-w-sm mx-auto">
+          <div className="categories-content">
+            <div className="grid grid-cols-2 gap-4">
+              {categories.slice(0, 2).map((category) => (
+                <CategoryCard
+                  key={category.id}
+                  {...category}
+                  onClick={() => handleCategoryClick(category.path)}
+                />
+              ))}
+            </div>
+            
+            {/* Loja no meio (centralizada) */}
+            <div className="flex justify-center my-4">
+              <div className="w-[calc(50%-0.5rem)]">
+                <CategoryCard
+                  key={categories[2].id}
+                  {...categories[2]}
+                  onClick={() => handleCategoryClick(categories[2].path)}
+                />
+              </div>
+            </div>
 
-        <div className="grid grid-cols-2 gap-4 max-w-md mx-auto">
-          {categories.slice(3).map((category) => (
-            <CategoryCard
-              key={category.id}
-              {...category}
-              onClick={() => handleCategoryClick(category.path)}
-            />
-          ))}
+            <div className="grid grid-cols-2 gap-4">
+              {categories.slice(3).map((category) => (
+                <CategoryCard
+                  key={category.id}
+                  {...category}
+                  onClick={() => handleCategoryClick(category.path)}
+                />
+              ))}
+            </div>
+          </div>
         </div>
       </div>
 
