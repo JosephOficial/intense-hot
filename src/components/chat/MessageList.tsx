@@ -19,6 +19,7 @@ export function MessageList({ messages, userId, onReply }: MessageListProps) {
           message={message}
           isOwnMessage={message.sender === userId}
           onReply={() => onReply(message)}
+          currentUserId={userId}
         />
       ))}
     </div>

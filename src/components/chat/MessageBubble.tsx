@@ -3,6 +3,7 @@ import { Message } from "./types";
 import { ImageMessage } from "./ImageMessage";
 import { AudioMessage } from "./AudioMessage";
 import { TextMessage } from "./TextMessage";
+import { TemporaryMediaMessage } from "./TemporaryMediaMessage";
 import { Reply } from "lucide-react";
 import { Button } from "../ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
@@ -15,9 +16,10 @@ interface MessageBubbleProps {
   message: Message;
   isOwnMessage: boolean;
   onReply: (message: Message) => void;
+  currentUserId?: string;
 }
 
-export function MessageBubble({ message, isOwnMessage, onReply }: MessageBubbleProps) {
+export function MessageBubble({ message, isOwnMessage, onReply, currentUserId }: MessageBubbleProps) {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [isCheckingProfile, setIsCheckingProfile] = useState(false);
@@ -105,6 +107,16 @@ export function MessageBubble({ message, isOwnMessage, onReply }: MessageBubbleP
           )}
           
           {message.type === "image" && <ImageMessage message={message} />}
+          {message.type === "video" && (
+            <video
+              src={message.content}
+              controls
+              className="max-w-[300px] rounded-lg"
+            />
+          )}
+          {(message.type === "temporary_image" || message.type === "temporary_video") && currentUserId && (
+            <TemporaryMediaMessage message={message} currentUserId={currentUserId} />
+          )}
           {message.type === "audio" && <AudioMessage message={message} />}
           {message.type === "gif" && (
             <img

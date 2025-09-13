@@ -1,4 +1,4 @@
-export type MessageType = "text" | "image" | "audio" | "emoji" | "gif" | "video";
+export type MessageType = "text" | "image" | "audio" | "emoji" | "gif" | "video" | "temporary_image" | "temporary_video";
 
 export interface Message {
   id: string;
@@ -15,6 +15,8 @@ export interface Message {
   };
   replyTo?: Message;
   file_url?: string;
+  is_temporary?: boolean;
+  viewed_by?: string[];
 }
 
 export interface ChatUser {

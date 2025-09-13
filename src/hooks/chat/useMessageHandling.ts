@@ -16,7 +16,7 @@ export function useMessageHandling(
 ) {
   const { toast } = useToast();
 
-  const handleSendMessage = async (content: string, type: string, fileUrl?: string) => {
+  const handleSendMessage = async (content: string, type: string, fileUrl?: string, isTemporary?: boolean) => {
     if (!user) {
       console.error("[useMessageHandling] No user found");
       toast({

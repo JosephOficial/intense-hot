@@ -19,7 +19,7 @@ import { usePresence } from "./usePresence";
 
 interface ChatInputProps {
   groupId: string;
-  onSendMessage: (content: string, type: string, fileUrl?: string) => Promise<void>;
+  onSendMessage: (content: string, type: string, fileUrl?: string, isTemporary?: boolean) => Promise<void>;
   replyTo?: Message | null;
   onCancelReply?: () => void;
 }
@@ -73,8 +73,8 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
   };
 
   // Lida com upload de imagem/vídeo via MediaUploadHandler
-  const handleMediaUpload = async (url: string, type: "image" | "video") => {
-    await onSendMessage(url, type);
+  const handleMediaUpload = async (url: string, type: string, fileUrl?: string, isTemporary?: boolean) => {
+    await onSendMessage(url, type, fileUrl, isTemporary);
   };
 
   // Áudio (com gravação/upload já corretos usando groupId)

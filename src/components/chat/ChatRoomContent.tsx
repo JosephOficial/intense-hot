@@ -8,7 +8,7 @@ interface ChatRoomContentProps {
   userId?: string;
   replyTo: Message | null;
   onReply: (message: Message) => void;
-  onSendMessage: (content: string, type: string, fileUrl?: string) => Promise<void>;
+  onSendMessage: (content: string, type: string, fileUrl?: string, isTemporary?: boolean) => Promise<void>;
   onCancelReply: () => void;
   groupId: string;
   isLoading?: boolean;

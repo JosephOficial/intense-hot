@@ -2,19 +2,21 @@ import { useRef } from "react";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { FileUploadHandler } from "./FileUploadHandler";
-import { MediaSelectionMenu } from "./MediaSelectionMenu";
+import { TemporaryMediaSelector } from "./TemporaryMediaSelector";
 
 interface MediaUploadHandlerProps {
   groupId: string;
-  onSendMessage: (content: string, type: string, fileUrl?: string) => Promise<void>;
+  onSendMessage: (content: string, type: string, fileUrl?: string, isTemporary?: boolean) => Promise<void>;
 }
 
 export function MediaUploadHandler({ groupId, onSendMessage }: MediaUploadHandlerProps) {
   const imageInputRef = useRef<HTMLInputElement>(null);
   const videoInputRef = useRef<HTMLInputElement>(null);
+  const temporaryImageInputRef = useRef<HTMLInputElement>(null);
+  const temporaryVideoInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
-  const handleFileUpload = async (file: File, type: "image" | "video") => {
+  const handleFileUpload = async (file: File, type: "image" | "video", isTemporary = false) => {
     try {
       const fileExt = file.name.split('.').pop();
       const filePath = `${groupId}/${crypto.randomUUID()}.${fileExt}`;
@@ -29,7 +31,8 @@ export function MediaUploadHandler({ groupId, onSendMessage }: MediaUploadHandle
         .from('chat-media')
         .getPublicUrl(filePath);
 
-      await onSendMessage(publicUrl, type);
+      const messageType = isTemporary ? `temporary_${type}` : type;
+      await onSendMessage(publicUrl, messageType, undefined, isTemporary);
     } catch (error) {
       toast({
         title: "Error",
@@ -41,9 +44,11 @@ export function MediaUploadHandler({ groupId, onSendMessage }: MediaUploadHandle
 
   return (
     <>
-      <MediaSelectionMenu
+      <TemporaryMediaSelector
         onImageSelect={() => imageInputRef.current?.click()}
         onVideoSelect={() => videoInputRef.current?.click()}
+        onTemporaryImageSelect={() => temporaryImageInputRef.current?.click()}
+        onTemporaryVideoSelect={() => temporaryVideoInputRef.current?.click()}
       />
       <FileUploadHandler
         ref={imageInputRef}
@@ -53,6 +58,16 @@ export function MediaUploadHandler({ groupId, onSendMessage }: MediaUploadHandle
       <FileUploadHandler
         ref={videoInputRef}
         onFileSelect={(file) => handleFileUpload(file, "video")}
+        accept="video/*"
+      />
+      <FileUploadHandler
+        ref={temporaryImageInputRef}
+        onFileSelect={(file) => handleFileUpload(file, "image", true)}
+        accept="image/*"
+      />
+      <FileUploadHandler
+        ref={temporaryVideoInputRef}
+        onFileSelect={(file) => handleFileUpload(file, "video", true)}
         accept="video/*"
       />
     </>

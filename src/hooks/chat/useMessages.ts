@@ -40,7 +40,8 @@ export function useMessages() {
     content: string,
     type: MessageType = "text",
     file_url?: string,
-    replyToMessageId?: string
+    replyToMessageId?: string,
+    isTemporary?: boolean
   ) => {
     if (!memoizedRoomId) return;
     
