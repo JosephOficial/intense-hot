@@ -106,17 +106,32 @@ export function MessageBubble({ message, isOwnMessage, onReply, currentUserId }:
             </div>
           )}
           
-          {message.type === "image" && <ImageMessage message={message} />}
-          {message.type === "video" && (
-            <video
-              src={message.content}
-              controls
-              className="max-w-[300px] rounded-lg"
-            />
-          )}
-          {(message.type === "temporary_image" || message.type === "temporary_video") && currentUserId && (
-            <TemporaryMediaMessage message={message} currentUserId={currentUserId} />
-          )}
+          {(() => {
+            const isTempByType = message.type === "temporary_image" || message.type === "temporary_video";
+            const hasTempPath = (message.content?.includes("/temporary/") || (message.file_url as any)?.includes?.("/temporary/"));
+            const isTempByPath = (message.type === "image" || message.type === "video") && hasTempPath;
+            const isTemporary = isTempByType || isTempByPath;
+
+            if (isTemporary && currentUserId) {
+              return <TemporaryMediaMessage message={message} currentUserId={currentUserId} />;
+            }
+
+            if (message.type === "image") {
+              return <ImageMessage message={message} />;
+            }
+
+            if (message.type === "video") {
+              return (
+                <video
+                  src={message.content}
+                  controls
+                  className="max-w-[300px] rounded-lg"
+                />
+              );
+            }
+
+            return null;
+          })()}
           {message.type === "audio" && <AudioMessage message={message} />}
           {message.type === "gif" && (
             <img

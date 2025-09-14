@@ -19,11 +19,12 @@ export function MediaUploadHandler({ groupId, onSendMessage }: MediaUploadHandle
   const handleFileUpload = async (file: File, type: "image" | "video", isTemporary = false) => {
     try {
       const fileExt = file.name.split('.').pop();
-      const filePath = `${groupId}/${crypto.randomUUID()}.${fileExt}`;
+      const basePath = isTemporary ? `${groupId}/temporary` : `${groupId}`;
+      const filePath = `${basePath}/${crypto.randomUUID()}.${fileExt}`;
 
       const { error: uploadError } = await supabase.storage
         .from('chat-media')
-        .upload(filePath, file);
+        .upload(filePath, file, { contentType: file.type, upsert: false });
 
       if (uploadError) throw uploadError;
 
@@ -31,12 +32,13 @@ export function MediaUploadHandler({ groupId, onSendMessage }: MediaUploadHandle
         .from('chat-media')
         .getPublicUrl(filePath);
 
-      const messageType = isTemporary ? `temporary_${type}` : type;
+      // Store base type only; UI will detect temporary by the "/temporary/" path
+      const messageType = type;
       await onSendMessage(publicUrl, messageType, undefined, isTemporary);
-    } catch (error) {
+    } catch (error: any) {
       toast({
-        title: "Error",
-        description: "Failed to upload file",
+        title: "Erro no upload",
+        description: error?.message || "Failed to upload file",
         variant: "destructive",
       });
     }
