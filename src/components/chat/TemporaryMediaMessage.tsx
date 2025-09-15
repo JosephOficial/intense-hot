@@ -108,7 +108,7 @@ export function TemporaryMediaMessage({ message, currentUserId }: TemporaryMedia
           <div className="text-left">
             <p className="text-white font-medium">Mídia Temporária</p>
             <p className="text-xs text-gray-200">
-              {message.type === "temporary_image" ? "Foto" : "Vídeo"} • Visualização única
+              {message.type === "image" ? "Foto" : "Vídeo"} • Visualização única
             </p>
           </div>
         </Button>
@@ -118,15 +118,15 @@ export function TemporaryMediaMessage({ message, currentUserId }: TemporaryMedia
           <div className="absolute top-4 left-4 bg-red-600 text-white px-2 py-1 rounded-full text-xs z-10">
             Visualização Única
           </div>
-          {message.type === "temporary_image" ? (
+          {message.type === "image" ? (
             <img
-              src={message.content}
+              src={message.content || message.file_url}
               alt="Temporary media"
               className="w-full h-auto"
             />
           ) : (
             <video
-              src={message.content}
+              src={message.content || message.file_url}
               controls
               className="w-full h-auto"
               autoPlay
