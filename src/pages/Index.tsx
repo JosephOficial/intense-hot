@@ -141,11 +141,11 @@ const Index = () => {
         <AutoCarousel slides={carouselSlides} />
       </div>
 
-      <div className="categories-section">
-        <div className="categories-border-wrapper">
-          <h2 className="categories-title text-xl font-semibold text-white">Categorias</h2>
-          
-          <div className="categories-content-wrapper max-w-sm mx-auto">
+      <div className="p-6">
+        <h2 className="mb-4 text-xl font-semibold text-white">Categorias</h2>
+        
+        <div className="categories-border max-w-sm mx-auto">
+          <div className="categories-content">
             <div className="grid grid-cols-2 gap-4">
               {categories.slice(0, 2).map((category) => (
                 <CategoryCard
