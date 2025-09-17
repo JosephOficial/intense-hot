@@ -17,6 +17,7 @@ interface SendMessageParams {
   room_id: string;
   file_url?: string;
   reply_to?: string;
+  is_temporary?: boolean;
 }
 
 // Helper to safely extract profile data
@@ -101,7 +102,8 @@ export const fetchMessages = async (roomId: string): Promise<Message[]> => {
         file_url,
         type,
         reply_to,
-        profile_data
+        profile_data,
+        is_temporary
       `)
       .eq('room_id', roomId)
       .order('created_at', { ascending: true });
@@ -141,7 +143,8 @@ export const fetchMessages = async (roomId: string): Promise<Message[]> => {
               user_id,
               file_url,
               type,
-              profile_data
+              profile_data,
+              is_temporary
             `)
             .eq('id', message.reply_to)
             .single();
@@ -174,7 +177,8 @@ export const fetchMessages = async (roomId: string): Promise<Message[]> => {
           type: message.type as MessageType,
           file_url: message.file_url || undefined,
           replyTo,
-          profile: safeProfile
+          profile: safeProfile,
+          is_temporary: message.is_temporary || false
         };
       })
     );
@@ -205,7 +209,8 @@ export const sendMessage = async (params: SendMessageParams): Promise<Message> =
       type: params.type,
       file_url: params.file_url || null,
       profile_data: userProfile || null,
-      reply_to: params.reply_to || null
+      reply_to: params.reply_to || null,
+      is_temporary: params.is_temporary || false
     };
     
     const { data, error } = await supabase
@@ -232,7 +237,8 @@ export const sendMessage = async (params: SendMessageParams): Promise<Message> =
       timestamp: data.created_at,
       type: data.type as MessageType,
       file_url: data.file_url || undefined,
-      profile: safeProfile
+      profile: safeProfile,
+      is_temporary: data.is_temporary || false
     };
   } catch (error) {
     console.error("Error in sendMessage:", error);

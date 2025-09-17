@@ -259,6 +259,7 @@ export type Database = {
           group_name: string | null
           id: string
           is_group: boolean | null
+          is_temporary: boolean | null
           last_message: string | null
           last_message_time: string | null
           profile_data: Json | null
@@ -275,6 +276,7 @@ export type Database = {
           group_name?: string | null
           id?: string
           is_group?: boolean | null
+          is_temporary?: boolean | null
           last_message?: string | null
           last_message_time?: string | null
           profile_data?: Json | null
@@ -291,6 +293,7 @@ export type Database = {
           group_name?: string | null
           id?: string
           is_group?: boolean | null
+          is_temporary?: boolean | null
           last_message?: string | null
           last_message_time?: string | null
           profile_data?: Json | null
@@ -499,6 +502,27 @@ export type Database = {
           },
         ]
       }
+      message_views: {
+        Row: {
+          id: string
+          message_id: string
+          user_id: string
+          viewed_at: string
+        }
+        Insert: {
+          id?: string
+          message_id: string
+          user_id: string
+          viewed_at?: string
+        }
+        Update: {
+          id?: string
+          message_id?: string
+          user_id?: string
+          viewed_at?: string
+        }
+        Relationships: []
+      }
       messages: {
         Row: {
           background_image: string | null
@@ -507,6 +531,7 @@ export type Database = {
           file_url: string | null
           group_id: string
           id: string
+          is_temporary: boolean | null
           profile_data: Json | null
           reply_to: string | null
           room_id: string
@@ -520,6 +545,7 @@ export type Database = {
           file_url?: string | null
           group_id: string
           id?: string
+          is_temporary?: boolean | null
           profile_data?: Json | null
           reply_to?: string | null
           room_id: string
@@ -533,6 +559,7 @@ export type Database = {
           file_url?: string | null
           group_id?: string
           id?: string
+          is_temporary?: boolean | null
           profile_data?: Json | null
           reply_to?: string | null
           room_id?: string

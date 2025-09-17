@@ -34,7 +34,8 @@ export function useDirectChat(userId: string | undefined) {
           timestamp: new Date(msg.created_at).toISOString(),
           type: msg.type as Message["type"],
           profile: msg.profile_data as Message["profile"],
-          replyTo: null
+          replyTo: null,
+          is_temporary: msg.is_temporary || false
         }));
 
         setMessages(formattedMessages);
@@ -87,7 +88,8 @@ export function useDirectChat(userId: string | undefined) {
               timestamp: new Date(payload.new.created_at).toISOString(),
               type: payload.new.type as Message["type"],
               profile: payload.new.profile_data as Message["profile"],
-              replyTo: null
+              replyTo: null,
+              is_temporary: payload.new.is_temporary || false
             };
             setMessages(prev => [...prev, newMessage]);
             setMessageCount(prev => prev + 1);
@@ -104,7 +106,7 @@ export function useDirectChat(userId: string | undefined) {
     };
   }, [userId, user?.id, toast]);
 
-  const sendMessage = async (content: string, type: string, fileUrl?: string) => {
+  const sendMessage = async (content: string, type: string, fileUrl?: string, isTemporary?: boolean) => {
     if (!user || !userId) return;
 
     try {
@@ -122,7 +124,8 @@ export function useDirectChat(userId: string | undefined) {
           sender_id: user.id,
           receiver_id: userId,
           type,
-          profile_data: profile
+          profile_data: profile,
+          is_temporary: isTemporary || false
         });
 
       if (error) throw error;
@@ -155,7 +158,8 @@ export function useDirectChat(userId: string | undefined) {
         timestamp: new Date(msg.created_at).toISOString(),
         type: msg.type as Message["type"],
         profile: msg.profile_data as Message["profile"],
-        replyTo: null
+        replyTo: null,
+        is_temporary: msg.is_temporary || false
       }));
 
       setMessages(formattedMessages);

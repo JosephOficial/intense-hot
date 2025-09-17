@@ -52,6 +52,7 @@ export function useMessages() {
         room_id: memoizedRoomId,
         file_url: file_url,
         reply_to: replyToMessageId,
+        is_temporary: isTemporary
       });
       
       // Find reply message if needed

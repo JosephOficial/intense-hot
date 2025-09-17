@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, X } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -8,6 +8,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Message } from "./types";
 import { useToast } from "@/components/ui/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 
 interface TemporaryMediaMessageProps {
   message: Message;
@@ -21,15 +22,33 @@ export function TemporaryMediaMessage({ message, currentUserId }: TemporaryMedia
   const { toast } = useToast();
 
   useEffect(() => {
-    // Verifica se o usuário já visualizou esta mídia usando localStorage
-    const viewedKey = `viewed_${message.id}_${currentUserId}`;
-    const hasViewed = localStorage.getItem(viewedKey) === 'true';
-    setIsViewed(hasViewed);
-    
-    // Verifica se a mídia foi marcada como deletada
-    const deletedKey = `deleted_${message.id}`;
-    const isMessageDeleted = localStorage.getItem(deletedKey) === 'true';
-    setIsDeleted(isMessageDeleted);
+    // Verifica se o usuário já visualizou esta mídia no banco de dados
+    const checkViewStatus = async () => {
+      try {
+        // Verifica se já visualizou
+        const { data: viewData } = await supabase
+          .from('message_views')
+          .select('id')
+          .eq('message_id', message.id)
+          .eq('user_id', currentUserId)
+          .maybeSingle();
+        
+        setIsViewed(!!viewData);
+        
+        // Verifica se foi marcada como deletada (fallback para localStorage por compatibilidade)
+        const deletedKey = `deleted_${message.id}`;
+        const isMessageDeleted = localStorage.getItem(deletedKey) === 'true';
+        setIsDeleted(isMessageDeleted);
+      } catch (error) {
+        console.error('Error checking view status:', error);
+        // Fallback para localStorage se houver erro
+        const viewedKey = `viewed_${message.id}_${currentUserId}`;
+        const hasViewed = localStorage.getItem(viewedKey) === 'true';
+        setIsViewed(hasViewed);
+      }
+    };
+
+    checkViewStatus();
   }, [message.id, currentUserId]);
 
   const handleView = async () => {
@@ -37,16 +56,29 @@ export function TemporaryMediaMessage({ message, currentUserId }: TemporaryMedia
 
     setIsOpen(true);
     
-    // Marca como visualizada no localStorage
-    const viewedKey = `viewed_${message.id}_${currentUserId}`;
-    localStorage.setItem(viewedKey, 'true');
-    setIsViewed(true);
-    
-    // Mostra toast informativo
-    toast({
-      title: "Mídia Temporária",
-      description: "Esta mídia será excluída após o fechamento.",
-    });
+    try {
+      // Marca como visualizada no banco de dados
+      await supabase
+        .from('message_views')
+        .insert({
+          message_id: message.id,
+          user_id: currentUserId
+        });
+      
+      setIsViewed(true);
+      
+      // Mostra toast informativo
+      toast({
+        title: "Mídia Temporária",
+        description: "Esta mídia será excluída após o fechamento.",
+      });
+    } catch (error) {
+      console.error('Error marking as viewed:', error);
+      // Fallback para localStorage se houver erro
+      const viewedKey = `viewed_${message.id}_${currentUserId}`;
+      localStorage.setItem(viewedKey, 'true');
+      setIsViewed(true);
+    }
   };
 
   const handleClose = async () => {
@@ -108,7 +140,7 @@ export function TemporaryMediaMessage({ message, currentUserId }: TemporaryMedia
           <div className="text-left">
             <p className="text-white font-medium">Mídia Temporária</p>
             <p className="text-xs text-gray-200">
-              {message.type === "image" ? "Foto" : "Vídeo"} • Visualização única
+              {(message.type === "image" || message.type === "temporary_image") ? "Foto" : "Vídeo"} • Visualização única
             </p>
           </div>
         </Button>
@@ -118,7 +150,15 @@ export function TemporaryMediaMessage({ message, currentUserId }: TemporaryMedia
           <div className="absolute top-4 left-4 bg-red-600 text-white px-2 py-1 rounded-full text-xs z-10">
             Visualização Única
           </div>
-          {message.type === "image" ? (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="absolute top-4 right-4 bg-black/50 hover:bg-black/70 text-white rounded-full z-10"
+            onClick={handleClose}
+          >
+            <X className="h-4 w-4" />
+          </Button>
+          {(message.type === "image" || message.type === "temporary_image") ? (
             <img
               src={message.content || message.file_url}
               alt="Temporary media"

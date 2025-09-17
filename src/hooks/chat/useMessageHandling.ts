@@ -59,7 +59,8 @@ export function useMessageHandling(
         type,
         profile_data: profile,
         reply_to: null,
-        file_url: type !== 'text' && type !== 'emoji' ? (fileUrl || content) : null
+        file_url: type !== 'text' && type !== 'emoji' ? (fileUrl || content) : null,
+        is_temporary: isTemporary || false
       };
 
       console.log("[useMessageHandling] Message data to insert:", messageData);
@@ -85,7 +86,8 @@ export function useMessageHandling(
         timestamp: new Date(message.created_at).toISOString(),
         type: message.type as Message["type"],
         profile: typeof message.profile_data === 'string' ? JSON.parse(message.profile_data) : (message.profile_data as any),
-        replyTo: null
+        replyTo: null,
+        is_temporary: message.is_temporary || false
       };
 
       setMessages(prev => {

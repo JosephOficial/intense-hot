@@ -32,8 +32,8 @@ export function MediaUploadHandler({ groupId, onSendMessage }: MediaUploadHandle
         .from('chat-media')
         .getPublicUrl(filePath);
 
-      // Store base type only; UI will detect temporary by the "/temporary/" path
-      const messageType = type;
+      // Use temporary prefix for message type when isTemporary is true
+      const messageType = isTemporary ? `temporary_${type}` : type;
       await onSendMessage(publicUrl, messageType, undefined, isTemporary);
     } catch (error: any) {
       toast({
