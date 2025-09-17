@@ -107,22 +107,28 @@ export function MessageBubble({ message, isOwnMessage, onReply, currentUserId }:
           )}
           
           {(() => {
-            // Detecta mídia temporária pela presença de "/temporary/" no content ou file_url
+            // Detecta mídia temporária por múltiplos sinais: URL, flag ou tipo
             const contentUrl = message.content || message.file_url || '';
-            const isTemporaryMedia = contentUrl.includes('/temporary/');
+            const isTemporaryByUrl = contentUrl.includes('/temporary/');
+            const isTemporaryByFlag = Boolean((message as any).is_temporary);
+            const isTempType = message.type === 'temporary_image' || message.type === 'temporary_video';
+            const isTemporaryMedia = isTemporaryByUrl || isTemporaryByFlag || isTempType;
+
+            const isImageType = message.type === 'image' || message.type === 'temporary_image';
+            const isVideoType = message.type === 'video' || message.type === 'temporary_video';
             
-            if (isTemporaryMedia && currentUserId && (message.type === "image" || message.type === "video")) {
+            if (isTemporaryMedia && currentUserId && (isImageType || isVideoType)) {
               return <TemporaryMediaMessage message={message} currentUserId={currentUserId} />;
             }
 
-            if (message.type === "image") {
+            if (isImageType) {
               return <ImageMessage message={message} />;
             }
 
-            if (message.type === "video") {
+            if (isVideoType) {
               return (
                 <video
-                  src={message.content}
+                  src={contentUrl}
                   controls
                   className="max-w-[300px] rounded-lg"
                 />
