@@ -17,6 +17,7 @@ export interface Message {
   file_url?: string;
   is_temporary?: boolean;
   viewed_by?: string[];
+  delivery_status?: 'sent' | 'delivered' | 'read';
 }
 
 export interface ChatUser {

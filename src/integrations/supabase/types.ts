@@ -254,6 +254,7 @@ export type Database = {
         Row: {
           content: string | null
           created_at: string
+          delivery_status: string | null
           file_url: string | null
           group_image_url: string | null
           group_name: string | null
@@ -271,6 +272,7 @@ export type Database = {
         Insert: {
           content?: string | null
           created_at?: string
+          delivery_status?: string | null
           file_url?: string | null
           group_image_url?: string | null
           group_name?: string | null
@@ -288,6 +290,7 @@ export type Database = {
         Update: {
           content?: string | null
           created_at?: string
+          delivery_status?: string | null
           file_url?: string | null
           group_image_url?: string | null
           group_name?: string | null
@@ -407,6 +410,7 @@ export type Database = {
         Row: {
           content: string | null
           created_at: string
+          delivery_status: string | null
           file_url: string | null
           group_id: string
           id: string
@@ -418,6 +422,7 @@ export type Database = {
         Insert: {
           content?: string | null
           created_at?: string
+          delivery_status?: string | null
           file_url?: string | null
           group_id: string
           id?: string
@@ -429,6 +434,7 @@ export type Database = {
         Update: {
           content?: string | null
           created_at?: string
+          delivery_status?: string | null
           file_url?: string | null
           group_id?: string
           id?: string
@@ -528,6 +534,7 @@ export type Database = {
           background_image: string | null
           content: string | null
           created_at: string
+          delivery_status: string | null
           file_url: string | null
           group_id: string
           id: string
@@ -542,6 +549,7 @@ export type Database = {
           background_image?: string | null
           content?: string | null
           created_at?: string
+          delivery_status?: string | null
           file_url?: string | null
           group_id: string
           id?: string
@@ -556,6 +564,7 @@ export type Database = {
           background_image?: string | null
           content?: string | null
           created_at?: string
+          delivery_status?: string | null
           file_url?: string | null
           group_id?: string
           id?: string

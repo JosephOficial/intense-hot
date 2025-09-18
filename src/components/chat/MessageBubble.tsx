@@ -4,6 +4,7 @@ import { ImageMessage } from "./ImageMessage";
 import { AudioMessage } from "./AudioMessage";
 import { TextMessage } from "./TextMessage";
 import { TemporaryMediaMessage } from "./TemporaryMediaMessage";
+import { MessageStatus } from "./MessageStatus";
 import { Reply } from "lucide-react";
 import { Button } from "../ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
@@ -62,101 +63,127 @@ export function MessageBubble({ message, isOwnMessage, onReply, currentUserId }:
 
   return (
     <div className={cn(
-      "flex w-full items-start space-x-2 mb-4 group",
+      "flex w-full items-end space-x-2 mb-3 group animate-message-in",
       isOwnMessage ? "flex-row-reverse space-x-reverse" : "flex-row"
     )}>
-      <Avatar 
-        className="h-8 w-8 cursor-pointer hover:opacity-90 transition-opacity"
-        onClick={handleProfileClick}
-      >
-        <AvatarImage src={message.profile?.avatar_url || ''} />
-        <AvatarFallback>
-          {message.profile?.full_name?.[0]?.toUpperCase()}
-        </AvatarFallback>
-      </Avatar>
+      {/* Avatar apenas para mensagens recebidas */}
+      {!isOwnMessage && (
+        <Avatar 
+          className="h-6 w-6 cursor-pointer hover:opacity-90 transition-opacity flex-shrink-0 mb-1"
+          onClick={handleProfileClick}
+        >
+          <AvatarImage src={message.profile?.avatar_url || ''} />
+          <AvatarFallback className="text-xs">
+            {message.profile?.full_name?.[0]?.toUpperCase()}
+          </AvatarFallback>
+        </Avatar>
+      )}
 
       <div className={cn(
-        "flex max-w-[70%] flex-col space-y-1 relative",
+        "flex max-w-[75%] flex-col relative",
         isOwnMessage ? "items-end" : "items-start"
       )}>
+        {/* Botão de resposta */}
         <Button
           variant="ghost"
           size="icon"
-          className="absolute top-0 opacity-0 group-hover:opacity-100 transition-opacity"
-          style={{ [isOwnMessage ? 'left' : 'right']: '-2rem' }}
+          className="absolute -top-8 opacity-0 group-hover:opacity-100 transition-opacity z-10 h-6 w-6"
+          style={{ [isOwnMessage ? 'left' : 'right']: '0' }}
           onClick={() => onReply(message)}
         >
-          <Reply className="h-4 w-4" />
+          <Reply className="h-3 w-3" />
         </Button>
 
-        <span className="text-sm font-medium text-primary cursor-pointer hover:underline" onClick={handleProfileClick}>
-          {message.profile?.full_name || 'Anonymous'}
-        </span>
+        {/* Nome do usuário (apenas para mensagens recebidas) */}
+        {!isOwnMessage && (
+          <span 
+            className="text-xs font-medium mb-1 cursor-pointer hover:underline text-chat-active px-2" 
+            onClick={handleProfileClick}
+          >
+            {message.profile?.full_name || 'Anonymous'}
+          </span>
+        )}
         
         <div className={cn(
-          "rounded-2xl px-3 py-2",
+          "relative px-3 py-2 shadow-lg transition-all duration-200 hover:shadow-xl",
           isOwnMessage 
-            ? "bg-[#ea384c] text-white" 
-            : "bg-dark-lighter text-white"
+            ? "bg-chat-bubble-own text-chat-bubble-text-own rounded-2xl rounded-br-md" 
+            : "bg-chat-bubble-other text-chat-bubble-text-other rounded-2xl rounded-bl-md"
         )}>
+          {/* Resposta citada */}
           {message.replyTo && (
-            <div className="mb-1 rounded bg-black/20 px-2 py-1 text-sm">
+            <div className="mb-2 rounded-lg bg-black/20 px-3 py-2 text-sm border-l-2 border-white/30">
               <span className="text-xs opacity-70">Resposta para:</span>
-              <p className="truncate">{message.replyTo.content}</p>
+              <p className="truncate font-medium">{message.replyTo.content}</p>
             </div>
           )}
           
-          {(() => {
-            // Detecta mídia temporária por múltiplos sinais: URL, flag ou tipo
-            const contentUrl = message.content || message.file_url || '';
-            const isTemporaryByUrl = contentUrl.includes('/temporary/');
-            const isTemporaryByFlag = Boolean((message as any).is_temporary);
-            const isTempType = message.type === 'temporary_image' || message.type === 'temporary_video';
-            const isTemporaryMedia = isTemporaryByUrl || isTemporaryByFlag || isTempType;
+          {/* Conteúdo da mensagem */}
+          <div className="mb-1">
+            {(() => {
+              // Detecta mídia temporária por múltiplos sinais: URL, flag ou tipo
+              const contentUrl = message.content || message.file_url || '';
+              const isTemporaryByUrl = contentUrl.includes('/temporary/');
+              const isTemporaryByFlag = Boolean((message as any).is_temporary);
+              const isTempType = message.type === 'temporary_image' || message.type === 'temporary_video';
+              const isTemporaryMedia = isTemporaryByUrl || isTemporaryByFlag || isTempType;
 
-            const isImageType = message.type === 'image' || message.type === 'temporary_image';
-            const isVideoType = message.type === 'video' || message.type === 'temporary_video';
-            
-            if (isTemporaryMedia && currentUserId && (isImageType || isVideoType)) {
-              return <TemporaryMediaMessage message={message} currentUserId={currentUserId} />;
-            }
+              const isImageType = message.type === 'image' || message.type === 'temporary_image';
+              const isVideoType = message.type === 'video' || message.type === 'temporary_video';
+              
+              if (isTemporaryMedia && currentUserId && (isImageType || isVideoType)) {
+                return <TemporaryMediaMessage message={message} currentUserId={currentUserId} />;
+              }
 
-            if (isImageType) {
-              return <ImageMessage message={message} />;
-            }
+              if (isImageType) {
+                return <ImageMessage message={message} />;
+              }
 
-            if (isVideoType) {
-              return (
-                <video
-                  src={contentUrl}
-                  controls
-                  className="max-w-[300px] rounded-lg"
-                />
-              );
-            }
+              if (isVideoType) {
+                return (
+                  <video
+                    src={contentUrl}
+                    controls
+                    className="max-w-[280px] rounded-lg"
+                  />
+                );
+              }
 
-            return null;
-          })()}
-          {message.type === "audio" && <AudioMessage message={message} />}
-          {message.type === "gif" && (
-            <img
-              src={message.content}
-              alt="GIF"
-              className="max-h-48 rounded-lg"
-              style={{ display: 'block' }}
-            />
-          )}
-          {(message.type === "text" || message.type === "emoji") && (
-            <TextMessage message={message} />
-          )}
+              return null;
+            })()}
+            {message.type === "audio" && <AudioMessage message={message} />}
+            {message.type === "gif" && (
+              <img
+                src={message.content}
+                alt="GIF"
+                className="max-h-48 rounded-lg"
+                style={{ display: 'block' }}
+              />
+            )}
+            {(message.type === "text" || message.type === "emoji") && (
+              <TextMessage message={message} />
+            )}
+          </div>
+          
+          {/* Timestamp e status */}
+          <div className={cn(
+            "flex items-center gap-1 text-xs opacity-70",
+            isOwnMessage ? "justify-end" : "justify-start"
+          )}>
+            <span>
+              {new Date(message.timestamp).toLocaleTimeString([], { 
+                hour: '2-digit', 
+                minute: '2-digit'
+              })}
+            </span>
+            {isOwnMessage && (
+              <MessageStatus 
+                status={message.delivery_status || 'sent'} 
+                className="ml-1"
+              />
+            )}
+          </div>
         </div>
-
-        <span className="text-xs text-gray-400">
-          {new Date(message.timestamp).toLocaleTimeString([], { 
-            hour: '2-digit', 
-            minute: '2-digit'
-          })}
-        </span>
       </div>
     </div>
   );
