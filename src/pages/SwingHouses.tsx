@@ -153,8 +153,6 @@ export default function SwingHouses() {
             <HousesSection 
               swingHouses={swingHouses}
               onToggleFavorite={toggleFavorite}
-              onShare={shareHouse}
-              onEventClick={navigateToEventDetails}
               onViewAllClick={(houseId) => navigate(`/swing-houses/${houseId}`)}
             />
           </div>
