@@ -202,38 +202,8 @@
 }
 
 .categories-border {
-  position: relative;
-  padding: 2px;
+  border: 2px solid white;
   border-radius: 16px;
-  background: linear-gradient(45deg, 
-    hsl(var(--primary)), 
-    transparent, 
-    hsl(var(--primary)), 
-    transparent, 
-    hsl(var(--primary))
-  );
-  background-size: 400% 400%;
-  animation: borderLight 3s ease-in-out infinite;
-}
-
-.categories-border::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  border-radius: 16px;
-  background: conic-gradient(
-    from 0deg,
-    transparent,
-    hsl(var(--primary)),
-    transparent,
-    hsl(var(--primary)),
-    transparent
-  );
-  animation: rotateBorder 4s linear infinite;
-  z-index: -1;
 }
 
 .categories-content {
