@@ -239,7 +239,7 @@
 .categories-content {
   background: #1E2836;
   border-radius: 14px;
-  padding: 1.5rem;
+  padding: 1.5rem 0;
   position: relative;
 }
 

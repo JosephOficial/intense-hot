@@ -141,12 +141,12 @@ const Index = () => {
         <AutoCarousel slides={carouselSlides} />
       </div>
 
-      <div className="p-6">
+      <div className="px-6 py-6">
         <h2 className="mb-4 text-xl font-semibold text-white">Categorias</h2>
         
-        <div className="categories-border max-w-sm mx-auto">
+        <div className="categories-border w-full">
           <div className="categories-content">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-4 px-4">
               {categories.slice(0, 2).map((category) => (
                 <CategoryCard
                   key={category.id}
@@ -157,7 +157,7 @@ const Index = () => {
             </div>
             
             {/* Loja no meio (centralizada) */}
-            <div className="flex justify-center my-4">
+            <div className="flex justify-center my-4 px-4">
               <div className="w-[calc(50%-0.5rem)]">
                 <CategoryCard
                   key={categories[2].id}
@@ -167,7 +167,7 @@ const Index = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-4 px-4">
               {categories.slice(3).map((category) => (
                 <CategoryCard
                   key={category.id}
