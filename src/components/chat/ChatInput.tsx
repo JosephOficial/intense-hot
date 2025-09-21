@@ -2,7 +2,7 @@
 import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Smile, Mic, Send, X, Video, GanttChart } from "lucide-react";
+import { Smile, Mic, Send, X, GanttChart } from "lucide-react";
 import data from '@emoji-mart/data';
 import Picker from '@emoji-mart/react';
 import { cn } from "@/lib/utils";
@@ -32,8 +32,6 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
   const [showGif, setShowGif] = useState(false);
   const typingTimeoutRef = useRef<NodeJS.Timeout>();
   const { updateTypingStatus, updateRecordingStatus } = usePresence(groupId);
-
-  const videoInputRef = useRef<HTMLInputElement>(null);
 
   const handleMessageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setMessage(e.target.value);
@@ -179,24 +177,6 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
               handleSendMessage();
             }
           }}
-        />
-
-        {/* Botão selecionador direto para VÍDEO */}
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="Enviar vídeo"
-          className="text-gray-400 hover:text-primary"
-          onClick={() => videoInputRef.current?.click()}
-        >
-          <Video className="h-6 w-6" />
-        </Button>
-        <input
-          type="file"
-          ref={videoInputRef}
-          accept="video/*"
-          onChange={(e) => handleDirectFileSelect(e, "video")}
-          style={{ display: 'none' }}
         />
 
         {/* GIF */}
