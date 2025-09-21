@@ -137,13 +137,13 @@
 }
 
 .message-bubble-own {
-  background: hsl(142, 70%, 49%);
+  background: hsl(220, 13%, 26%); /* Dark neutral gray from image */
   color: white;
   border-radius: 1rem 1rem 0.25rem 1rem;
 }
 
 .message-bubble-other {
-  background: hsl(217, 33%, 17%);
+  background: hsl(220, 15%, 20%); /* Darker neutral gray from image */
   color: hsl(0, 0%, 90%);
   border-radius: 1rem 1rem 1rem 0.25rem;
 }

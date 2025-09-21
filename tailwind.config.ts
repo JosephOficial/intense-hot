@@ -45,8 +45,8 @@ export default {
           active: "#25D366",
           inactive: "#9e9e9e",
           bubble: {
-            own: "hsl(142, 70%, 49%)",
-            other: "hsl(217, 33%, 17%)",
+            own: "hsl(220, 13%, 26%)", // Dark neutral gray from image
+            other: "hsl(220, 15%, 20%)", // Darker neutral gray from image
             text: {
               own: "hsl(0, 0%, 100%)",
               other: "hsl(0, 0%, 90%)",
