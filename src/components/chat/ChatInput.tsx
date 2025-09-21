@@ -2,7 +2,7 @@
 import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Smile, Mic, Send, X, Image, Video, GanttChart } from "lucide-react";
+import { Smile, Mic, Send, X, Video, GanttChart } from "lucide-react";
 import data from '@emoji-mart/data';
 import Picker from '@emoji-mart/react';
 import { cn } from "@/lib/utils";
@@ -33,7 +33,6 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
   const typingTimeoutRef = useRef<NodeJS.Timeout>();
   const { updateTypingStatus, updateRecordingStatus } = usePresence(groupId);
 
-  const imageInputRef = useRef<HTMLInputElement>(null);
   const videoInputRef = useRef<HTMLInputElement>(null);
 
   const handleMessageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -180,24 +179,6 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
               handleSendMessage();
             }
           }}
-        />
-
-        {/* Botão selecionador direto para FOTO */}
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="Enviar foto"
-          className="text-gray-400 hover:text-primary"
-          onClick={() => imageInputRef.current?.click()}
-        >
-          <Image className="h-6 w-6" />
-        </Button>
-        <input
-          type="file"
-          ref={imageInputRef}
-          accept="image/*"
-          onChange={(e) => handleDirectFileSelect(e, "image")}
-          style={{ display: 'none' }}
         />
 
         {/* Botão selecionador direto para VÍDEO */}
