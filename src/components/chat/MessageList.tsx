@@ -1,3 +1,4 @@
+import { memo, useMemo } from "react";
 import { Message } from "./types";
 import { MessageBubble } from "./MessageBubble";
 
@@ -7,9 +8,9 @@ interface MessageListProps {
   onReply: (message: Message) => void;
 }
 
-export function MessageList({ messages, userId, onReply }: MessageListProps) {
-  // Create a reversed copy of the messages array
-  const reversedMessages = [...messages].reverse();
+export const MessageList = memo(function MessageList({ messages, userId, onReply }: MessageListProps) {
+  // Memoize reversed messages to prevent array recreation on every render
+  const reversedMessages = useMemo(() => [...messages].reverse(), [messages]);
 
   return (
     <div 
@@ -23,10 +24,10 @@ export function MessageList({ messages, userId, onReply }: MessageListProps) {
           key={message.id}
           message={message}
           isOwnMessage={message.sender === userId}
-          onReply={() => onReply(message)}
+          onReply={onReply}
           currentUserId={userId}
         />
       ))}
     </div>
   );
-}
+});

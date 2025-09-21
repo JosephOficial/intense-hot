@@ -1,10 +1,10 @@
 
+import { memo, useEffect, useState, useCallback, useMemo } from "react";
 import { useChatRoom } from "@/hooks/useChatRoom";
 import { ChatHeader } from "./chat/ChatHeader";
 import { ChatRoomContent } from "./chat/ChatRoomContent";
 import { useToast } from "./ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { useEffect, useState } from "react";
 import { FloatingPlayButton } from "./chat/FloatingPlayButton";
 
 interface ChatRoomProps {
@@ -25,7 +25,7 @@ interface PresenceState {
   isRecording: boolean;
 }
 
-export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
+export const ChatRoom = memo(function ChatRoom({ groupId, groupName }: ChatRoomProps) {
   console.log("[ChatRoom] Rendering with groupId:", groupId, "groupName:", groupName);
 
   const {
@@ -45,6 +45,41 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
     isTyping: false,
     isRecording: false
   });
+
+  // Memoize clear messages handler
+  const handleClearMessages = useCallback(async () => {
+    try {
+      const { error } = await supabase
+        .from('messages')
+        .delete()
+        .eq('group_id', groupId);
+
+      if (error) throw error;
+
+      await refetchMessages();
+
+      toast({
+        title: "Sucesso",
+        description: "Todas as mensagens foram apagadas",
+      });
+    } catch (error) {
+      console.error('Error clearing messages:', error);
+      toast({
+        title: "Erro",
+        description: "Falha ao limpar mensagens",
+        variant: "destructive",
+      });
+    }
+  }, [groupId, refetchMessages, toast]);
+
+  // Memoize reply handlers
+  const handleReply = useCallback((message: any) => {
+    setReplyTo(message);
+  }, [setReplyTo]);
+
+  const handleCancelReply = useCallback(() => {
+    setReplyTo(null);
+  }, [setReplyTo]);
 
   useEffect(() => {
     console.log("[ChatRoom] Messages updated (count):", messages?.length);
@@ -95,31 +130,6 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
     };
   }, [groupId, refetchMessages]);
 
-  const handleClearMessages = async () => {
-    try {
-      const { error } = await supabase
-        .from('messages')
-        .delete()
-        .eq('group_id', groupId);
-
-      if (error) throw error;
-
-      await refetchMessages();
-
-      toast({
-        title: "Sucesso",
-        description: "Todas as mensagens foram apagadas",
-      });
-    } catch (error) {
-      console.error('Error clearing messages:', error);
-      toast({
-        title: "Erro",
-        description: "Falha ao limpar mensagens",
-        variant: "destructive",
-      });
-    }
-  };
-
   console.log("[ChatRoom] About to render ChatRoomContent with messages:", messages?.length);
 
   return (
@@ -138,12 +148,12 @@ export function ChatRoom({ groupId, groupName }: ChatRoomProps) {
         messages={messages}
         userId={user?.id}
         replyTo={replyTo}
-        onReply={setReplyTo}
+        onReply={handleReply}
         onSendMessage={handleSendMessage}
-        onCancelReply={() => setReplyTo(null)}
+        onCancelReply={handleCancelReply}
         groupId={groupId}
         isLoading={isLoading}
       />
     </div>
   );
-}
+});

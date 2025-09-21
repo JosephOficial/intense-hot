@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback, useMemo, memo } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { ConversationItem } from "./ConversationItem";
@@ -8,6 +8,7 @@ import { Loader2, Search, Settings } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { BottomNav } from "../BottomNav";
+import { debounce } from "@/utils/performanceHelpers";
 
 interface ProfileData {
   id: string;
@@ -35,18 +36,20 @@ interface DirectMessage {
   unread_count: number;
 }
 
-export function DirectMessagesList() {
+export const DirectMessagesList = memo(function DirectMessagesList() {
   const [conversations, setConversations] = useState<DirectMessage[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const navigate = useNavigate();
 
-  useEffect(() => {
-    fetchConversations();
-    subscribeToMessages();
-  }, []);
+  // Memoize debounced search to prevent excessive filtering
+  const debouncedSetSearch = useMemo(
+    () => debounce((query: string) => setSearchQuery(query), 300),
+    []
+  );
 
-  const fetchConversations = async () => {
+  // Memoize fetchConversations to prevent recreation
+  const fetchConversations = useCallback(async () => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
@@ -102,9 +105,11 @@ export function DirectMessagesList() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const subscribeToMessages = () => {
+  // Memoize subscription setup
+  const subscribeToMessages = useCallback(() => {
+
     const channel = supabase
       .channel('direct_messages_channel')
       .on('postgres_changes', {
@@ -119,14 +124,26 @@ export function DirectMessagesList() {
     return () => {
       supabase.removeChannel(channel);
     };
-  };
+  }, [fetchConversations]);
 
-  const handleSelectConversation = (userId: string) => {
+  // Setup subscriptions and initial fetch
+  useEffect(() => {
+    fetchConversations();
+    const cleanup = subscribeToMessages();
+    return cleanup;
+  }, [fetchConversations, subscribeToMessages]);
+
+  // Memoize conversation selection handler
+  const handleSelectConversation = useCallback((userId: string) => {
     navigate(`/chat/direct/${userId}`);
-  };
+  }, [navigate]);
 
-  const filteredConversations = conversations.filter(conversation => 
-    conversation.profile_data?.full_name?.toLowerCase().includes(searchQuery.toLowerCase())
+  // Memoize filtered conversations to prevent unnecessary filtering
+  const filteredConversations = useMemo(() => 
+    conversations.filter(conversation => 
+      conversation.profile_data?.full_name?.toLowerCase().includes(searchQuery.toLowerCase())
+    ),
+    [conversations, searchQuery]
   );
 
   if (loading) {
@@ -154,8 +171,7 @@ export function DirectMessagesList() {
             <Search className="absolute left-3 top-2.5 h-5 w-5 text-gray-400" />
             <Input
               placeholder="Pesquisar"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => debouncedSetSearch(e.target.value)}
               className="pl-10 bg-[#262B38] border-transparent text-white placeholder:text-gray-400 focus:border-primary"
             />
           </div>
@@ -184,4 +200,4 @@ export function DirectMessagesList() {
       </div>
     </div>
   );
-}
+});

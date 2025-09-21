@@ -1,3 +1,4 @@
+import { memo, useState, useCallback, useMemo } from "react";
 import { cn } from "@/lib/utils";
 import { Message } from "./types";
 import { ImageMessage } from "./ImageMessage";
@@ -11,7 +12,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "../ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { useState } from "react";
 
 interface MessageBubbleProps {
   message: Message;
@@ -20,12 +20,13 @@ interface MessageBubbleProps {
   currentUserId?: string;
 }
 
-export function MessageBubble({ message, isOwnMessage, onReply, currentUserId }: MessageBubbleProps) {
+export const MessageBubble = memo(function MessageBubble({ message, isOwnMessage, onReply, currentUserId }: MessageBubbleProps) {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [isCheckingProfile, setIsCheckingProfile] = useState(false);
 
-  const handleProfileClick = async () => {
+  // Memoize profile click handler
+  const handleProfileClick = useCallback(async () => {
     if (!message.profile?.user_id || isCheckingProfile) return;
     
     setIsCheckingProfile(true);
@@ -59,13 +60,51 @@ export function MessageBubble({ message, isOwnMessage, onReply, currentUserId }:
     } finally {
       setIsCheckingProfile(false);
     }
-  };
+  }, [message.profile?.user_id, isCheckingProfile, navigate, toast]);
 
-  return (
-    <div className={cn(
+  // Memoize reply handler
+  const handleReply = useCallback(() => {
+    onReply(message);
+  }, [onReply, message]);
+
+  // Memoize computed values to prevent recalculation
+  const messageClasses = useMemo(() => ({
+    container: cn(
       "flex w-full items-end space-x-2 mb-3 group animate-message-in",
       isOwnMessage ? "flex-row-reverse space-x-reverse" : "flex-row"
-    )}>
+    ),
+    content: cn(
+      "flex max-w-[75%] flex-col relative",
+      isOwnMessage ? "items-end" : "items-start"
+    ),
+    bubble: cn(
+      "relative px-3 py-2 shadow-lg transition-all duration-200 hover:shadow-xl",
+      isOwnMessage 
+        ? "bg-chat-bubble-own text-chat-bubble-text-own rounded-2xl rounded-br-md" 
+        : "bg-chat-bubble-other text-chat-bubble-text-other rounded-2xl rounded-bl-md"
+    ),
+    timestamp: cn(
+      "flex items-center gap-1 text-xs opacity-70",
+      isOwnMessage ? "justify-end" : "justify-start"
+    )
+  }), [isOwnMessage]);
+
+  // Memoize media content detection
+  const mediaContent = useMemo(() => {
+    const contentUrl = message.content || message.file_url || '';
+    const isTemporaryByUrl = contentUrl.includes('/temporary/');
+    const isTemporaryByFlag = Boolean((message as any).is_temporary);
+    const isTempType = message.type === 'temporary_image' || message.type === 'temporary_video';
+    const isTemporaryMedia = isTemporaryByUrl || isTemporaryByFlag || isTempType;
+
+    const isImageType = message.type === 'image' || message.type === 'temporary_image';
+    const isVideoType = message.type === 'video' || message.type === 'temporary_video';
+    
+    return { contentUrl, isTemporaryMedia, isImageType, isVideoType };
+  }, [message.content, message.file_url, message.type]);
+
+  return (
+    <div className={messageClasses.container}>
       {/* Avatar apenas para mensagens recebidas */}
       {!isOwnMessage && (
         <Avatar 
@@ -79,17 +118,14 @@ export function MessageBubble({ message, isOwnMessage, onReply, currentUserId }:
         </Avatar>
       )}
 
-      <div className={cn(
-        "flex max-w-[75%] flex-col relative",
-        isOwnMessage ? "items-end" : "items-start"
-      )}>
+      <div className={messageClasses.content}>
         {/* Botão de resposta */}
         <Button
           variant="ghost"
           size="icon"
           className="absolute -top-8 opacity-0 group-hover:opacity-100 transition-opacity z-10 h-6 w-6"
           style={{ [isOwnMessage ? 'left' : 'right']: '0' }}
-          onClick={() => onReply(message)}
+          onClick={handleReply}
         >
           <Reply className="h-3 w-3" />
         </Button>
@@ -104,12 +140,7 @@ export function MessageBubble({ message, isOwnMessage, onReply, currentUserId }:
           </span>
         )}
         
-        <div className={cn(
-          "relative px-3 py-2 shadow-lg transition-all duration-200 hover:shadow-xl",
-          isOwnMessage 
-            ? "bg-chat-bubble-own text-chat-bubble-text-own rounded-2xl rounded-br-md" 
-            : "bg-chat-bubble-other text-chat-bubble-text-other rounded-2xl rounded-bl-md"
-        )}>
+        <div className={messageClasses.bubble}>
           {/* Resposta citada */}
           {message.replyTo && (
             <div className="mb-2 rounded-lg bg-black/20 px-3 py-2 text-sm border-l-2 border-white/30">
@@ -121,15 +152,7 @@ export function MessageBubble({ message, isOwnMessage, onReply, currentUserId }:
           {/* Conteúdo da mensagem */}
           <div className="mb-1">
             {(() => {
-              // Detecta mídia temporária por múltiplos sinais: URL, flag ou tipo
-              const contentUrl = message.content || message.file_url || '';
-              const isTemporaryByUrl = contentUrl.includes('/temporary/');
-              const isTemporaryByFlag = Boolean((message as any).is_temporary);
-              const isTempType = message.type === 'temporary_image' || message.type === 'temporary_video';
-              const isTemporaryMedia = isTemporaryByUrl || isTemporaryByFlag || isTempType;
-
-              const isImageType = message.type === 'image' || message.type === 'temporary_image';
-              const isVideoType = message.type === 'video' || message.type === 'temporary_video';
+              const { contentUrl, isTemporaryMedia, isImageType, isVideoType } = mediaContent;
               
               if (isTemporaryMedia && currentUserId && (isImageType || isVideoType)) {
                 return <TemporaryMediaMessage message={message} currentUserId={currentUserId} />;
@@ -166,10 +189,7 @@ export function MessageBubble({ message, isOwnMessage, onReply, currentUserId }:
           </div>
           
           {/* Timestamp e status */}
-          <div className={cn(
-            "flex items-center gap-1 text-xs opacity-70",
-            isOwnMessage ? "justify-end" : "justify-start"
-          )}>
+          <div className={messageClasses.timestamp}>
             <span>
               {new Date(message.timestamp).toLocaleTimeString([], { 
                 hour: '2-digit', 
@@ -187,4 +207,4 @@ export function MessageBubble({ message, isOwnMessage, onReply, currentUserId }:
       </div>
     </div>
   );
-}
+});

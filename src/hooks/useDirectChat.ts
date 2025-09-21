@@ -1,8 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { useUser } from "@supabase/auth-helpers-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
 import { Message } from "@/components/chat/types";
+import { debounce } from "@/utils/performanceHelpers";
 
 export function useDirectChat(userId: string | undefined) {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -14,15 +15,18 @@ export function useDirectChat(userId: string | undefined) {
   const user = useUser();
   const { toast } = useToast();
 
-  useEffect(() => {
-    if (!userId || !user?.id) return;
+  // Memoize userId to prevent unnecessary re-renders
+  const memoizedUserId = useMemo(() => userId, [userId]);
+  const memoizedCurrentUserId = useMemo(() => user?.id, [user?.id]);
 
-    const fetchMessages = async () => {
+  // Debounced fetch functions to prevent excessive API calls
+  const debouncedFetchMessages = useMemo(
+    () => debounce(async (targetUserId: string, currentUserId: string) => {
       try {
         const { data: messagesData, error: messagesError } = await supabase
           .from('direct_messages')
           .select('*')
-          .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`)
+          .or(`sender_id.eq.${currentUserId},receiver_id.eq.${currentUserId}`)
           .order('created_at', { ascending: true });
 
         if (messagesError) throw messagesError;
@@ -48,36 +52,51 @@ export function useDirectChat(userId: string | undefined) {
           variant: "destructive",
         });
       }
-    };
+    }, 300),
+    [toast]
+  );
 
-    const fetchProfile = async () => {
-      try {
-        const { data, error } = await supabase
-          .from('profiles')
-          .select('*')
-          .eq('user_id', userId)
-          .single();
+  // Memoized fetch functions
+  const fetchMessages = useCallback(async () => {
+    if (!memoizedUserId || !memoizedCurrentUserId) return;
+    await debouncedFetchMessages(memoizedUserId, memoizedCurrentUserId);
+  }, [memoizedUserId, memoizedCurrentUserId, debouncedFetchMessages]);
 
-        if (error) throw error;
-        setProfile(data);
-      } catch (error) {
-        setError(error as Error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
+  const fetchProfile = useCallback(async () => {
+    if (!memoizedUserId) return;
+    
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('user_id', memoizedUserId)
+        .single();
+
+      if (error) throw error;
+      setProfile(data);
+    } catch (error) {
+      setError(error as Error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [memoizedUserId]);
+
+  // Setup effects with optimized dependencies
+  useEffect(() => {
+    if (!memoizedUserId || !memoizedCurrentUserId) return;
 
     fetchMessages();
     fetchProfile();
 
-    const channel = supabase.channel(`direct_chat:${userId}`)
+    // Setup real-time subscription with optimized event handling
+    const channel = supabase.channel(`direct_chat:${memoizedUserId}`)
       .on(
         'postgres_changes',
         {
           event: '*',
           schema: 'public',
           table: 'direct_messages',
-          filter: `or(sender_id.eq.${user.id},receiver_id.eq.${user.id})`
+          filter: `or(sender_id.eq.${memoizedCurrentUserId},receiver_id.eq.${memoizedCurrentUserId})`
         },
         async (payload) => {
           if (payload.eventType === 'INSERT') {
@@ -91,7 +110,13 @@ export function useDirectChat(userId: string | undefined) {
               replyTo: null,
               is_temporary: payload.new.is_temporary || false
             };
-            setMessages(prev => [...prev, newMessage]);
+            setMessages(prev => {
+              // Check for duplicates to prevent duplicate messages
+              if (prev.some(m => m.id === newMessage.id)) {
+                return prev;
+              }
+              return [...prev, newMessage];
+            });
             setMessageCount(prev => prev + 1);
           } else if (payload.eventType === 'DELETE') {
             setMessages([]);
@@ -104,16 +129,17 @@ export function useDirectChat(userId: string | undefined) {
     return () => {
       channel.unsubscribe();
     };
-  }, [userId, user?.id, toast]);
+  }, [memoizedUserId, memoizedCurrentUserId, fetchMessages, fetchProfile]);
 
-  const sendMessage = async (content: string, type: string, fileUrl?: string, isTemporary?: boolean) => {
-    if (!user || !userId) return;
+  // Optimized sendMessage function with memoized dependencies
+  const sendMessage = useCallback(async (content: string, type: string, fileUrl?: string, isTemporary?: boolean) => {
+    if (!memoizedCurrentUserId || !memoizedUserId) return;
 
     try {
       const { data: profile } = await supabase
         .from('profiles')
         .select('*')
-        .eq('user_id', user.id)
+        .eq('user_id', memoizedCurrentUserId)
         .single();
 
       const { error } = await supabase
@@ -121,8 +147,8 @@ export function useDirectChat(userId: string | undefined) {
         .insert({
           content: type === 'text' || type === 'emoji' ? content : null,
           file_url: fileUrl || null,
-          sender_id: user.id,
-          receiver_id: userId,
+          sender_id: memoizedCurrentUserId,
+          receiver_id: memoizedUserId,
           type,
           profile_data: profile,
           is_temporary: isTemporary || false
@@ -137,39 +163,15 @@ export function useDirectChat(userId: string | undefined) {
         variant: "destructive",
       });
     }
-  };
+  }, [memoizedCurrentUserId, memoizedUserId, toast]);
 
-  const refetchMessages = async () => {
-    if (!userId || !user?.id) return;
+  // Optimized refetchMessages function
+  const refetchMessages = useCallback(async () => {
+    await fetchMessages();
+  }, [fetchMessages]);
 
-    try {
-      const { data: messagesData, error: messagesError } = await supabase
-        .from('direct_messages')
-        .select('*')
-        .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`)
-        .order('created_at', { ascending: true });
-
-      if (messagesError) throw messagesError;
-
-      const formattedMessages: Message[] = messagesData.map(msg => ({
-        id: msg.id,
-        content: msg.content || msg.file_url || '',
-        sender: msg.sender_id,
-        timestamp: new Date(msg.created_at).toISOString(),
-        type: msg.type as Message["type"],
-        profile: msg.profile_data as Message["profile"],
-        replyTo: null,
-        is_temporary: msg.is_temporary || false
-      }));
-
-      setMessages(formattedMessages);
-      setMessageCount(formattedMessages.length);
-    } catch (error) {
-      console.error('Error fetching messages:', error);
-    }
-  };
-
-  return {
+  // Memoize return value to prevent unnecessary re-renders
+  return useMemo(() => ({
     messages,
     messageCount,
     profile,
@@ -179,5 +181,5 @@ export function useDirectChat(userId: string | undefined) {
     isLoading,
     error,
     refetchMessages
-  };
+  }), [messages, messageCount, profile, onlineUsers, sendMessage, user, isLoading, error, refetchMessages]);
 }
