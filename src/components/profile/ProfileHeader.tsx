@@ -15,12 +15,12 @@ import { useNavigate } from "react-router-dom";
 
 interface ProfileHeaderProps {
   profile: {
-    avatar_url: string | null;
+    avatar_url?: string | null;
     full_name: string;
-    is_couple: boolean;
-    partner_name: string | null;
-    city: string | null;
-    state: string | null;
+    is_couple?: boolean;
+    partner_name?: string | null;
+    city?: string | null;
+    state?: string | null;
     user_id: string;
   };
   isOwnProfile: boolean;
@@ -251,7 +251,7 @@ export function ProfileHeader({ profile, isOwnProfile, onAvatarUpdate, onProfile
             )}
           </div>
           <div>
-            <h1 className="text-3xl font-bold mb-2">{profile.full_name}</h1>
+            <h1 className="text-3xl font-bold mb-2">{profile.full_name || 'Usuário'}</h1>
             {profile.is_couple && profile.partner_name && (
               <h2 className="text-xl text-gray-200 mb-2">& {profile.partner_name}</h2>
             )}
@@ -259,8 +259,8 @@ export function ProfileHeader({ profile, isOwnProfile, onAvatarUpdate, onProfile
             <div className="flex items-center text-gray-200 mb-4">
               <MapPin className="h-5 w-5 mr-1" />
               <span className="text-sm">
-                {profile.city}
-                {profile.state && `, ${profile.state}`}
+                {profile.city || 'Cidade não informada'}
+                {profile.state && profile.state.trim() && `, ${profile.state}`}
               </span>
             </div>
           </div>

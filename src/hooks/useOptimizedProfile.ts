@@ -9,20 +9,20 @@ export interface Profile {
   user_id: string;
   username?: string;
   full_name: string;
-  age: number;
+  age?: number;
   bio?: string | null;
-  city: string;
-  state: string;
-  avatar_url: string | null;
-  is_couple: boolean;
-  partner_name: string | null;
+  city?: string | null;
+  state?: string | null;
+  avatar_url?: string | null;
+  is_couple?: boolean;
+  partner_name?: string | null;
   partner_age?: number | null;
   partner_avatar_url?: string | null;
   is_verified?: boolean;
   is_premium?: boolean;
   referral_code?: string;
   referrals?: number;
-  created_at: string;
+  created_at?: string;
   marital_status?: string;
   interests?: string[];
   contact_info?: any;
@@ -73,35 +73,65 @@ export function useOptimizedProfile() {
           .order('created_at', { ascending: false })
       ]);
 
-      if (profileResponse.error && profileResponse.error.code !== 'PGRST116') {
-        console.error('Profile fetch error:', profileResponse.error);
+      if (profileResponse.error) {
+        if (profileResponse.error.code === 'PGRST116') {
+          // No profile found - this is expected for new users
+          console.log('No profile found for user:', userId);
+          setProfile(null);
+          return;
+        } else {
+          console.error('Profile fetch error:', profileResponse.error);
+          throw profileResponse.error;
+        }
       }
 
       if (photosResponse.error) {
         console.error('Photos fetch error:', photosResponse.error);
+        // Don't throw error for photos - profile can still be shown
       }
 
       if (profileResponse.data) {
-        // Ensure required fields have default values
+        // Ensure all required fields have safe default values
         const profileData = profileResponse.data;
-        setProfile({
+        const safeProfile: Profile = {
           ...profileData,
+          full_name: profileData.full_name || 'Usuário',
+          age: profileData.age || 18,
+          city: profileData.city || '',
+          state: profileData.state || '',
           is_couple: profileData.is_couple || false,
           partner_name: profileData.partner_name || null,
           avatar_url: profileData.avatar_url || null,
-        });
+          bio: profileData.bio || null,
+          referral_code: profileData.referral_code || undefined,
+          referrals: profileData.referrals || 0,
+          created_at: profileData.created_at || new Date().toISOString(),
+        };
+        
+        setProfile(safeProfile);
       }
       
       if (photosResponse.data) {
         setPhotos(photosResponse.data as Photo[]);
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching profile:', error);
+      
+      // More specific error messages
+      let errorMessage = "Não foi possível carregar o perfil";
+      if (error.message?.includes('permission denied')) {
+        errorMessage = "Sem permissão para acessar este perfil";
+      } else if (error.message?.includes('network')) {
+        errorMessage = "Erro de conexão. Verifique sua internet";
+      }
+      
       toast({
         title: "Erro",
-        description: "Não foi possível carregar o perfil",
+        description: errorMessage,
         variant: "destructive",
       });
+      
+      setProfile(null);
     } finally {
       setLoading(false);
     }
