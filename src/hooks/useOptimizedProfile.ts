@@ -7,17 +7,31 @@ import { useToast } from "@/hooks/use-toast";
 export interface Profile {
   id: string;
   user_id: string;
-  username: string;
+  username?: string;
   full_name: string;
   age: number;
-  bio: string;
+  bio?: string | null;
   city: string;
   state: string;
-  avatar_url: string;
+  avatar_url: string | null;
+  is_couple: boolean;
+  partner_name: string | null;
+  partner_age?: number | null;
+  partner_avatar_url?: string | null;
   is_verified?: boolean;
   is_premium?: boolean;
   referral_code?: string;
+  referrals?: number;
   created_at: string;
+  marital_status?: string;
+  interests?: string[];
+  contact_info?: any;
+  privacy_settings?: any;
+  rating_sum?: number;
+  rating_count?: number;
+  average_rating?: number;
+  availability_status?: string;
+  creator_profile_id?: string | null;
 }
 
 export interface Photo {
@@ -68,7 +82,14 @@ export function useOptimizedProfile() {
       }
 
       if (profileResponse.data) {
-        setProfile(profileResponse.data as Profile);
+        // Ensure required fields have default values
+        const profileData = profileResponse.data;
+        setProfile({
+          ...profileData,
+          is_couple: profileData.is_couple || false,
+          partner_name: profileData.partner_name || null,
+          avatar_url: profileData.avatar_url || null,
+        });
       }
       
       if (photosResponse.data) {
@@ -86,9 +107,114 @@ export function useOptimizedProfile() {
     }
   }, [userId, toast]);
 
+  const updateAvatar = useCallback(async (file: File) => {
+    if (!userId || !profile) return false;
+
+    try {
+      // Validate file
+      if (!file.type.startsWith('image/')) {
+        toast({
+          title: "Erro",
+          description: "Por favor, selecione apenas arquivos de imagem",
+          variant: "destructive",
+        });
+        return false;
+      }
+
+      if (file.size > 5 * 1024 * 1024) {
+        toast({
+          title: "Erro",
+          description: "A imagem deve ter no máximo 5MB",
+          variant: "destructive",
+        });
+        return false;
+      }
+
+      toast({
+        title: "Carregando...",
+        description: "Fazendo upload da nova foto",
+      });
+
+      const fileExt = file.name.split('.').pop();
+      const filePath = `${userId}/${crypto.randomUUID()}.${fileExt}`;
+
+      // Upload to storage
+      const { error: uploadError } = await supabase.storage
+        .from('user-content')
+        .upload(filePath, file, { 
+          upsert: true, 
+          contentType: file.type, 
+          cacheControl: '3600' 
+        });
+
+      if (uploadError) {
+        throw uploadError;
+      }
+
+      // Get public URL
+      const { data: { publicUrl } } = supabase.storage
+        .from('user-content')
+        .getPublicUrl(filePath);
+
+      // Update database
+      const { error: updateError } = await supabase
+        .from('profiles')
+        .update({ avatar_url: publicUrl })
+        .eq('user_id', userId);
+
+      if (updateError) {
+        throw updateError;
+      }
+
+      // Update local state immediately
+      setProfile(prev => prev ? { ...prev, avatar_url: publicUrl } : null);
+
+      toast({
+        title: "Sucesso",
+        description: "Foto de perfil atualizada com sucesso",
+      });
+
+      return true;
+    } catch (error: any) {
+      console.error('Avatar update error:', error);
+      toast({
+        title: "Erro",
+        description: `Falha ao atualizar foto de perfil: ${error.message || 'Erro desconhecido'}`,
+        variant: "destructive",
+      });
+      return false;
+    }
+  }, [userId, profile, toast]);
+
+  const updateProfile = useCallback(async (updates: Partial<Profile>) => {
+    if (!userId || !profile) return false;
+
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update(updates)
+        .eq('user_id', userId);
+
+      if (error) throw error;
+
+      // Update local state
+      setProfile(prev => prev ? { ...prev, ...updates } : null);
+
+      return true;
+    } catch (error: any) {
+      console.error('Profile update error:', error);
+      toast({
+        title: "Erro",
+        description: "Falha ao atualizar perfil",
+        variant: "destructive",
+      });
+      return false;
+    }
+  }, [userId, profile, toast]);
+
   // Navigation handlers
   const handleEditProfile = useCallback(() => {
-    navigate('/edit-profile');
+    navigate('/register');
   }, [navigate]);
 
   const handleEditDivulgacao = useCallback(() => {
@@ -111,6 +237,8 @@ export function useOptimizedProfile() {
     profile,
     photos,
     loading,
+    updateAvatar,
+    updateProfile,
     handleEditProfile,
     handleEditDivulgacao,
     handleBalance,

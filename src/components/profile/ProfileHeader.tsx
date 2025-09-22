@@ -24,18 +24,23 @@ interface ProfileHeaderProps {
     user_id: string;
   };
   isOwnProfile: boolean;
+  onAvatarUpdate?: (newUrl: string) => void;
+  onProfileUpdate?: () => void;
 }
 
-export function ProfileHeader({ profile, isOwnProfile }: ProfileHeaderProps) {
+export function ProfileHeader({ profile, isOwnProfile, onAvatarUpdate, onProfileUpdate }: ProfileHeaderProps) {
   const { toast } = useToast();
   const navigate = useNavigate();
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [editType, setEditType] = useState<'name' | 'location'>('name');
+  const [uploading, setUploading] = useState(false);
 
   const handleAvatarChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     try {
       const file = event.target.files?.[0];
       if (!file) return;
+
+      if (uploading) return;
 
       // Validar tipo de arquivo
       if (!file.type.startsWith('image/')) {
@@ -57,6 +62,7 @@ export function ProfileHeader({ profile, isOwnProfile }: ProfileHeaderProps) {
         return;
       }
 
+      setUploading(true);
       toast({
         title: "Carregando...",
         description: "Fazendo upload da nova foto",
@@ -67,7 +73,11 @@ export function ProfileHeader({ profile, isOwnProfile }: ProfileHeaderProps) {
 
       const { error: uploadError } = await supabase.storage
         .from('user-content')
-        .upload(filePath, file, { upsert: true, contentType: file.type, cacheControl: '3600' });
+        .upload(filePath, file, { 
+          upsert: true, 
+          contentType: file.type, 
+          cacheControl: '3600' 
+        });
 
       if (uploadError) {
         console.error('Upload error:', uploadError);
@@ -92,12 +102,15 @@ export function ProfileHeader({ profile, isOwnProfile }: ProfileHeaderProps) {
         title: "Sucesso",
         description: "Foto de perfil atualizada com sucesso",
       });
+      
+      // Clear input
       (event.target as HTMLInputElement).value = "";
-
-      // Recarregar a página após um breve delay para mostrar o toast
-      setTimeout(() => {
-        window.location.reload();
-      }, 1500);
+      
+      // Call callback to update parent component
+      if (onAvatarUpdate) {
+        onAvatarUpdate(publicUrl);
+      }
+      
     } catch (error: any) {
       console.error('Avatar change error:', error);
       (event.target as HTMLInputElement).value = "";
@@ -106,6 +119,8 @@ export function ProfileHeader({ profile, isOwnProfile }: ProfileHeaderProps) {
         description: `Falha ao atualizar foto de perfil: ${error.message || 'Erro desconhecido'}`,
         variant: "destructive",
       });
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -151,13 +166,14 @@ export function ProfileHeader({ profile, isOwnProfile }: ProfileHeaderProps) {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="w-48">
                   <DropdownMenuItem>
-                    <label className="cursor-pointer w-full">
-                      Trocar foto
+                    <label className={`cursor-pointer w-full ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>
+                      {uploading ? 'Enviando...' : 'Trocar foto'}
                       <input
                         type="file"
                         accept="image/*"
                         onChange={handleAvatarChange}
                         className="hidden"
+                        disabled={uploading}
                       />
                     </label>
                   </DropdownMenuItem>
@@ -190,13 +206,14 @@ export function ProfileHeader({ profile, isOwnProfile }: ProfileHeaderProps) {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="w-48">
                   <DropdownMenuItem>
-                    <label className="cursor-pointer w-full">
-                      Trocar foto
+                    <label className={`cursor-pointer w-full ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>
+                      {uploading ? 'Enviando...' : 'Trocar foto'}
                       <input
                         type="file"
                         accept="image/*"
                         onChange={handleAvatarChange}
                         className="hidden"
+                        disabled={uploading}
                       />
                     </label>
                   </DropdownMenuItem>
@@ -256,7 +273,7 @@ export function ProfileHeader({ profile, isOwnProfile }: ProfileHeaderProps) {
         type={editType}
         currentValue={editType === 'name' ? profile.full_name : profile.city || ''}
         userId={profile.user_id}
-        onSuccess={() => window.location.reload()}
+        onSuccess={() => onProfileUpdate?.()}
       />
     </div>
   );
