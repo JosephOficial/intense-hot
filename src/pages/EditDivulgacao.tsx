@@ -163,10 +163,43 @@ const EditDivulgacao = () => {
           <Card className="bg-gray-900 border-gray-800">
             <CardHeader>
               <CardTitle className="text-white flex items-center justify-between">
-                Sua Divulgação
-                <Badge variant={creatorProfile.is_active ? "default" : "secondary"}>
-                  {creatorProfile.is_active ? "Ativa" : "Inativa"}
-                </Badge>
+                <div className="flex items-center gap-2">
+                  Sua Divulgação
+                  <Badge variant={creatorProfile.is_active ? "default" : "secondary"}>
+                    {creatorProfile.is_active ? "Ativa" : "Inativa"}
+                  </Badge>
+                </div>
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="text-red-400 hover:text-red-300 hover:bg-red-500/10 p-2"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent className="bg-gray-900 border-gray-800">
+                    <AlertDialogHeader>
+                      <AlertDialogTitle className="text-white">Excluir Divulgação</AlertDialogTitle>
+                      <AlertDialogDescription className="text-gray-300">
+                        Tem certeza que deseja excluir sua divulgação? Esta ação não pode ser desfeita.
+                        Todo seu conteúdo e histórico serão removidos permanentemente.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel className="bg-gray-800 border-gray-700 text-gray-300 hover:bg-gray-700">
+                        Cancelar
+                      </AlertDialogCancel>
+                      <AlertDialogAction
+                        onClick={handleDelete}
+                        className="bg-red-600 hover:bg-red-700 text-white"
+                      >
+                        Excluir Permanentemente
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -222,7 +255,7 @@ const EditDivulgacao = () => {
           </Card>
 
           {/* Action Buttons */}
-          <div className="space-y-3">
+          <div className="space-y-4">
             <Button
               onClick={handleToggleActive}
               variant="outline"
@@ -232,37 +265,61 @@ const EditDivulgacao = () => {
               {creatorProfile.is_active ? "Desativar Divulgação" : "Ativar Divulgação"}
             </Button>
 
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button
-                  variant="destructive"
-                  className="w-full bg-red-600 hover:bg-red-700 text-white"
-                >
-                  <Trash2 className="mr-2 h-4 w-4" />
-                  Excluir Divulgação
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent className="bg-gray-900 border-gray-800">
-                <AlertDialogHeader>
-                  <AlertDialogTitle className="text-white">Excluir Divulgação</AlertDialogTitle>
-                  <AlertDialogDescription className="text-gray-300">
-                    Tem certeza que deseja excluir sua divulgação? Esta ação não pode ser desfeita.
-                    Todo seu conteúdo e histórico serão removidos permanentemente.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel className="bg-gray-800 border-gray-700 text-gray-300 hover:bg-gray-700">
-                    Cancelar
-                  </AlertDialogCancel>
-                  <AlertDialogAction
-                    onClick={handleDelete}
-                    className="bg-red-600 hover:bg-red-700 text-white"
-                  >
-                    Excluir Permanentemente
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
+            {/* Seção destacada para exclusão */}
+            <Card className="bg-red-950/20 border-red-800/30">
+              <CardContent className="pt-6">
+                <div className="text-center space-y-3">
+                  <div className="text-red-400 text-sm font-medium">
+                    Zona de Perigo
+                  </div>
+                  <p className="text-gray-300 text-xs">
+                    Excluir sua divulgação remove permanentemente todo o conteúdo
+                  </p>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button
+                        variant="destructive"
+                        className="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 text-base"
+                        size="lg"
+                      >
+                        <Trash2 className="mr-2 h-5 w-5" />
+                        Excluir Divulgação Permanentemente
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent className="bg-gray-900 border-gray-800">
+                      <AlertDialogHeader>
+                        <AlertDialogTitle className="text-white flex items-center gap-2">
+                          <Trash2 className="h-5 w-5 text-red-500" />
+                          Excluir Divulgação
+                        </AlertDialogTitle>
+                        <AlertDialogDescription className="text-gray-300">
+                          <strong className="text-red-400">Atenção:</strong> Esta ação não pode ser desfeita.
+                          <br /><br />
+                          Ao confirmar, os seguintes dados serão removidos permanentemente:
+                          <ul className="list-disc list-inside mt-2 space-y-1">
+                            <li>Sua divulgação e todas as informações</li>
+                            <li>Todo o conteúdo postado</li>
+                            <li>Histórico de vendas e avaliações</li>
+                          </ul>
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel className="bg-gray-800 border-gray-700 text-gray-300 hover:bg-gray-700">
+                          Cancelar
+                        </AlertDialogCancel>
+                        <AlertDialogAction
+                          onClick={handleDelete}
+                          className="bg-red-600 hover:bg-red-700 text-white font-semibold"
+                        >
+                          <Trash2 className="mr-2 h-4 w-4" />
+                          Sim, Excluir Tudo
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                </div>
+              </CardContent>
+            </Card>
           </div>
 
           {/* Info Card */}
@@ -270,8 +327,8 @@ const EditDivulgacao = () => {
             <CardContent className="pt-6">
               <div className="text-gray-300 text-sm space-y-2">
                 <p>• Para editar informações como nome, bio ou preço, você precisará criar uma nova divulgação</p>
-                <p>• Desativar sua divulgação a tornará invisível para outros usuários</p>
-                <p>• Excluir remove permanentemente todo seu conteúdo e não pode ser desfeito</p>
+                <p>• Desativar sua divulgação a tornará invisível para outros usuários temporariamente</p>
+                <p>• <span className="text-red-400 font-medium">Excluir remove permanentemente</span> todo seu conteúdo e não pode ser desfeito</p>
               </div>
             </CardContent>
           </Card>
