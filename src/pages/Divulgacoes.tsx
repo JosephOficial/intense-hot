@@ -114,6 +114,7 @@ const Divulgacoes = () => {
                 creator={creator}
                 position={index + 1}
                 onPurchase={() => handlePurchase(creator.id, creator.price_cents)}
+                onDelete={fetchCreators}
               />
             ))}
           </div>

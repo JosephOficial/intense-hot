@@ -2,9 +2,27 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { CreatorProfile } from "@/types/divulgacoes";
-import { ExternalLink, Star, Users } from "lucide-react";
-import { useState } from "react";
+import { ExternalLink, Star, Users, MoreVertical, Trash2 } from "lucide-react";
+import { useState, useEffect } from "react";
 import { CreatorLinksDialog } from "./CreatorLinksDialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 
 import { Link } from "react-router-dom";
 
@@ -12,10 +30,53 @@ interface CreatorCardProps {
   creator: CreatorProfile;
   position: number;
   onPurchase: () => void;
+  onDelete?: () => void;
 }
 
-export function CreatorCard({ creator, position, onPurchase }: CreatorCardProps) {
+export function CreatorCard({ creator, position, onPurchase, onDelete }: CreatorCardProps) {
   const [showLinks, setShowLinks] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [isOwner, setIsOwner] = useState(false);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    checkOwnership();
+  }, [creator.user_id]);
+
+  const checkOwnership = async () => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      setIsOwner(user?.id === creator.user_id);
+    } catch (error) {
+      console.error('Error checking ownership:', error);
+    }
+  };
+
+  const handleDelete = async () => {
+    try {
+      const { error } = await supabase
+        .from('creator_profiles')
+        .update({ is_active: false })
+        .eq('id', creator.id);
+
+      if (error) throw error;
+
+      toast({
+        title: "Divulgação excluída",
+        description: "Sua divulgação foi removida com sucesso.",
+      });
+
+      onDelete?.();
+      setShowDeleteDialog(false);
+    } catch (error) {
+      console.error('Error deleting creator profile:', error);
+      toast({
+        title: "Erro",
+        description: "Não foi possível excluir a divulgação.",
+        variant: "destructive",
+      });
+    }
+  };
   
   const formatPrice = (cents: number) => {
     return `R$ ${(cents / 100).toFixed(2).replace('.', ',')}`;
@@ -39,6 +100,36 @@ export function CreatorCard({ creator, position, onPurchase }: CreatorCardProps)
           <div className={`absolute top-3 right-3 z-10 rounded-full w-8 h-8 flex items-center justify-center text-white font-bold text-sm ${getPositionColor(position)}`}>
             {position}°
           </div>
+
+          {/* Owner Menu */}
+          {isOwner && (
+            <div className="absolute top-3 left-3 z-10">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="h-8 w-8 p-0 bg-black/50 hover:bg-black/70 text-white"
+                    onClick={(e) => e.preventDefault()}
+                  >
+                    <MoreVertical size={14} />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start">
+                  <DropdownMenuItem
+                    className="text-destructive focus:text-destructive"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setShowDeleteDialog(true);
+                    }}
+                  >
+                    <Trash2 size={14} className="mr-2" />
+                    Excluir divulgação
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          )}
 
           {/* Preview Image/Video */}
           <div className="aspect-[4/5] relative overflow-hidden">
@@ -120,6 +211,23 @@ export function CreatorCard({ creator, position, onPurchase }: CreatorCardProps)
         open={showLinks}
         onOpenChange={setShowLinks}
       />
+
+      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
+            <AlertDialogDescription>
+              Tem certeza que deseja excluir esta divulgação? Esta ação não pode ser desfeita.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }
