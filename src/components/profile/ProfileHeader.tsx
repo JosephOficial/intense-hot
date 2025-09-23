@@ -17,7 +17,7 @@ interface ProfileHeaderProps {
   profile: {
     avatar_url?: string | null;
     full_name: string;
-    is_couple?: boolean;
+    is_couple: boolean;
     partner_name?: string | null;
     city?: string | null;
     state?: string | null;

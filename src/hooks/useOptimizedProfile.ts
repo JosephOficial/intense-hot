@@ -14,7 +14,7 @@ export interface Profile {
   city?: string | null;
   state?: string | null;
   avatar_url?: string | null;
-  is_couple?: boolean;
+  is_couple: boolean;
   partner_name?: string | null;
   partner_age?: number | null;
   partner_avatar_url?: string | null;
@@ -103,8 +103,8 @@ export function useOptimizedProfile() {
           partner_name: profileData.partner_name || null,
           avatar_url: profileData.avatar_url || null,
           bio: profileData.bio || null,
-          referral_code: profileData.referral_code || undefined,
-          referrals: profileData.referrals || 0,
+          referral_code: (profileData as any).referral_code || undefined,
+          referrals: (profileData as any).referrals || 0,
           created_at: profileData.created_at || new Date().toISOString(),
         };
         
