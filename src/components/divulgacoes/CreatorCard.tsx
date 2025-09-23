@@ -54,12 +54,34 @@ export function CreatorCard({ creator, position, onPurchase, onDelete }: Creator
 
   const handleDelete = async () => {
     try {
-      const { error } = await supabase
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (authError) throw authError;
+      if (!user) {
+        toast({
+          title: "Erro",
+          description: "Você precisa estar autenticado.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      const { data, error } = await supabase
         .from('creator_profiles')
         .update({ is_active: false })
-        .eq('id', creator.id);
+        .eq('id', creator.id)
+        .eq('user_id', user.id)
+        .select('id');
 
       if (error) throw error;
+
+      if (!data || data.length === 0) {
+        toast({
+          title: "Nada para excluir",
+          description: "Perfil não encontrado ou você não é o proprietário.",
+          variant: "destructive",
+        });
+        return;
+      }
 
       toast({
         title: "Divulgação excluída",
