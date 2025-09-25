@@ -65,19 +65,31 @@ export function CreatorCard({ creator, position, onPurchase, onDelete }: Creator
         return;
       }
 
+      console.log('Attempting to delete creator profile:', {
+        creatorId: creator.id,
+        creatorUserId: creator.user_id,
+        currentUserId: user.id,
+        isOwner: creator.user_id === user.id
+      });
+
       // Delete content items first
-      await supabase
+      const { error: contentError } = await supabase
         .from('content_items')
         .delete()
         .eq('creator_id', creator.id);
 
-      // Delete creator profile completely
+      if (contentError) {
+        console.error('Error deleting content items:', contentError);
+      }
+
+      // Delete creator profile completely - remove the extra user_id condition
       const { data, error } = await supabase
         .from('creator_profiles')
         .delete()
         .eq('id', creator.id)
-        .eq('user_id', user.id)
         .select('id');
+
+      console.log('Delete result:', { data, error });
 
       if (error) throw error;
 
