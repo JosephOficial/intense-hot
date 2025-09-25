@@ -17,8 +17,21 @@ export const InstallAppPromo = () => {
   const [isVisible, setIsVisible] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isInstallable, setIsInstallable] = useState(false);
+  const [isInstalled, setIsInstalled] = useState(false);
 
   useEffect(() => {
+    // Check if app is already installed (running in standalone mode)
+    const checkIfInstalled = () => {
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
+                          (window.navigator as any).standalone ||
+                          document.referrer.includes('android-app://');
+      setIsInstalled(isStandalone);
+      return isStandalone;
+    };
+
+    // Initial check
+    const installed = checkIfInstalled();
+
     // Listen for the beforeinstallprompt event
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
@@ -26,10 +39,24 @@ export const InstallAppPromo = () => {
       setIsInstallable(true);
     };
 
-    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    // Listen for app installation
+    const handleAppInstalled = () => {
+      setIsInstalled(true);
+      setIsVisible(false);
+      localStorage.removeItem('app-promo-dismissed'); // Reset so it can show again if uninstalled
+      toast({
+        title: "Instalado com sucesso!",
+        description: "O app INTENSE HOT foi instalado com sucesso! 🎉",
+      });
+    };
 
-    // Show promo periodically (every 3 minutes)
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    window.addEventListener('appinstalled', handleAppInstalled);
+
+    // Show promo periodically only if not installed
     const checkAndShowPromo = () => {
+      if (installed) return; // Don't show if already installed
+      
       const lastShown = localStorage.getItem('app-promo-last-shown');
       const dismissed = localStorage.getItem('app-promo-dismissed');
       
@@ -48,16 +75,23 @@ export const InstallAppPromo = () => {
 
     checkAndShowPromo();
 
-    // Set up periodic check (every 5 minutes)
+    // Set up periodic check (every 5 minutes) - only show if not installed
     const interval = setInterval(() => {
-      const dismissed = localStorage.getItem('app-promo-dismissed');
-      if (dismissed !== 'true') {
-        setIsVisible(true);
+      const currentlyInstalled = checkIfInstalled();
+      
+      if (!currentlyInstalled) {
+        const dismissed = localStorage.getItem('app-promo-dismissed');
+        if (dismissed !== 'true') {
+          setIsVisible(true);
+        }
+      } else {
+        setIsVisible(false); // Hide if installed
       }
     }, 5 * 60 * 1000);
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      window.removeEventListener('appinstalled', handleAppInstalled);
       clearInterval(interval);
     };
   }, []);
@@ -94,7 +128,8 @@ export const InstallAppPromo = () => {
     setIsVisible(false);
   };
 
-  if (!isVisible) return null;
+  // Don't show if already installed or not visible
+  if (!isVisible || isInstalled) return null;
 
   return (
     <div className="fixed bottom-20 left-4 right-4 z-50 animate-fade-in">
