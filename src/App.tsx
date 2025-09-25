@@ -9,6 +9,7 @@ import { ProtectedRoutes } from "./components/routing/ProtectedRoutes";
 import { ThemeProvider } from "./components/theme/theme-provider";
 import { FloatingPlayButton } from "./components/chat/FloatingPlayButton";
 import { ErrorBoundary } from "./components/common/ErrorBoundary";
+import { InstallAppPromo } from "./components/common/InstallAppPromo";
 import { memo, useMemo } from "react";
 
 const App = memo(function App() {
@@ -43,6 +44,7 @@ const App = memo(function App() {
               <BrowserRouter>
                 <ProtectedRoutes />
                 <FloatingPlayButton />
+                <InstallAppPromo />
               </BrowserRouter>
             </TooltipProvider>
           </AuthProvider>
