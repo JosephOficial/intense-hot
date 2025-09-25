@@ -65,9 +65,16 @@ export function CreatorCard({ creator, position, onPurchase, onDelete }: Creator
         return;
       }
 
+      // Delete content items first
+      await supabase
+        .from('content_items')
+        .delete()
+        .eq('creator_id', creator.id);
+
+      // Delete creator profile completely
       const { data, error } = await supabase
         .from('creator_profiles')
-        .update({ is_active: false })
+        .delete()
         .eq('id', creator.id)
         .eq('user_id', user.id)
         .select('id');
@@ -85,7 +92,7 @@ export function CreatorCard({ creator, position, onPurchase, onDelete }: Creator
 
       toast({
         title: "Divulgação excluída",
-        description: "Sua divulgação foi removida com sucesso.",
+        description: "Sua divulgação foi removida permanentemente.",
       });
 
       onDelete?.();
