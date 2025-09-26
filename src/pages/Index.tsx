@@ -17,18 +17,18 @@ const Index = () => {
   const carouselSlides = useMemo(() => [
     {
       id: "slide1",
-      src: "/lovable-uploads/0171a9bf-3a05-4a62-8e57-7e4804179a94.png",
+      src: "/lovable-uploads/slide-1.jpg",
       alt: "INTENSE HOT - Conecte-se com pessoas incríveis"
     },
     {
       id: "slide2", 
-      src: "/lovable-uploads/4ff0c02f-592e-4507-927b-eee69d05077b.png",
-      alt: "Promoções especiais INTENSE HOT"
+      src: "/lovable-uploads/slide-2.jpg",
+      alt: "INTENSE HOT - Sua diversão começa aqui"
     },
     {
       id: "slide3",
-      src: "/lovable-uploads/5623de5b-bc32-4006-b205-bfbab21f7f40.png", 
-      alt: "INTENSE HOT - Sua plataforma de encontros"
+      src: "/lovable-uploads/slide-3.jpg", 
+      alt: "INTENSE HOT - Maior Comunidade do Meio Liberal"
     }
   ], []);
 
