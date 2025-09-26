@@ -1,19 +1,23 @@
 import { BottomNav } from "@/components/BottomNav";
 import { useNavigate } from "react-router-dom";
 import { Flame, Crown, Music, Heart, ShoppingBag } from "lucide-react";
-import { useState, useEffect, useMemo, useCallback } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { useState, useEffect, useMemo, useCallback, memo, Suspense } from "react";
 import { CategoryCard } from "@/components/common/CategoryCard";
 import { UserCounter } from "@/components/common/UserCounter";
 import { PremiumBanner } from "@/components/common/PremiumBanner";
 import { AutoCarousel } from "@/components/common/AutoCarousel";
+import { OptimizedLoader } from "@/components/common/OptimizedLoader";
+import { useImagePreloader } from "@/hooks/useImagePreloader";
+import { useOptimizedUserCounts } from "@/hooks/useOptimizedSupabaseQuery";
+import { debounce } from "@/utils/performanceHelpers";
 
-const Index = () => {
+const Index = memo(() => {
   const navigate = useNavigate();
-  const [totalUsers, setTotalUsers] = useState(0);
-  const [onlineUsers, setOnlineUsers] = useState(0);
+  
+  // Use optimized user counts hook instead of manual state management
+  const { totalUsers, onlineUsers, loading: loadingUserCounts } = useOptimizedUserCounts();
 
-  // Memoize carousel slides
+  // Memoize carousel slides and extract image sources
   const carouselSlides = useMemo(() => [
     {
       id: "slide1",
@@ -32,29 +36,17 @@ const Index = () => {
     }
   ], []);
 
-  // Optimize data fetching with useCallback
-  const fetchUserCounts = useCallback(async () => {
-    const { count: total } = await supabase
-      .from('profiles')
-      .select('*', { count: 'exact', head: true });
-    
-    setTotalUsers(total || 0);
-
-    const channel = supabase.channel('online_users')
-      .on('presence', { event: 'sync' }, () => {
-        const state = channel.presenceState();
-        setOnlineUsers(Object.keys(state).length);
-      })
-      .subscribe();
-
-    return () => {
-      channel.unsubscribe();
-    };
-  }, []);
-
-  useEffect(() => {
-    fetchUserCounts();
-  }, [fetchUserCounts]);
+  // Preload carousel and category images for better performance
+  const imageUrls = useMemo(() => [
+    ...carouselSlides.map(slide => slide.src),
+    "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3",
+    "https://images.unsplash.com/photo-1516571748831-5d81767b788d",
+    "https://images.unsplash.com/photo-1441986300917-64674bd600d8",
+    "https://images.unsplash.com/photo-1607748862156-7c548e7e98f4",
+    "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2"
+  ], [carouselSlides]);
+  
+  useImagePreloader({ images: imageUrls, priority: true });
 
   // Memoize categories to prevent recreation on every render
   const categories = useMemo(() => [
@@ -189,6 +181,8 @@ const Index = () => {
       <BottomNav />
     </div>
   );
-};
+});
+
+Index.displayName = 'Index';
 
 export default Index;
