@@ -87,20 +87,25 @@ const EditDivulgacao = () => {
   };
 
   const handleDelete = async () => {
-    if (!creatorProfile) return;
+    if (!creatorProfile || !user) return;
 
     try {
-      // Delete content items first
-      await supabase
-        .from('content_items')
-        .delete()
-        .eq('creator_id', creatorProfile.id);
+      // First, clear the reference in profiles table to avoid FK constraint
+      const { error: profileUpdateError } = await supabase
+        .from('profiles')
+        .update({ creator_profile_id: null })
+        .eq('user_id', user.id);
 
-      // Delete creator profile
+      if (profileUpdateError) {
+        console.error('Error clearing profile reference:', profileUpdateError);
+      }
+
+      // Delete creator profile (content_items will be deleted via CASCADE)
       const { error } = await supabase
         .from('creator_profiles')
         .delete()
-        .eq('id', creatorProfile.id);
+        .eq('id', creatorProfile.id)
+        .eq('user_id', user.id);
 
       if (error) throw error;
 

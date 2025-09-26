@@ -72,21 +72,22 @@ export function CreatorCard({ creator, position, onPurchase, onDelete }: Creator
         isOwner: creator.user_id === user.id
       });
 
-      // Delete content items first
-      const { error: contentError } = await supabase
-        .from('content_items')
-        .delete()
-        .eq('creator_id', creator.id);
+      // First, clear the reference in profiles table to avoid FK constraint
+      const { error: profileUpdateError } = await supabase
+        .from('profiles')
+        .update({ creator_profile_id: null })
+        .eq('user_id', user.id);
 
-      if (contentError) {
-        console.error('Error deleting content items:', contentError);
+      if (profileUpdateError) {
+        console.error('Error clearing profile reference:', profileUpdateError);
       }
 
-      // Delete creator profile completely - remove the extra user_id condition
+      // Delete creator profile (content_items will be deleted via CASCADE)
       const { data, error } = await supabase
         .from('creator_profiles')
         .delete()
         .eq('id', creator.id)
+        .eq('user_id', user.id)
         .select('id');
 
       console.log('Delete result:', { data, error });
