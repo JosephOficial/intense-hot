@@ -1045,7 +1045,13 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      user_counts: {
+        Row: {
+          online_users: number | null
+          total_users: number | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       can_access_group: {
@@ -1059,6 +1065,13 @@ export type Database = {
       delete_old_messages: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      get_user_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          online_users: number
+          total_users: number
+        }[]
       }
       is_group_admin: {
         Args: { group_uuid: string; user_uuid: string }
@@ -1082,6 +1095,10 @@ export type Database = {
           p_resource_id?: string
           p_resource_type?: string
         }
+        Returns: undefined
+      }
+      update_user_online_status: {
+        Args: { status: string }
         Returns: undefined
       }
     }
