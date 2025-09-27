@@ -1,6 +1,7 @@
 import { memo, useMemo } from "react";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import Autoplay from "embla-carousel-autoplay";
+import { OptimizedImage } from "@/components/optimized/OptimizedImage";
 
 interface CarouselSlide {
   id: string;
@@ -40,11 +41,13 @@ export const AutoCarousel = memo(function AutoCarousel({
         {slides.map((slide) => (
           <CarouselItem key={slide.id}>
             <div className={`relative ${height} w-full overflow-hidden`}>
-              <img 
+              <OptimizedImage 
                 src={slide.src} 
                 alt={slide.alt}
                 className="h-full w-full object-cover"
-                loading="lazy"
+                width={800}
+                height={252}
+                quality={85}
               />
             </div>
           </CarouselItem>

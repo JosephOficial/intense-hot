@@ -21,17 +21,17 @@ const Index = memo(() => {
   const carouselSlides = useMemo(() => [
     {
       id: "slide1",
-      src: "/lovable-uploads/slide-1.jpg",
+      src: "/lovable-uploads/slide-1.webp",
       alt: "INTENSE HOT - Conecte-se com pessoas incríveis"
     },
     {
       id: "slide2", 
-      src: "/lovable-uploads/slide-2.jpg",
+      src: "/lovable-uploads/slide-2.webp",
       alt: "INTENSE HOT - Sua diversão começa aqui"
     },
     {
       id: "slide3",
-      src: "/lovable-uploads/slide-3.jpg", 
+      src: "/lovable-uploads/slide-3.webp", 
       alt: "INTENSE HOT - Maior Comunidade do Meio Liberal"
     }
   ], []);

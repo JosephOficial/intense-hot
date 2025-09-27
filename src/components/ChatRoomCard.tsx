@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { supabase } from "@/integrations/supabase/client";
+import { OptimizedImage } from "@/components/optimized/OptimizedImage";
+import { OptimizedAvatar } from "@/components/optimized/OptimizedAvatar";
 
 interface ChatRoomCardProps {
   name: string;
@@ -71,7 +72,14 @@ export function ChatRoomCard({
   return (
     <div className="relative overflow-hidden rounded-xl p-4">
       <div className="absolute inset-0 z-0">
-        <img src={image} alt={name} className="h-full w-full object-cover opacity-50" />
+        <OptimizedImage 
+          src={image} 
+          alt={name} 
+          className="h-full w-full object-cover opacity-50"
+          width={400}
+          height={200}
+          quality={75}
+        />
         <div className="absolute inset-0 bg-gradient-to-r from-black/50 to-black/30" />
       </div>
       
@@ -90,21 +98,24 @@ export function ChatRoomCard({
 
         <div className="flex -space-x-2">
           {activeUsers.map((presence) => (
-            <Avatar key={presence.presence_ref} className="border-2 border-dark h-8 w-8">
-              <AvatarImage 
-                src={presence.profile_data?.avatar_url || '/placeholder.svg'} 
-                alt={presence.profile_data?.full_name || 'User'} 
+              <OptimizedAvatar
+                key={presence.presence_ref}
+                src={presence.profile_data?.avatar_url}
+                alt={presence.profile_data?.full_name || 'User'}
+                fallback={presence.profile_data?.full_name?.[0] || 'U'}
+                className="border-2 border-dark h-8 w-8"
+                size={32}
               />
-              <AvatarFallback>
-                {presence.profile_data?.full_name?.[0] || 'U'}
-              </AvatarFallback>
-            </Avatar>
           ))}
           {activeUsers.length === 0 && members.slice(0, 6).map((member, index) => (
-            <Avatar key={index} className="border-2 border-dark h-8 w-8">
-              <AvatarImage src={member.avatar} alt="member" />
-              <AvatarFallback>U</AvatarFallback>
-            </Avatar>
+            <OptimizedAvatar
+              key={index}
+              src={member.avatar}
+              alt="member"
+              fallback="U"
+              className="border-2 border-dark h-8 w-8"
+              size={32}
+            />
           ))}
           {activeUsers.length === 0 && members.length > 6 && (
             <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-dark bg-dark-lighter text-sm text-white">
