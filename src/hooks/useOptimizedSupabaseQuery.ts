@@ -133,44 +133,101 @@ export function useOptimizedSupabaseQuery<T>(
   };
 }
 
-// Specialized hook for user count queries
+// Specialized hook for user count queries with real-time tracking
 export function useOptimizedUserCounts() {
   const [totalUsers, setTotalUsers] = useState(0);
   const [onlineUsers, setOnlineUsers] = useState(0);
+  const [loading, setLoading] = useState(true);
 
-  const { data: totalUsersData, loading: loadingTotal } = useOptimizedSupabaseQuery(
-    'total-users',
-    async () => {
-      const { count } = await supabase
-        .from('profiles')
-        .select('*', { count: 'exact', head: true });
-      return count || 0;
-    },
-    { cacheTtl: 2 * 60 * 1000 } // Cache for 2 minutes
-  );
-
+  // Set current user as online when component mounts
   useEffect(() => {
-    if (totalUsersData !== null) {
-      setTotalUsers(totalUsersData);
-    }
-  }, [totalUsersData]);
+    const setUserOnline = async () => {
+      try {
+        const { error } = await supabase.rpc('update_user_online_status', { status: 'online' });
+        if (error) console.log('Could not set user online:', error);
+      } catch (error) {
+        console.log('Could not set user online:', error);
+      }
+    };
 
+    setUserOnline();
+
+    // Set user offline when page unloads
+    const handleBeforeUnload = async () => {
+      try {
+        const { error } = await supabase.rpc('set_user_offline');
+        if (error) console.log('Could not set user offline:', error);
+      } catch (error) {
+        console.log('Could not set user offline:', error);
+      }
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      // Set user offline when component unmounts
+      supabase.rpc('set_user_offline').then(({ error }) => {
+        if (error) console.log('Could not set user offline:', error);
+      });
+    };
+  }, []);
+
+  // Fetch initial counts and set up real-time updates
   useEffect(() => {
-    const channel = supabase.channel('online_users_optimized')
-      .on('presence', { event: 'sync' }, () => {
-        const state = channel.presenceState();
-        setOnlineUsers(Object.keys(state).length);
-      })
+    const fetchCounts = async () => {
+      try {
+        setLoading(true);
+        const { data, error } = await supabase.rpc('get_app_user_counts');
+        
+        if (error) {
+          console.error('Error fetching user counts:', error);
+          return;
+        }
+
+        if (data && data.length > 0) {
+          const counts = data[0];
+          setTotalUsers(Number(counts.total_users) || 0);
+          setOnlineUsers(Number(counts.online_users) || 0);
+        }
+      } catch (error) {
+        console.error('Error in fetchCounts:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchCounts();
+
+    // Set up real-time subscription for profile changes
+    const channel = supabase
+      .channel('user_counts_updates')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'profiles'
+        },
+        () => {
+          // Refetch counts when profiles change
+          fetchCounts();
+        }
+      )
       .subscribe();
+
+    // Refresh counts every 30 seconds
+    const interval = setInterval(fetchCounts, 30000);
 
     return () => {
       channel.unsubscribe();
+      clearInterval(interval);
     };
   }, []);
 
   return {
     totalUsers,
     onlineUsers,
-    loading: loadingTotal
+    loading
   };
 }

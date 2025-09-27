@@ -1045,13 +1045,7 @@ export type Database = {
       }
     }
     Views: {
-      user_counts: {
-        Row: {
-          online_users: number | null
-          total_users: number | null
-        }
-        Relationships: []
-      }
+      [_ in never]: never
     }
     Functions: {
       can_access_group: {
@@ -1066,7 +1060,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
-      get_user_counts: {
+      get_app_user_counts: {
         Args: Record<PropertyKey, never>
         Returns: {
           online_users: number
@@ -1095,6 +1089,10 @@ export type Database = {
           p_resource_id?: string
           p_resource_type?: string
         }
+        Returns: undefined
+      }
+      set_user_offline: {
+        Args: Record<PropertyKey, never>
         Returns: undefined
       }
       update_user_online_status: {

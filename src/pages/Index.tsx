@@ -9,12 +9,16 @@ import { AutoCarousel } from "@/components/common/AutoCarousel";
 import { OptimizedLoader } from "@/components/common/OptimizedLoader";
 import { useImagePreloader } from "@/hooks/useImagePreloader";
 import { useOptimizedUserCounts } from "@/hooks/useOptimizedSupabaseQuery";
+import { useUserPresence } from "@/hooks/useUserPresence";
 import { debounce } from "@/utils/performanceHelpers";
 
 const Index = memo(() => {
   const navigate = useNavigate();
   
-  // Use optimized user counts hook instead of manual state management
+  // Initialize user presence tracking
+  useUserPresence();
+  
+  // Use optimized user counts hook with real-time updates
   const { totalUsers, onlineUsers, loading: loadingUserCounts } = useOptimizedUserCounts();
 
   // Memoize carousel slides and extract image sources
