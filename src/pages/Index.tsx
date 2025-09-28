@@ -179,11 +179,11 @@ const Index = memo(() => {
         </div>
       </div>
 
-      {/* User counter */}
-      <UserCounter totalUsers={totalUsers} onlineUsers={onlineUsers} />
-
       {/* Premium banner */}
       <PremiumBanner onSubscribeClick={handleSubscribeClick} />
+
+      {/* User counter */}
+      <UserCounter totalUsers={totalUsers} onlineUsers={onlineUsers} />
 
       <BottomNav />
     </div>
