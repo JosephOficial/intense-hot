@@ -46,8 +46,11 @@ export const OptimizedBackgroundImage = memo(function OptimizedBackgroundImage({
   const backgroundStyle = {
     backgroundImage: `url('${optimizedSrc}')`,
     backgroundSize: "cover",
-    backgroundPosition: "center",
-    backgroundRepeat: "no-repeat"
+    backgroundPosition: "center center",
+    backgroundRepeat: "no-repeat",
+    backgroundAttachment: "fixed",
+    minHeight: "100vh",
+    minWidth: "100vw"
   };
 
   return (

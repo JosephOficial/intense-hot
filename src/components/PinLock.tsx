@@ -84,7 +84,7 @@ export function PinLock({ onUnlock }: { onUnlock: () => void }) {
   return (
     <OptimizedBackgroundImage
       src={pinBackground}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center min-h-screen w-full"
       overlay={true}
     >
       <div className="relative w-full h-full flex items-center justify-center backdrop-blur-sm bg-black/30">
