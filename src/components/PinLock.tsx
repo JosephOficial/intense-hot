@@ -6,6 +6,8 @@ import { PinPad } from "./pin/PinPad";
 import { supabase } from "@/integrations/supabase/client";
 import { Eye, EyeOff } from "lucide-react";
 import { Button } from "./ui/button";
+import { OptimizedBackgroundImage } from "./optimized/OptimizedBackgroundImage";
+import pinBackground from "@/assets/pin-background.webp";
 
 const PIN_LENGTH = 4;
 const CORRECT_PIN = "1234"; // Em uma aplicação real, isso viria do backend/storage
@@ -19,27 +21,32 @@ export function PinLock({ onUnlock }: { onUnlock: () => void }) {
 
   useEffect(() => {
     const fetchUserCounts = async () => {
-      // Get total users
-      const { count: total } = await supabase
-        .from('profiles')
-        .select('*', { count: 'exact', head: true });
-      
-      setTotalUsers(total || 0);
+      try {
+        // Get user counts using the new RPC function
+        const { data, error } = await supabase.rpc('get_app_user_counts');
+        
+        if (error) {
+          console.error('Error fetching user counts:', error);
+          return;
+        }
 
-      // Subscribe to presence for online users
-      const channel = supabase.channel('online_users')
-        .on('presence', { event: 'sync' }, () => {
-          const state = channel.presenceState();
-          setOnlineUsers(Object.keys(state).length);
-        })
-        .subscribe();
-
-      return () => {
-        channel.unsubscribe();
-      };
+        if (data && data.length > 0) {
+          setTotalUsers(data[0].total_users || 0);
+          setOnlineUsers(data[0].online_users || 0);
+        }
+      } catch (error) {
+        console.error('Error in fetchUserCounts:', error);
+      }
     };
 
     fetchUserCounts();
+    
+    // Refresh counts every 30 seconds
+    const interval = setInterval(fetchUserCounts, 30000);
+    
+    return () => {
+      clearInterval(interval);
+    };
   }, []);
 
   const handleNumberClick = (number: string) => {
@@ -75,16 +82,12 @@ export function PinLock({ onUnlock }: { onUnlock: () => void }) {
   };
 
   return (
-    <div 
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-dark"
-      style={{
-        backgroundImage: "url('/lovable-uploads/cbe80537-ef81-4ae7-9cd7-20046601c3b9.png')",
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        backgroundRepeat: "no-repeat"
-      }}
+    <OptimizedBackgroundImage
+      src={pinBackground}
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center"
+      overlay={true}
     >
-      <div className="relative w-full h-full flex items-center justify-center backdrop-blur-sm bg-black/20">
+      <div className="relative w-full h-full flex items-center justify-center backdrop-blur-sm bg-black/30">
         <div className="absolute top-8 left-1/2 transform -translate-x-1/2 text-center">
           <div className="bg-black/30 backdrop-blur-xl rounded-2xl p-6 border border-white/10 shadow-lg transition-all duration-300 hover:border-[#ea384c] hover:border-opacity-70 hover:shadow-[#ea384c]/20">
             <div className="space-y-2 font-mono">
@@ -131,6 +134,6 @@ export function PinLock({ onUnlock }: { onUnlock: () => void }) {
           <PinPad onNumberClick={handleNumberClick} onClear={handleClear} />
         </div>
       </div>
-    </div>
+    </OptimizedBackgroundImage>
   );
 }
