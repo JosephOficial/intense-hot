@@ -11,6 +11,9 @@ import { useImagePreloader } from "@/hooks/useImagePreloader";
 import { useOptimizedUserCounts } from "@/hooks/useOptimizedSupabaseQuery";
 import { useUserPresence } from "@/hooks/useUserPresence";
 import { debounce } from "@/utils/performanceHelpers";
+import carrosel1 from "@/assets/carrosel_1.webp";
+import carrosel2 from "@/assets/carrosel_2.webp";
+import carrosel3 from "@/assets/carrosel_3.webp";
 
 const Index = memo(() => {
   const navigate = useNavigate();
@@ -25,18 +28,18 @@ const Index = memo(() => {
   const carouselSlides = useMemo(() => [
     {
       id: "slide1",
-      src: "/lovable-uploads/slide-1.webp",
-      alt: "INTENSE HOT - Conecte-se com pessoas incríveis"
+      src: carrosel1,
+      alt: "INTENSE HOT - Maior Comunidade do Meio Liberal"
     },
     {
       id: "slide2", 
-      src: "/lovable-uploads/slide-2.webp",
-      alt: "INTENSE HOT - Sua diversão começa aqui"
+      src: carrosel2,
+      alt: "INTENSE HOT - Comunidade unida"
     },
     {
       id: "slide3",
-      src: "/lovable-uploads/slide-3.webp", 
-      alt: "INTENSE HOT - Maior Comunidade do Meio Liberal"
+      src: carrosel3, 
+      alt: "INTENSE HOT - Sua diversão começa aqui"
     }
   ], []);
 
