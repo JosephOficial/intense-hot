@@ -32,7 +32,7 @@ export function TemporaryMediaSelector({
           <Image className="h-6 w-6" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-56 bg-card border border-border shadow-lg backdrop-blur-sm">
+      <DropdownMenuContent align="start" className="w-56 bg-background border border-border shadow-lg backdrop-blur-sm">
         <DropdownMenuItem onClick={onImageSelect} className="cursor-pointer">
           <Image className="mr-2 h-4 w-4" />
           <span>Enviar Foto</span>
