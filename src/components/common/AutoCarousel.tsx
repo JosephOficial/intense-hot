@@ -17,7 +17,7 @@ interface AutoCarouselProps {
 
 export const AutoCarousel = memo(function AutoCarousel({ 
   slides, 
-  height = "h-[252px]",
+  height = "h-[256px]",
   autoplayDelay = 4000 
 }: AutoCarouselProps) {
   // Memoize autoplay plugin to prevent recreation
@@ -45,8 +45,8 @@ export const AutoCarousel = memo(function AutoCarousel({
                 src={slide.src} 
                 alt={slide.alt}
                 className="h-full w-full object-cover"
-                width={800}
-                height={252}
+                width={412}
+                height={256}
                 quality={85}
               />
             </div>

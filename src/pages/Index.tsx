@@ -136,8 +136,8 @@ const Index = memo(() => {
   return (
     <div className="min-h-screen bg-dark pb-16">
       {/* Carrossel de imagens */}
-      <div className="relative h-[300px] w-full">
-        <AutoCarousel slides={carouselSlides} />
+      <div className="relative h-[256px] w-full">
+        <AutoCarousel slides={carouselSlides} height="h-[256px]" />
       </div>
 
       <div className="px-6 py-6">
