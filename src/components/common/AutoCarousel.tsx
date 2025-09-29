@@ -44,7 +44,7 @@ export const AutoCarousel = memo(function AutoCarousel({
               <OptimizedImage 
                 src={slide.src} 
                 alt={slide.alt}
-                className="h-full w-full object-cover"
+                className="h-full w-full object-cover object-center"
                 width={412}
                 height={256}
                 quality={85}
