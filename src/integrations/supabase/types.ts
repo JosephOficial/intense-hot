@@ -693,6 +693,7 @@ export type Database = {
           rating_count: number | null
           rating_sum: number | null
           state: string
+          updated_at: string
           user_id: string | null
           username: string | null
         }
@@ -717,6 +718,7 @@ export type Database = {
           rating_count?: number | null
           rating_sum?: number | null
           state: string
+          updated_at?: string
           user_id?: string | null
           username?: string | null
         }
@@ -741,6 +743,7 @@ export type Database = {
           rating_count?: number | null
           rating_sum?: number | null
           state?: string
+          updated_at?: string
           user_id?: string | null
           username?: string | null
         }
