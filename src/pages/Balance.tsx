@@ -21,7 +21,7 @@ interface Withdrawal {
   amount_cents: number;
   status: string;
   created_at: string;
-  bank_name: string;
+  banking_info_id: string;
 }
 
 const Balance = () => {
@@ -190,7 +190,7 @@ const Balance = () => {
                           {formatCurrency(withdrawal.amount_cents)}
                         </div>
                         <div className="text-sm text-gray-400">
-                          {withdrawal.bank_name} • {new Date(withdrawal.created_at).toLocaleDateString('pt-BR')}
+                          {new Date(withdrawal.created_at).toLocaleDateString('pt-BR')}
                         </div>
                       </div>
                       <div className={`text-sm font-medium ${getStatusColor(withdrawal.status)}`}>

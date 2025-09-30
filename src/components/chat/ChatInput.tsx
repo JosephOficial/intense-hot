@@ -10,6 +10,7 @@ import { Message } from "./types";
 import { MediaUploadHandler } from "./MediaUploadHandler";
 import { GifPicker } from "./GifPicker";
 import { MediaSelectionMenu } from "./MediaSelectionMenu";
+import { AudioRecorder } from "./AudioRecorder";
 import {
   Popover,
   PopoverContent,
@@ -27,7 +28,9 @@ interface ChatInputProps {
 export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: ChatInputProps) {
   const [message, setMessage] = useState("");
   const [isRecording, setIsRecording] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
   const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
+  const [audioChunks, setAudioChunks] = useState<BlobPart[]>([]);
   const [showEmoji, setShowEmoji] = useState(false);
   const [showGif, setShowGif] = useState(false);
   const typingTimeoutRef = useRef<NodeJS.Timeout>();
@@ -75,51 +78,90 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
   };
 
   // Áudio (com gravação/upload já corretos usando groupId)
-  const handleVoiceRecording = async (action: 'start' | 'stop') => {
-    if (action === 'start') {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        const recorder = new MediaRecorder(stream);
-        const chunks: BlobPart[] = [];
+  const startRecording = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      const chunks: BlobPart[] = [];
 
-        recorder.ondataavailable = (e) => chunks.push(e.data);
-        recorder.onstop = async () => {
-          const audioBlob = new Blob(chunks, { type: 'audio/webm' });
-          const file = new File([audioBlob], 'audio-message.webm', { type: 'audio/webm' });
-          const filePath = `${groupId}/${crypto.randomUUID()}.webm`;
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) {
+          chunks.push(e.data);
+          setAudioChunks(prev => [...prev, e.data]);
+        }
+      };
 
-          const supabase = (await import("@/integrations/supabase/client")).supabase;
-          const { error: uploadError } = await supabase
-            .storage
-            .from('chat-media')
-            .upload(filePath, file);
-
-          if (uploadError) throw uploadError;
-
-          const { data: { publicUrl } } = supabase
-            .storage
-            .from('chat-media')
-            .getPublicUrl(filePath);
-
-          await onSendMessage(publicUrl, "audio");
-          updateRecordingStatus(false);
-        };
-
-        recorder.start();
-        setMediaRecorder(recorder);
-        setIsRecording(true);
-        updateRecordingStatus(true);
-      } catch (error) {
-        console.error('Error starting recording:', error);
-      }
-    } else {
-      if (mediaRecorder) {
-        mediaRecorder.stop();
-        setIsRecording(false);
-        updateRecordingStatus(false);
-        setMediaRecorder(null);
-      }
+      recorder.start(100); // Capture data every 100ms
+      setMediaRecorder(recorder);
+      setAudioChunks([]);
+      setIsRecording(true);
+      setIsPaused(false);
+      updateRecordingStatus(true);
+    } catch (error) {
+      console.error('Error starting recording:', error);
     }
+  };
+
+  const pauseRecording = () => {
+    if (mediaRecorder && mediaRecorder.state === 'recording') {
+      mediaRecorder.pause();
+      setIsPaused(true);
+    }
+  };
+
+  const resumeRecording = () => {
+    if (mediaRecorder && mediaRecorder.state === 'paused') {
+      mediaRecorder.resume();
+      setIsPaused(false);
+    }
+  };
+
+  const cancelRecording = () => {
+    if (mediaRecorder) {
+      mediaRecorder.stop();
+      mediaRecorder.stream.getTracks().forEach(track => track.stop());
+      setMediaRecorder(null);
+    }
+    setAudioChunks([]);
+    setIsRecording(false);
+    setIsPaused(false);
+    updateRecordingStatus(false);
+  };
+
+  const sendRecording = async () => {
+    if (!mediaRecorder) return;
+
+    mediaRecorder.stop();
+    mediaRecorder.stream.getTracks().forEach(track => track.stop());
+
+    const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+    const file = new File([audioBlob], 'audio-message.webm', { type: 'audio/webm' });
+    const filePath = `${groupId}/${crypto.randomUUID()}.webm`;
+
+    const supabase = (await import("@/integrations/supabase/client")).supabase;
+    const { error: uploadError } = await supabase
+      .storage
+      .from('chat-media')
+      .upload(filePath, file);
+
+    if (uploadError) {
+      console.error('Upload error:', uploadError);
+      cancelRecording();
+      return;
+    }
+
+    const { data: { publicUrl } } = supabase
+      .storage
+      .from('chat-media')
+      .getPublicUrl(filePath);
+
+    await onSendMessage(publicUrl, "audio");
+    
+    setMediaRecorder(null);
+    setAudioChunks([]);
+    setIsRecording(false);
+    setIsPaused(false);
+    updateRecordingStatus(false);
   };
 
   // handler para upload disparado por botão
@@ -148,23 +190,33 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
   };
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-dark border-t border-gray-800 p-4">
-      {replyTo && (
-        <div className="flex items-center justify-between bg-dark-lighter p-2 rounded-lg mb-2">
-          <div className="flex-1">
-            <span className="text-xs text-gray-400">Respondendo para:</span>
-            <p className="text-sm text-white truncate">{replyTo.content}</p>
+    <>
+      <AudioRecorder
+        isRecording={isRecording}
+        isPaused={isPaused}
+        onPause={pauseRecording}
+        onResume={resumeRecording}
+        onCancel={cancelRecording}
+        onSend={sendRecording}
+      />
+
+      <div className="fixed bottom-0 left-0 right-0 bg-dark border-t border-gray-800 p-4">
+        {replyTo && (
+          <div className="flex items-center justify-between bg-dark-lighter p-2 rounded-lg mb-2">
+            <div className="flex-1">
+              <span className="text-xs text-gray-400">Respondendo para:</span>
+              <p className="text-sm text-white truncate">{replyTo.content}</p>
+            </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onCancelReply}
+              className="text-gray-400 hover:text-white"
+            >
+              <X className="h-4 w-4" />
+            </Button>
           </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={onCancelReply}
-            className="text-gray-400 hover:text-white"
-          >
-            <X className="h-4 w-4" />
-          </Button>
-        </div>
-      )}
+        )}
 
       <div className="flex items-center space-x-2">
         <Input
@@ -245,20 +297,15 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
           <Button
             variant="ghost"
             size="icon"
-            className={cn(
-              "text-gray-400 hover:text-primary",
-              isRecording && "text-primary"
-            )}
-            onMouseDown={() => handleVoiceRecording('start')}
-            onMouseUp={() => handleVoiceRecording('stop')}
-            onTouchStart={() => handleVoiceRecording('start')}
-            onTouchEnd={() => handleVoiceRecording('stop')}
+            className="text-primary hover:text-primary-hover"
+            onClick={startRecording}
             aria-label="Gravar áudio"
           >
             <Mic className="h-6 w-6" />
           </Button>
         )}
+        </div>
       </div>
-    </div>
+    </>
   );
 }
