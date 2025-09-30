@@ -207,13 +207,8 @@ export type Database = {
       }
       creator_withdrawals: {
         Row: {
-          account_holder_document: string
-          account_holder_name: string
-          account_number: string
-          account_type: string
-          agency: string
           amount_cents: number
-          bank_name: string
+          banking_info_id: string | null
           created_at: string
           id: string
           status: string
@@ -221,13 +216,8 @@ export type Database = {
           user_id: string
         }
         Insert: {
-          account_holder_document: string
-          account_holder_name: string
-          account_number: string
-          account_type: string
-          agency: string
           amount_cents: number
-          bank_name: string
+          banking_info_id?: string | null
           created_at?: string
           id?: string
           status?: string
@@ -235,20 +225,23 @@ export type Database = {
           user_id: string
         }
         Update: {
-          account_holder_document?: string
-          account_holder_name?: string
-          account_number?: string
-          account_type?: string
-          agency?: string
           amount_cents?: number
-          bank_name?: string
+          banking_info_id?: string | null
           created_at?: string
           id?: string
           status?: string
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "creator_withdrawals_banking_info_id_fkey"
+            columns: ["banking_info_id"]
+            isOneToOne: false
+            referencedRelation: "secure_banking_info"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       direct_messages: {
         Row: {
@@ -875,6 +868,45 @@ export type Database = {
           },
         ]
       }
+      secure_banking_info: {
+        Row: {
+          account_holder_document_encrypted: string
+          account_holder_name_encrypted: string
+          account_number_encrypted: string
+          account_type_encrypted: string
+          agency_encrypted: string
+          bank_name_encrypted: string
+          created_at: string
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          account_holder_document_encrypted: string
+          account_holder_name_encrypted: string
+          account_number_encrypted: string
+          account_type_encrypted: string
+          agency_encrypted: string
+          bank_name_encrypted: string
+          created_at?: string
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          account_holder_document_encrypted?: string
+          account_holder_name_encrypted?: string
+          account_number_encrypted?: string
+          account_type_encrypted?: string
+          agency_encrypted?: string
+          bank_name_encrypted?: string
+          created_at?: string
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       security_audit_log: {
         Row: {
           action: string
@@ -1059,9 +1091,17 @@ export type Database = {
         Args: { room_uuid: string; user_uuid: string }
         Returns: boolean
       }
+      decrypt_banking_field: {
+        Args: { encrypted_data: string; encryption_key: string }
+        Returns: string
+      }
       delete_old_messages: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      encrypt_banking_field: {
+        Args: { encryption_key: string; plain_text: string }
+        Returns: string
       }
       get_app_user_counts: {
         Args: Record<PropertyKey, never>
