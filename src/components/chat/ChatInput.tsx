@@ -35,8 +35,8 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
   const [showEmoji, setShowEmoji] = useState(false);
   const [showGif, setShowGif] = useState(false);
   const typingTimeoutRef = useRef<NodeJS.Timeout>();
+  const audioFileInputRef = useRef<HTMLInputElement>(null);
   const { updateTypingStatus, updateRecordingStatus } = usePresence(groupId);
-
   const handleMessageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setMessage(e.target.value);
     if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
@@ -82,8 +82,8 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
   const startRecording = async () => {
     try {
       if (!isSecureContext) {
-        toast.error("Microfone requer conexão segura (HTTPS). Abra o app/site em HTTPS.");
-        return;
+        // Aviso, mas tentar mesmo assim (localhost e alguns ambientes ainda permitem)
+        toast("Aviso: use HTTPS para melhor compatibilidade com o microfone.");
       }
 
       // Verifica status da permissão quando disponível
@@ -144,7 +144,7 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
         cancelRecording();
       };
 
-      recorder.start(100);
+      recorder.start();
       setMediaRecorder(recorder);
       setAudioChunks([]);
       setIsRecording(true);
@@ -265,7 +265,7 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
   };
 
   // handler para upload disparado por botão
-  const handleDirectFileSelect = async (event: React.ChangeEvent<HTMLInputElement>, type: "image" | "video") => {
+  const handleDirectFileSelect = async (event: React.ChangeEvent<HTMLInputElement>, type: "image" | "video" | "audio") => {
     const file = event.target.files?.[0];
     if (!file) return;
     const fileExt = file.name.split('.').pop();
@@ -394,15 +394,32 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
           </Button>
         ) : (
           // ÁUDIO (gravador)
-          <Button
-            variant="ghost"
-            size="icon"
-            className="text-primary hover:text-primary-hover"
-            onClick={startRecording}
-            aria-label="Gravar áudio"
-          >
-            <Mic className="h-6 w-6" />
-          </Button>
+          <>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-primary hover:text-primary-hover"
+              onClick={() => {
+                const hasGetUserMedia = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+                const hasMediaRecorder = typeof MediaRecorder !== 'undefined';
+                if (!hasGetUserMedia || !hasMediaRecorder) {
+                  audioFileInputRef.current?.click();
+                  return;
+                }
+                startRecording();
+              }}
+              aria-label="Gravar áudio"
+            >
+              <Mic className="h-6 w-6" />
+            </Button>
+            <input
+              ref={audioFileInputRef}
+              type="file"
+              accept="audio/*"
+              className="hidden"
+              onChange={(e) => handleDirectFileSelect(e, "audio")}
+            />
+          </>
         )}
         </div>
       </div>
