@@ -6,6 +6,7 @@ import { Smile, Mic, Send, X, GanttChart } from "lucide-react";
 import data from '@emoji-mart/data';
 import Picker from '@emoji-mart/react';
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 import { Message } from "./types";
 import { MediaUploadHandler } from "./MediaUploadHandler";
 import { GifPicker } from "./GifPicker";
@@ -80,19 +81,50 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
   // Áudio (com gravação/upload já corretos usando groupId)
   const startRecording = async () => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (!isSecureContext) {
+        toast.error("Microfone requer conexão segura (HTTPS). Abra o app/site em HTTPS.");
+        return;
+      }
 
-      // Seleciona um MIME compatível com o navegador (Safari/Android)
+      // Verifica status da permissão quando disponível
+      try {
+        const permAPI = (navigator as any).permissions;
+        if (permAPI?.query) {
+          const status = await permAPI.query({ name: "microphone" as any });
+          if (status.state === "denied") {
+            toast.error("Permissão do microfone negada. Ative nas configurações do navegador.");
+            return;
+          }
+        }
+      } catch {}
+
+      const constraints = {
+        audio: {
+          channelCount: 1,
+          noiseSuppression: true,
+          echoCancellation: true,
+          autoGainControl: true,
+        } as MediaTrackConstraints,
+      };
+
+      const stream = await navigator.mediaDevices.getUserMedia(constraints);
+
+      if (typeof MediaRecorder === "undefined") {
+        toast.error("Seu navegador não suporta gravação de áudio.");
+        stream.getTracks().forEach(t => t.stop());
+        return;
+      }
+
       const candidates = [
         "audio/webm;codecs=opus",
         "audio/webm",
         "audio/ogg;codecs=opus",
         "audio/ogg",
-        "audio/mp4"
+        "audio/mp4",
       ];
-      const supported = typeof MediaRecorder !== "undefined"
+      const supported = (MediaRecorder as any).isTypeSupported
         ? candidates.find((t) => {
-            try { return (MediaRecorder as any).isTypeSupported?.(t); } catch { return false; }
+            try { return (MediaRecorder as any).isTypeSupported(t); } catch { return false; }
           })
         : undefined;
 
@@ -101,19 +133,30 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
         : new MediaRecorder(stream);
 
       recorder.ondataavailable = (e) => {
-        if (e.data.size > 0) {
+        if (e.data && e.data.size > 0) {
           setAudioChunks((prev) => [...prev, e.data]);
         }
       };
 
-      recorder.start(100); // Capture data every 100ms
+      recorder.onerror = (e: any) => {
+        console.error("MediaRecorder error:", e);
+        toast.error("Erro ao gravar áudio. Tente novamente.");
+        cancelRecording();
+      };
+
+      recorder.start(100);
       setMediaRecorder(recorder);
       setAudioChunks([]);
       setIsRecording(true);
       setIsPaused(false);
       updateRecordingStatus(true);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Erro ao iniciar gravação:", error);
+      if (error?.name === "NotAllowedError" || error?.name === "NotFoundError") {
+        toast.error("Acesso ao microfone negado. Permita o acesso e tente novamente.");
+      } else {
+        toast.error("Não foi possível iniciar a gravação.");
+      }
     }
   };
 
@@ -144,53 +187,80 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
   };
 
   const sendRecording = async () => {
-    if (!mediaRecorder || audioChunks.length === 0) return;
+    if (!mediaRecorder) {
+      toast.error("Nenhuma gravação ativa.");
+      return;
+    }
 
-    return new Promise<void>((resolve) => {
-      mediaRecorder.onstop = async () => {
-        try {
-          const mime = mediaRecorder?.mimeType || "audio/webm";
-          const ext = mime.includes("ogg") ? "ogg" : mime.includes("mp4") ? "m4a" : "webm";
+    const doUpload = async (chunks: BlobPart[], mimeHint?: string) => {
+      if (!chunks || chunks.length === 0) {
+        toast.error("Nenhum áudio gravado.");
+        cancelRecording();
+        return;
+      }
 
-          const audioBlob = new Blob(audioChunks, { type: mime });
-          const file = new File([audioBlob], `audio-message.${ext}`, { type: mime });
-          const filePath = `${groupId}/${crypto.randomUUID()}.${ext}`;
+      const mime = mimeHint || mediaRecorder?.mimeType || "audio/webm";
+      const ext = mime.includes("ogg") ? "ogg" : mime.includes("mp4") ? "m4a" : "webm";
 
-          const supabase = (await import("@/integrations/supabase/client")).supabase;
-          const { error: uploadError } = await supabase
-            .storage
-            .from("chat-media")
-            .upload(filePath, file);
+      const audioBlob = new Blob(chunks, { type: mime });
+      const file = new File([audioBlob], `audio-message.${ext}`, { type: mime });
+      const filePath = `${groupId}/${crypto.randomUUID()}.${ext}`;
 
-          if (uploadError) {
-            console.error("Erro no upload:", uploadError);
-            cancelRecording();
-            resolve();
-            return;
-          }
+      try {
+        const supabase = (await import("@/integrations/supabase/client")).supabase;
 
-          const { data: { publicUrl } } = supabase
-            .storage
-            .from("chat-media")
-            .getPublicUrl(filePath);
+        const { error: uploadError } = await supabase
+          .storage
+          .from("chat-media")
+          .upload(filePath, file);
 
-          await onSendMessage(publicUrl, "audio");
-          
-          setMediaRecorder(null);
-          setAudioChunks([]);
-          setIsRecording(false);
-          setIsPaused(false);
-          updateRecordingStatus(false);
-          resolve();
-        } catch (error) {
-          console.error("Erro ao enviar áudio:", error);
+        if (uploadError) {
+          console.error("Erro no upload:", uploadError);
+          toast.error("Falha ao enviar áudio. Tente novamente.");
           cancelRecording();
-          resolve();
+          return;
         }
+
+        const { data: { publicUrl } } = supabase
+          .storage
+          .from("chat-media")
+          .getPublicUrl(filePath);
+
+        await onSendMessage(publicUrl, "audio");
+
+        setMediaRecorder(null);
+        setAudioChunks([]);
+        setIsRecording(false);
+        setIsPaused(false);
+        updateRecordingStatus(false);
+        toast.success("Áudio enviado!");
+      } catch (err) {
+        console.error("Erro ao enviar áudio:", err);
+        toast.error("Erro ao enviar áudio. Tente novamente.");
+        cancelRecording();
+      }
+    };
+
+    if (mediaRecorder.state === "inactive") {
+      await doUpload(audioChunks);
+      return;
+    }
+
+    await new Promise<void>((resolve) => {
+      mediaRecorder.onstop = async () => {
+        await doUpload(audioChunks);
+        resolve();
       };
 
-      mediaRecorder.stop();
-      mediaRecorder.stream.getTracks().forEach((track) => track.stop());
+      try {
+        mediaRecorder.stop();
+        mediaRecorder.stream.getTracks().forEach((track) => track.stop());
+      } catch (e) {
+        console.error("Erro ao finalizar gravação:", e);
+        toast.error("Erro ao finalizar a gravação.");
+        cancelRecording();
+        resolve();
+      }
     });
   };
 
