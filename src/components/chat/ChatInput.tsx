@@ -82,11 +82,9 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const recorder = new MediaRecorder(stream);
-      const chunks: BlobPart[] = [];
 
       recorder.ondataavailable = (e) => {
         if (e.data.size > 0) {
-          chunks.push(e.data);
           setAudioChunks(prev => [...prev, e.data]);
         }
       };
@@ -98,7 +96,7 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
       setIsPaused(false);
       updateRecordingStatus(true);
     } catch (error) {
-      console.error('Error starting recording:', error);
+      console.error('Erro ao iniciar gravação:', error);
     }
   };
 
@@ -129,39 +127,51 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
   };
 
   const sendRecording = async () => {
-    if (!mediaRecorder) return;
+    if (!mediaRecorder || audioChunks.length === 0) return;
 
-    mediaRecorder.stop();
-    mediaRecorder.stream.getTracks().forEach(track => track.stop());
+    return new Promise<void>((resolve) => {
+      mediaRecorder.onstop = async () => {
+        try {
+          const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+          const file = new File([audioBlob], 'audio-message.webm', { type: 'audio/webm' });
+          const filePath = `${groupId}/${crypto.randomUUID()}.webm`;
 
-    const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
-    const file = new File([audioBlob], 'audio-message.webm', { type: 'audio/webm' });
-    const filePath = `${groupId}/${crypto.randomUUID()}.webm`;
+          const supabase = (await import("@/integrations/supabase/client")).supabase;
+          const { error: uploadError } = await supabase
+            .storage
+            .from('chat-media')
+            .upload(filePath, file);
 
-    const supabase = (await import("@/integrations/supabase/client")).supabase;
-    const { error: uploadError } = await supabase
-      .storage
-      .from('chat-media')
-      .upload(filePath, file);
+          if (uploadError) {
+            console.error('Erro no upload:', uploadError);
+            cancelRecording();
+            resolve();
+            return;
+          }
 
-    if (uploadError) {
-      console.error('Upload error:', uploadError);
-      cancelRecording();
-      return;
-    }
+          const { data: { publicUrl } } = supabase
+            .storage
+            .from('chat-media')
+            .getPublicUrl(filePath);
 
-    const { data: { publicUrl } } = supabase
-      .storage
-      .from('chat-media')
-      .getPublicUrl(filePath);
+          await onSendMessage(publicUrl, "audio");
+          
+          setMediaRecorder(null);
+          setAudioChunks([]);
+          setIsRecording(false);
+          setIsPaused(false);
+          updateRecordingStatus(false);
+          resolve();
+        } catch (error) {
+          console.error('Erro ao enviar áudio:', error);
+          cancelRecording();
+          resolve();
+        }
+      };
 
-    await onSendMessage(publicUrl, "audio");
-    
-    setMediaRecorder(null);
-    setAudioChunks([]);
-    setIsRecording(false);
-    setIsPaused(false);
-    updateRecordingStatus(false);
+      mediaRecorder.stop();
+      mediaRecorder.stream.getTracks().forEach(track => track.stop());
+    });
   };
 
   // handler para upload disparado por botão

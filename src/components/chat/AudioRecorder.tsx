@@ -12,6 +12,8 @@ interface AudioRecorderProps {
   onSend: () => void;
 }
 
+const MAX_RECORDING_TIME = 240; // 4 minutos em segundos
+
 export function AudioRecorder({
   isRecording,
   isPaused,
@@ -25,11 +27,19 @@ export function AudioRecorder({
   useEffect(() => {
     if (isRecording && !isPaused) {
       const interval = setInterval(() => {
-        setTime((prev) => prev + 1);
+        setTime((prev) => {
+          const newTime = prev + 1;
+          // Parar automaticamente ao atingir 4 minutos
+          if (newTime >= MAX_RECORDING_TIME) {
+            onSend();
+            return prev;
+          }
+          return newTime;
+        });
       }, 1000);
       return () => clearInterval(interval);
     }
-  }, [isRecording, isPaused]);
+  }, [isRecording, isPaused, onSend]);
 
   useEffect(() => {
     if (!isRecording) {
@@ -57,9 +67,14 @@ export function AudioRecorder({
       <div className="flex flex-col space-y-4">
         {/* Timer e Waveform */}
         <div className="flex items-center justify-between">
-          <span className="text-white text-2xl font-mono font-bold">
-            {formatTime(time)}
-          </span>
+          <div className="flex flex-col">
+            <span className="text-white text-2xl font-mono font-bold">
+              {formatTime(time)}
+            </span>
+            <span className="text-xs text-gray-400">
+              máx: {formatTime(MAX_RECORDING_TIME)}
+            </span>
+          </div>
           
           {/* Waveform animado */}
           <div className="flex items-center space-x-1 flex-1 justify-center px-4">
