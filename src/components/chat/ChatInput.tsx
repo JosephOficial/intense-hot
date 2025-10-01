@@ -81,11 +81,28 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
   const startRecording = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const recorder = new MediaRecorder(stream);
+
+      // Seleciona um MIME compatível com o navegador (Safari/Android)
+      const candidates = [
+        "audio/webm;codecs=opus",
+        "audio/webm",
+        "audio/ogg;codecs=opus",
+        "audio/ogg",
+        "audio/mp4"
+      ];
+      const supported = typeof MediaRecorder !== "undefined"
+        ? candidates.find((t) => {
+            try { return (MediaRecorder as any).isTypeSupported?.(t); } catch { return false; }
+          })
+        : undefined;
+
+      const recorder = supported
+        ? new MediaRecorder(stream, { mimeType: supported })
+        : new MediaRecorder(stream);
 
       recorder.ondataavailable = (e) => {
         if (e.data.size > 0) {
-          setAudioChunks(prev => [...prev, e.data]);
+          setAudioChunks((prev) => [...prev, e.data]);
         }
       };
 
@@ -96,7 +113,7 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
       setIsPaused(false);
       updateRecordingStatus(true);
     } catch (error) {
-      console.error('Erro ao iniciar gravação:', error);
+      console.error("Erro ao iniciar gravação:", error);
     }
   };
 
@@ -132,18 +149,21 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
     return new Promise<void>((resolve) => {
       mediaRecorder.onstop = async () => {
         try {
-          const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
-          const file = new File([audioBlob], 'audio-message.webm', { type: 'audio/webm' });
-          const filePath = `${groupId}/${crypto.randomUUID()}.webm`;
+          const mime = mediaRecorder?.mimeType || "audio/webm";
+          const ext = mime.includes("ogg") ? "ogg" : mime.includes("mp4") ? "m4a" : "webm";
+
+          const audioBlob = new Blob(audioChunks, { type: mime });
+          const file = new File([audioBlob], `audio-message.${ext}`, { type: mime });
+          const filePath = `${groupId}/${crypto.randomUUID()}.${ext}`;
 
           const supabase = (await import("@/integrations/supabase/client")).supabase;
           const { error: uploadError } = await supabase
             .storage
-            .from('chat-media')
+            .from("chat-media")
             .upload(filePath, file);
 
           if (uploadError) {
-            console.error('Erro no upload:', uploadError);
+            console.error("Erro no upload:", uploadError);
             cancelRecording();
             resolve();
             return;
@@ -151,7 +171,7 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
 
           const { data: { publicUrl } } = supabase
             .storage
-            .from('chat-media')
+            .from("chat-media")
             .getPublicUrl(filePath);
 
           await onSendMessage(publicUrl, "audio");
@@ -163,14 +183,14 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
           updateRecordingStatus(false);
           resolve();
         } catch (error) {
-          console.error('Erro ao enviar áudio:', error);
+          console.error("Erro ao enviar áudio:", error);
           cancelRecording();
           resolve();
         }
       };
 
       mediaRecorder.stop();
-      mediaRecorder.stream.getTracks().forEach(track => track.stop());
+      mediaRecorder.stream.getTracks().forEach((track) => track.stop());
     });
   };
 

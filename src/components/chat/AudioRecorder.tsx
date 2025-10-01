@@ -129,7 +129,7 @@ export function AudioRecorder({
           {/* Enviar (Verde) */}
           <Button
             onClick={onSend}
-            className="h-12 w-12 rounded-full bg-green-500 hover:bg-green-600 flex items-center justify-center"
+            className="h-12 w-12 rounded-full bg-primary hover:bg-primary-hover flex items-center justify-center"
             aria-label="Enviar áudio"
           >
             <Send className="h-6 w-6 text-white" />
