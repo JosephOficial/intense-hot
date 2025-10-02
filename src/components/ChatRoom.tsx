@@ -6,6 +6,8 @@ import { ChatRoomContent } from "./chat/ChatRoomContent";
 import { useToast } from "./ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { FloatingPlayButton } from "./chat/FloatingPlayButton";
+import { CountdownOverlay } from "./chat/CountdownOverlay";
+import { useScheduledCountdown } from "@/hooks/useScheduledCountdown";
 
 interface ChatRoomProps {
   groupId: string;
@@ -46,6 +48,8 @@ export const ChatRoom = memo(function ChatRoom({ groupId, groupName }: ChatRoomP
     isRecording: false
   });
 
+  const { showCountdown, hideCountdown } = useScheduledCountdown();
+
   // Memoize clear messages handler
   const handleClearMessages = useCallback(async () => {
     try {
@@ -71,6 +75,35 @@ export const ChatRoom = memo(function ChatRoom({ groupId, groupName }: ChatRoomP
       });
     }
   }, [groupId, refetchMessages, toast]);
+
+  // Handler para quando a contagem regressiva terminar
+  const handleCountdownComplete = useCallback(async () => {
+    console.log('[ChatRoom] Contagem regressiva finalizada, apagando mensagens da sala...');
+    
+    try {
+      // Apaga todas as mensagens desta sala
+      const { error } = await supabase
+        .from('messages')
+        .delete()
+        .eq('room_id', groupId); // Usando room_id pois é uma sala
+
+      if (error) {
+        console.error('[ChatRoom] Erro ao apagar mensagens:', error);
+        throw error;
+      }
+
+      await refetchMessages();
+      hideCountdown();
+
+      toast({
+        title: "Mensagens Limpas",
+        description: "Todas as mensagens da sala foram removidas automaticamente",
+      });
+    } catch (error) {
+      console.error('[ChatRoom] Erro na limpeza automática:', error);
+      hideCountdown();
+    }
+  }, [groupId, refetchMessages, hideCountdown, toast]);
 
   // Memoize reply handlers
   const handleReply = useCallback((message: any) => {
@@ -135,6 +168,10 @@ export const ChatRoom = memo(function ChatRoom({ groupId, groupName }: ChatRoomP
   return (
     <div className="flex h-screen flex-col bg-dark">
       <FloatingPlayButton />
+
+      {showCountdown && (
+        <CountdownOverlay onComplete={handleCountdownComplete} />
+      )}
 
       <ChatHeader 
         groupName={groupName}
