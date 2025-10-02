@@ -8,8 +8,8 @@ interface ScheduledCountdownConfig {
 
 // Configuração do horário - pode ser alterada pelos desenvolvedores
 const COUNTDOWN_CONFIG: ScheduledCountdownConfig = {
-  hour: 09,
-  minute: 03,
+  hour: 08,
+  minute: 58,
   enabled: true
 };
 
