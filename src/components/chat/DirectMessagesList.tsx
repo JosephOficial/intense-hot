@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { BottomNav } from "../BottomNav";
 import { debounce } from "@/utils/performanceHelpers";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { GroupsList } from "./GroupsList";
 
 interface ProfileData {
   id: string;
@@ -40,6 +42,7 @@ export const DirectMessagesList = memo(function DirectMessagesList() {
   const [conversations, setConversations] = useState<DirectMessage[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
+  const [activeTab, setActiveTab] = useState("conversas");
   const navigate = useNavigate();
 
   // Memoize debounced search to prevent excessive filtering
@@ -159,15 +162,24 @@ export const DirectMessagesList = memo(function DirectMessagesList() {
       <div className="flex w-full flex-col">
         {/* Header */}
         <div className="fixed top-0 left-0 right-0 z-40 border-b border-white/10 bg-[#1A1F2C] p-4">
-          <div className="flex items-center justify-between">
-            <h1 className="text-xl font-semibold text-white">Conversas</h1>
-            <Button variant="ghost" size="icon" className="text-white hover:bg-white/10">
+          <div className="flex items-center justify-between mb-4">
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1">
+              <TabsList className="grid w-full grid-cols-2 bg-[#262B38]">
+                <TabsTrigger value="conversas" className="text-white data-[state=active]:bg-primary">
+                  Conversas
+                </TabsTrigger>
+                <TabsTrigger value="grupos" className="text-white data-[state=active]:bg-primary">
+                  Grupos
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+            <Button variant="ghost" size="icon" className="text-white hover:bg-white/10 ml-2">
               <Settings className="h-5 w-5" />
             </Button>
           </div>
           
           {/* Search Bar */}
-          <div className="mt-4 relative">
+          <div className="relative">
             <Search className="absolute left-3 top-2.5 h-5 w-5 text-gray-400" />
             <Input
               placeholder="Pesquisar"
@@ -177,22 +189,30 @@ export const DirectMessagesList = memo(function DirectMessagesList() {
           </div>
         </div>
 
-        {/* Conversations List */}
-        <div className="flex-1 overflow-y-auto pt-28 pb-20">
-          {filteredConversations.length === 0 && !loading ? (
-            <EmptyConversations />
-          ) : (
-            <div className="space-y-px">
-              {filteredConversations.map((conversation) => (
-                <ConversationItem
-                  key={conversation.id}
-                  conversation={conversation}
-                  currentUserId={conversation.sender_id}
-                  onSelect={handleSelectConversation}
-                />
-              ))}
-            </div>
-          )}
+        {/* Content */}
+        <div className="flex-1 overflow-y-auto pt-32 pb-20">
+          <Tabs value={activeTab} className="w-full">
+            <TabsContent value="conversas" className="mt-0">
+              {filteredConversations.length === 0 && !loading ? (
+                <EmptyConversations />
+              ) : (
+                <div className="space-y-px">
+                  {filteredConversations.map((conversation) => (
+                    <ConversationItem
+                      key={conversation.id}
+                      conversation={conversation}
+                      currentUserId={conversation.sender_id}
+                      onSelect={handleSelectConversation}
+                    />
+                  ))}
+                </div>
+              )}
+            </TabsContent>
+
+            <TabsContent value="grupos" className="mt-0">
+              <GroupsList />
+            </TabsContent>
+          </Tabs>
         </div>
 
         {/* Bottom Navigation */}
