@@ -1,10 +1,12 @@
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { Loader2, Users } from "lucide-react";
+import { Loader2, Users, Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { CreateGroupDialog } from "./CreateGroupDialog";
 
 interface GroupMember {
   id: string;
@@ -31,6 +33,7 @@ interface UserGroup {
 export function GroupsList() {
   const [groups, setGroups] = useState<UserGroup[]>([]);
   const [loading, setLoading] = useState(true);
+  const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const navigate = useNavigate();
 
   const fetchGroups = useCallback(async () => {
@@ -133,19 +136,44 @@ export function GroupsList() {
 
   if (groups.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center h-[calc(100vh-200px)] text-center px-4">
-        <Users className="h-16 w-16 text-gray-500 mb-4" />
-        <h3 className="text-lg font-semibold text-white mb-2">Nenhum grupo</h3>
-        <p className="text-gray-400 text-sm">
-          Você ainda não faz parte de nenhum grupo
-        </p>
-      </div>
+      <>
+        <div className="flex flex-col items-center justify-center h-[calc(100vh-200px)] text-center px-4">
+          <div className="relative mb-4">
+            <Users className="h-16 w-16 text-gray-500" />
+            <Button
+              onClick={() => setCreateDialogOpen(true)}
+              size="icon"
+              className="absolute -bottom-2 -right-2 h-10 w-10 rounded-full bg-primary hover:bg-primary/90 shadow-lg"
+            >
+              <Plus className="h-5 w-5" />
+            </Button>
+          </div>
+          <h3 className="text-lg font-semibold text-white mb-2">Nenhum grupo</h3>
+          <p className="text-gray-400 text-sm mb-4">
+            Você ainda não faz parte de nenhum grupo
+          </p>
+          <Button
+            onClick={() => setCreateDialogOpen(true)}
+            className="bg-primary hover:bg-primary/90"
+          >
+            <Plus className="h-4 w-4 mr-2" />
+            Criar Grupo
+          </Button>
+        </div>
+
+        <CreateGroupDialog
+          open={createDialogOpen}
+          onOpenChange={setCreateDialogOpen}
+          onSuccess={fetchGroups}
+        />
+      </>
     );
   }
 
   return (
-    <div className="space-y-px">
-      {groups.map((group) => (
+    <>
+      <div className="space-y-px">
+        {groups.map((group) => (
         <div
           key={group.id}
           onClick={() => handleSelectGroup(group.id)}
@@ -200,7 +228,14 @@ export function GroupsList() {
             </div>
           </div>
         </div>
-      ))}
-    </div>
+        ))}
+      </div>
+
+      <CreateGroupDialog
+        open={createDialogOpen}
+        onOpenChange={setCreateDialogOpen}
+        onSuccess={fetchGroups}
+      />
+    </>
   );
 }

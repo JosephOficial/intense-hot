@@ -6,8 +6,9 @@ import { ChatRoomContent } from "./ChatRoomContent";
 import { useToast } from "../ui/use-toast";
 import { FloatingPlayButton } from "./FloatingPlayButton";
 import { Message } from "./types";
-import { ArrowLeft, Users } from "lucide-react";
+import { ArrowLeft, Users, Settings } from "lucide-react";
 import { Button } from "../ui/button";
+import { GroupSettings } from "./GroupSettings";
 
 interface GroupChatProps {
   groupId: string;
@@ -25,6 +26,8 @@ export const GroupChat = memo(function GroupChat({ groupId }: GroupChatProps) {
   const [replyTo, setReplyTo] = useState<Message | null>(null);
   const [user, setUser] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [showSettings, setShowSettings] = useState(false);
+  const [isCreator, setIsCreator] = useState(false);
   const [userStatus, setUserStatus] = useState<UserStatus>({
     isTyping: false,
     isRecording: false
@@ -36,6 +39,8 @@ export const GroupChat = memo(function GroupChat({ groupId }: GroupChatProps) {
   // Fetch group info
   useEffect(() => {
     const fetchGroupInfo = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      
       const { data, error } = await supabase
         .from('user_groups')
         .select('*')
@@ -48,6 +53,7 @@ export const GroupChat = memo(function GroupChat({ groupId }: GroupChatProps) {
       }
 
       setGroupInfo(data);
+      setIsCreator(data.creator_id === user?.id);
     };
 
     fetchGroupInfo();
@@ -233,6 +239,15 @@ export const GroupChat = memo(function GroupChat({ groupId }: GroupChatProps) {
               </p>
             </div>
           </div>
+
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setShowSettings(true)}
+            className="text-white hover:bg-white/10"
+          >
+            <Settings className="h-5 w-5" />
+          </Button>
         </div>
       </div>
 
@@ -245,6 +260,26 @@ export const GroupChat = memo(function GroupChat({ groupId }: GroupChatProps) {
         onCancelReply={handleCancelReply}
         groupId={groupId}
         isLoading={isLoading}
+      />
+
+      <GroupSettings
+        open={showSettings}
+        onOpenChange={setShowSettings}
+        groupId={groupId}
+        groupInfo={groupInfo}
+        isCreator={isCreator}
+        onUpdate={() => {
+          // Refetch group info after updates
+          const fetchGroupInfo = async () => {
+            const { data } = await supabase
+              .from('user_groups')
+              .select('*')
+              .eq('id', groupId)
+              .single();
+            if (data) setGroupInfo(data);
+          };
+          fetchGroupInfo();
+        }}
       />
     </div>
   );
