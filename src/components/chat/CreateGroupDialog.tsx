@@ -101,6 +101,24 @@ export function CreateGroupDialog({ open, onOpenChange, onSuccess }: CreateGroup
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Usuário não autenticado");
 
+      // Verificar limite de 2 grupos por usuário
+      const { count, error: countError } = await supabase
+        .from('user_groups')
+        .select('*', { count: 'exact', head: true })
+        .eq('creator_id', user.id);
+
+      if (countError) throw countError;
+
+      if (count && count >= 2) {
+        toast({
+          title: "Limite atingido",
+          description: "Você já criou 2 grupos. Exclua um para criar outro.",
+          variant: "destructive"
+        });
+        setLoading(false);
+        return;
+      }
+
       let imageUrl = null;
 
       // Upload da imagem se houver
@@ -120,7 +138,7 @@ export function CreateGroupDialog({ open, onOpenChange, onSuccess }: CreateGroup
         imageUrl = publicUrl;
       }
 
-      // Criar o grupo
+      // Criar o grupo (trigger irá adicionar o criador como admin automaticamente)
       const { data: group, error: groupError } = await supabase
         .from('user_groups')
         .insert({
@@ -136,7 +154,7 @@ export function CreateGroupDialog({ open, onOpenChange, onSuccess }: CreateGroup
 
       if (groupError) throw groupError;
 
-      // Adicionar membros selecionados
+      // Adicionar membros selecionados (criador já foi adicionado pelo trigger)
       if (selectedMembers.length > 0) {
         const memberInserts = selectedMembers.map(userId => ({
           group_id: group.id,

@@ -31,11 +31,11 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
   const [isRecording, setIsRecording] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
-  const [audioChunks, setAudioChunks] = useState<BlobPart[]>([]);
   const [showEmoji, setShowEmoji] = useState(false);
   const [showGif, setShowGif] = useState(false);
   const typingTimeoutRef = useRef<NodeJS.Timeout>();
   const audioFileInputRef = useRef<HTMLInputElement>(null);
+  const audioChunksRef = useRef<BlobPart[]>([]);
   const { updateTypingStatus, updateRecordingStatus } = usePresence(groupId);
   const handleMessageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setMessage(e.target.value);
@@ -123,18 +123,18 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
         ? new MediaRecorder(stream, { mimeType: supported })
         : new MediaRecorder(stream);
 
-      const chunks: BlobPart[] = [];
+      // Usar ref para chunks ao invés de state
+      audioChunksRef.current = [];
 
       recorder.ondataavailable = (e) => {
         console.log("[AudioRecord] Chunk recebido:", e.data.size, "bytes");
         if (e.data && e.data.size > 0) {
-          chunks.push(e.data);
+          audioChunksRef.current.push(e.data);
         }
       };
 
       recorder.onstop = () => {
-        console.log("[AudioRecord] Gravação parada. Total de chunks:", chunks.length);
-        setAudioChunks(chunks);
+        console.log("[AudioRecord] Gravação parada. Total de chunks:", audioChunksRef.current.length);
       };
 
       recorder.onerror = (e: any) => {
@@ -148,7 +148,7 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
       console.log("[AudioRecord] Gravação iniciada");
       
       setMediaRecorder(recorder);
-      setAudioChunks([]);
+      audioChunksRef.current = [];
       setIsRecording(true);
       setIsPaused(false);
       updateRecordingStatus(true);
@@ -182,7 +182,7 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
       mediaRecorder.stream.getTracks().forEach(track => track.stop());
       setMediaRecorder(null);
     }
-    setAudioChunks([]);
+    audioChunksRef.current = [];
     setIsRecording(false);
     setIsPaused(false);
     updateRecordingStatus(false);
@@ -199,16 +199,21 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
 
     // Parar a gravação se ainda estiver ativa
     if (mediaRecorder.state === "recording" || mediaRecorder.state === "paused") {
+      // Solicitar último chunk
+      if (mediaRecorder.state === "recording") {
+        mediaRecorder.requestData();
+      }
+      
       mediaRecorder.stop();
       mediaRecorder.stream.getTracks().forEach((track) => track.stop());
       
       // Aguardar o evento onstop processar os chunks
-      await new Promise(resolve => setTimeout(resolve, 500));
+      await new Promise(resolve => setTimeout(resolve, 800));
     }
 
-    console.log("[AudioRecord] Chunks disponíveis:", audioChunks.length);
+    console.log("[AudioRecord] Chunks disponíveis:", audioChunksRef.current.length);
 
-    if (!audioChunks || audioChunks.length === 0) {
+    if (!audioChunksRef.current || audioChunksRef.current.length === 0) {
       console.error("[AudioRecord] Nenhum chunk de áudio disponível");
       toast.error("Nenhum áudio gravado. Tente novamente.");
       cancelRecording();
@@ -218,7 +223,7 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
     const mime = mediaRecorder.mimeType || "audio/webm";
     const ext = mime.includes("ogg") ? "ogg" : mime.includes("mp4") ? "m4a" : "webm";
 
-    const audioBlob = new Blob(audioChunks, { type: mime });
+    const audioBlob = new Blob(audioChunksRef.current, { type: mime });
     console.log("[AudioRecord] Blob criado:", audioBlob.size, "bytes, tipo:", mime);
 
     if (audioBlob.size === 0) {
@@ -258,7 +263,7 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
       await onSendMessage(publicUrl, "audio");
 
       setMediaRecorder(null);
-      setAudioChunks([]);
+      audioChunksRef.current = [];
       setIsRecording(false);
       setIsPaused(false);
       updateRecordingStatus(false);

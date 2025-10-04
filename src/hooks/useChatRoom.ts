@@ -34,7 +34,7 @@ export function useChatRoom(groupId: string) {
         const { data: messagesData, error: messagesError } = await supabase
           .from('messages')
           .select('*')
-          .eq('group_id', gId)
+          .eq('room_id', gId)
           .order('created_at', { ascending: true });
 
         if (messagesError) {
@@ -99,7 +99,7 @@ export function useChatRoom(groupId: string) {
           event: 'INSERT',
           schema: 'public',
           table: 'messages',
-          filter: `group_id=eq.${memoizedGroupId}`
+          filter: `room_id=eq.${memoizedGroupId}`
         },
         (payload) => {
           console.log("[useChatRoom] Real-time new message:", payload);
@@ -141,7 +141,7 @@ export function useChatRoom(groupId: string) {
           event: 'DELETE',
           schema: 'public',
           table: 'messages',
-          filter: `group_id=eq.${memoizedGroupId}`
+          filter: `room_id=eq.${memoizedGroupId}`
         },
         () => {
           console.log("[useChatRoom] Messages deleted, refetching...");

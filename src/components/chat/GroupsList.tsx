@@ -41,7 +41,7 @@ export function GroupsList() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
 
-      // Buscar grupos onde o usuário é membro ou criador
+      // 1. Buscar grupos onde o usuário é membro
       const { data: memberGroups, error: memberError } = await supabase
         .from('group_members')
         .select(`
@@ -61,10 +61,23 @@ export function GroupsList() {
 
       if (memberError) throw memberError;
 
-      // Extrair os grupos
-      const groupsData = memberGroups
-        ?.map(mg => mg.user_groups)
-        .filter(Boolean) as any[];
+      // 2. Buscar grupos onde o usuário é criador (caso ainda não esteja em group_members)
+      const { data: creatorGroups, error: creatorError } = await supabase
+        .from('user_groups')
+        .select('*')
+        .eq('creator_id', user.id);
+
+      if (creatorError) throw creatorError;
+
+      // Combinar e remover duplicatas
+      const memberGroupsData = memberGroups?.map(mg => mg.user_groups).filter(Boolean) as any[] || [];
+      const allGroupsMap = new Map();
+      
+      [...memberGroupsData, ...(creatorGroups || [])].forEach(g => {
+        if (g) allGroupsMap.set(g.id, g);
+      });
+
+      const groupsData = Array.from(allGroupsMap.values());
 
       // Para cada grupo, buscar última mensagem e contar não lidas
       const groupsWithMessages = await Promise.all(

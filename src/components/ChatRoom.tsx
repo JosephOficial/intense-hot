@@ -56,7 +56,7 @@ export const ChatRoom = memo(function ChatRoom({ groupId, groupName }: ChatRoomP
       const { error } = await supabase
         .from('messages')
         .delete()
-        .eq('group_id', groupId);
+        .eq('room_id', groupId);
 
       if (error) throw error;
 
@@ -144,7 +144,7 @@ export const ChatRoom = memo(function ChatRoom({ groupId, groupName }: ChatRoomP
           event: '*',
           schema: 'public',
           table: 'messages',
-          filter: `group_id=eq.${groupId}`
+          filter: `room_id=eq.${groupId}`
         },
         () => {
           console.log("[ChatRoom] New message detected, refetching...");
