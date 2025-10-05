@@ -70,7 +70,7 @@ const Index = memo(() => {
     path: "/loja"
   }, {
     id: 4,
-    title: "Festas",
+    title: "Festas e Recados",
     icon: <Music className="h-6 w-6 text-purple-500" />,
     image: "https://images.unsplash.com/photo-1607748862156-7c548e7e98f4",
     path: "/salas"
