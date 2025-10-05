@@ -12,7 +12,7 @@ ON CONFLICT (id) DO UPDATE SET
 -- Também vamos garantir que todas as sub-salas (grupos) existam
 INSERT INTO user_rooms (id, name, description, creator_id, room_type, member_count) 
 VALUES 
-  ('00000000-0000-0000-0000-000000000010', 'ADMCS''S 🔥 Intense Hot 🔥', 'Chat para adultos', '2af2afb3-2e2a-4ce1-a0b4-1d9f15aa4248', 'public', 450),
+  ('00000000-0000-0000-0000-000000000010', 'GERAL', 'Chat para adultos', '2af2afb3-2e2a-4ce1-a0b4-1d9f15aa4248', 'public', 450),
   ('00000000-0000-0000-0000-000000000011', 'Hot Zone 🔥', 'Zona quente', '2af2afb3-2e2a-4ce1-a0b4-1d9f15aa4248', 'public', 380),
   ('00000000-0000-0000-0000-000000000012', 'Singles Party 🎉', 'Para solteiros', '2af2afb3-2e2a-4ce1-a0b4-1d9f15aa4248', 'public', 290),
   ('00000000-0000-0000-0000-000000000013', 'After Hours 🌙', 'Chat noturno', '2af2afb3-2e2a-4ce1-a0b4-1d9f15aa4248', 'public', 375),
