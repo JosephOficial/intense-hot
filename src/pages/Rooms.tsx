@@ -104,7 +104,7 @@ const Rooms = () => {
         },
         { 
           id: "10", 
-          name: "Festas Temáticas", 
+          name: "ex", 
           members: 160, 
           lastMessage: "Fantasias!",
           image: "https://images.unsplash.com/photo-1469041797191-d5978b7c3f87?auto=format&fit=crop&w=800&q=80"
@@ -154,7 +154,7 @@ const Rooms = () => {
           id: "15", 
           name: "Rolês", 
           members: 348, 
-          lastMessage: "Bora sair!",
+          lastMessage: "ex",
           image: "https://images.unsplash.com/photo-1487252665478-c0c7904f3b02?auto=format&fit=crop&w=800&q=80"
         }
       ]
