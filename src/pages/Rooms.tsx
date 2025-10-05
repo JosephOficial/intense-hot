@@ -38,14 +38,14 @@ const Rooms = () => {
         },
         { 
           id: "2", 
-          name: "VERIFICADOS ✅", 
+          name: "CASAIS VERIFICADOS ✅", 
           members: 380,
           image: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=800&q=80",
           isHot: true 
         },
         { 
           id: "3", 
-          name: "SÓ AS Meninas 🎉", 
+          name: "SÓ AS MENINAS 🎉", 
           members: 290,
           image: "https://images.unsplash.com/photo-1487252665478-c0c7904f3b02?auto=format&fit=crop&w=800&q=80"
         },
@@ -78,7 +78,7 @@ const Rooms = () => {
         },
         { 
           id: "7", 
-          name: "VERIFICADOS ✅", 
+          name: "CASAIS VERIFICADOS ✅", 
           members: 180, 
           lastMessage: "Qual a boa?",
           image: "https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=800&q=80"
@@ -97,13 +97,7 @@ const Rooms = () => {
           lastMessage: "Happy hour?",
           image: "https://images.unsplash.com/photo-1487252665478-c0c7904f3b02?auto=format&fit=crop&w=800&q=80"
         },
-        { 
-          id: "10", 
-          name: "ex", 
-          members: 160, 
-          lastMessage: "Fantasias!",
-          image: "https://images.unsplash.com/photo-1469041797191-d5978b7c3f87?auto=format&fit=crop&w=800&q=80"
-        }
+       
       ]
     },
     {
@@ -126,7 +120,7 @@ const Rooms = () => {
         },
         { 
           id: "12", 
-          name: "VERIFICADOS ✅", 
+          name: "CASAIS VERIFICADOS ✅", 
           members: 380, 
           lastMessage: "Vamos marcar?",
           image: "https://images.unsplash.com/photo-1517022812141-c3971b4b1ff2?auto=format&fit=crop&w=800&q=80"
@@ -145,13 +139,7 @@ const Rooms = () => {
           lastMessage: "Alguém online?",
           image: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=800&q=80"
         },
-        { 
-          id: "15", 
-          name: "Rolês", 
-          members: 348, 
-          lastMessage: "ex",
-          image: "https://images.unsplash.com/photo-1487252665478-c0c7904f3b02?auto=format&fit=crop&w=800&q=80"
-        }
+        
       ]
     }
   ];
