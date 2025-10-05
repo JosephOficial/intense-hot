@@ -59,7 +59,7 @@ const Index = memo(() => {
   const categories = useMemo(() => [
     {
       id: 1,
-      title: "RANKING de  INDICAÇOES",
+      title: "Ranking de Indicações",
       
       icon: <Flame className="h-6 w-6 text-red-500" />,
       image: "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3",
@@ -75,7 +75,7 @@ const Index = memo(() => {
     },
     {
       id: 3,
-      title: "LOJA INTENSE HOT ",
+      title: "Loja Intense Hoot",
 
       icon: <ShoppingBag className="h-6 w-6 text-red-500" />,
       image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8",
