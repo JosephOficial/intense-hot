@@ -151,19 +151,25 @@ export function CreateGroupDialog({ open, onOpenChange, onSuccess }: CreateGroup
       if (groupError) throw groupError;
       const group = groupData as any;
 
-      // Adicionar membros selecionados (criador já foi adicionado pelo trigger)
+      // Adicionar membros selecionados (evitar duplicar o criador e membros repetidos)
       if (selectedMembers.length > 0) {
-        const memberInserts = selectedMembers.map(userId => ({
-          group_id: group.id,
-          user_id: userId,
-          role: 'member'
-        }));
+        const { data: { user } } = await supabase.auth.getUser();
+        const uniqueMembers = Array.from(new Set(selectedMembers)).filter(id => id !== user?.id);
+        if (uniqueMembers.length > 0) {
+          const memberInserts = uniqueMembers.map(userId => ({
+            group_id: group.id,
+            user_id: userId,
+            role: 'member'
+          }));
 
-        const { error: membersError } = await supabase
-          .from('group_members')
-          .insert(memberInserts);
+          const { error: membersError } = await supabase
+            .from('group_members')
+            .upsert(memberInserts, { onConflict: 'group_id,user_id', ignoreDuplicates: true });
 
-        if (membersError) throw membersError;
+          if ((membersError as any)?.code !== undefined && (membersError as any)?.code !== '23505') {
+            throw membersError;
+          }
+        }
       }
 
       toast({
