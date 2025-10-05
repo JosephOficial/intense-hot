@@ -68,7 +68,7 @@ const Index = memo(() => {
     {
       id: 2,
       title: "Divulgações",
-      users: "8.7k",
+      
       icon: <Crown className="h-6 w-6 text-yellow-500" />,
       image: "https://images.unsplash.com/photo-1516571748831-5d81767b788d",
       path: "/divulgacoes"
@@ -76,7 +76,7 @@ const Index = memo(() => {
     {
       id: 3,
       title: "LOJA INTENSE HOT 🔥",
-      users: "VIP",
+
       icon: <ShoppingBag className="h-6 w-6 text-red-500" />,
       image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8",
       path: "/loja"
@@ -84,7 +84,7 @@ const Index = memo(() => {
     {
       id: 4,
       title: "Festas",
-      users: "12.4k",
+      
       icon: <Music className="h-6 w-6 text-purple-500" />,
       image: "https://images.unsplash.com/photo-1607748862156-7c548e7e98f4",
       path: "/salas"
@@ -92,7 +92,7 @@ const Index = memo(() => {
     {
       id: 5,
       title: "Casas de Swing",
-      users: "9.3k",
+      
       icon: <Heart className="h-6 w-6 text-pink-500" />,
       image: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2",
       path: "/casas-de-swing"
