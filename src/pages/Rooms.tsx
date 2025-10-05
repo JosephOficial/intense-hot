@@ -45,7 +45,7 @@ const Rooms = () => {
         },
         { 
           id: "3", 
-          name: "SÓ as Meninas 🎉", 
+          name: "SÓ AS Meninas 🎉", 
           members: 290,
           image: "https://images.unsplash.com/photo-1487252665478-c0c7904f3b02?auto=format&fit=crop&w=800&q=80"
         },
@@ -55,12 +55,7 @@ const Rooms = () => {
           members: 375,
           image: "https://images.unsplash.com/photo-1469041797191-d5978b7c3f87?auto=format&fit=crop&w=800&q=80"
         },
-        { 
-          id: "5", 
-          name: "VIP Lounge ⭐", 
-          members: 300,
-          image: "https://images.unsplash.com/photo-1452378174528-4d19a1c77c63?auto=format&fit=crop&w=800&q=80"
-        }
+        
       ]
     },
     {
