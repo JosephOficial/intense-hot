@@ -111,7 +111,7 @@ export default function SwingHouses() {
       <div className="pt-16 pb-2">
         <div className="px-4 py-2">
           <h1 className="text-2xl font-bold text-white mb-2">Casas de Swing</h1>
-          <p className="text-gray-400 mb-4">Descubra os melhores locais e eventos para casais</p>
+          <p className="mb-4 text-center text-red-500">Descubra os melhores locais e eventos para casais</p>
         </div>
         
         <ScrollArea className="h-[calc(100vh-8rem)]">
