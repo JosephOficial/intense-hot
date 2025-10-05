@@ -31,27 +31,27 @@ const Rooms = () => {
       groups: [
         { 
           id: "1", 
-          name: "ADMCS'S 🔥 Intense Hot 🔥", 
+          name: "GERAL", 
           members: 450,
           image: "https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=800&q=80",
           isHot: true 
         },
         { 
           id: "2", 
-          name: "Hot Zone 🔥", 
+          name: "VERIFICADOS ✅", 
           members: 380,
           image: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=800&q=80",
           isHot: true 
         },
         { 
           id: "3", 
-          name: "Singles Party 🎉", 
+          name: "SÓ as Meninas 🎉", 
           members: 290,
           image: "https://images.unsplash.com/photo-1487252665478-c0c7904f3b02?auto=format&fit=crop&w=800&q=80"
         },
         { 
           id: "4", 
-          name: "After Hours 🌙", 
+          name: "HOT VIDEOS", 
           members: 375,
           image: "https://images.unsplash.com/photo-1469041797191-d5978b7c3f87?auto=format&fit=crop&w=800&q=80"
         },
