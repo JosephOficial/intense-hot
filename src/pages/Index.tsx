@@ -60,7 +60,7 @@ const Index = memo(() => {
     {
       id: 1,
       title: "RANKING de  INDICAÇOES",
-      users: "15.2k",
+      
       icon: <Flame className="h-6 w-6 text-red-500" />,
       image: "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3",
       path: "/referrals"
