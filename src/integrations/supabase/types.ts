@@ -1142,6 +1142,10 @@ export type Database = {
         Args: { status: string }
         Returns: undefined
       }
+      user_group_count: {
+        Args: { _user_id: string }
+        Returns: number
+      }
     }
     Enums: {
       [_ in never]: never
