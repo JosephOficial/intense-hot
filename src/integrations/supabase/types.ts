@@ -1091,6 +1091,16 @@ export type Database = {
         Args: { room_uuid: string; user_uuid: string }
         Returns: boolean
       }
+      create_user_group: {
+        Args: {
+          p_description?: string
+          p_image_url?: string
+          p_is_private?: boolean
+          p_max_members?: number
+          p_name: string
+        }
+        Returns: Json
+      }
       decrypt_banking_field: {
         Args: { encrypted_data: string; encryption_key: string }
         Returns: string

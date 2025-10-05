@@ -138,21 +138,18 @@ export function CreateGroupDialog({ open, onOpenChange, onSuccess }: CreateGroup
         imageUrl = publicUrl;
       }
 
-      // Criar o grupo (trigger irá adicionar o criador como admin automaticamente)
-      const { data: group, error: groupError } = await supabase
-        .from('user_groups')
-        .insert({
-          name: groupName,
-          description: groupDescription || null,
-          image_url: imageUrl,
-          creator_id: user.id,
-          is_private: isPrivate,
-          max_members: 10
-        })
-        .select()
-        .single();
+      // Criar o grupo via RPC (função SECURITY DEFINER cuida do limite e RLS)
+      const { data: groupData, error: groupError } = await supabase
+        .rpc('create_user_group', {
+          p_name: groupName,
+          p_description: groupDescription || null,
+          p_image_url: imageUrl,
+          p_is_private: isPrivate,
+          p_max_members: 10,
+        });
 
       if (groupError) throw groupError;
+      const group = groupData as any;
 
       // Adicionar membros selecionados (criador já foi adicionado pelo trigger)
       if (selectedMembers.length > 0) {
