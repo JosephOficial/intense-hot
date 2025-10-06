@@ -750,6 +750,33 @@ export type Database = {
           },
         ]
       }
+      room_countdowns: {
+        Row: {
+          created_at: string
+          duration_seconds: number
+          id: string
+          is_active: boolean
+          room_id: string
+          started_at: string
+        }
+        Insert: {
+          created_at?: string
+          duration_seconds?: number
+          id?: string
+          is_active?: boolean
+          room_id: string
+          started_at?: string
+        }
+        Update: {
+          created_at?: string
+          duration_seconds?: number
+          id?: string
+          is_active?: boolean
+          room_id?: string
+          started_at?: string
+        }
+        Relationships: []
+      }
       room_members: {
         Row: {
           id: string

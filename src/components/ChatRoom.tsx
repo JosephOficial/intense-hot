@@ -7,7 +7,7 @@ import { useToast } from "./ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { FloatingPlayButton } from "./chat/FloatingPlayButton";
 import { CountdownOverlay } from "./chat/CountdownOverlay";
-import { useScheduledCountdown } from "@/hooks/useScheduledCountdown";
+import { useSharedCountdown } from "@/hooks/useSharedCountdown";
 
 interface ChatRoomProps {
   groupId: string;
@@ -48,7 +48,8 @@ export const ChatRoom = memo(function ChatRoom({ groupId, groupName }: ChatRoomP
     isRecording: false
   });
 
-  const { showCountdown, hideCountdown } = useScheduledCountdown();
+  // Usar o hook de countdown compartilhado
+  const { showCountdown, remainingTime, hideCountdown } = useSharedCountdown(groupId);
 
   // Memoize clear messages handler
   const handleClearMessages = useCallback(async () => {
@@ -85,7 +86,7 @@ export const ChatRoom = memo(function ChatRoom({ groupId, groupName }: ChatRoomP
       const { error } = await supabase
         .from('messages')
         .delete()
-        .eq('room_id', groupId); // Usando room_id pois é uma sala
+        .eq('room_id', groupId);
 
       if (error) {
         console.error('[ChatRoom] Erro ao apagar mensagens:', error);
@@ -93,7 +94,7 @@ export const ChatRoom = memo(function ChatRoom({ groupId, groupName }: ChatRoomP
       }
 
       await refetchMessages();
-      hideCountdown();
+      await hideCountdown();
 
       toast({
         title: "Mensagens Limpas",
@@ -101,7 +102,7 @@ export const ChatRoom = memo(function ChatRoom({ groupId, groupName }: ChatRoomP
       });
     } catch (error) {
       console.error('[ChatRoom] Erro na limpeza automática:', error);
-      hideCountdown();
+      await hideCountdown();
     }
   }, [groupId, refetchMessages, hideCountdown, toast]);
 
@@ -170,7 +171,10 @@ export const ChatRoom = memo(function ChatRoom({ groupId, groupName }: ChatRoomP
       <FloatingPlayButton />
 
       {showCountdown && (
-        <CountdownOverlay onComplete={handleCountdownComplete} />
+        <CountdownOverlay 
+          onComplete={handleCountdownComplete}
+          startFrom={remainingTime}
+        />
       )}
 
       <ChatHeader 
