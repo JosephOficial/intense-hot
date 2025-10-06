@@ -53,30 +53,35 @@ const Index = memo(() => {
   const categories = useMemo(() => [{
     id: 1,
     title: "Ranking de Indicações",
+    users: "Ver ranking",
     icon: <Flame className="h-6 w-6 text-red-500" />,
     image: "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3",
     path: "/referrals"
   }, {
     id: 2,
     title: "Divulgações",
+    users: "Explorar",
     icon: <Crown className="h-6 w-6 text-yellow-500" />,
     image: "https://images.unsplash.com/photo-1516571748831-5d81767b788d",
     path: "/divulgacoes"
   }, {
     id: 3,
     title: "Loja Intense Hoot",
+    users: "Ver produtos",
     icon: <ShoppingBag className="h-6 w-6 text-red-500" />,
     image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8",
     path: "/loja"
   }, {
     id: 4,
     title: "Festas e Recados",
+    users: "Ver festas",
     icon: <Music className="h-6 w-6 text-purple-500" />,
     image: "https://images.unsplash.com/photo-1607748862156-7c548e7e98f4",
     path: "/salas"
   }, {
     id: 5,
     title: "Casas de Swing",
+    users: "Explorar",
     icon: <Heart className="h-6 w-6 text-pink-500" />,
     image: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2",
     path: "/casas-de-swing"
