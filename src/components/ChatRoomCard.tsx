@@ -90,21 +90,6 @@ export function ChatRoomCard({
                 size={32}
               />
           ))}
-          {activeUsers.length === 0 && members.slice(0, 6).map((member, index) => (
-            <OptimizedAvatar
-              key={index}
-              src={member.avatar}
-              alt="member"
-              fallback="U"
-              className="border-2 border-dark h-8 w-8"
-              size={32}
-            />
-          ))}
-          {activeUsers.length === 0 && members.length > 6 && (
-            <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-dark bg-dark-lighter text-sm text-white">
-              +{members.length - 6}
-            </div>
-          )}
         </div>
       </div>
     </div>
