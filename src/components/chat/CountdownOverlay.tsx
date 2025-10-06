@@ -55,7 +55,7 @@ export function CountdownOverlay({ onComplete, startFrom = 9 }: CountdownOverlay
   }, [count, onComplete]);
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/90 backdrop-blur-md p-4" style={{ isolation: 'isolate' }}>
       <div className="w-full max-w-md">
         <AnimatePresence mode="wait">
           <motion.div
@@ -67,11 +67,11 @@ export function CountdownOverlay({ onComplete, startFrom = 9 }: CountdownOverlay
             className="flex flex-col items-center justify-center space-y-6 sm:space-y-8"
           >
             {/* Outer circle - Responsivo */}
-            <div className="absolute w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48 rounded-full border-4 sm:border-6 md:border-8 border-primary/20" />
+            <div className="absolute w-40 h-40 sm:w-48 sm:h-48 md:w-56 md:h-56 rounded-full border-4 sm:border-6 md:border-8 border-primary/20" />
             
             {/* Inner circle with gradient - Responsivo */}
-            <div className="relative w-28 h-28 sm:w-36 sm:h-36 md:w-40 md:h-40 rounded-full bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center shadow-2xl">
-              <span className="text-5xl sm:text-6xl md:text-7xl font-bold text-white">
+            <div className="relative w-36 h-36 sm:w-44 sm:h-44 md:w-48 md:h-48 rounded-full bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center shadow-2xl">
+              <span className="text-6xl sm:text-7xl md:text-8xl font-bold text-white">
                 {count}
               </span>
             </div>
@@ -80,12 +80,12 @@ export function CountdownOverlay({ onComplete, startFrom = 9 }: CountdownOverlay
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="text-center px-4"
+              className="text-center px-4 max-w-sm"
             >
-              <p className="text-base sm:text-lg md:text-xl font-bold text-red-500 uppercase tracking-wide">
+              <p className="text-lg sm:text-xl md:text-2xl font-bold text-red-500 uppercase tracking-wide mb-2">
                 ⚠️ ATENÇÃO ⚠️
               </p>
-              <p className="text-sm sm:text-base md:text-lg font-semibold text-white mt-2 leading-tight">
+              <p className="text-base sm:text-lg md:text-xl font-semibold text-white leading-tight">
                 TODAS AS MENSAGENS DESSA SALA SERÃO APAGADAS
               </p>
             </motion.div>

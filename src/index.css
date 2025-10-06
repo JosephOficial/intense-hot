@@ -58,6 +58,40 @@
   }
 }
 
+/* Scrollbar styles - ocultar em mobile, mostrar em desktop */
+@media (max-width: 768px) {
+  /* Ocultar scrollbar em dispositivos móveis */
+  * {
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE and Edge */
+  }
+  
+  *::-webkit-scrollbar {
+    display: none; /* Chrome, Safari and Opera */
+  }
+}
+
+@media (min-width: 769px) {
+  /* Mostrar scrollbar estilizada em desktop */
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  
+  *::-webkit-scrollbar-track {
+    background: hsl(var(--background));
+  }
+  
+  *::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 4px;
+  }
+  
+  *::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--primary) / 0.5);
+  }
+}
+
 @keyframes marquee {
   from { transform: translateX(100%); }
   to { transform: translateX(-100%); }
