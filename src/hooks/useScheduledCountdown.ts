@@ -10,7 +10,7 @@ interface ScheduledCountdownConfig {
 const COUNTDOWN_CONFIG: ScheduledCountdownConfig = {
 <<<<<<< HEAD
   hour: 20, // 12:10 horas (1 PM)
-  minute: 12,
+  minute: 17,
   enabled: true
 };
 
