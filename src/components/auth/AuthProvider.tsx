@@ -3,6 +3,8 @@ import { SessionContextProvider } from '@supabase/auth-helpers-react';
 import { supabase } from "@/integrations/supabase/client";
 import { PinLock } from "../PinLock";
 import { useBiometricAuth } from "@/hooks/useBiometricAuth";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 
 interface AuthProviderProps {
   children: React.ReactNode;
@@ -14,6 +16,39 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [biometricAuthenticated, setBiometricAuthenticated] = useState(false);
   const { authenticate, isAvailable } = useBiometricAuth();
+  const navigate = useNavigate();
+
+  // Verifica se o perfil do usuário ainda existe
+  useEffect(() => {
+    if (!session?.user?.id) return;
+
+    const checkUserProfile = async () => {
+      try {
+        const { data: profile, error } = await supabase
+          .from('profiles')
+          .select('id')
+          .eq('user_id', session.user.id)
+          .maybeSingle();
+
+        // Se não encontrou o perfil, significa que foi excluído
+        if (!profile && !error) {
+          toast.error("Sua conta foi excluída");
+          await supabase.auth.signOut();
+          navigate('/login');
+        }
+      } catch (error) {
+        console.error('Error checking user profile:', error);
+      }
+    };
+
+    // Verifica imediatamente
+    checkUserProfile();
+
+    // Verifica a cada 30 segundos
+    const interval = setInterval(checkUserProfile, 30000);
+
+    return () => clearInterval(interval);
+  }, [session, navigate]);
 
   useEffect(() => {
     const initSession = async () => {
