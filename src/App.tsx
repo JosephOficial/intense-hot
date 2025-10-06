@@ -37,17 +37,17 @@ const App = memo(function App() {
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
         <ThemeProvider defaultTheme="dark" enableSystem>
-          <AuthProvider>
-            <TooltipProvider>
-              <Toaster />
-              <Sonner />
-              <BrowserRouter>
+          <BrowserRouter>
+            <AuthProvider>
+              <TooltipProvider>
+                <Toaster />
+                <Sonner />
                 <ProtectedRoutes />
                 <FloatingPlayButton />
                 <InstallAppPromo />
-              </BrowserRouter>
-            </TooltipProvider>
-          </AuthProvider>
+              </TooltipProvider>
+            </AuthProvider>
+          </BrowserRouter>
         </ThemeProvider>
       </QueryClientProvider>
     </ErrorBoundary>
