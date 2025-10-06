@@ -4,9 +4,23 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useFriendRequests } from "@/hooks/useFriendRequests";
 import { OptimizedLoader } from "@/components/common/OptimizedLoader";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 
 export function FriendRequestsList() {
   const { pendingRequests, loading, acceptRequest, rejectRequest } = useFriendRequests();
+  const navigate = useNavigate();
+
+  const handleAccept = async (requestId: string, senderId: string) => {
+    try {
+      await acceptRequest(requestId);
+      toast.success("Solicitação aceita!");
+      // Navega para o chat direto com o usuário
+      navigate(`/chat/direct/${senderId}`);
+    } catch (error) {
+      toast.error("Erro ao aceitar solicitação");
+    }
+  };
 
   if (loading) {
     return (
@@ -53,7 +67,7 @@ export function FriendRequestsList() {
                   size="icon"
                   variant="ghost"
                   className="h-10 w-10 bg-green-500/20 hover:bg-green-500/30 text-green-500"
-                  onClick={() => acceptRequest(request.id)}
+                  onClick={() => handleAccept(request.id, request.sender_id)}
                 >
                   <Check className="h-5 w-5" />
                 </Button>
