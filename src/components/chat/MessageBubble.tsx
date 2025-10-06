@@ -105,18 +105,16 @@ export const MessageBubble = memo(function MessageBubble({ message, isOwnMessage
 
   return (
     <div className={messageClasses.container}>
-      {/* Avatar apenas para mensagens recebidas */}
-      {!isOwnMessage && (
-        <Avatar 
-          className="h-6 w-6 cursor-pointer hover:opacity-90 transition-opacity flex-shrink-0 mb-1"
-          onClick={handleProfileClick}
-        >
-          <AvatarImage src={message.profile?.avatar_url || ''} />
-          <AvatarFallback className="text-xs">
-            {message.profile?.full_name?.[0]?.toUpperCase()}
-          </AvatarFallback>
-        </Avatar>
-      )}
+      {/* Avatar para todas as mensagens */}
+      <Avatar 
+        className="h-8 w-8 cursor-pointer hover:opacity-90 transition-opacity flex-shrink-0 mb-1"
+        onClick={handleProfileClick}
+      >
+        <AvatarImage src={message.profile?.avatar_url || ''} />
+        <AvatarFallback className="text-xs">
+          {message.profile?.full_name?.[0]?.toUpperCase()}
+        </AvatarFallback>
+      </Avatar>
 
       <div className={messageClasses.content}>
         {/* Botão de resposta */}
@@ -130,15 +128,16 @@ export const MessageBubble = memo(function MessageBubble({ message, isOwnMessage
           <Reply className="h-3 w-3" />
         </Button>
 
-        {/* Nome do usuário (apenas para mensagens recebidas) */}
-        {!isOwnMessage && (
-          <span 
-            className="text-xs font-medium mb-1 cursor-pointer hover:underline text-chat-active px-2" 
-            onClick={handleProfileClick}
-          >
-            {message.profile?.full_name || 'Anonymous'}
-          </span>
-        )}
+        {/* Nome do usuário para todas as mensagens */}
+        <span 
+          className={cn(
+            "text-xs font-medium mb-1 cursor-pointer hover:underline px-2",
+            isOwnMessage ? "text-chat-bubble-text-own" : "text-chat-active"
+          )}
+          onClick={handleProfileClick}
+        >
+          {message.profile?.full_name || 'Anonymous'}
+        </span>
         
         <div className={messageClasses.bubble}>
           {/* Resposta citada */}
