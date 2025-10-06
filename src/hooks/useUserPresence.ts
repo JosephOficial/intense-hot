@@ -1,60 +1,69 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useUser } from '@supabase/auth-helpers-react';
 
 /**
- * Hook to manage user online/offline presence
+ * Hook to manage user online/offline presence with optimized throttling
  */
 export function useUserPresence() {
   const user = useUser();
+  const lastUpdateRef = useRef<number>(0);
+  const statusRef = useRef<'online' | 'away'>('online');
 
   useEffect(() => {
     if (!user) return;
 
-    // Set user as online when hook initializes
-    const setOnline = async () => {
-      try {
-        const { error } = await supabase.rpc('update_user_online_status', { status: 'online' });
-        if (error) console.log('Error setting user online:', error);
-      } catch (error) {
-        console.log('Error setting user online:', error);
+    // Throttled update function - only updates every 30 seconds
+    const throttledUpdate = async (status: 'online' | 'away') => {
+      const now = Date.now();
+      const timeSinceLastUpdate = now - lastUpdateRef.current;
+      
+      // Only update if status changed OR 30 seconds have passed
+      if (statusRef.current !== status || timeSinceLastUpdate > 30000) {
+        try {
+          const { error } = await supabase.rpc('update_user_online_status', { status });
+          if (!error) {
+            lastUpdateRef.current = now;
+            statusRef.current = status;
+          }
+        } catch (error) {
+          // Silent fail
+        }
       }
     };
 
-    setOnline();
+    // Set user as online when hook initializes
+    throttledUpdate('online');
 
     // Set user as offline when they become inactive
     let inactivityTimer: NodeJS.Timeout;
+    let activityThrottleTimer: NodeJS.Timeout | null = null;
 
     const resetInactivityTimer = () => {
       clearTimeout(inactivityTimer);
-      inactivityTimer = setTimeout(async () => {
-        try {
-          const { error } = await supabase.rpc('update_user_online_status', { status: 'away' });
-          if (error) console.log('Error setting user away:', error);
-        } catch (error) {
-          console.log('Error setting user away:', error);
-        }
+      inactivityTimer = setTimeout(() => {
+        throttledUpdate('away');
       }, 5 * 60 * 1000); // 5 minutes of inactivity
     };
 
-    // Track user activity
-    const events = ['mousedown', 'mousemove', 'keypress', 'scroll', 'touchstart', 'click'];
-
-    const activityHandler = async () => {
+    // Throttled activity handler - only updates at most once per 30 seconds
+    const activityHandler = () => {
       resetInactivityTimer();
-      // Set user back to online if they were away
-      try {
-        const { error } = await supabase.rpc('update_user_online_status', { status: 'online' });
-        if (error) console.log('Error setting user online:', error);
-      } catch (error) {
-        console.log('Error setting user online:', error);
+      
+      // Only update if we're currently away or haven't updated in 30 seconds
+      if (statusRef.current === 'away' && !activityThrottleTimer) {
+        activityThrottleTimer = setTimeout(() => {
+          throttledUpdate('online');
+          activityThrottleTimer = null;
+        }, 1000); // 1 second debounce
       }
     };
 
-    // Add event listeners
+    // Track user activity with passive listeners for better performance
+    const events = ['mousedown', 'keypress', 'touchstart'];
+
     events.forEach(event => {
-      document.addEventListener(event, activityHandler, true);
+      document.addEventListener(event, activityHandler, { passive: true });
     });
 
     // Initialize inactivity timer
@@ -62,36 +71,19 @@ export function useUserPresence() {
 
     // Set user offline when page is about to unload
     const handleBeforeUnload = () => {
-      // Use navigator.sendBeacon for more reliable delivery
-      const data = new FormData();
-      data.append('status', 'offline');
-      
       try {
-        // Try to send offline status synchronously
-        supabase.rpc('set_user_offline').then(({ error }) => {
-          if (error) console.log('Error setting user offline:', error);
-        });
+        supabase.rpc('set_user_offline');
       } catch (error) {
-        console.log('Error setting user offline:', error);
+        // Silent fail
       }
     };
 
-    // Handle page visibility changes
-    const handleVisibilityChange = async () => {
+    // Handle page visibility changes with throttling
+    const handleVisibilityChange = () => {
       if (document.hidden) {
-        try {
-          const { error } = await supabase.rpc('update_user_online_status', { status: 'away' });
-          if (error) console.log('Error setting user away:', error);
-        } catch (error) {
-          console.log('Error setting user away:', error);
-        }
+        throttledUpdate('away');
       } else {
-        try {
-          const { error } = await supabase.rpc('update_user_online_status', { status: 'online' });
-          if (error) console.log('Error setting user online:', error);
-        } catch (error) {
-          console.log('Error setting user online:', error);
-        }
+        throttledUpdate('online');
       }
     };
 
@@ -101,19 +93,18 @@ export function useUserPresence() {
     // Cleanup
     return () => {
       clearTimeout(inactivityTimer);
+      if (activityThrottleTimer) clearTimeout(activityThrottleTimer);
       
       // Remove event listeners
       events.forEach(event => {
-        document.removeEventListener(event, activityHandler, true);
+        document.removeEventListener(event, activityHandler);
       });
       
       window.removeEventListener('beforeunload', handleBeforeUnload);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       
       // Set user offline
-      supabase.rpc('set_user_offline').then(({ error }) => {
-        if (error) console.log('Error setting user offline:', error);
-      });
+      supabase.rpc('set_user_offline');
     };
   }, [user]);
 }

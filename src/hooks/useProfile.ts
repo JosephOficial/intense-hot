@@ -1,6 +1,6 @@
-
-import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useUser } from "@supabase/auth-helpers-react";
 
 interface Profile {
   id: string;
@@ -11,49 +11,30 @@ interface Profile {
 }
 
 export function useProfile() {
-  const [userProfile, setUserProfile] = useState<Profile | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const user = useUser();
 
-  useEffect(() => {
-    async function loadProfile() {
-      try {
-        setLoading(true);
+  const { data: userProfile, isLoading: loading, error } = useQuery({
+    queryKey: ['profile', user?.id],
+    queryFn: async () => {
+      if (!user?.id) return null;
+      
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('user_id', user.id)
+        .single();
         
-        // Get the current user
-        const { data: { user }, error: userError } = await supabase.auth.getUser();
-        
-        if (userError) {
-          throw userError;
-        }
-        
-        if (!user) {
-          setUserProfile(null);
-          return;
-        }
-        
-        // Get the user profile
-        const { data, error: profileError } = await supabase
-          .from('profiles')
-          .select('*')
-          .eq('user_id', user.id)
-          .single();
-          
-        if (profileError) {
-          throw profileError;
-        }
-        
-        setUserProfile(data);
-      } catch (err: any) {
-        console.error('Error loading profile:', err);
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    }
-    
-    loadProfile();
-  }, []);
+      if (error) throw error;
+      return data as Profile;
+    },
+    enabled: !!user?.id,
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+    gcTime: 10 * 60 * 1000, // Keep in cache for 10 minutes
+  });
   
-  return { userProfile, loading, error };
+  return { 
+    userProfile, 
+    loading, 
+    error: error ? (error as Error).message : null 
+  };
 }

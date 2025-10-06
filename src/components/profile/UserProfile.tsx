@@ -1,5 +1,4 @@
-
-import { useState, useEffect } from "react";
+import { useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useUser } from "@supabase/auth-helpers-react";
 import { ChevronLeft, Copy } from "lucide-react";
@@ -11,136 +10,126 @@ import { GallerySection } from "./GallerySection";
 import { ProfileStats } from "./ProfileStats";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { OptimizedLoader } from "../common/OptimizedLoader";
 
 export function UserProfile() {
   const { userId } = useParams();
   const navigate = useNavigate();
   const { toast } = useToast();
   const currentUser = useUser();
-  const [profile, setProfile] = useState<any>(null);
-  const [photos, setPhotos] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [userRating, setUserRating] = useState<number>();
+  const queryClient = useQueryClient();
 
-  useEffect(() => {
-    if (userId) {
-      getProfile();
-      getPhotos();
-      if (currentUser) {
-        getUserRating();
-      }
-    }
-  }, [userId, currentUser]);
+  // Fetch all data in parallel with React Query for optimal caching
+  const { data: profileData, isLoading } = useQuery({
+    queryKey: ['user-profile', userId],
+    queryFn: async () => {
+      if (!userId) throw new Error('No user ID');
 
-  const getProfile = async () => {
-    try {
-      setLoading(true);
-      if (!userId) return;
+      // Fetch profile, photos, and rating in parallel
+      const [profileRes, photosRes, ratingRes] = await Promise.allSettled([
+        supabase
+          .from('profiles')
+          .select('*')
+          .eq('user_id', userId)
+          .maybeSingle(),
+        supabase
+          .from('gallery_photos')
+          .select('*')
+          .eq('profile_id', userId)
+          .order('created_at', { ascending: true }),
+        currentUser
+          ? supabase
+              .from('profile_ratings')
+              .select('rating')
+              .eq('profile_id', userId)
+              .eq('rater_id', currentUser.id)
+              .maybeSingle()
+          : Promise.resolve({ data: null, error: null })
+      ]);
 
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('user_id', userId)
-        .maybeSingle();
-
-      if (error) {
-        if (error.code === 'PGRST116') {
-          toast({
-            title: "Profile not found",
-            description: "The requested profile does not exist",
-            variant: "destructive",
-          });
-          navigate('/');
-          return;
-        }
-        throw error;
-      }
+      // Handle profile
+      if (profileRes.status === 'rejected') throw profileRes.reason;
+      const { data: profile, error: profileError } = profileRes.value;
       
-      if (data) setProfile(data);
-    } catch (error) {
-      console.error('Error fetching profile:', error);
-      toast({
-        title: "Error",
-        description: "Failed to load profile",
-        variant: "destructive",
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
+      if (profileError && profileError.code !== 'PGRST116') {
+        throw profileError;
+      }
 
-  const getUserRating = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('profile_ratings')
-        .select('rating')
-        .eq('profile_id', userId)
-        .eq('rater_id', currentUser?.id)
-        .maybeSingle();
+      if (!profile) {
+        toast({
+          title: "Perfil não encontrado",
+          description: "O perfil solicitado não existe",
+          variant: "destructive",
+        });
+        navigate('/');
+        throw new Error('Profile not found');
+      }
 
-      if (error && error.code !== 'PGRST116') throw error;
-      if (data) setUserRating(data.rating);
-    } catch (error) {
-      console.error('Error fetching user rating:', error);
-    }
-  };
+      // Handle photos
+      const photos = photosRes.status === 'fulfilled' ? photosRes.value.data || [] : [];
 
-  const getPhotos = async () => {
-    try {
-      if (!userId) return;
-      
-      const { data, error } = await supabase
-        .from('gallery_photos')
-        .select('*')
-        .eq('profile_id', userId)
-        .order('created_at', { ascending: true });
+      // Handle rating
+      const userRating = ratingRes.status === 'fulfilled' && ratingRes.value.data 
+        ? ratingRes.value.data.rating 
+        : undefined;
 
-      if (error) throw error;
-      setPhotos(data || []);
-    } catch (error) {
-      console.error('Error fetching photos:', error);
-      toast({
-        title: "Error",
-        description: "Failed to load photos",
-        variant: "destructive",
-      });
-    }
-  };
+      return { profile, photos, userRating };
+    },
+    enabled: !!userId,
+    staleTime: 2 * 60 * 1000, // Cache for 2 minutes
+    gcTime: 5 * 60 * 1000, // Keep in cache for 5 minutes
+    retry: 1,
+  });
 
-  const copyReferralCode = () => {
-    if (profile?.referral_code) {
-      navigator.clipboard.writeText(profile.referral_code);
+  const profile = profileData?.profile;
+  const photos = profileData?.photos || [];
+  const userRating = profileData?.userRating;
+
+  // Memoized handlers
+  const getPhotos = useMemo(() => async () => {
+    // Invalidate and refetch photos
+    queryClient.invalidateQueries({ queryKey: ['user-profile', userId] });
+  }, [queryClient, userId]);
+
+  const copyReferralCode = useMemo(() => () => {
+    const referralCode = (profile as any)?.referral_code;
+    if (referralCode) {
+      navigator.clipboard.writeText(referralCode);
       toast({
         title: "Código copiado!",
         description: "Código de indicação copiado para a área de transferência",
       });
     }
-  };
+  }, [profile, toast]);
 
-  const startChat = () => {
+  const startChat = useMemo(() => () => {
     if (!currentUser || !profile) return;
     navigate(`/direct/${profile.user_id}`);
-  };
+  }, [currentUser, profile, navigate]);
 
-  const handleRatingUpdate = (newRating: number) => {
-    setUserRating(newRating);
-    // Optionally refresh the profile to get the updated average rating
-    getProfile();
-  };
+  const handleRatingUpdate = useMemo(() => (newRating: number) => {
+    // Invalidate query to refresh profile with new rating
+    queryClient.invalidateQueries({ queryKey: ['user-profile', userId] });
+  }, [queryClient, userId]);
 
-  if (loading) {
-    return <div className="min-h-screen bg-dark flex items-center justify-center">Loading...</div>;
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-dark flex items-center justify-center">
+        <OptimizedLoader text="Carregando perfil..." />
+      </div>
+    );
   }
 
   if (!profile) {
     return (
       <div className="min-h-screen bg-dark flex flex-col items-center justify-center text-white">
-        <h1 className="text-2xl mb-4">Profile not found</h1>
+        <h1 className="text-2xl mb-4">Perfil não encontrado</h1>
         <button 
           onClick={() => navigate('/')} 
           className="text-primary hover:underline"
         >
-          Return to home
+          Voltar para o início
         </button>
       </div>
     );
@@ -176,7 +165,7 @@ export function UserProfile() {
       )}
 
       {/* Referral Code Card - only show for own profile or if code exists */}
-      {(isOwnProfile || profile.referral_code) && (
+      {(isOwnProfile || (profile as any)?.referral_code) && (
         <div className="container max-w-md p-6">
           <Card className="bg-dark-lighter border border-gray-800">
             <CardContent className="p-4">
@@ -185,7 +174,7 @@ export function UserProfile() {
               </h3>
               <div className="flex items-center justify-between bg-black/30 rounded p-3">
                 <span className="text-gray-300">
-                  {profile.referral_code || 'Código não disponível'}
+                  {(profile as any)?.referral_code || 'Código não disponível'}
                 </span>
                 <Button 
                   variant="ghost" 
@@ -196,10 +185,10 @@ export function UserProfile() {
                   <Copy className="h-4 w-4" />
                 </Button>
               </div>
-              {(profile.referrals > 0 || isOwnProfile) && (
+              {(((profile as any)?.referrals > 0) || isOwnProfile) && (
                 <div className="mt-4 flex items-center justify-between">
                   <span className="text-gray-400">Total de Indicações:</span>
-                  <span className="text-white font-bold">{profile.referrals || 0}</span>
+                  <span className="text-white font-bold">{(profile as any)?.referrals || 0}</span>
                 </div>
               )}
               {isOwnProfile && (
