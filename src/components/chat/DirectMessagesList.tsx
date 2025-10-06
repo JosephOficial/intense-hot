@@ -4,13 +4,16 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { ConversationItem } from "./ConversationItem";
 import { EmptyConversations } from "./EmptyConversations";
-import { Loader2, Search, Settings } from "lucide-react";
+import { Loader2, Search, Settings, UserPlus, MessageSquare, Users } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { BottomNav } from "../BottomNav";
 import { debounce } from "@/utils/performanceHelpers";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { GroupsList } from "./GroupsList";
+import { FriendRequestsList } from "./FriendRequestsList";
+import { useFriendRequests } from "@/hooks/useFriendRequests";
+import { Badge } from "@/components/ui/badge";
 
 interface ProfileData {
   id: string;
@@ -44,6 +47,7 @@ export const DirectMessagesList = memo(function DirectMessagesList() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState("conversas");
   const navigate = useNavigate();
+  const { pendingRequests } = useFriendRequests();
 
   // Memoize debounced search to prevent excessive filtering
   const debouncedSetSearch = useMemo(
@@ -164,11 +168,25 @@ export const DirectMessagesList = memo(function DirectMessagesList() {
         <div className="fixed top-0 left-0 right-0 z-40 border-b border-white/10 bg-[#1A1F2C] p-4">
           <div className="flex items-center justify-between mb-4">
             <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1">
-              <TabsList className="grid w-full grid-cols-2 bg-[#262B38]">
+              <TabsList className="grid w-full grid-cols-3 bg-[#262B38]">
                 <TabsTrigger value="conversas" className="text-white data-[state=active]:bg-primary">
+                  <MessageSquare className="h-4 w-4 mr-1" />
                   Conversas
                 </TabsTrigger>
+                <TabsTrigger value="solicitacoes" className="text-white data-[state=active]:bg-primary relative">
+                  <UserPlus className="h-4 w-4 mr-1" />
+                  Solicitações
+                  {pendingRequests.length > 0 && (
+                    <Badge 
+                      variant="destructive" 
+                      className="absolute -top-1 -right-1 h-5 w-5 p-0 flex items-center justify-center text-xs rounded-full"
+                    >
+                      {pendingRequests.length}
+                    </Badge>
+                  )}
+                </TabsTrigger>
                 <TabsTrigger value="grupos" className="text-white data-[state=active]:bg-primary">
+                  <Users className="h-4 w-4 mr-1" />
                   Grupos
                 </TabsTrigger>
               </TabsList>
@@ -207,6 +225,10 @@ export const DirectMessagesList = memo(function DirectMessagesList() {
                   ))}
                 </div>
               )}
+            </TabsContent>
+
+            <TabsContent value="solicitacoes" className="mt-0">
+              <FriendRequestsList />
             </TabsContent>
 
             <TabsContent value="grupos" className="mt-0">

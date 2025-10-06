@@ -1,0 +1,212 @@
+import { useState, useEffect, useCallback } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { useUser } from '@supabase/auth-helpers-react';
+import { useToast } from '@/hooks/use-toast';
+
+export interface FriendRequest {
+  id: string;
+  sender_id: string;
+  receiver_id: string;
+  status: 'pending' | 'accepted' | 'rejected';
+  created_at: string;
+  updated_at: string;
+  rejected_at: string | null;
+  sender_profile?: {
+    full_name: string;
+    avatar_url: string | null;
+    username: string;
+  };
+}
+
+export function useFriendRequests() {
+  const user = useUser();
+  const { toast } = useToast();
+  const [pendingRequests, setPendingRequests] = useState<FriendRequest[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchPendingRequests = useCallback(async () => {
+    if (!user) return;
+
+    try {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from('friend_requests')
+        .select(`
+          *,
+          sender_profile:profiles!friend_requests_sender_id_fkey(
+            full_name,
+            avatar_url,
+            username
+          )
+        `)
+        .eq('receiver_id', user.id)
+        .eq('status', 'pending')
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+      setPendingRequests((data as any) || []);
+    } catch (error: any) {
+      console.error('Error fetching friend requests:', error);
+      toast({
+        title: 'Erro',
+        description: 'Não foi possível carregar as solicitações',
+        variant: 'destructive',
+      });
+    } finally {
+      setLoading(false);
+    }
+  }, [user, toast]);
+
+  const sendFriendRequest = useCallback(async (receiverId: string) => {
+    if (!user) return false;
+
+    try {
+      const { error } = await supabase
+        .from('friend_requests')
+        .insert({
+          sender_id: user.id,
+          receiver_id: receiverId,
+          status: 'pending',
+        });
+
+      if (error) {
+        if (error.message.includes('duplicate')) {
+          toast({
+            title: 'Solicitação já enviada',
+            description: 'Você já enviou uma solicitação para este usuário',
+            variant: 'destructive',
+          });
+        } else {
+          throw error;
+        }
+        return false;
+      }
+
+      toast({
+        title: 'Solicitação enviada',
+        description: 'Aguarde a resposta do usuário',
+      });
+      return true;
+    } catch (error: any) {
+      console.error('Error sending friend request:', error);
+      toast({
+        title: 'Erro',
+        description: 'Não foi possível enviar a solicitação',
+        variant: 'destructive',
+      });
+      return false;
+    }
+  }, [user, toast]);
+
+  const acceptRequest = useCallback(async (requestId: string) => {
+    try {
+      const { error } = await supabase
+        .from('friend_requests')
+        .update({ status: 'accepted' })
+        .eq('id', requestId);
+
+      if (error) throw error;
+
+      toast({
+        title: 'Solicitação aceita',
+        description: 'Agora vocês podem conversar',
+      });
+
+      await fetchPendingRequests();
+      return true;
+    } catch (error: any) {
+      console.error('Error accepting request:', error);
+      toast({
+        title: 'Erro',
+        description: 'Não foi possível aceitar a solicitação',
+        variant: 'destructive',
+      });
+      return false;
+    }
+  }, [toast, fetchPendingRequests]);
+
+  const rejectRequest = useCallback(async (requestId: string) => {
+    try {
+      const { error } = await supabase
+        .from('friend_requests')
+        .update({ status: 'rejected' })
+        .eq('id', requestId);
+
+      if (error) throw error;
+
+      toast({
+        title: 'Solicitação recusada',
+        description: 'O usuário não poderá enviar nova solicitação por 60 dias',
+      });
+
+      await fetchPendingRequests();
+      return true;
+    } catch (error: any) {
+      console.error('Error rejecting request:', error);
+      toast({
+        title: 'Erro',
+        description: 'Não foi possível recusar a solicitação',
+        variant: 'destructive',
+      });
+      return false;
+    }
+  }, [toast, fetchPendingRequests]);
+
+  const checkFriendship = useCallback(async (otherUserId: string): Promise<boolean> => {
+    if (!user) return false;
+
+    try {
+      const { data, error } = await supabase
+        .from('friend_requests')
+        .select('status')
+        .or(`and(sender_id.eq.${user.id},receiver_id.eq.${otherUserId}),and(sender_id.eq.${otherUserId},receiver_id.eq.${user.id})`)
+        .eq('status', 'accepted')
+        .maybeSingle();
+
+      if (error && error.code !== 'PGRST116') throw error;
+      return !!data;
+    } catch (error: any) {
+      console.error('Error checking friendship:', error);
+      return false;
+    }
+  }, [user]);
+
+  useEffect(() => {
+    fetchPendingRequests();
+  }, [fetchPendingRequests]);
+
+  // Realtime subscription
+  useEffect(() => {
+    if (!user) return;
+
+    const channel = supabase
+      .channel('friend_requests_changes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'friend_requests',
+          filter: `receiver_id=eq.${user.id}`,
+        },
+        () => {
+          fetchPendingRequests();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [user, fetchPendingRequests]);
+
+  return {
+    pendingRequests,
+    loading,
+    sendFriendRequest,
+    acceptRequest,
+    rejectRequest,
+    checkFriendship,
+    refetch: fetchPendingRequests,
+  };
+}

@@ -156,6 +156,7 @@ export function UserProfile() {
           <ProfileActions 
             onStartChat={startChat}
             profileId={profile.id}
+            profileUserId={profile.user_id}
             rating={profile.average_rating}
             userRating={userRating}
             onRatingUpdate={handleRatingUpdate}

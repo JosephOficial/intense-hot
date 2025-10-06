@@ -1,5 +1,9 @@
 import { Button } from "@/components/ui/button";
 import { ProfileRating } from "./ProfileRating";
+import { useFriendRequests } from "@/hooks/useFriendRequests";
+import { useUser } from "@supabase/auth-helpers-react";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 
 interface ProfileActionsProps {
   onStartChat: () => void;
@@ -7,6 +11,7 @@ interface ProfileActionsProps {
   rating?: number;
   userRating?: number;
   onRatingUpdate?: (newRating: number) => void;
+  profileUserId?: string;
 }
 
 export function ProfileActions({ 
@@ -14,8 +19,43 @@ export function ProfileActions({
   profileId,
   rating = 0,
   userRating,
-  onRatingUpdate 
+  onRatingUpdate,
+  profileUserId
 }: ProfileActionsProps) {
+  const user = useUser();
+  const navigate = useNavigate();
+  const { sendFriendRequest, checkFriendship } = useFriendRequests();
+  const [isFriend, setIsFriend] = useState(false);
+  const [checkingFriendship, setCheckingFriendship] = useState(true);
+
+  useEffect(() => {
+    if (profileUserId && user?.id !== profileUserId) {
+      checkFriendship(profileUserId).then((result) => {
+        setIsFriend(result);
+        setCheckingFriendship(false);
+      });
+    } else {
+      setCheckingFriendship(false);
+    }
+  }, [profileUserId, user, checkFriendship]);
+
+  const handleChatClick = async () => {
+    if (!profileUserId) return;
+
+    // Se já são amigos, vai direto para o chat
+    if (isFriend) {
+      navigate(`/direct/${profileUserId}`);
+      return;
+    }
+
+    // Se não são amigos, envia solicitação
+    const success = await sendFriendRequest(profileUserId);
+    if (success) {
+      // Opcional: redirecionar para aba de solicitações
+      // navigate('/chat');
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="bg-dark-lighter/50 backdrop-blur-sm rounded-xl p-6">
@@ -28,10 +68,11 @@ export function ProfileActions({
         />
         
         <Button 
-          onClick={onStartChat}
+          onClick={handleChatClick}
+          disabled={checkingFriendship}
           className="w-full bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-600 hover:to-cyan-700 text-white py-6 text-xl font-bold rounded-xl shadow-lg uppercase tracking-wider"
         >
-          Iniciar Conversa
+          {checkingFriendship ? 'Verificando...' : isFriend ? 'Iniciar Conversa' : 'Enviar Solicitação'}
         </Button>
       </div>
     </div>
