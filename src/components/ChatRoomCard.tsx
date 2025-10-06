@@ -45,24 +45,7 @@ export function ChatRoomCard({
         setActiveUsers(presences);
         setOnlineUsers(presences.length);
       })
-      .subscribe(async (status) => {
-        if (status === 'SUBSCRIBED') {
-          const { data: { user } } = await supabase.auth.getUser();
-          if (!user) return;
-
-          const { data: profile } = await supabase
-            .from('profiles')
-            .select('*')
-            .eq('user_id', user.id)
-            .single();
-
-          await channel.track({
-            user_id: user.id,
-            profile_data: profile,
-            online_at: new Date().toISOString()
-          });
-        }
-      });
+      .subscribe();
 
     return () => {
       supabase.removeChannel(channel);

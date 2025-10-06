@@ -156,6 +156,24 @@ export const ChatRoom = memo(function ChatRoom({ groupId, groupName }: ChatRoomP
         console.log("[ChatRoom] Subscription status:", status);
         if (status === 'SUBSCRIBED') {
           await refetchMessages();
+          
+          // Track user presence only when they actually enter the room
+          const { data: { user } } = await supabase.auth.getUser();
+          if (!user) return;
+
+          const { data: profile } = await supabase
+            .from('profiles')
+            .select('*')
+            .eq('user_id', user.id)
+            .single();
+
+          await channel.track({
+            user_id: user.id,
+            profile_data: profile,
+            online_at: new Date().toISOString(),
+            isTyping: false,
+            isRecording: false
+          });
         }
       });
 
