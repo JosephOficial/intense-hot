@@ -238,7 +238,6 @@ export function RegisterForm() {
       
       // Create the base profile data without referral fields
       const profileData: any = {
-        id: user.id,
         user_id: user.id,
         full_name: values.fullName,
         avatar_url: avatar,

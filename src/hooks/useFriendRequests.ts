@@ -29,21 +29,28 @@ export function useFriendRequests() {
 
     try {
       setLoading(true);
-      const { data, error } = await supabase
-        .from('friend_requests')
-        .select(`
-          *,
-          sender_profile:profiles!friend_requests_sender_id_fkey(
-            full_name,
-            avatar_url,
-            username
-          )
-        `)
-        .eq('receiver_id', user.id)
-        .eq('status', 'pending')
-        .order('created_at', { ascending: false });
+  const { data: requests, error } = await supabase
+    .from('friend_requests')
+    .select('*')
+    .eq('receiver_id', user.id)
+    .eq('status', 'pending')
+    .order('created_at', { ascending: false });
+  
+  if (error) throw error;
+  
+  // Fetch sender profiles separately
+  const senderIds = requests?.map(r => r.sender_id) || [];
+  const { data: profiles } = await supabase
+    .from('profiles')
+    .select('user_id, full_name, avatar_url, username')
+    .in('user_id', senderIds);
+  
+  // Merge data
+  const data = requests?.map(request => ({
+    ...request,
+    sender_profile: profiles?.find(p => p.user_id === request.sender_id)
+  }));
 
-      if (error) throw error;
       setPendingRequests((data as any) || []);
     } catch (error: any) {
       console.error('Error fetching friend requests:', error);
