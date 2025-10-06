@@ -173,13 +173,12 @@ export const DirectMessagesList = memo(function DirectMessagesList() {
                   <MessageSquare className="h-4 w-4 mr-1" />
                   Conversas
                 </TabsTrigger>
-                <TabsTrigger value="solicitacoes" className="text-white data-[state=active]:bg-primary relative">
+                <TabsTrigger value="solicitacoes" className="text-white data-[state=active]:bg-primary">
                   <UserPlus className="h-4 w-4 mr-1" />
                   Solicitações
-                  {pendingRequests.length > 0 && (
+                  {pendingRequests.length > 0 && activeTab !== "solicitacoes" && (
                     <Badge 
-                      variant="destructive" 
-                      className="absolute -top-1 -right-1 h-5 w-5 p-0 flex items-center justify-center text-xs rounded-full"
+                      className="ml-1 h-5 min-w-[20px] px-1.5 bg-red-500 text-white text-xs rounded-full animate-pulse-red border-0"
                     >
                       {pendingRequests.length}
                     </Badge>
