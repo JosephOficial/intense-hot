@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -46,6 +46,13 @@ export function AccountSettingsDialog({
     phone: profile.phone || '',
     email: userEmail || '',
   });
+
+  // Atualizar email quando userEmail mudar
+  useEffect(() => {
+    if (userEmail) {
+      setFormData(prev => ({ ...prev, email: userEmail }));
+    }
+  }, [userEmail]);
 
   const handleSave = async () => {
     try {
