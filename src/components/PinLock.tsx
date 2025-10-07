@@ -7,6 +7,7 @@ import { Eye, EyeOff, Fingerprint } from "lucide-react";
 import { Button } from "./ui/button";
 import { OptimizedBackgroundImage } from "./optimized/OptimizedBackgroundImage";
 import { useBiometricAuth } from "@/hooks/useBiometricAuth";
+import { useBiometricOptIn } from "@/hooks/useBiometricOptIn";
 import pinBackground from "@/assets/pin-background.webp";
 
 const PIN_LENGTH = 4;
@@ -21,18 +22,19 @@ export function PinLock({
   const [showPin, setShowPin] = useState(false);
   const { toast } = useToast();
   const { isAvailable, isLoading, authenticate, isMobile } = useBiometricAuth();
+  const { enabled, enable } = useBiometricOptIn();
 
   // Tentar autenticação biométrica automaticamente em mobile
   useEffect(() => {
     console.log('PinLock useEffect - isMobile:', isMobile, 'isAvailable:', isAvailable, 'isLoading:', isLoading);
     
-    if (isMobile && isAvailable && !isLoading) {
+    if (isMobile && isAvailable && !isLoading && enabled) {
       console.log('Chamando autenticação biométrica automaticamente...');
       handleBiometricAuth();
     } else {
       console.log('Condições não atendidas para autenticação automática');
     }
-  }, [isMobile, isAvailable, isLoading]);
+  }, [isMobile, isAvailable, isLoading, enabled]);
 
   const handleBiometricAuth = async () => {
     console.log('handleBiometricAuth chamado');
@@ -65,6 +67,35 @@ export function PinLock({
       onUnlock();
     } else {
       console.log('Autenticação biométrica falhou ou foi cancelada');
+    }
+  };
+
+  const handleEnableBiometrics = async () => {
+    console.log('handleEnableBiometrics chamado');
+
+    if (!isMobile) {
+      toast({
+        title: 'Biometria indisponível no navegador',
+        description: 'Use o app instalado (Android/iOS) para ativar a biometria.',
+      });
+      return;
+    }
+
+    if (!isAvailable) {
+      toast({
+        title: 'Biometria desativada',
+        description: 'Ative a biometria nas configurações do dispositivo e tente novamente.',
+      });
+      return;
+    }
+
+    const success = await authenticate();
+    if (success) {
+      enable();
+      toast({
+        title: 'Biometria ativada',
+        description: 'Você poderá usar sua digital para entrar.'
+      });
     }
   };
   const handleNumberClick = (number: string) => {
@@ -124,6 +155,17 @@ export function PinLock({
                       : (isLoading ? 'Verificando biometria...' : 'Toque para usar impressão digital'))}
               </span>
             </Button>
+
+            {isMobile && isAvailable && !enabled && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleEnableBiometrics}
+                className="text-white border-white/30 hover:bg-white/10"
+              >
+                Adicionar digital
+              </Button>
+            )}
 
             {(!isMobile || !isAvailable) && (
               <>
