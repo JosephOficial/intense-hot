@@ -136,7 +136,7 @@ export function PinLock({
         <div className="w-full max-w-md space-y-6 px-4 -mt-16 rounded-xl">
           <div className="flex flex-col items-center justify-center space-y-6">
             <h1 className="text-2xl font-bold text-white text-center">
-              {isMobile && isAvailable ? 'Entre com sua impressão digital' : 'Digite sua senha'}
+              Digite sua senha
             </h1>
             
             <Button
@@ -146,69 +146,37 @@ export function PinLock({
             >
               <Fingerprint className="h-10 w-10" />
               <span>
-                {!isMobile
-                  ? 'Use o app (Android/iOS)'
-                  : (!isAvailable
-                      ? 'Biometria indisponível'
-                      : (isLoading 
-                          ? 'Verificando biometria...' 
-                          : (enabled ? 'Entrar com impressão digital' : 'Cadastre-se com impressão digital')))}
+                {isLoading 
+                  ? 'Verificando biometria...' 
+                  : (enabled ? 'Entrar com impressão digital' : 'Cadastre-se com impressão digital')}
               </span>
             </Button>
 
-            {(!isMobile || !isAvailable) && (
-              <>
-                <div className="relative w-full flex justify-center items-center">
-                  {showPin ? (
-                    <div className="text-center">
-                      <div className="text-2xl font-mono text-white tracking-widest bg-black/30 px-6 py-2 rounded-lg">
-                        {pin.padEnd(PIN_LENGTH, '_')}
-                      </div>
-                    </div>
-                  ) : (
-                    <PinDots pinLength={PIN_LENGTH} currentLength={pin.length} />
-                  )}
-                  <Button 
-                    type="button" 
-                    variant="ghost" 
-                    size="icon" 
-                    className="absolute right-0 top-1/2 -translate-y-1/2 text-white hover:bg-black/20" 
-                    onClick={togglePinVisibility}
-                  >
-                    {showPin ? <EyeOff size={18} /> : <Eye size={18} />}
-                  </Button>
-                </div>
 
-                <PinPad onNumberClick={handleNumberClick} onClear={handleClear} />
-              </>
-            )}
-
-            {isMobile && isAvailable && (
-              <div className="pt-4 border-t border-white/20 w-full">
-                <p className="text-center text-white/70 text-sm mb-3">Ou use sua senha</p>
-                <div className="relative w-full flex justify-center items-center mb-4">
-                  {showPin ? (
-                    <div className="text-center">
-                      <div className="text-2xl font-mono text-white tracking-widest bg-black/30 px-6 py-2 rounded-lg">
-                        {pin.padEnd(PIN_LENGTH, '_')}
-                      </div>
+            <div className="pt-4 border-t border-white/20 w-full">
+              <p className="text-center text-white/70 text-sm mb-3">Ou use sua senha</p>
+              <div className="relative w-full flex justify-center items-center mb-4">
+                {showPin ? (
+                  <div className="text-center">
+                    <div className="text-2xl font-mono text-white tracking-widest bg-black/30 px-6 py-2 rounded-lg">
+                      {pin.padEnd(PIN_LENGTH, '_')}
                     </div>
-                  ) : (
-                    <PinDots pinLength={PIN_LENGTH} currentLength={pin.length} />
-                  )}
-                  <Button 
-                    type="button" 
-                    variant="ghost" 
-                    size="icon" 
-                    className="absolute right-0 top-1/2 -translate-y-1/2 text-white hover:bg-black/20" 
-                    onClick={togglePinVisibility}
-                  >
-                    {showPin ? <EyeOff size={18} /> : <Eye size={18} />}
-                  </Button>
-                </div>
-                <PinPad onNumberClick={handleNumberClick} onClear={handleClear} />
+                  </div>
+                ) : (
+                  <PinDots pinLength={PIN_LENGTH} currentLength={pin.length} />
+                )}
+                <Button 
+                  type="button" 
+                  variant="ghost" 
+                  size="icon" 
+                  className="absolute right-0 top-1/2 -translate-y-1/2 text-white hover:bg-black/20" 
+                  onClick={togglePinVisibility}
+                >
+                  {showPin ? <EyeOff size={18} /> : <Eye size={18} />}
+                </Button>
               </div>
-            )}
+              <PinPad onNumberClick={handleNumberClick} onClear={handleClear} />
+            </div>
           </div>
         </div>
       </div>
