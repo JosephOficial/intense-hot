@@ -58,25 +58,11 @@ export function ProfileHeader({
   }, [isOwnProfile]);
   const handleAvatarChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     try {
-      console.log('🔵 Iniciando mudança de avatar');
       const file = event.target.files?.[0];
-      if (!file) {
-        console.log('❌ Nenhum arquivo selecionado');
-        return;
-      }
-      if (uploading) {
-        console.log('⚠️ Upload já em andamento');
-        return;
-      }
-      console.log('📁 Arquivo selecionado:', {
-        name: file.name,
-        type: file.type,
-        size: file.size
-      });
+      if (!file || uploading) return;
 
-      // Validar tipo de arquivo
+      // Validar tipo e tamanho
       if (!file.type.startsWith('image/')) {
-        console.log('❌ Tipo de arquivo inválido:', file.type);
         toast({
           title: "Erro",
           description: "Por favor, selecione apenas arquivos de imagem",
@@ -85,9 +71,7 @@ export function ProfileHeader({
         return;
       }
 
-      // Validar tamanho do arquivo (máximo 5MB)
       if (file.size > 5 * 1024 * 1024) {
-        console.log('❌ Arquivo muito grande:', file.size);
         toast({
           title: "Erro",
           description: "A imagem deve ter no máximo 5MB",
@@ -95,94 +79,63 @@ export function ProfileHeader({
         });
         return;
       }
-      setUploading(true);
 
-      // Pré-visualização instantânea enquanto faz o upload
-      try {
-        const objectUrl = URL.createObjectURL(file);
-        setLocalAvatarUrl(objectUrl);
-        tempPreviewRef.url = objectUrl;
-      } catch (_) {
-        // Ignora erro de preview
-      }
-      console.log('⏳ Iniciando upload...');
+      setUploading(true);
       toast({
         title: "Carregando...",
         description: "Fazendo upload da nova foto"
       });
+
+      // Upload para o storage
       const fileExt = file.name.split('.').pop();
       const filePath = `${profile.user_id}/${crypto.randomUUID()}.${fileExt}`;
-      console.log('📤 Caminho do arquivo:', filePath);
-      const {
-        data: uploadData,
-        error: uploadError
-      } = await supabase.storage.from('user-content').upload(filePath, file, {
-        upsert: true,
-        contentType: file.type,
-        cacheControl: '3600'
-      });
-      if (uploadError) {
-        console.error('❌ Erro no upload:', uploadError);
-        throw uploadError;
-      }
-      console.log('✅ Upload concluído:', uploadData);
-      const {
-        data: {
-          publicUrl
-        }
-      } = supabase.storage.from('user-content').getPublicUrl(filePath);
-      console.log('🔗 URL pública gerada:', publicUrl);
-      const {
-        data: updateData,
-        error: updateError
-      } = await supabase.from('profiles').update({
-        avatar_url: publicUrl
-      }).eq('user_id', profile.user_id).select().single();
-      if (updateError) {
-        console.error('❌ Erro ao atualizar perfil:', updateError);
-        throw updateError;
-      }
-      console.log('✅ Perfil atualizado:', updateData);
+      
+      const { error: uploadError } = await supabase.storage
+        .from('user-content')
+        .upload(filePath, file, {
+          upsert: false,
+          contentType: file.type,
+          cacheControl: '0'
+        });
 
-      // Atualiza a UI imediatamente para a URL final
-      setLocalAvatarUrl(publicUrl);
-      if (tempPreviewRef.url) {
-        try {
-          URL.revokeObjectURL(tempPreviewRef.url);
-        } catch (_) {}
-        tempPreviewRef.url = null;
-      }
+      if (uploadError) throw uploadError;
+
+      // Obter URL pública
+      const { data: { publicUrl } } = supabase.storage
+        .from('user-content')
+        .getPublicUrl(filePath);
+
+      // Atualizar banco de dados
+      const { error: updateError } = await supabase
+        .from('profiles')
+        .update({ avatar_url: publicUrl })
+        .eq('user_id', profile.user_id);
+
+      if (updateError) throw updateError;
+
+      // Atualizar estado local e forçar re-render
+      setLocalAvatarUrl(`${publicUrl}?t=${Date.now()}`);
+      
       toast({
         title: "Sucesso",
         description: "Foto de perfil atualizada com sucesso"
       });
 
-      // Clear input
-      (event.target as HTMLInputElement).value = "";
-      console.log('🔄 Chamando callback onAvatarUpdate');
-
-      // Call callback to update parent component
-      if (onAvatarUpdate) {
-        onAvatarUpdate(publicUrl);
-      }
-      console.log('✅ Processo de atualização de avatar concluído');
+      // Limpar input e chamar callback
+      event.target.value = "";
+      onAvatarUpdate?.(publicUrl);
+      onProfileUpdate?.();
+      
     } catch (error: any) {
-      console.error('💥 Erro ao mudar avatar:', error);
-      (event.target as HTMLInputElement).value = "";
+      console.error('Erro ao mudar avatar:', error);
       toast({
         title: "Erro",
-        description: `Falha ao atualizar foto de perfil: ${error.message || 'Erro desconhecido'}`,
+        description: error.message || 'Falha ao atualizar foto de perfil',
         variant: "destructive"
       });
+      if (event.target) event.target.value = "";
     } finally {
       setUploading(false);
-      if (tempPreviewRef.url) {
-        try {
-          URL.revokeObjectURL(tempPreviewRef.url);
-        } catch (_) {}
-        tempPreviewRef.url = null;
-      }
-      console.log('🏁 Upload finalizado, uploading=false');
     }
   };
   const handleEditClick = (type: 'name' | 'location') => {
