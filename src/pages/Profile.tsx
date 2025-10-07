@@ -108,6 +108,7 @@ export default function Profile() {
           photos={photos}
           profileId={profile.id}
           onPhotosUpdate={refetch}
+          isOwnProfile={true}
         />
 
         <Button onClick={handleLogout} variant="destructive" className="w-full">

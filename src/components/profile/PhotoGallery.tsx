@@ -8,9 +8,10 @@ interface PhotoGalleryProps {
   photos: any[];
   profileId: string;
   onPhotosUpdate: () => void;
+  canUpload?: boolean;
 }
 
-export function PhotoGallery({ photos, profileId, onPhotosUpdate }: PhotoGalleryProps) {
+export function PhotoGallery({ photos, profileId, onPhotosUpdate, canUpload = false }: PhotoGalleryProps) {
   const user = useUser();
   const { toast } = useToast();
   const maxPhotos = 4;
@@ -116,7 +117,7 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate }: PhotoGallery
           />
         </div>
       ))}
-      {user && photos.length < maxPhotos && (
+      {canUpload && photos.length < maxPhotos && (
         <label className="aspect-square rounded-2xl border-2 border-dashed border-gray-600 flex items-center justify-center cursor-pointer hover:border-cyan-500 transition-colors">
           <input
             type="file"

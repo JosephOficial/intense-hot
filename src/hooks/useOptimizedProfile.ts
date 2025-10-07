@@ -59,19 +59,33 @@ export function useOptimizedProfile() {
     try {
       setLoading(true);
       
-      // Fetch profile and photos in parallel
-      const [profileResponse, photosResponse] = await Promise.all([
-        supabase
-          .from('profiles')
-          .select('*')
-          .eq('user_id', userId)
-          .single(),
-        supabase
-          .from('gallery_photos')
-          .select('*')
-          .eq('profile_id', userId)
-          .order('created_at', { ascending: false })
-      ]);
+      // Fetch profile first to get correct profile.id
+      const profileResponse = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('user_id', userId)
+        .single();
+
+      if (profileResponse.error) {
+        if (profileResponse.error.code === 'PGRST116') {
+          console.log('No profile found for user:', userId);
+          setProfile(null);
+          setPhotos([]);
+          return;
+        } else {
+          console.error('Profile fetch error:', profileResponse.error);
+          throw profileResponse.error;
+        }
+      }
+
+      const profileData = profileResponse.data;
+
+      // Now fetch photos using profile.id
+      const photosResponse = await supabase
+        .from('gallery_photos')
+        .select('*')
+        .eq('profile_id', profileData.id)
+        .order('created_at', { ascending: false });
 
       if (profileResponse.error) {
         if (profileResponse.error.code === 'PGRST116') {

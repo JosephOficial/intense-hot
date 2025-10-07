@@ -4,9 +4,10 @@ interface GallerySectionProps {
   photos: any[];
   profileId: string;
   onPhotosUpdate: () => void;
+  isOwnProfile?: boolean;
 }
 
-export function GallerySection({ photos, profileId, onPhotosUpdate }: GallerySectionProps) {
+export function GallerySection({ photos, profileId, onPhotosUpdate, isOwnProfile = false }: GallerySectionProps) {
   return (
     <div className="p-4">
       <div className="bg-dark-lighter/80 backdrop-blur-sm rounded-2xl p-4">
@@ -17,6 +18,7 @@ export function GallerySection({ photos, profileId, onPhotosUpdate }: GallerySec
           photos={photos}
           profileId={profileId}
           onPhotosUpdate={onPhotosUpdate}
+          canUpload={isOwnProfile}
         />
       </div>
     </div>

@@ -210,6 +210,7 @@ export function UserProfile() {
         photos={photos}
         profileId={profile?.id || ""}
         onPhotosUpdate={getPhotos}
+        isOwnProfile={userId === currentUser?.id}
       />
     </div>
   );
