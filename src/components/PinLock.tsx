@@ -36,6 +36,24 @@ export function PinLock({
 
   const handleBiometricAuth = async () => {
     console.log('handleBiometricAuth chamado');
+
+    // Feedback amigável quando não suportado
+    if (!isMobile) {
+      toast({
+        title: 'Biometria indisponível no navegador',
+        description: 'Use o app instalado (Android/iOS) para desbloquear com impressão digital.',
+      });
+      return;
+    }
+
+    if (!isAvailable) {
+      toast({
+        title: 'Biometria desativada',
+        description: 'Ative a biometria no seu dispositivo e tente novamente.',
+      });
+      return;
+    }
+
     const success = await authenticate();
     console.log('Resultado da autenticação:', success);
     
@@ -87,23 +105,25 @@ export function PinLock({
         <div className="w-full max-w-md space-y-6 px-4 -mt-16 rounded-xl">
           <div className="flex flex-col items-center justify-center space-y-4">
             <h1 className="text-2xl font-bold text-white">
-              {isMobile ? "Digite sua senha ou use sua impressão digital" : "Digite sua senha"}
+              Digite sua senha ou use sua impressão digital
             </h1>
             
-            {isMobile && (
-              <Button
-                variant="ghost"
-                size="lg"
-                onClick={handleBiometricAuth}
-                disabled={!isAvailable || isLoading}
-                className="text-white hover:bg-white/10 flex flex-col items-center gap-2 py-8"
-              >
-                <Fingerprint className={`h-16 w-16 ${!isAvailable || isLoading ? 'opacity-50' : ''}`} />
-                <span className="text-sm">
-                  {!isAvailable ? 'Biometria indisponível' : (isLoading ? 'Verificando biometria...' : 'Toque para usar impressão digital')}
-                </span>
-              </Button>
-            )}
+            <Button
+              variant="ghost"
+              size="lg"
+              onClick={handleBiometricAuth}
+              disabled={isLoading}
+              className="text-white hover:bg-white/10 flex flex-col items-center gap-2 py-8"
+            >
+              <Fingerprint className={`h-16 w-16 ${(!isMobile || !isAvailable || isLoading) ? 'opacity-50' : ''}`} />
+              <span className="text-sm">
+                {!isMobile
+                  ? 'Disponível no app (Android/iOS)'
+                  : (!isAvailable
+                      ? 'Biometria indisponível'
+                      : (isLoading ? 'Verificando biometria...' : 'Toque para usar impressão digital'))}
+              </span>
+            </Button>
 
             {(!isMobile || !isAvailable) && (
               <>
