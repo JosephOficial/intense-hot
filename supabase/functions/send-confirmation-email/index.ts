@@ -55,27 +55,44 @@ serve(async (req) => {
       }
     );
 
-    // Generate email confirmation link
-    let confirmationUrl = '';
-    
-    if (userId) {
-      const { data, error } = await supabaseAdmin.auth.admin.generateLink({
+    // For resending confirmation, use the resend API endpoint
+    if (!userId) {
+      console.log('Resending confirmation email using Supabase resend endpoint');
+      const { error: resendError } = await supabaseAdmin.auth.resend({
         type: 'signup',
         email: email,
+        options: {
+          emailRedirectTo: `${Deno.env.get('SUPABASE_URL')}/auth/v1/verify`
+        }
       });
 
-      if (error) {
-        console.error('Error generating confirmation link:', error);
-        throw error;
+      if (resendError) {
+        console.error('Error resending confirmation:', resendError);
+        throw resendError;
       }
 
-      confirmationUrl = data.properties.action_link;
-      console.log('Generated confirmation link');
-    } else {
-      // Fallback URL
-      const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
-      confirmationUrl = `${supabaseUrl}/auth/v1/verify`;
+      console.log('Confirmation email resent successfully via Supabase');
+      return new Response(JSON.stringify({ success: true, message: 'Confirmation email resent' }), {
+        status: 200,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
+
+    // Generate email confirmation link for new signups
+    let confirmationUrl = '';
+    
+    const { data, error } = await supabaseAdmin.auth.admin.generateLink({
+      type: 'signup',
+      email: email,
+    });
+
+    if (error) {
+      console.error('Error generating confirmation link:', error);
+      throw error;
+    }
+
+    confirmationUrl = data.properties.action_link;
+    console.log('Generated confirmation link');
 
     console.log('Rendering email template for:', email);
 
