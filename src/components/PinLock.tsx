@@ -156,7 +156,7 @@ export function PinLock({
               </span>
             </Button>
 
-            {isMobile && isAvailable && !enabled && (
+            {isMobile && !enabled && (
               <Button
                 variant="outline"
                 size="sm"
