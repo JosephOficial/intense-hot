@@ -41,7 +41,8 @@ export default function Profile() {
   };
 
   const handleAvatarUpdate = (newUrl: string) => {
-    // The avatar update is handled by the optimized hook
+    console.log('📸 Profile.tsx: Avatar atualizado para:', newUrl);
+    // Force immediate refetch
     refetch();
   };
 
