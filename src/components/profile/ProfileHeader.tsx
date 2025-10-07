@@ -240,10 +240,7 @@ export function ProfileHeader({
                     Editar divulgação
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onSelect={handleLogout} className="text-red-500">
-                    <LogOut className="h-4 w-4 mr-2" />
-                    Sair
-                  </DropdownMenuItem>
+                  
                 </DropdownMenuContent>
               </DropdownMenu>}
           </> : <div className="absolute inset-0 bg-gradient-to-b from-dark-lighter to-dark">
