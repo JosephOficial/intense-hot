@@ -143,11 +143,8 @@ export function useOptimizedUserCounts() {
   useEffect(() => {
     const setUserOnline = async () => {
       try {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) return; // Don't try to update if not authenticated
-        
         const { error } = await supabase.rpc('update_user_online_status', { status: 'online' });
-        if (error && error.code !== 'PGRST116') console.log('Could not set user online:', error);
+        if (error) console.log('Could not set user online:', error);
       } catch (error) {
         console.log('Could not set user online:', error);
       }
@@ -158,11 +155,8 @@ export function useOptimizedUserCounts() {
     // Set user offline when page unloads
     const handleBeforeUnload = async () => {
       try {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) return;
-        
         const { error } = await supabase.rpc('set_user_offline');
-        if (error && error.code !== 'PGRST116') console.log('Could not set user offline:', error);
+        if (error) console.log('Could not set user offline:', error);
       } catch (error) {
         console.log('Could not set user offline:', error);
       }
@@ -173,11 +167,8 @@ export function useOptimizedUserCounts() {
     return () => {
       window.removeEventListener('beforeunload', handleBeforeUnload);
       // Set user offline when component unmounts
-      supabase.auth.getUser().then(({ data: { user } }) => {
-        if (!user) return;
-        supabase.rpc('set_user_offline').then(({ error }) => {
-          if (error && error.code !== 'PGRST116') console.log('Could not set user offline:', error);
-        });
+      supabase.rpc('set_user_offline').then(({ error }) => {
+        if (error) console.log('Could not set user offline:', error);
       });
     };
   }, []);
@@ -187,21 +178,10 @@ export function useOptimizedUserCounts() {
     const fetchCounts = async () => {
       try {
         setLoading(true);
-        
-        // Check if user is authenticated first
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) {
-          setLoading(false);
-          return;
-        }
-        
         const { data, error } = await supabase.rpc('get_app_user_counts');
         
         if (error) {
-          if (error.code !== 'PGRST116') {
-            console.error('Error fetching user counts:', error);
-          }
-          setLoading(false);
+          console.error('Error fetching user counts:', error);
           return;
         }
 

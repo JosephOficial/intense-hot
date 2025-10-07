@@ -11,6 +11,3 @@ verify_jwt = true
 
 [functions.process-withdrawal]
 verify_jwt = false
-
-[functions.send-confirmation-email]
-verify_jwt = false

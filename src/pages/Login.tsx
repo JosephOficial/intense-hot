@@ -1,450 +1,163 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Mail, Lock, Loader2, Eye, EyeOff, CheckCircle2 } from "lucide-react";
-import { toast } from "sonner";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
 
-// Validation schemas
-const loginSchema = z.object({
-  email: z.string().email("Email inválido").max(255, "Email muito longo"),
-  password: z.string().min(6, "A senha deve ter pelo menos 6 caracteres"),
-});
-
-const signUpSchema = z.object({
-  email: z.string().email("Email inválido").max(255, "Email muito longo"),
-  password: z.string().min(6, "A senha deve ter pelo menos 6 caracteres"),
-  confirmPassword: z.string(),
-}).refine((data) => data.password === data.confirmPassword, {
-  message: "As senhas não coincidem",
-  path: ["confirmPassword"],
-});
-
-type LoginFormValues = z.infer<typeof loginSchema>;
-type SignUpFormValues = z.infer<typeof signUpSchema>;
+import { Auth } from '@supabase/auth-ui-react';
+import { ThemeSupa } from '@supabase/auth-ui-shared';
+import { supabase } from '@/integrations/supabase/client';
+import { useEffect, useState } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 const Login = () => {
-  const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [emailSent, setEmailSent] = useState(false);
-  const [userEmail, setUserEmail] = useState("");
-  const [canResend, setCanResend] = useState(true);
-  const [resendCountdown, setResendCountdown] = useState(0);
-  const navigate = useNavigate();
 
-  const loginForm = useForm<LoginFormValues>({
-    resolver: zodResolver(loginSchema),
-  });
-
-  const signUpForm = useForm<SignUpFormValues>({
-    resolver: zodResolver(signUpSchema),
-  });
-
-  const startResendCountdown = () => {
-    setCanResend(false);
-    setResendCountdown(60);
-    
-    const interval = setInterval(() => {
-      setResendCountdown((prev) => {
-        if (prev <= 1) {
-          clearInterval(interval);
-          setCanResend(true);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-  };
-
-  const handleLogin = async (data: LoginFormValues) => {
-    setIsLoading(true);
-    
-    try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email: data.email,
-        password: data.password,
-      });
-
-      if (error) {
-        if (error.message.includes("Invalid login credentials")) {
-          toast.error("Email ou senha incorretos");
-        } else if (error.message.includes("Email not confirmed")) {
-          toast.error("Por favor, confirme seu email antes de fazer login");
-        } else {
-          toast.error(error.message);
-        }
-        return;
-      }
-
-      toast.success("Login realizado com sucesso!");
-      navigate("/");
-    } catch (error) {
-      console.error("Error logging in:", error);
-      toast.error("Erro ao fazer login");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleSignUp = async (data: SignUpFormValues) => {
-    setIsLoading(true);
-    
-    try {
-      const redirectUrl = `${window.location.origin}/`;
+  useEffect(() => {
+    // Add event listener to handle password field visibility toggle
+    const setupPasswordToggle = () => {
+      const passwordInput = document.querySelector('input[type="password"]');
+      const toggleButton = document.querySelector('[data-password-toggle]');
       
-      const { data: signUpData, error } = await supabase.auth.signUp({
-        email: data.email,
-        password: data.password,
-        options: {
-          emailRedirectTo: redirectUrl,
-        },
-      });
-
-      if (error) {
-        if (error.message.includes("already registered")) {
-          toast.error("Este email já está cadastrado");
-        } else {
-          toast.error(error.message);
-        }
-        return;
-      }
-
-      // Send custom confirmation email
-      if (signUpData.user && !signUpData.user.confirmed_at) {
-        try {
-          const { error: emailError } = await supabase.functions.invoke('send-confirmation-email', {
-            body: {
-              email: data.email,
-              userId: signUpData.user.id,
-            },
+      if (passwordInput && !toggleButton) {
+        // Create password toggle button
+        const button = document.createElement('button');
+        button.setAttribute('type', 'button');
+        button.setAttribute('data-password-toggle', 'true');
+        button.className = 'absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-200 transition-colors';
+        button.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+        
+        // Create wrapper for password field if not exists
+        const inputParent = passwordInput.parentElement;
+        if (inputParent) {
+          inputParent.style.position = 'relative';
+          inputParent.appendChild(button);
+          
+          // Add click event to toggle password visibility
+          button.addEventListener('click', () => {
+            const input = passwordInput as HTMLInputElement;
+            if (input.type === 'password') {
+              input.type = 'text';
+              button.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>';
+            } else {
+              input.type = 'password';
+              button.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+            }
           });
-
-          if (emailError) {
-            console.error("Error sending confirmation email:", emailError);
-            toast.error("Conta criada, mas erro ao enviar email de confirmação");
-          }
-        } catch (emailError) {
-          console.error("Error invoking email function:", emailError);
-          toast.error("Conta criada, mas erro ao enviar email de confirmação");
         }
       }
+    };
 
-      setUserEmail(data.email);
-      setEmailSent(true);
-      startResendCountdown();
-      toast.success("Email de confirmação enviado!");
-    } catch (error) {
-      console.error("Error signing up:", error);
-      toast.error("Erro ao criar conta");
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    // We need to wait for Auth UI to render
+    const timer = setTimeout(() => {
+      setupPasswordToggle();
+    }, 1000);
 
-  const handleResendEmail = async () => {
-    if (!canResend || !userEmail) return;
-    
-    setIsLoading(true);
-    
-    try {
-      const { error: emailError } = await supabase.functions.invoke('send-confirmation-email', {
-        body: {
-          email: userEmail,
-        },
+    // Add mutation observer to handle dynamic form changes
+    const observer = new MutationObserver(() => {
+      setupPasswordToggle();
+    });
+
+    const authElement = document.querySelector('.auth-container');
+    if (authElement) {
+      observer.observe(authElement, { 
+        childList: true, 
+        subtree: true 
       });
-
-      if (emailError) {
-        toast.error("Erro ao reenviar email");
-        console.error("Error resending email:", emailError);
-        return;
-      }
-
-      toast.success("Email reenviado com sucesso!");
-      startResendCountdown();
-    } catch (error) {
-      console.error("Error resending email:", error);
-      toast.error("Erro ao reenviar email");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleForgotPassword = async (email: string) => {
-    if (!email) {
-      toast.error("Por favor, digite seu email");
-      return;
     }
 
-    setIsLoading(true);
-    
-    try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/`,
-      });
-
-      if (error) {
-        toast.error(error.message);
-        return;
-      }
-
-      toast.success("Email de recuperação enviado!");
-    } catch (error) {
-      console.error("Error resetting password:", error);
-      toast.error("Erro ao enviar email de recuperação");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  if (emailSent) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-dark to-dark-lighter p-4">
-        <Card className="w-full max-w-md bg-dark-lighter/80 backdrop-blur-sm border-gray-800">
-          <CardContent className="pt-6">
-            <div className="space-y-6 text-center animate-in fade-in slide-in-from-bottom-4 duration-500">
-              <div className="mx-auto w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center">
-                <CheckCircle2 className="w-8 h-8 text-green-500" />
-              </div>
-              
-              <div className="space-y-2">
-                <h2 className="text-2xl font-bold text-white">Verifique seu Email</h2>
-                <p className="text-muted-foreground">
-                  Enviamos um email de confirmação para:
-                </p>
-                <p className="font-semibold text-primary">{userEmail}</p>
-              </div>
-
-              <div className="p-4 bg-muted/50 rounded-lg space-y-3">
-                <p className="text-sm text-muted-foreground">
-                  Clique no link que enviamos para confirmar sua conta e começar a usar o Intense Hot.
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  Não se esqueça de verificar sua caixa de spam!
-                </p>
-              </div>
-
-              <Button
-                onClick={handleResendEmail}
-                disabled={!canResend || isLoading}
-                variant="outline"
-                className="w-full"
-              >
-                {isLoading ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Reenviando...
-                  </>
-                ) : canResend ? (
-                  <>
-                    <Mail className="mr-2 h-4 w-4" />
-                    Reenviar Email de Confirmação
-                  </>
-                ) : (
-                  `Aguarde ${resendCountdown}s para reenviar`
-                )}
-              </Button>
-
-              <Button
-                onClick={() => {
-                  setEmailSent(false);
-                  setUserEmail("");
-                }}
-                variant="ghost"
-                className="w-full"
-              >
-                Voltar para o login
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
+    return () => {
+      clearTimeout(timer);
+      observer.disconnect();
+    };
+  }, []);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-dark to-dark-lighter p-4">
-      <Card className="w-full max-w-md bg-dark-lighter/80 backdrop-blur-sm border-gray-800">
-        <CardHeader>
-          <CardTitle className="text-2xl text-center text-white">
-            Bem-vindo ao Intense Hot
-          </CardTitle>
-          <CardDescription className="text-center">
-            Entre ou crie sua conta para começar
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Tabs defaultValue="login" className="w-full">
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="login">Login</TabsTrigger>
-              <TabsTrigger value="signup">Cadastro</TabsTrigger>
-            </TabsList>
+      <div className="w-full max-w-xs sm:max-w-sm md:max-w-md mx-auto bg-dark-lighter/80 backdrop-blur-sm p-5 sm:p-6 rounded-xl shadow-2xl border border-gray-800 
+        transition-all duration-300 
+        hover:border-white hover:shadow-[0_0_15px_rgba(255,255,255,0.5)] 
+        active:border-[#1EAEDB] active:shadow-[0_0_20px_rgba(30,174,219,0.7)] 
+        focus:border-[#1EAEDB] focus:shadow-[0_0_20px_rgba(30,174,219,0.7)]">
+        <div className="space-y-4 sm:space-y-5">
+          <div className="text-center">
+            <h1 className="text-xl sm:text-2xl font-bold text-white mb-1 sm:mb-2">
+              Bem-vindo ao App Intense
+            </h1>
+            <p className="text-xs sm:text-sm text-gray-400">
+              Entre ou crie sua conta para começar
+            </p>
+          </div>
 
-            <TabsContent value="login">
-              <form onSubmit={loginForm.handleSubmit(handleLogin)} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="login-email">Email</Label>
-                  <div className="relative">
-                    <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                    <Input
-                      id="login-email"
-                      type="email"
-                      placeholder="seu@email.com"
-                      className="pl-10"
-                      {...loginForm.register("email")}
-                    />
-                  </div>
-                  {loginForm.formState.errors.email && (
-                    <p className="text-sm text-destructive">{loginForm.formState.errors.email.message}</p>
-                  )}
+          <div className="grid grid-cols-1 gap-4 sm:gap-6">
+            {/* Login Section */}
+            <div className="space-y-3 sm:space-y-4">
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t border-gray-700" />
                 </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="login-password">Senha</Label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                    <Input
-                      id="login-password"
-                      type={showPassword ? "text" : "password"}
-                      placeholder="Sua senha"
-                      className="pl-10 pr-10"
-                      {...loginForm.register("password")}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
-                    >
-                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
-                  </div>
-                  {loginForm.formState.errors.password && (
-                    <p className="text-sm text-destructive">{loginForm.formState.errors.password.message}</p>
-                  )}
+                <div className="relative flex justify-center text-xs sm:text-sm">
+                  <span className="px-2 text-gray-400 bg-dark-lighter">
+                    Login ou Cadastro
+                  </span>
                 </div>
+              </div>
 
-                <Button
-                  type="button"
-                  variant="link"
-                  className="p-0 h-auto text-sm"
-                  onClick={() => {
-                    const email = loginForm.getValues("email");
-                    handleForgotPassword(email);
-                  }}
-                >
-                  Esqueceu sua senha?
-                </Button>
-
-                <Button
-                  type="submit"
-                  className="w-full"
-                  disabled={isLoading}
-                >
-                  {isLoading ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Entrando...
-                    </>
-                  ) : (
-                    "Entrar"
-                  )}
-                </Button>
-              </form>
-            </TabsContent>
-
-            <TabsContent value="signup">
-              <form onSubmit={signUpForm.handleSubmit(handleSignUp)} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="signup-email">Email</Label>
-                  <div className="relative">
-                    <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                    <Input
-                      id="signup-email"
-                      type="email"
-                      placeholder="seu@email.com"
-                      className="pl-10"
-                      {...signUpForm.register("email")}
-                    />
-                  </div>
-                  {signUpForm.formState.errors.email && (
-                    <p className="text-sm text-destructive">{signUpForm.formState.errors.email.message}</p>
-                  )}
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="signup-password">Senha</Label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                    <Input
-                      id="signup-password"
-                      type={showPassword ? "text" : "password"}
-                      placeholder="Mínimo 6 caracteres"
-                      className="pl-10 pr-10"
-                      {...signUpForm.register("password")}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
-                    >
-                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
-                  </div>
-                  {signUpForm.formState.errors.password && (
-                    <p className="text-sm text-destructive">{signUpForm.formState.errors.password.message}</p>
-                  )}
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="signup-confirm-password">Confirmar Senha</Label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                    <Input
-                      id="signup-confirm-password"
-                      type={showConfirmPassword ? "text" : "password"}
-                      placeholder="Digite a senha novamente"
-                      className="pl-10 pr-10"
-                      {...signUpForm.register("confirmPassword")}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                      className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
-                    >
-                      {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
-                  </div>
-                  {signUpForm.formState.errors.confirmPassword && (
-                    <p className="text-sm text-destructive">{signUpForm.formState.errors.confirmPassword.message}</p>
-                  )}
-                </div>
-
-                <Button
-                  type="submit"
-                  className="w-full"
-                  disabled={isLoading}
-                >
-                  {isLoading ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Criando conta...
-                    </>
-                  ) : (
-                    "Criar Conta"
-                  )}
-                </Button>
-              </form>
-            </TabsContent>
-          </Tabs>
-        </CardContent>
-      </Card>
+              <Auth
+                supabaseClient={supabase}
+                appearance={{
+                  theme: ThemeSupa,
+                  variables: {
+                    default: {
+                      colors: {
+                        brand: '#ea384c',
+                        brandAccent: '#d1293d',
+                        brandButtonText: 'white',
+                        defaultButtonBackground: '#2A2F3C',
+                        defaultButtonBackgroundHover: '#1A1F2C',
+                        inputBackground: '#1A1F2C',
+                        inputBorder: '#2A2F3C',
+                        inputBorderHover: '#ea384c',
+                        inputBorderFocus: '#ea384c',
+                      },
+                    },
+                  },
+                  className: {
+                    container: 'auth-container',
+                    button: 'auth-button',
+                    input: 'auth-input',
+                  },
+                }}
+                localization={{
+                  variables: {
+                    sign_in: {
+                      email_label: 'Email',
+                      password_label: 'Senha',
+                      button_label: 'Entrar',
+                      loading_button_label: 'Entrando...',
+                      social_provider_text: 'Entrar com {{provider}}',
+                      link_text: 'Já tem uma conta? Entre',
+                    },
+                    sign_up: {
+                      email_label: 'Email',
+                      password_label: 'Senha',
+                      button_label: 'Cadastrar',
+                      loading_button_label: 'Cadastrando...',
+                      social_provider_text: 'Cadastrar com {{provider}}',
+                      link_text: 'Não tem uma conta? Cadastre-se',
+                    },
+                    forgotten_password: {
+                      email_label: 'Email',
+                      password_label: 'Senha',
+                      button_label: 'Recuperar senha',
+                      loading_button_label: 'Enviando email...',
+                      link_text: 'Esqueceu sua senha?',
+                    },
+                  },
+                }}
+                providers={['google']}
+                redirectTo={`${window.location.origin}/registro`}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };
