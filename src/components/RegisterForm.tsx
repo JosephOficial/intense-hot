@@ -290,7 +290,8 @@ export function RegisterForm() {
       // Aguardar um momento para garantir que o perfil foi criado
       await new Promise(resolve => setTimeout(resolve, 500));
       
-      navigate('/');
+      // Redirecionar para tela de pagamento
+      navigate('/payment');
     } catch (error) {
       console.error('Form submission error:', error);
       toast({

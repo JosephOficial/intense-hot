@@ -710,8 +710,11 @@ export type Database = {
           interests: string[] | null
           is_couple: boolean | null
           marital_status: string
+          paid_at: string | null
           partner_avatar_url: string | null
           partner_name: string | null
+          payment_due_date: string | null
+          payment_status: string | null
           privacy_settings: Json
           rating_count: number | null
           rating_sum: number | null
@@ -735,8 +738,11 @@ export type Database = {
           interests?: string[] | null
           is_couple?: boolean | null
           marital_status: string
+          paid_at?: string | null
           partner_avatar_url?: string | null
           partner_name?: string | null
+          payment_due_date?: string | null
+          payment_status?: string | null
           privacy_settings?: Json
           rating_count?: number | null
           rating_sum?: number | null
@@ -760,8 +766,11 @@ export type Database = {
           interests?: string[] | null
           is_couple?: boolean | null
           marital_status?: string
+          paid_at?: string | null
           partner_avatar_url?: string | null
           partner_name?: string | null
+          payment_due_date?: string | null
+          payment_status?: string | null
           privacy_settings?: Json
           rating_count?: number | null
           rating_sum?: number | null

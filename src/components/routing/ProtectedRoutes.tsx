@@ -27,6 +27,7 @@ const Withdraw = lazy(() => import("@/pages/Withdraw"));
 const EditDivulgacao = lazy(() => import("@/pages/EditDivulgacao"));
 const Store = lazy(() => import("@/pages/Store"));
 const Perfil = lazy(() => import("@/components/profile/UserProfile").then(module => ({ default: module.UserProfile })));
+const Payment = lazy(() => import("@/pages/Payment"));
 
 
 export function ProtectedRoutes() {
@@ -55,12 +56,13 @@ export function ProtectedRoutes() {
     );
   }
 
-  // Authenticated but no profile - allow only register page
+  // Authenticated but no profile - allow only register and payment pages
   if (!hasProfile) {
     return (
       <LazyPageLoader>
         <Routes>
           <Route path="/register" element={<Register />} />
+          <Route path="/payment" element={<Payment />} />
           <Route path="*" element={<Navigate to="/register" replace />} />
         </Routes>
       </LazyPageLoader>
@@ -74,6 +76,7 @@ export function ProtectedRoutes() {
         <Route path="/" element={<Index />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/perfil/:userId" element={<Perfil />} />
+        <Route path="/payment" element={<Payment />} />
         <Route path="/rooms" element={<Rooms />} />
         <Route path="/chat" element={<DirectMessages />} />
         <Route path="/chat/:roomId/:groupId" element={<Chat />} />
