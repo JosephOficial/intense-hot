@@ -106,7 +106,7 @@ export default function Profile() {
 
         <GallerySection
           photos={photos}
-          userId={user?.id || ""}
+          profileId={profile.id}
           onPhotosUpdate={refetch}
         />
 

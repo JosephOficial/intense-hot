@@ -13,15 +13,14 @@ interface PhotoGalleryProps {
 export function PhotoGallery({ photos, profileId, onPhotosUpdate }: PhotoGalleryProps) {
   const user = useUser();
   const { toast } = useToast();
-  const isOwnProfile = user?.id === profileId;
   const maxPhotos = 4;
 
   const handlePhotoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     try {
       if (!user) {
         toast({
-          title: "Error",
-          description: "You must be logged in to upload photos",
+          title: "Erro",
+          description: "Você precisa estar logado para enviar fotos",
           variant: "destructive",
         });
         return;
@@ -39,25 +38,41 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate }: PhotoGallery
       const file = event.target.files?.[0];
       if (!file) return;
 
-      // First, get the profile ID from the profiles table
-      const { data: profileData, error: profileError } = await supabase
-        .from('profiles')
-        .select('id')
-        .eq('user_id', user.id)
-        .single();
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        toast({
+          title: "Erro",
+          description: "Por favor, selecione apenas arquivos de imagem",
+          variant: "destructive",
+        });
+        return;
+      }
 
-      if (profileError) {
-        throw profileError;
+      // Validate file size (max 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        toast({
+          title: "Erro",
+          description: "A imagem deve ter no máximo 5MB",
+          variant: "destructive",
+        });
+        return;
       }
 
       const fileExt = file.name.split('.').pop();
-      const filePath = `${profileData.id}/${crypto.randomUUID()}.${fileExt}`;
+      const filePath = `${user.id}/${crypto.randomUUID()}.${fileExt}`;
 
       const { error: uploadError } = await supabase.storage
         .from('user-content')
-        .upload(filePath, file);
+        .upload(filePath, file, {
+          upsert: true,
+          contentType: file.type,
+          cacheControl: '3600'
+        });
 
-      if (uploadError) throw uploadError;
+      if (uploadError) {
+        console.error('Upload error:', uploadError);
+        throw uploadError;
+      }
 
       const { data: { publicUrl } } = supabase.storage
         .from('user-content')
@@ -66,22 +81,25 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate }: PhotoGallery
       const { error: dbError } = await supabase
         .from('gallery_photos')
         .insert({
-          profile_id: profileData.id,
+          profile_id: profileId,
           photo_url: publicUrl,
         });
 
-      if (dbError) throw dbError;
+      if (dbError) {
+        console.error('Database error:', dbError);
+        throw dbError;
+      }
 
       onPhotosUpdate();
       toast({
-        title: "Success",
-        description: "Photo uploaded successfully",
+        title: "Sucesso",
+        description: "Foto enviada com sucesso",
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error uploading photo:', error);
       toast({
-        title: "Error",
-        description: "Failed to upload photo",
+        title: "Erro",
+        description: `Falha ao enviar foto: ${error.message || 'Erro desconhecido'}`,
         variant: "destructive",
       });
     }
@@ -98,7 +116,7 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate }: PhotoGallery
           />
         </div>
       ))}
-      {isOwnProfile && photos.length < maxPhotos && (
+      {user && photos.length < maxPhotos && (
         <label className="aspect-square rounded-2xl border-2 border-dashed border-gray-600 flex items-center justify-center cursor-pointer hover:border-cyan-500 transition-colors">
           <input
             type="file"

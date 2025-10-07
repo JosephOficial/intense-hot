@@ -26,32 +26,13 @@ export function UserProfile() {
     queryFn: async () => {
       if (!userId) throw new Error('No user ID');
 
-      // Fetch profile, photos, and rating in parallel
-      const [profileRes, photosRes, ratingRes] = await Promise.allSettled([
-        supabase
-          .from('profiles')
-          .select('*')
-          .eq('user_id', userId)
-          .maybeSingle(),
-        supabase
-          .from('gallery_photos')
-          .select('*')
-          .eq('profile_id', userId)
-          .order('created_at', { ascending: true }),
-        currentUser
-          ? supabase
-              .from('profile_ratings')
-              .select('rating')
-              .eq('profile_id', userId)
-              .eq('rater_id', currentUser.id)
-              .maybeSingle()
-          : Promise.resolve({ data: null, error: null })
-      ]);
+      // First fetch the profile to get the profile.id
+      const { data: profile, error: profileError } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('user_id', userId)
+        .maybeSingle();
 
-      // Handle profile
-      if (profileRes.status === 'rejected') throw profileRes.reason;
-      const { data: profile, error: profileError } = profileRes.value;
-      
       if (profileError && profileError.code !== 'PGRST116') {
         throw profileError;
       }
@@ -65,6 +46,23 @@ export function UserProfile() {
         navigate('/');
         throw new Error('Profile not found');
       }
+
+      // Now fetch photos and rating using the correct profile.id
+      const [photosRes, ratingRes] = await Promise.allSettled([
+        supabase
+          .from('gallery_photos')
+          .select('*')
+          .eq('profile_id', profile.id)
+          .order('created_at', { ascending: true }),
+        currentUser
+          ? supabase
+              .from('profile_ratings')
+              .select('rating')
+              .eq('profile_id', profile.id)
+              .eq('rater_id', currentUser.id)
+              .maybeSingle()
+          : Promise.resolve({ data: null, error: null })
+      ]);
 
       // Handle photos
       const photos = photosRes.status === 'fulfilled' ? photosRes.value.data || [] : [];
@@ -210,7 +208,7 @@ export function UserProfile() {
 
       <GallerySection
         photos={photos}
-        userId={userId || ""}
+        profileId={profile?.id || ""}
         onPhotosUpdate={getPhotos}
       />
     </div>
