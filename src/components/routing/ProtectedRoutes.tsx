@@ -3,6 +3,8 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import { useUser } from "@supabase/auth-helpers-react";
 import { lazy } from "react";
 import { LazyPageLoader } from "../common/LazyPageLoader";
+import { useProfileCheck } from "@/hooks/useProfileCheck";
+import { LoadingSpinner } from "../common/LoadingSpinner";
 
 // Lazy load pages for better performance
 const Index = lazy(() => import("@/pages/Index"));
@@ -29,7 +31,9 @@ const Perfil = lazy(() => import("@/components/profile/UserProfile").then(module
 
 export function ProtectedRoutes() {
   const user = useUser();
+  const { hasProfile, isLoading } = useProfileCheck();
 
+  // Not authenticated - show login/register only
   if (!user) {
     return (
       <LazyPageLoader>
@@ -42,6 +46,28 @@ export function ProtectedRoutes() {
     );
   }
 
+  // Authenticated but checking profile
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-dark flex items-center justify-center">
+        <LoadingSpinner />
+      </div>
+    );
+  }
+
+  // Authenticated but no profile - allow only register page
+  if (!hasProfile) {
+    return (
+      <LazyPageLoader>
+        <Routes>
+          <Route path="/register" element={<Register />} />
+          <Route path="*" element={<Navigate to="/register" replace />} />
+        </Routes>
+      </LazyPageLoader>
+    );
+  }
+
+  // Authenticated with profile - full access
   return (
     <LazyPageLoader>
       <Routes>
@@ -67,7 +93,6 @@ export function ProtectedRoutes() {
         <Route path="/edit-divulgacao" element={<EditDivulgacao />} />
         <Route path="/loja" element={<Store />} />
         <Route path="/login" element={<Navigate to="/" replace />} />
-        <Route path="/register" element={<Navigate to="/" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </LazyPageLoader>

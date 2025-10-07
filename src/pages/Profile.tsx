@@ -57,12 +57,6 @@ export default function Profile() {
     );
   }
 
-  // Redirect to register if no profile exists
-  if (!profile && !loading) {
-    navigate('/register');
-    return null;
-  }
-
   return (
     <div className="min-h-screen bg-dark">
       <ProfileHeader 
