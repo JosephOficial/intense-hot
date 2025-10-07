@@ -1,6 +1,7 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Camera, Loader2 } from "lucide-react";
+import { useEffect, useState } from "react";
 
 interface AvatarUploadProps {
   avatar: string | null;
@@ -10,13 +11,34 @@ interface AvatarUploadProps {
 }
 
 export function AvatarUpload({ avatar, isPartner = false, uploading, onAvatarChange }: AvatarUploadProps) {
+  // Preview local instantâneo ao selecionar um arquivo
+  const [preview, setPreview] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (preview) URL.revokeObjectURL(preview);
+    };
+  }, [preview]);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file && file.type.startsWith("image/")) {
+      const url = URL.createObjectURL(file);
+      setPreview((old) => {
+        if (old) URL.revokeObjectURL(old);
+        return url;
+      });
+    }
+    onAvatarChange(e, isPartner);
+  };
+
   return (
     <div className="relative group">
       <div className="relative">
         <Avatar className="h-28 w-28 ring-4 ring-primary/20 group-hover:ring-primary/40 transition-all">
-          <AvatarImage src={avatar || ""} className="object-cover" />
+          <AvatarImage src={preview || avatar || ""} className="object-cover" />
           <AvatarFallback className="bg-dark-lighter text-muted-foreground">
-            {avatar ? "👤" : "📷"}
+            {preview || avatar ? "👤" : "📷"}
           </AvatarFallback>
         </Avatar>
         
@@ -30,7 +52,7 @@ export function AvatarUpload({ avatar, isPartner = false, uploading, onAvatarCha
         </div>
         
         {/* Badge */}
-        {!avatar && (
+        {!preview && !avatar && (
           <div className="absolute -bottom-1 -right-1 bg-primary text-white text-xs px-2 py-1 rounded-full font-medium">
             +
           </div>
@@ -40,7 +62,7 @@ export function AvatarUpload({ avatar, isPartner = false, uploading, onAvatarCha
       <Input
         type="file"
         accept="image/*"
-        onChange={(e) => onAvatarChange(e, isPartner)}
+        onChange={handleChange}
         disabled={uploading}
         className="absolute inset-0 opacity-0 cursor-pointer h-28 w-28 rounded-full"
       />

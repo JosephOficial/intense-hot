@@ -34,6 +34,8 @@ export function ProfileHeader({ profile, isOwnProfile, onAvatarUpdate, onProfile
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [editType, setEditType] = useState<'name' | 'location'>('name');
   const [uploading, setUploading] = useState(false);
+  const [localAvatarUrl, setLocalAvatarUrl] = useState<string | null>(null);
+  const tempPreviewRef = useState<{ url: string | null }>({ url: null })[0];
 
   const handleAvatarChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     try {
@@ -78,6 +80,16 @@ export function ProfileHeader({ profile, isOwnProfile, onAvatarUpdate, onProfile
       }
 
       setUploading(true);
+
+      // Pré-visualização instantânea enquanto faz o upload
+      try {
+        const objectUrl = URL.createObjectURL(file);
+        setLocalAvatarUrl(objectUrl);
+        tempPreviewRef.url = objectUrl;
+      } catch (_) {
+        // Ignora erro de preview
+      }
+      
       console.log('⏳ Iniciando upload...');
       
       toast({
@@ -124,6 +136,13 @@ export function ProfileHeader({ profile, isOwnProfile, onAvatarUpdate, onProfile
 
       console.log('✅ Perfil atualizado:', updateData);
 
+      // Atualiza a UI imediatamente para a URL final
+      setLocalAvatarUrl(publicUrl);
+      if (tempPreviewRef.url) {
+        try { URL.revokeObjectURL(tempPreviewRef.url); } catch (_) {}
+        tempPreviewRef.url = null;
+      }
+
       toast({
         title: "Sucesso",
         description: "Foto de perfil atualizada com sucesso",
@@ -151,6 +170,10 @@ export function ProfileHeader({ profile, isOwnProfile, onAvatarUpdate, onProfile
       });
     } finally {
       setUploading(false);
+      if (tempPreviewRef.url) {
+        try { URL.revokeObjectURL(tempPreviewRef.url); } catch (_) {}
+        tempPreviewRef.url = null;
+      }
       console.log('🏁 Upload finalizado, uploading=false');
     }
   };
@@ -180,10 +203,10 @@ export function ProfileHeader({ profile, isOwnProfile, onAvatarUpdate, onProfile
   return (
     <div className="relative h-[70vh]">
       <div className="absolute inset-0">
-        {profile.avatar_url ? (
+        {(localAvatarUrl || profile.avatar_url) ? (
           <>
             <img
-              src={profile.avatar_url}
+              src={localAvatarUrl || profile.avatar_url || ''}
               alt={profile.full_name}
               className="w-full h-full object-cover"
             />
