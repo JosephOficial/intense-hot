@@ -115,20 +115,35 @@ export function PinLock({
                       fill="none" 
                       stroke="currentColor" 
                       className="w-16 h-16 text-white"
-                      strokeWidth="3"
+                      strokeWidth="4"
                       strokeLinecap="round"
-                      strokeLinejoin="round"
                     >
-                      {/* Ranhuras concêntricas da impressão digital */}
-                      <path d="M 50 25 Q 35 30, 30 45 Q 28 55, 32 65" />
-                      <path d="M 50 25 Q 65 30, 70 45 Q 72 55, 68 65" />
-                      <path d="M 50 20 Q 30 25, 24 45 Q 22 58, 27 72" />
-                      <path d="M 50 20 Q 70 25, 76 45 Q 78 58, 73 72" />
-                      <path d="M 50 15 Q 25 20, 18 45 Q 15 62, 22 80" />
-                      <path d="M 50 15 Q 75 20, 82 45 Q 85 62, 78 80" />
-                      <path d="M 45 30 C 42 32, 40 38, 40 45 C 40 52, 42 58, 45 62" />
-                      <path d="M 55 30 C 58 32, 60 38, 60 45 C 60 52, 58 58, 55 62" />
-                      <path d="M 50 35 C 48 37, 47 40, 47 45 C 47 50, 48 53, 50 55" />
+                      {/* Arcos concêntricos da impressão digital */}
+                      {/* Arco externo superior */}
+                      <path d="M 20 50 Q 20 20, 50 20 Q 80 20, 80 50" />
+                      
+                      {/* Segundo arco */}
+                      <path d="M 28 50 Q 28 28, 50 28 Q 72 28, 72 50" />
+                      
+                      {/* Terceiro arco */}
+                      <path d="M 36 50 Q 36 36, 50 36 Q 64 36, 64 50" />
+                      
+                      {/* Quarto arco */}
+                      <path d="M 44 50 Q 44 44, 50 44 Q 56 44, 56 50" />
+                      
+                      {/* Centro - arcos da espiral */}
+                      <path d="M 50 52 Q 48 54, 46 56" />
+                      <circle cx="50" cy="50" r="2" fill="currentColor" />
+                      
+                      {/* Arcos inferiores esquerda */}
+                      <path d="M 20 50 Q 20 65, 28 75" />
+                      <path d="M 28 50 Q 28 62, 34 70" />
+                      <path d="M 36 50 Q 36 58, 40 64" />
+                      
+                      {/* Arcos inferiores direita */}
+                      <path d="M 80 50 Q 80 65, 72 75" />
+                      <path d="M 72 50 Q 72 62, 66 70" />
+                      <path d="M 64 50 Q 64 58, 60 64" />
                     </svg>
                   </div>
                   {isAuthenticating && (
