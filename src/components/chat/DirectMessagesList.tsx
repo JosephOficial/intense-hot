@@ -89,7 +89,20 @@ export const DirectMessagesList = memo(function DirectMessagesList() {
       const profileMap = new Map(profiles?.map(profile => [profile.user_id, profile]));
 
       // Process messages into conversations
-      const conversationMap = new Map();
+      const conversationMap = new Map<string, any>();
+      const unreadCountMap = new Map<string, number>();
+
+      // Count unread messages per conversation
+      messages?.forEach(message => {
+        const conversationId = [message.sender_id, message.receiver_id].sort().join('-');
+        
+        // Count unread messages for this user
+        if (!message.read_at && message.receiver_id === user.id) {
+          unreadCountMap.set(conversationId, (unreadCountMap.get(conversationId) || 0) + 1);
+        }
+      });
+
+      // Build conversation list with last message
       messages?.forEach(message => {
         const otherUserId = message.sender_id === user.id ? message.receiver_id : message.sender_id;
         const conversationId = [message.sender_id, message.receiver_id].sort().join('-');
@@ -101,7 +114,7 @@ export const DirectMessagesList = memo(function DirectMessagesList() {
             profile_data: profileMap.get(otherUserId),
             last_message: message.content,
             last_message_time: message.created_at,
-            unread_count: !message.read_at && message.receiver_id === user.id ? 1 : 0
+            unread_count: unreadCountMap.get(conversationId) || 0
           });
         }
       });

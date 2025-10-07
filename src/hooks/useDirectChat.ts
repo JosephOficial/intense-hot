@@ -81,12 +81,29 @@ export function useDirectChat(userId: string | undefined) {
     }
   }, [memoizedUserId]);
 
+  // Mark messages as read
+  const markMessagesAsRead = useCallback(async () => {
+    if (!memoizedUserId || !memoizedCurrentUserId) return;
+
+    try {
+      await supabase
+        .from('direct_messages')
+        .update({ read_at: new Date().toISOString() })
+        .eq('sender_id', memoizedUserId)
+        .eq('receiver_id', memoizedCurrentUserId)
+        .is('read_at', null);
+    } catch (error) {
+      console.error('Error marking messages as read:', error);
+    }
+  }, [memoizedUserId, memoizedCurrentUserId]);
+
   // Setup effects with optimized dependencies
   useEffect(() => {
     if (!memoizedUserId || !memoizedCurrentUserId) return;
 
     fetchMessages();
     fetchProfile();
+    markMessagesAsRead();
 
     // Setup real-time subscription with optimized event handling
     const channel = supabase.channel(`direct_chat:${memoizedUserId}`)
@@ -118,6 +135,11 @@ export function useDirectChat(userId: string | undefined) {
               return [...prev, newMessage];
             });
             setMessageCount(prev => prev + 1);
+            
+            // Mark as read if message is for current user
+            if (payload.new.receiver_id === memoizedCurrentUserId) {
+              markMessagesAsRead();
+            }
           } else if (payload.eventType === 'DELETE') {
             setMessages([]);
             setMessageCount(0);
@@ -129,7 +151,7 @@ export function useDirectChat(userId: string | undefined) {
     return () => {
       channel.unsubscribe();
     };
-  }, [memoizedUserId, memoizedCurrentUserId, fetchMessages, fetchProfile]);
+  }, [memoizedUserId, memoizedCurrentUserId, fetchMessages, fetchProfile, markMessagesAsRead]);
 
   // Optimized sendMessage function with memoized dependencies
   const sendMessage = useCallback(async (content: string, type: string, fileUrl?: string, isTemporary?: boolean) => {
