@@ -111,19 +111,24 @@ export function PinLock({
                 >
                   <div className={`w-32 h-32 rounded-full bg-white/10 backdrop-blur-md border-2 border-white/30 flex items-center justify-center transition-all duration-300 ${isAuthenticating ? 'animate-pulse scale-105' : 'hover:scale-110 hover:bg-white/20'}`}>
                     <svg 
-                      viewBox="0 0 24 24" 
+                      viewBox="0 0 64 64" 
                       fill="none" 
                       stroke="currentColor" 
                       className="w-16 h-16 text-white"
                       strokeWidth="1.5"
+                      strokeLinecap="round"
                     >
-                      <path d="M12 2C10.5 2 9.5 3 9.5 4.5V7.5C9.5 9 10.5 10 12 10C13.5 10 14.5 9 14.5 7.5V4.5C14.5 3 13.5 2 12 2Z" />
-                      <path d="M12 10V22" />
-                      <path d="M7 11C7 11 6 12 6 13.5C6 15 7 16 7 16" />
-                      <path d="M17 11C17 11 18 12 18 13.5C18 15 17 16 17 16" />
-                      <path d="M9.5 10.5C9.5 10.5 8.5 11.5 8.5 13C8.5 14.5 9.5 15.5 9.5 15.5" />
-                      <path d="M14.5 10.5C14.5 10.5 15.5 11.5 15.5 13C15.5 14.5 14.5 15.5 14.5 15.5" />
-                      <path d="M12 18C10 18 8.5 19 8 20.5C7.5 21.5 7.5 22 8 22H16C16.5 22 16.5 21.5 16 20.5C15.5 19 14 18 12 18Z" />
+                      {/* Ranhuras da impressão digital */}
+                      <path d="M32 10 C32 10, 28 12, 28 18 C28 24, 32 26, 32 26" />
+                      <path d="M32 10 C32 10, 36 12, 36 18 C36 24, 32 26, 32 26" />
+                      <path d="M32 14 C32 14, 25 16, 25 24 C25 32, 32 34, 32 34" />
+                      <path d="M32 14 C32 14, 39 16, 39 24 C39 32, 32 34, 32 34" />
+                      <path d="M32 18 C32 18, 22 20, 22 30 C22 40, 32 42, 32 42" />
+                      <path d="M32 18 C32 18, 42 20, 42 30 C42 40, 32 42, 32 42" />
+                      <path d="M32 22 C32 22, 19 24, 19 36 C19 48, 32 50, 32 50" />
+                      <path d="M32 22 C32 22, 45 24, 45 36 C45 48, 32 50, 32 50" />
+                      <path d="M32 26 C32 26, 16 28, 16 42 C16 54, 32 56, 32 56" />
+                      <path d="M32 26 C32 26, 48 28, 48 42 C48 54, 32 56, 32 56" />
                     </svg>
                   </div>
                   {isAuthenticating && (
@@ -134,7 +139,7 @@ export function PinLock({
                 <Button
                   onClick={() => setShowBiometric(false)}
                   variant="ghost"
-                  className="text-white/80 hover:text-white hover:bg-white/10"
+                  className="text-white/80 hover:text-white hover:bg-white/10 text-lg"
                 >
                   Entrar com senha
                 </Button>
@@ -169,7 +174,7 @@ export function PinLock({
                   <Button
                     onClick={() => setShowBiometric(true)}
                     variant="ghost"
-                    className="w-full text-white/80 hover:text-white hover:bg-white/10 mt-4"
+                    className="w-full text-white/80 hover:text-white hover:bg-white/10 mt-4 text-lg"
                   >
                     Usar impressão digital
                   </Button>
