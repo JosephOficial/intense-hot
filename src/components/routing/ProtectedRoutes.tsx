@@ -35,7 +35,8 @@ export function ProtectedRoutes() {
       <LazyPageLoader>
         <Routes>
           <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+          <Route path="/registro" element={<Login />} />
+          <Route path="/register" element={<Login />} />
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
       </LazyPageLoader>
