@@ -309,6 +309,7 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
         onResume={resumeRecording}
         onCancel={cancelRecording}
         onSend={sendRecording}
+        audioStream={mediaRecorder?.stream || null}
       />
 
       <div className="fixed bottom-0 left-0 right-0 bg-dark border-t border-gray-800 p-4">

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Trash2, Send, Pause, Circle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -10,6 +10,7 @@ interface AudioRecorderProps {
   onResume: () => void;
   onCancel: () => void;
   onSend: () => void;
+  audioStream?: MediaStream | null;
 }
 
 const MAX_RECORDING_TIME = 240; // 4 minutos em segundos
@@ -21,8 +22,13 @@ export function AudioRecorder({
   onResume,
   onCancel,
   onSend,
+  audioStream,
 }: AudioRecorderProps) {
   const [time, setTime] = useState(0);
+  const [volumeLevels, setVolumeLevels] = useState<number[]>(new Array(40).fill(20));
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const animationFrameRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (isRecording && !isPaused) {
@@ -44,8 +50,58 @@ export function AudioRecorder({
   useEffect(() => {
     if (!isRecording) {
       setTime(0);
+      setVolumeLevels(new Array(40).fill(20));
     }
   }, [isRecording]);
+
+  // Configurar análise de volume do áudio
+  useEffect(() => {
+    if (isRecording && !isPaused && audioStream) {
+      try {
+        audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+        analyserRef.current = audioContextRef.current.createAnalyser();
+        const source = audioContextRef.current.createMediaStreamSource(audioStream);
+        
+        analyserRef.current.fftSize = 256;
+        analyserRef.current.smoothingTimeConstant = 0.8;
+        source.connect(analyserRef.current);
+
+        const dataArray = new Uint8Array(analyserRef.current.frequencyBinCount);
+
+        const updateVolume = () => {
+          if (analyserRef.current && !isPaused) {
+            analyserRef.current.getByteFrequencyData(dataArray);
+            
+            // Calcular volume médio
+            const average = dataArray.reduce((a, b) => a + b) / dataArray.length;
+            const normalizedVolume = (average / 255) * 100;
+            
+            // Gerar novos níveis baseados no volume real
+            setVolumeLevels(prev => {
+              const newLevels = [...prev];
+              newLevels.shift();
+              newLevels.push(Math.max(20, Math.min(100, normalizedVolume + Math.random() * 20)));
+              return newLevels;
+            });
+          }
+          animationFrameRef.current = requestAnimationFrame(updateVolume);
+        };
+
+        updateVolume();
+      } catch (error) {
+        console.error('Erro ao configurar análise de áudio:', error);
+      }
+    }
+
+    return () => {
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current);
+      }
+      if (audioContextRef.current) {
+        audioContextRef.current.close();
+      }
+    };
+  }, [isRecording, isPaused, audioStream]);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -53,12 +109,6 @@ export function AudioRecorder({
     return `${mins}:${secs.toString().padStart(2, "0")}`;
   };
 
-  // Generate random heights for waveform bars
-  const generateWaveform = () => {
-    return Array.from({ length: 40 }, () => Math.random() * 100 + 20);
-  };
-
-  const [waveformHeights] = useState(generateWaveform());
 
   if (!isRecording) return null;
 
@@ -76,18 +126,18 @@ export function AudioRecorder({
             </span>
           </div>
           
-          {/* Waveform animado */}
-          <div className="flex items-center space-x-1 flex-1 justify-center px-4">
-            {waveformHeights.map((height, idx) => (
+          {/* Waveform animado com volume real */}
+          <div className="flex items-center space-x-1 flex-1 justify-center px-4 h-24">
+            {volumeLevels.map((height, idx) => (
               <div
                 key={idx}
                 className={cn(
-                  "w-1 bg-gray-400 rounded-full transition-all duration-300",
-                  !isPaused && "animate-pulse"
+                  "w-1 rounded-full transition-all duration-75 ease-out",
+                  isPaused ? "bg-gray-600" : "bg-primary"
                 )}
                 style={{
                   height: `${isPaused ? 20 : height}%`,
-                  animationDelay: `${idx * 50}ms`,
+                  boxShadow: !isPaused ? `0 0 8px hsl(var(--primary) / 0.5)` : 'none',
                 }}
               />
             ))}
