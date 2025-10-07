@@ -3,10 +3,12 @@ import { useToast } from "@/components/ui/use-toast";
 import { PinDots } from "./pin/PinDots";
 import { PinPad } from "./pin/PinPad";
 import { supabase } from "@/integrations/supabase/client";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Fingerprint } from "lucide-react";
 import { Button } from "./ui/button";
 import { OptimizedBackgroundImage } from "./optimized/OptimizedBackgroundImage";
+import { useBiometricAuth } from "@/hooks/useBiometricAuth";
 import pinBackground from "@/assets/pin-background.webp";
+
 const PIN_LENGTH = 4;
 const CORRECT_PIN = "1234"; // Em uma aplicação real, isso viria do backend/storage
 
@@ -17,9 +19,26 @@ export function PinLock({
 }) {
   const [pin, setPin] = useState("");
   const [showPin, setShowPin] = useState(false);
-  const {
-    toast
-  } = useToast();
+  const { toast } = useToast();
+  const { isAvailable, isLoading, authenticate, isMobile } = useBiometricAuth();
+
+  // Tentar autenticação biométrica automaticamente em mobile
+  useEffect(() => {
+    if (isMobile && isAvailable && !isLoading) {
+      handleBiometricAuth();
+    }
+  }, [isMobile, isAvailable, isLoading]);
+
+  const handleBiometricAuth = async () => {
+    const success = await authenticate();
+    if (success) {
+      toast({
+        title: "Autenticado com sucesso",
+        description: "Bem-vindo de volta!"
+      });
+      onUnlock();
+    }
+  };
   const handleNumberClick = (number: string) => {
     if (pin.length < PIN_LENGTH) {
       const newPin = pin + number;
@@ -48,25 +67,87 @@ export function PinLock({
   const togglePinVisibility = () => {
     setShowPin(!showPin);
   };
-  return <OptimizedBackgroundImage src={pinBackground} className="fixed inset-0 z-50 flex flex-col items-center justify-center min-h-screen w-full" overlay={true}>
+  return (
+    <OptimizedBackgroundImage 
+      src={pinBackground} 
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center min-h-screen w-full" 
+      overlay={true}
+    >
       <div className="relative w-full h-full flex items-center justify-center backdrop-blur-sm bg-black/30 rounded-3xl">
         <div className="w-full max-w-md space-y-6 px-4 -mt-16 rounded-xl">
           <div className="flex flex-col items-center justify-center space-y-4">
-            <h1 className="text-2xl font-bold text-white">Digite sua senha</h1>
-            <div className="relative w-full flex justify-center items-center">
-              {showPin ? <div className="text-center">
-                  <div className="text-2xl font-mono text-white tracking-widest bg-black/30 px-6 py-2 rounded-lg">
-                    {pin.padEnd(PIN_LENGTH, '_')}
-                  </div>
-                </div> : <PinDots pinLength={PIN_LENGTH} currentLength={pin.length} />}
-              <Button type="button" variant="ghost" size="icon" className="absolute right-0 top-1/2 -translate-y-1/2 text-white hover:bg-black/20" onClick={togglePinVisibility}>
-                {showPin ? <EyeOff size={18} /> : <Eye size={18} />}
+            <h1 className="text-2xl font-bold text-white">
+              {isMobile && isAvailable ? "Use sua impressão digital" : "Digite sua senha"}
+            </h1>
+            
+            {isMobile && isAvailable && (
+              <Button
+                variant="ghost"
+                size="lg"
+                onClick={handleBiometricAuth}
+                className="text-white hover:bg-white/10 flex flex-col items-center gap-2 py-8"
+              >
+                <Fingerprint className="h-16 w-16" />
+                <span className="text-sm">Toque para usar impressão digital</span>
               </Button>
-            </div>
-          </div>
+            )}
 
-          <PinPad onNumberClick={handleNumberClick} onClear={handleClear} />
+            {(!isMobile || !isAvailable) && (
+              <>
+                <div className="relative w-full flex justify-center items-center">
+                  {showPin ? (
+                    <div className="text-center">
+                      <div className="text-2xl font-mono text-white tracking-widest bg-black/30 px-6 py-2 rounded-lg">
+                        {pin.padEnd(PIN_LENGTH, '_')}
+                      </div>
+                    </div>
+                  ) : (
+                    <PinDots pinLength={PIN_LENGTH} currentLength={pin.length} />
+                  )}
+                  <Button 
+                    type="button" 
+                    variant="ghost" 
+                    size="icon" 
+                    className="absolute right-0 top-1/2 -translate-y-1/2 text-white hover:bg-black/20" 
+                    onClick={togglePinVisibility}
+                  >
+                    {showPin ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </Button>
+                </div>
+
+                <PinPad onNumberClick={handleNumberClick} onClear={handleClear} />
+              </>
+            )}
+
+            {isMobile && isAvailable && (
+              <div className="pt-4 border-t border-white/20 w-full">
+                <p className="text-center text-white/70 text-sm mb-3">Ou use sua senha</p>
+                <div className="relative w-full flex justify-center items-center mb-4">
+                  {showPin ? (
+                    <div className="text-center">
+                      <div className="text-2xl font-mono text-white tracking-widest bg-black/30 px-6 py-2 rounded-lg">
+                        {pin.padEnd(PIN_LENGTH, '_')}
+                      </div>
+                    </div>
+                  ) : (
+                    <PinDots pinLength={PIN_LENGTH} currentLength={pin.length} />
+                  )}
+                  <Button 
+                    type="button" 
+                    variant="ghost" 
+                    size="icon" 
+                    className="absolute right-0 top-1/2 -translate-y-1/2 text-white hover:bg-black/20" 
+                    onClick={togglePinVisibility}
+                  >
+                    {showPin ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </Button>
+                </div>
+                <PinPad onNumberClick={handleNumberClick} onClear={handleClear} />
+              </div>
+            )}
+          </div>
         </div>
       </div>
-    </OptimizedBackgroundImage>;
+    </OptimizedBackgroundImage>
+  );
 }

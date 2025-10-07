@@ -1,15 +1,12 @@
 import { useState, useEffect } from 'react';
 import { Capacitor } from '@capacitor/core';
 
-interface BiometricAuth {
-  checkAvailability(): Promise<{ isAvailable: boolean }>;
-  authenticate(options: { reason: string }): Promise<void>;
-}
-
-declare global {
-  interface Window {
-    BiometricAuth: BiometricAuth;
-  }
+// Importar o plugin de biometria do Capacitor
+let BiometricAuth: any = null;
+if (Capacitor.isNativePlatform()) {
+  import('capacitor-biometric-auth').then(module => {
+    BiometricAuth = module.BiometricAuth;
+  });
 }
 
 export const useBiometricAuth = () => {
@@ -18,17 +15,22 @@ export const useBiometricAuth = () => {
 
   useEffect(() => {
     const checkBiometricAvailability = async () => {
+      // Só disponível em plataforma nativa (iOS/Android)
       if (!Capacitor.isNativePlatform()) {
+        setIsAvailable(false);
         setIsLoading(false);
         return;
       }
 
       try {
-        // Simular verificação de disponibilidade
-        const mockAvailability = true; // Em um app real, isso verificaria o dispositivo
-        setIsAvailable(mockAvailability);
+        if (BiometricAuth) {
+          const result = await BiometricAuth.checkAvailability();
+          setIsAvailable(result.isAvailable);
+        } else {
+          setIsAvailable(false);
+        }
       } catch (error) {
-        console.log('Biometric not available:', error);
+        console.log('Biometria não disponível:', error);
         setIsAvailable(false);
       } finally {
         setIsLoading(false);
@@ -39,19 +41,25 @@ export const useBiometricAuth = () => {
   }, []);
 
   const authenticate = async (): Promise<boolean> => {
-    if (!isAvailable || !Capacitor.isNativePlatform()) {
-      return true; // Skip authentication on web
+    // Web não tem biometria
+    if (!Capacitor.isNativePlatform()) {
+      return false;
+    }
+
+    if (!isAvailable || !BiometricAuth) {
+      return false;
     }
 
     try {
-      // Simular autenticação biométrica
-      return new Promise((resolve) => {
-        // Simular prompt de autenticação
-        const userChoice = window.confirm('Toque no sensor de impressão digital ou use o Face ID para continuar');
-        resolve(userChoice);
+      await BiometricAuth.authenticate({
+        reason: 'Por favor, autentique-se para acessar o aplicativo',
+        title: 'Autenticação Biométrica',
+        subtitle: 'Use sua impressão digital ou Face ID',
+        negativeButtonText: 'Usar senha'
       });
+      return true;
     } catch (error) {
-      console.error('Biometric authentication failed:', error);
+      console.error('Falha na autenticação biométrica:', error);
       return false;
     }
   };
@@ -59,6 +67,7 @@ export const useBiometricAuth = () => {
   return {
     isAvailable,
     isLoading,
-    authenticate
+    authenticate,
+    isMobile: Capacitor.isNativePlatform()
   };
 };
