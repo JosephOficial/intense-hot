@@ -183,7 +183,12 @@ export function PinLock({
                     {showPin ? <EyeOff size={18} /> : <Eye size={18} />}
                   </Button>
                 </div>
-                <PinPad onNumberClick={handleNumberClick} onClear={handleClear} />
+                <PinPad 
+                  onNumberClick={handleNumberClick} 
+                  onClear={handleClear}
+                  onBiometricClick={isAvailable ? handleBiometricAuth : undefined}
+                  showBiometric={isAvailable}
+                />
                 
                 {isAvailable && (
                   <Button
