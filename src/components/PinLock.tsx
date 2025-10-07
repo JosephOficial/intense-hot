@@ -139,28 +139,22 @@ export function PinLock({
               {isMobile && isAvailable ? 'Entre com sua impressão digital' : 'Digite sua senha'}
             </h1>
             
-            {isMobile && (
-              <Button
-                onClick={enabled ? handleBiometricAuth : handleEnableBiometrics}
-                disabled={isLoading}
-                className="w-full max-w-md h-20 bg-white/90 hover:bg-white text-gray-900 font-semibold text-lg rounded-2xl shadow-lg flex items-center justify-center gap-4 transition-all"
-              >
-                <Fingerprint className="h-10 w-10" />
-                <span>
-                  {!isAvailable
-                    ? 'Biometria indisponível'
-                    : (isLoading 
-                        ? 'Verificando biometria...' 
-                        : (enabled ? 'Entrar com impressão digital' : 'Cadastre-se com impressão digital'))}
-                </span>
-              </Button>
-            )}
-
-            {!isMobile && (
-              <p className="text-white/70 text-sm text-center">
-                A impressão digital está disponível apenas no app (Android/iOS)
-              </p>
-            )}
+            <Button
+              onClick={enabled ? handleBiometricAuth : handleEnableBiometrics}
+              disabled={isLoading}
+              className="w-full max-w-md h-20 bg-white/90 hover:bg-white text-gray-900 font-semibold text-lg rounded-2xl shadow-lg flex items-center justify-center gap-4 transition-all"
+            >
+              <Fingerprint className="h-10 w-10" />
+              <span>
+                {!isMobile
+                  ? 'Use o app (Android/iOS)'
+                  : (!isAvailable
+                      ? 'Biometria indisponível'
+                      : (isLoading 
+                          ? 'Verificando biometria...' 
+                          : (enabled ? 'Entrar com impressão digital' : 'Cadastre-se com impressão digital')))}
+              </span>
+            </Button>
 
             {(!isMobile || !isAvailable) && (
               <>
