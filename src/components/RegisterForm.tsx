@@ -191,7 +191,10 @@ export function RegisterForm() {
   };
 
   const onSubmit = async (values: FormValues) => {
+    console.log('Form submitted with values:', values);
+    
     if (!user) {
+      console.error('User not authenticated');
       toast({
         title: "Erro",
         description: "Usuário não autenticado",
@@ -199,6 +202,8 @@ export function RegisterForm() {
       });
       return;
     }
+
+    console.log('User authenticated:', user.id);
 
     try {
       // Check if columns exist
@@ -264,11 +269,18 @@ export function RegisterForm() {
         profileData.referred_by = referrerId;
       }
 
+      console.log('Creating profile with data:', profileData);
+      
       const { error } = await supabase
         .from('profiles')
         .upsert(profileData);
 
-      if (error) throw error;
+      if (error) {
+        console.error('Profile creation error:', error);
+        throw error;
+      }
+      
+      console.log('Profile created successfully');
 
       toast({
         title: "Sucesso!",
@@ -280,9 +292,10 @@ export function RegisterForm() {
       
       navigate('/');
     } catch (error) {
+      console.error('Form submission error:', error);
       toast({
         title: "Erro",
-        description: "Falha ao atualizar perfil",
+        description: error instanceof Error ? error.message : "Falha ao criar perfil",
         variant: "destructive",
       });
     }
@@ -368,8 +381,14 @@ export function RegisterForm() {
         </div>
 
         <Button type="submit" className="w-full" disabled={uploading}>
-          {uploading ? "Enviando..." : "Atualizar Perfil"}
+          {uploading ? "Enviando..." : "Criar Perfil"}
         </Button>
+        
+        {Object.keys(form.formState.errors).length > 0 && (
+          <p className="text-red-500 text-sm text-center">
+            Por favor, preencha todos os campos obrigatórios
+          </p>
+        )}
       </form>
     </Form>
   );

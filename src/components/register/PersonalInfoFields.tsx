@@ -22,10 +22,13 @@ export const PersonalInfoFields = ({ form, isCouple }) => {
         name="fullName"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Nome Completo</FormLabel>
+            <FormLabel>Nome Completo *</FormLabel>
             <FormControl>
               <Input placeholder="Seu nome completo" {...field} />
             </FormControl>
+            {form.formState.errors.fullName && (
+              <p className="text-red-500 text-sm">{form.formState.errors.fullName.message}</p>
+            )}
           </FormItem>
         )}
       />
@@ -35,10 +38,13 @@ export const PersonalInfoFields = ({ form, isCouple }) => {
         name="age"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Idade</FormLabel>
+            <FormLabel>Idade *</FormLabel>
             <FormControl>
               <Input type="number" placeholder="Sua idade" {...field} />
             </FormControl>
+            {form.formState.errors.age && (
+              <p className="text-red-500 text-sm">{form.formState.errors.age.message}</p>
+            )}
           </FormItem>
         )}
       />
@@ -49,10 +55,13 @@ export const PersonalInfoFields = ({ form, isCouple }) => {
           name="city"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Cidade</FormLabel>
+              <FormLabel>Cidade *</FormLabel>
               <FormControl>
                 <Input placeholder="Sua cidade" {...field} />
               </FormControl>
+              {form.formState.errors.city && (
+                <p className="text-red-500 text-sm">{form.formState.errors.city.message}</p>
+              )}
             </FormItem>
           )}
         />
@@ -62,10 +71,13 @@ export const PersonalInfoFields = ({ form, isCouple }) => {
           name="state"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Estado</FormLabel>
+              <FormLabel>Estado *</FormLabel>
               <FormControl>
                 <Input placeholder="Seu estado" {...field} />
               </FormControl>
+              {form.formState.errors.state && (
+                <p className="text-red-500 text-sm">{form.formState.errors.state.message}</p>
+              )}
             </FormItem>
           )}
         />
