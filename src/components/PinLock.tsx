@@ -140,15 +140,13 @@ export function PinLock({
             </h1>
             
             <Button
-              onClick={enabled ? handleBiometricAuth : handleEnableBiometrics}
+              onClick={handleBiometricAuth}
               disabled={isLoading}
               className="w-full max-w-md h-20 bg-white/90 hover:bg-white text-gray-900 font-semibold text-lg rounded-2xl shadow-lg flex items-center justify-center gap-4 transition-all"
             >
               <Fingerprint className="h-10 w-10" />
               <span>
-                {isLoading 
-                  ? 'Verificando biometria...' 
-                  : (enabled ? 'Entrar com impressão digital' : 'Cadastre-se com impressão digital')}
+                {isLoading ? 'Verificando biometria...' : 'Entrar com impressão digital'}
               </span>
             </Button>
 
