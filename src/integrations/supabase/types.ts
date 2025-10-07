@@ -711,6 +711,7 @@ export type Database = {
           is_couple: boolean | null
           marital_status: string
           paid_at: string | null
+          partner_age: number | null
           partner_avatar_url: string | null
           partner_name: string | null
           payment_due_date: string | null
@@ -739,6 +740,7 @@ export type Database = {
           is_couple?: boolean | null
           marital_status: string
           paid_at?: string | null
+          partner_age?: number | null
           partner_avatar_url?: string | null
           partner_name?: string | null
           payment_due_date?: string | null
@@ -767,6 +769,7 @@ export type Database = {
           is_couple?: boolean | null
           marital_status?: string
           paid_at?: string | null
+          partner_age?: number | null
           partner_avatar_url?: string | null
           partner_name?: string | null
           payment_due_date?: string | null

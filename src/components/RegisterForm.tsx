@@ -306,50 +306,76 @@ export function RegisterForm() {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-        <div className="flex justify-center">
-          <div className="flex space-x-4">
-            <AvatarUpload
-              avatar={avatar}
-              uploading={uploading}
-              onAvatarChange={handleAvatarChange}
-            />
-            {isCouple && (
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+        {/* Avatar Section */}
+        <div className="space-y-4">
+          <div className="text-center">
+            <h3 className="text-lg font-semibold text-foreground mb-2">Foto de Perfil</h3>
+            <p className="text-sm text-muted-foreground">Adicione sua foto para personalizar seu perfil</p>
+          </div>
+          <div className="flex justify-center gap-6">
+            <div className="text-center space-y-2">
               <AvatarUpload
-                avatar={partnerAvatar}
-                isPartner
+                avatar={avatar}
                 uploading={uploading}
                 onAvatarChange={handleAvatarChange}
               />
+              <p className="text-xs text-muted-foreground">Você</p>
+            </div>
+            {isCouple && (
+              <div className="text-center space-y-2">
+                <AvatarUpload
+                  avatar={partnerAvatar}
+                  isPartner
+                  uploading={uploading}
+                  onAvatarChange={handleAvatarChange}
+                />
+                <p className="text-xs text-muted-foreground">Parceiro(a)</p>
+              </div>
             )}
           </div>
         </div>
 
+        {/* Couple Toggle */}
         <FormField
           control={form.control}
           name="isCouple"
           render={({ field }) => (
-            <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+            <FormItem className="flex flex-row items-center justify-between rounded-xl border border-border/50 bg-dark/30 p-5 hover:border-primary/30 transition-all">
               <div className="space-y-0.5">
-                <FormLabel className="text-base">
-                  Perfil de Casal
+                <FormLabel className="text-base font-medium">
+                  💑 Perfil de Casal
                 </FormLabel>
+                <p className="text-sm text-muted-foreground">
+                  Ative se deseja criar um perfil compartilhado
+                </p>
               </div>
               <FormControl>
                 <Switch
                   checked={field.value}
                   onCheckedChange={field.onChange}
+                  className="data-[state=checked]:bg-primary"
                 />
               </FormControl>
             </FormItem>
           )}
         />
 
-        <PersonalInfoFields form={form} isCouple={isCouple} />
+        {/* Personal Info Section */}
+        <div className="space-y-4">
+          <div className="text-center mb-4">
+            <h3 className="text-lg font-semibold text-foreground">Informações Pessoais</h3>
+          </div>
+          <PersonalInfoFields form={form} isCouple={isCouple} />
+        </div>
 
-        <div className="space-y-2">
-          <FormLabel>Código de Indicação (opcional)</FormLabel>
-          <div className="flex space-x-2">
+        {/* Referral Section */}
+        <div className="space-y-3 p-5 rounded-xl bg-dark/30 border border-border/50">
+          <div className="flex items-center gap-2">
+            <span className="text-lg">🎁</span>
+            <FormLabel className="text-base font-medium">Código de Indicação</FormLabel>
+          </div>
+          <div className="flex gap-2">
             <Input
               value={referralCode}
               onChange={(e) => {
@@ -358,38 +384,62 @@ export function RegisterForm() {
                 setReferralError("");
               }}
               onBlur={() => checkReferralCode(referralCode)}
-              placeholder="Digite o código de quem te indicou"
-              className={referralError ? "border-red-500" : referralChecked && referralCode ? "border-green-500" : ""}
+              placeholder="Digite o código (opcional)"
+              className={`flex-1 ${referralError ? "border-destructive focus:border-destructive" : referralChecked && referralCode ? "border-green-500 focus:border-green-500" : ""}`}
             />
             <Button 
               type="button" 
               variant="outline" 
               onClick={() => checkReferralCode(referralCode)}
               disabled={!referralCode.trim()}
+              className="px-6"
             >
               Verificar
             </Button>
           </div>
           {referralError && (
-            <p className="text-red-500 text-xs">{referralError}</p>
+            <div className="flex items-center gap-2 text-destructive text-sm">
+              <span>❌</span>
+              <p>{referralError}</p>
+            </div>
           )}
           {referralChecked && referralCode && !referralError && (
-            <p className="text-green-500 text-xs">Código válido</p>
+            <div className="flex items-center gap-2 text-green-500 text-sm">
+              <span>✅</span>
+              <p>Código válido! Você receberá benefícios</p>
+            </div>
           )}
-          <FormDescription>
-            Se alguém te indicou, digite o código de indicação dessa pessoa aqui
+          <FormDescription className="text-xs">
+            Possui um código de indicação? Insira aqui para ganhar vantagens
           </FormDescription>
         </div>
 
-        <Button type="submit" className="w-full" disabled={uploading}>
-          {uploading ? "Enviando..." : "Criar Perfil"}
-        </Button>
-        
-        {Object.keys(form.formState.errors).length > 0 && (
-          <p className="text-red-500 text-sm text-center">
-            Por favor, preencha todos os campos obrigatórios
-          </p>
-        )}
+        {/* Submit Button */}
+        <div className="space-y-4 pt-4">
+          <Button 
+            type="submit" 
+            className="w-full h-12 text-base font-semibold bg-primary hover:bg-primary/90 transition-all hover:scale-[1.02] active:scale-[0.98]" 
+            disabled={uploading}
+          >
+            {uploading ? (
+              <span className="flex items-center gap-2">
+                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                Criando perfil...
+              </span>
+            ) : (
+              <>
+                ✨ Criar Meu Perfil
+              </>
+            )}
+          </Button>
+          
+          {Object.keys(form.formState.errors).length > 0 && (
+            <div className="flex items-center gap-2 justify-center text-destructive text-sm bg-destructive/10 p-3 rounded-lg">
+              <span>⚠️</span>
+              <p>Por favor, preencha todos os campos obrigatórios</p>
+            </div>
+          )}
+        </div>
       </form>
     </Form>
   );
