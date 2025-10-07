@@ -39,26 +39,9 @@ export function PinLock({
   const handleBiometricAuth = async () => {
     console.log('handleBiometricAuth chamado');
 
-    // Feedback amigável quando não suportado
-    if (!isMobile) {
-      toast({
-        title: 'Biometria indisponível no navegador',
-        description: 'Use o app instalado (Android/iOS) para desbloquear com impressão digital.',
-      });
-      return;
-    }
-
-    if (!isAvailable) {
-      toast({
-        title: 'Biometria desativada',
-        description: 'Ative a biometria no seu dispositivo e tente novamente.',
-      });
-      return;
-    }
-
     const success = await authenticate();
     console.log('Resultado da autenticação:', success);
-    
+
     if (success) {
       toast({
         title: "Autenticado com sucesso",
@@ -66,7 +49,13 @@ export function PinLock({
       });
       onUnlock();
     } else {
-      console.log('Autenticação biométrica falhou ou foi cancelada');
+      toast({
+        title: 'Não foi possível autenticar',
+        description: isMobile
+          ? 'Verifique se a biometria está configurada no dispositivo.'
+          : 'Biometria não suportada no navegador. Use sua senha ou o app instalado.',
+        variant: 'destructive'
+      });
     }
   };
 
