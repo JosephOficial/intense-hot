@@ -263,7 +263,7 @@ const Withdraw = () => {
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => navigate('/balance')}
+                onClick={() => navigate(-1)}
                 className="border-gray-600 text-gray-300 hover:bg-gray-800"
               >
                 <ArrowLeft className="mr-2 h-4 w-4" />

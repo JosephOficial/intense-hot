@@ -144,7 +144,7 @@ export default function CreatorContent() {
       <div className="min-h-screen bg-dark flex items-center justify-center">
         <div className="text-center">
           <p className="text-gray-400">Criador não encontrado</p>
-          <Button onClick={() => navigate('/divulgacoes')} className="mt-4">
+          <Button onClick={() => navigate(-1)} className="mt-4">
             Voltar
           </Button>
         </div>
@@ -163,7 +163,7 @@ export default function CreatorContent() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => navigate('/divulgacoes')}
+              onClick={() => navigate(-1)}
               className="p-2"
             >
               <ArrowLeft size={20} />

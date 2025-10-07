@@ -69,7 +69,7 @@ const Store = () => {
       {/* Header */}
       <div className="sticky top-0 z-10 bg-dark/95 backdrop-blur-sm border-b border-gray-800">
         <div className="flex items-center justify-between p-4">
-          <Button variant="ghost" size="icon" onClick={() => navigate("/")}>
+          <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
             <ArrowLeft className="h-6 w-6" />
           </Button>
           <h1 className="text-xl font-bold text-white">LOJA INTENSE HOOT 🔥</h1>
