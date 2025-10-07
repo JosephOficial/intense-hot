@@ -13,6 +13,7 @@ export function useUnreadMessages() {
         .from('direct_messages')
         .select('*', { count: 'exact', head: true })
         .eq('receiver_id', user.id)
+        .neq('sender_id', user.id)
         .is('read_at', null)
         .or('is_temporary.is.null,is_temporary.eq.false');
 
