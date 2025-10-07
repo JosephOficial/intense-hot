@@ -24,19 +24,29 @@ export function PinLock({
 
   // Tentar autenticação biométrica automaticamente em mobile
   useEffect(() => {
+    console.log('PinLock useEffect - isMobile:', isMobile, 'isAvailable:', isAvailable, 'isLoading:', isLoading);
+    
     if (isMobile && isAvailable && !isLoading) {
+      console.log('Chamando autenticação biométrica automaticamente...');
       handleBiometricAuth();
+    } else {
+      console.log('Condições não atendidas para autenticação automática');
     }
   }, [isMobile, isAvailable, isLoading]);
 
   const handleBiometricAuth = async () => {
+    console.log('handleBiometricAuth chamado');
     const success = await authenticate();
+    console.log('Resultado da autenticação:', success);
+    
     if (success) {
       toast({
         title: "Autenticado com sucesso",
         description: "Bem-vindo de volta!"
       });
       onUnlock();
+    } else {
+      console.log('Autenticação biométrica falhou ou foi cancelada');
     }
   };
   const handleNumberClick = (number: string) => {
