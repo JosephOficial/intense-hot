@@ -57,17 +57,10 @@ export default function Profile() {
     );
   }
 
-  if (!profile) {
-    return (
-      <div className="min-h-screen bg-dark flex items-center justify-center">
-        <div className="text-white text-center">
-          <p>Perfil não encontrado</p>
-          <Button onClick={() => navigate('/register')} className="mt-4">
-            Criar Perfil
-          </Button>
-        </div>
-      </div>
-    );
+  // Redirect to register if no profile exists
+  if (!profile && !loading) {
+    navigate('/register');
+    return null;
   }
 
   return (
