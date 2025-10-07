@@ -716,6 +716,7 @@ export type Database = {
           partner_name: string | null
           payment_due_date: string | null
           payment_status: string | null
+          phone: string | null
           privacy_settings: Json
           rating_count: number | null
           rating_sum: number | null
@@ -745,6 +746,7 @@ export type Database = {
           partner_name?: string | null
           payment_due_date?: string | null
           payment_status?: string | null
+          phone?: string | null
           privacy_settings?: Json
           rating_count?: number | null
           rating_sum?: number | null
@@ -774,6 +776,7 @@ export type Database = {
           partner_name?: string | null
           payment_due_date?: string | null
           payment_status?: string | null
+          phone?: string | null
           privacy_settings?: Json
           rating_count?: number | null
           rating_sum?: number | null

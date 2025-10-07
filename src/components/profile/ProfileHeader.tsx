@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { MapPin, Settings, LogOut, Wallet } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,6 +11,7 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { EditProfileDialog } from "./EditProfileDialog";
+import { AccountSettingsDialog } from "./AccountSettingsDialog";
 import { useNavigate } from "react-router-dom";
 
 interface ProfileHeaderProps {
@@ -32,10 +33,25 @@ export function ProfileHeader({ profile, isOwnProfile, onAvatarUpdate, onProfile
   const { toast } = useToast();
   const navigate = useNavigate();
   const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [accountSettingsOpen, setAccountSettingsOpen] = useState(false);
   const [editType, setEditType] = useState<'name' | 'location'>('name');
   const [uploading, setUploading] = useState(false);
   const [localAvatarUrl, setLocalAvatarUrl] = useState<string | null>(null);
+  const [userEmail, setUserEmail] = useState<string>('');
   const tempPreviewRef = useState<{ url: string | null }>({ url: null })[0];
+
+  useEffect(() => {
+    const fetchUserEmail = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user?.email) {
+        setUserEmail(user.email);
+      }
+    };
+    
+    if (isOwnProfile) {
+      fetchUserEmail();
+    }
+  }, [isOwnProfile]);
 
   const handleAvatarChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     try {
@@ -219,6 +235,10 @@ export function ProfileHeader({ profile, isOwnProfile, onAvatarUpdate, onProfile
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="w-48">
+                  <DropdownMenuItem onSelect={() => setAccountSettingsOpen(true)}>
+                    Minha Conta
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
                   <DropdownMenuItem>
                     <label className={`cursor-pointer w-full ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>
                       {uploading ? 'Enviando...' : 'Trocar foto'}
@@ -259,6 +279,10 @@ export function ProfileHeader({ profile, isOwnProfile, onAvatarUpdate, onProfile
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="w-48">
+                  <DropdownMenuItem onSelect={() => setAccountSettingsOpen(true)}>
+                    Minha Conta
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
                   <DropdownMenuItem>
                     <label className={`cursor-pointer w-full ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>
                       {uploading ? 'Enviando...' : 'Trocar foto'}
@@ -328,6 +352,14 @@ export function ProfileHeader({ profile, isOwnProfile, onAvatarUpdate, onProfile
         currentValue={editType === 'name' ? profile.full_name : profile.city || ''}
         userId={profile.user_id}
         onSuccess={() => onProfileUpdate?.()}
+      />
+
+      <AccountSettingsDialog
+        isOpen={accountSettingsOpen}
+        onClose={() => setAccountSettingsOpen(false)}
+        profile={profile}
+        userEmail={userEmail}
+        onUpdate={() => onProfileUpdate?.()}
       />
     </div>
   );
