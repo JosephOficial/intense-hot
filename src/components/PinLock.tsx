@@ -87,18 +87,21 @@ export function PinLock({
         <div className="w-full max-w-md space-y-6 px-4 -mt-16 rounded-xl">
           <div className="flex flex-col items-center justify-center space-y-4">
             <h1 className="text-2xl font-bold text-white">
-              {isMobile && isAvailable ? "Use sua impressão digital" : "Digite sua senha"}
+              {isMobile ? "Digite sua senha ou use sua impressão digital" : "Digite sua senha"}
             </h1>
             
-            {isMobile && isAvailable && (
+            {isMobile && (
               <Button
                 variant="ghost"
                 size="lg"
                 onClick={handleBiometricAuth}
+                disabled={!isAvailable || isLoading}
                 className="text-white hover:bg-white/10 flex flex-col items-center gap-2 py-8"
               >
-                <Fingerprint className="h-16 w-16" />
-                <span className="text-sm">Toque para usar impressão digital</span>
+                <Fingerprint className={`h-16 w-16 ${!isAvailable || isLoading ? 'opacity-50' : ''}`} />
+                <span className="text-sm">
+                  {!isAvailable ? 'Biometria indisponível' : (isLoading ? 'Verificando biometria...' : 'Toque para usar impressão digital')}
+                </span>
               </Button>
             )}
 
