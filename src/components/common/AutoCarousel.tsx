@@ -1,4 +1,4 @@
-import { memo, useMemo } from "react";
+import { memo } from "react";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import Autoplay from "embla-carousel-autoplay";
 import { OptimizedImage } from "@/components/optimized/OptimizedImage";
@@ -20,18 +20,12 @@ export const AutoCarousel = memo(function AutoCarousel({
   height = "h-[256px]",
   autoplayDelay = 4000 
 }: AutoCarouselProps) {
-  // Memoize autoplay plugin to prevent recreation
-  const autoplayPlugin = useMemo(() => 
-    Autoplay({ delay: autoplayDelay, stopOnInteraction: true }), 
-    [autoplayDelay]
-  );
-
   if (slides.length === 0) return null;
 
   return (
     <Carousel 
       className="h-full w-full"
-      plugins={[autoplayPlugin]}
+      plugins={[Autoplay({ delay: autoplayDelay, stopOnInteraction: true }) as any]}
       opts={{
         align: "start",
         loop: true,
