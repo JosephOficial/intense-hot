@@ -7,6 +7,7 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -149,6 +150,9 @@ export function AccountSettingsDialog({
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>Minha Conta</DialogTitle>
+            <DialogDescription>
+              Gerencie suas informações pessoais e configurações da conta
+            </DialogDescription>
           </DialogHeader>
           
           <div className="space-y-4">

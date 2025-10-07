@@ -222,9 +222,17 @@ export function ProfileHeader({ profile, isOwnProfile, onAvatarUpdate, onProfile
         {(localAvatarUrl || profile.avatar_url) ? (
           <>
             <img
-              src={localAvatarUrl || profile.avatar_url || ''}
+              src={`${localAvatarUrl || profile.avatar_url}?t=${Date.now()}`}
               alt={profile.full_name}
               className="w-full h-full object-cover"
+              onError={(e) => {
+                console.error('Erro ao carregar imagem:', e);
+                // Tentar recarregar sem cache
+                const target = e.target as HTMLImageElement;
+                if (!target.src.includes('retry=1')) {
+                  target.src = `${localAvatarUrl || profile.avatar_url}?retry=1&t=${Date.now()}`;
+                }
+              }}
             />
             <div className="absolute inset-0 bg-gradient-to-b from-transparent via-black/40 to-black/80" />
             {isOwnProfile && (
