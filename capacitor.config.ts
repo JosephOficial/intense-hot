@@ -9,7 +9,7 @@ const config: CapacitorConfig = {
     cleartext: true
   },
   plugins: {
-    BiometricAuth: {
+    NativeBiometric: {
       allowDeviceCredential: true
     }
   }

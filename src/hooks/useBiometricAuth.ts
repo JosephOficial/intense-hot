@@ -1,13 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Capacitor } from '@capacitor/core';
-
-// Importar o plugin de biometria do Capacitor
-let BiometricAuth: any = null;
-if (Capacitor.isNativePlatform()) {
-  import('capacitor-biometric-auth').then(module => {
-    BiometricAuth = module.BiometricAuth;
-  });
-}
+import { NativeBiometric } from 'capacitor-native-biometric';
 
 export const useBiometricAuth = () => {
   const [isAvailable, setIsAvailable] = useState(false);
@@ -23,12 +16,8 @@ export const useBiometricAuth = () => {
       }
 
       try {
-        if (BiometricAuth) {
-          const result = await BiometricAuth.checkAvailability();
-          setIsAvailable(result.isAvailable);
-        } else {
-          setIsAvailable(false);
-        }
+        const result = await NativeBiometric.isAvailable();
+        setIsAvailable(result.isAvailable);
       } catch (error) {
         console.log('Biometria não disponível:', error);
         setIsAvailable(false);
@@ -46,16 +35,16 @@ export const useBiometricAuth = () => {
       return false;
     }
 
-    if (!isAvailable || !BiometricAuth) {
+    if (!isAvailable) {
       return false;
     }
 
     try {
-      await BiometricAuth.authenticate({
+      await NativeBiometric.verifyIdentity({
         reason: 'Por favor, autentique-se para acessar o aplicativo',
         title: 'Autenticação Biométrica',
         subtitle: 'Use sua impressão digital ou Face ID',
-        negativeButtonText: 'Usar senha'
+        description: 'Autenticação necessária para acessar o aplicativo'
       });
       return true;
     } catch (error) {
