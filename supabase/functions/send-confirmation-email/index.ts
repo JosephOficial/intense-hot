@@ -26,9 +26,12 @@ serve(async (req) => {
   }
 
   try {
-    const { email, userId } = await req.json();
+    console.log('=== Send Confirmation Email Function Started ===');
+    const body = await req.json();
+    console.log('Request body:', JSON.stringify(body));
     
-    console.log('Received email confirmation request for:', email);
+    const { email, userId } = body;
+    console.log('Received email confirmation request for:', email, 'userId:', userId);
 
     if (!email) {
       return new Response(
@@ -98,18 +101,24 @@ serve(async (req) => {
     }
 
     console.log('Email sent successfully:', data);
+    console.log('=== Send Confirmation Email Function Completed ===');
 
     return new Response(JSON.stringify({ success: true, id: data?.id }), {
       status: 200,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
-  } catch (error) {
-    console.error('Error in send-confirmation-email function:', error);
+  } catch (error: any) {
+    console.error('=== ERROR in send-confirmation-email function ===');
+    console.error('Error message:', error.message);
+    console.error('Error stack:', error.stack);
+    console.error('Full error:', JSON.stringify(error, null, 2));
+    
     return new Response(
       JSON.stringify({
         error: {
           message: error.message,
           details: error.toString(),
+          stack: error.stack,
         },
       }),
       {

@@ -22,12 +22,12 @@ export function useUserPresence() {
       if (statusRef.current !== status || timeSinceLastUpdate > 30000) {
         try {
           const { error } = await supabase.rpc('update_user_online_status', { status });
-          if (!error) {
+          if (!error || error.code === 'PGRST116') {
             lastUpdateRef.current = now;
             statusRef.current = status;
           }
         } catch (error) {
-          // Silent fail
+          // Silent fail - user might not have profile yet
         }
       }
     };
