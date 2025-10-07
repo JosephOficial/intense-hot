@@ -272,10 +272,13 @@ export function RegisterForm() {
 
       toast({
         title: "Sucesso!",
-        description: "Perfil atualizado com sucesso",
+        description: "Perfil criado com sucesso",
       });
 
-      navigate('/perfil');
+      // Aguardar um momento para garantir que o perfil foi criado
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      navigate('/');
     } catch (error) {
       toast({
         title: "Erro",

@@ -59,16 +59,18 @@ export default function Profile() {
 
   return (
     <div className="min-h-screen bg-dark">
-      <ProfileHeader 
-        profile={profile}
-        isOwnProfile={true}
-        onAvatarUpdate={handleAvatarUpdate}
-        onProfileUpdate={handleProfileUpdate}
-      />
-      
-      <StatusCards profile={profile} />
+      {profile && (
+        <>
+          <ProfileHeader 
+            profile={profile}
+            isOwnProfile={true}
+            onAvatarUpdate={handleAvatarUpdate}
+            onProfileUpdate={handleProfileUpdate}
+          />
+          
+          <StatusCards profile={profile} />
 
-      <div className="container max-w-md p-6 space-y-6">
+          <div className="container max-w-md p-6 space-y-6">
         {/* Referral Code Card */}
         <Card className="bg-dark-lighter border border-gray-800">
           <CardContent className="p-4">
@@ -112,6 +114,8 @@ export default function Profile() {
           Logout
         </Button>
       </div>
+      </>
+      )}
       
       <BottomNav />
     </div>

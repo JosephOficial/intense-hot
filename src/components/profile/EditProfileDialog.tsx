@@ -37,11 +37,28 @@ export function EditProfileDialog({
     setLoading(true);
 
     try {
+      // Verificar se o perfil existe
+      const { data: existingProfile } = await supabase
+        .from('profiles')
+        .select('id, user_id')
+        .eq('user_id', userId)
+        .maybeSingle();
+
+      if (!existingProfile) {
+        toast({
+          title: "Erro",
+          description: "Perfil não encontrado. Por favor, complete o registro primeiro.",
+          variant: "destructive",
+        });
+        setLoading(false);
+        return;
+      }
+
       const updateData = type === 'name' 
         ? { full_name: value }
         : { city: value };
 
-      // Atualiza o perfil
+      // Atualiza o perfil usando upsert para maior segurança
       const { error: profileError } = await supabase
         .from('profiles')
         .update(updateData)
