@@ -106,7 +106,23 @@ const Login = () => {
           description: error.message,
           variant: "destructive",
         });
-      } else {
+      } else if (data.user) {
+        // Generate confirmation link
+        const confirmationUrl = `${window.location.origin}/auth/confirm?token_hash=${data.user.id}&type=signup`;
+        
+        // Call edge function to send custom email
+        try {
+          await supabase.functions.invoke('send-confirmation-email', {
+            body: {
+              email: signupEmail,
+              confirmationUrl: confirmationUrl
+            }
+          });
+        } catch (emailError) {
+          console.error('Email sending error:', emailError);
+          // Continue even if custom email fails - Supabase will send default
+        }
+
         setPendingEmail(signupEmail);
         setShowEmailConfirmation(true);
         toast({
@@ -130,6 +146,7 @@ const Login = () => {
 
     setIsLoading(true);
     try {
+      // First resend via Supabase native
       const { error } = await supabase.auth.resend({
         type: 'signup',
         email: pendingEmail,
@@ -145,10 +162,24 @@ const Login = () => {
           variant: "destructive",
         });
       } else {
+        // Also try to send via custom edge function
+        try {
+          const confirmationUrl = `${window.location.origin}/auth/confirm?email=${encodeURIComponent(pendingEmail)}`;
+          await supabase.functions.invoke('send-confirmation-email', {
+            body: {
+              email: pendingEmail,
+              confirmationUrl: confirmationUrl
+            }
+          });
+        } catch (emailError) {
+          console.error('Custom email error:', emailError);
+          // Don't fail if custom email doesn't work
+        }
+
         setResendCountdown(60);
         toast({
           title: "Email reenviado!",
-          description: "Verifique sua caixa de entrada",
+          description: "Verifique sua caixa de entrada e spam",
         });
       }
     } catch (error: any) {
