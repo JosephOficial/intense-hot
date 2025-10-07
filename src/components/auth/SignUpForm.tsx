@@ -57,7 +57,7 @@ export function SignUpForm() {
     try {
       const redirectUrl = `${window.location.origin}/`;
       
-      const { error } = await supabase.auth.signUp({
+      const { data: signUpData, error } = await supabase.auth.signUp({
         email: data.email,
         password: data.password,
         options: {
@@ -72,6 +72,24 @@ export function SignUpForm() {
           toast.error(error.message);
         }
         return;
+      }
+
+      // Send custom confirmation email
+      if (signUpData.user && !signUpData.user.confirmed_at) {
+        try {
+          const { error: emailError } = await supabase.functions.invoke('send-confirmation-email', {
+            body: {
+              email: data.email,
+              userId: signUpData.user.id,
+            },
+          });
+
+          if (emailError) {
+            console.error("Error sending confirmation email:", emailError);
+          }
+        } catch (emailError) {
+          console.error("Error invoking email function:", emailError);
+        }
       }
 
       setUserEmail(data.email);
@@ -92,13 +110,15 @@ export function SignUpForm() {
     setIsLoading(true);
     
     try {
-      const { error } = await supabase.auth.resend({
-        type: 'signup',
-        email: userEmail,
+      const { error: emailError } = await supabase.functions.invoke('send-confirmation-email', {
+        body: {
+          email: userEmail,
+        },
       });
 
-      if (error) {
-        toast.error(error.message);
+      if (emailError) {
+        toast.error("Erro ao reenviar email");
+        console.error("Error resending email:", emailError);
         return;
       }
 
