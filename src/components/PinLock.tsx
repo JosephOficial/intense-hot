@@ -22,7 +22,7 @@ export function PinLock({
   const [showBiometric, setShowBiometric] = useState(true);
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const { toast } = useToast();
-  const { isAvailable, authenticate, isMobile } = useBiometricAuth();
+  const { isAvailable, authenticate, isMobile, isLoading } = useBiometricAuth();
   const { enabled: biometricEnabled } = useBiometricStorage();
 
   const handleBiometricAuth = async () => {
@@ -51,13 +51,13 @@ export function PinLock({
     }
   };
 
-  // Tentar autenticação automática ao carregar
+  // Tentar autenticação automática ao carregar (apenas em mobile)
   useEffect(() => {
-    if (isMobile && isAvailable && biometricEnabled) {
+    if (isMobile && isAvailable && biometricEnabled && !isLoading) {
       handleBiometricAuth();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isMobile, isAvailable, biometricEnabled]);
+  }, [isMobile, isAvailable, biometricEnabled, isLoading]);
 
   const handleNumberClick = (number: string) => {
     if (pin.length < PIN_LENGTH) {
@@ -102,7 +102,7 @@ export function PinLock({
               {showBiometric && isAvailable ? "Use sua impressão digital para entrar" : "Digite sua senha"}
             </h1>
             
-            {showBiometric && isAvailable && (
+            {showBiometric && isAvailable && !isLoading && (
               <div className="flex flex-col items-center space-y-6">
                 <button
                   onClick={handleBiometricAuth}
