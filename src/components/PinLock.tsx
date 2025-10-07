@@ -111,24 +111,24 @@ export function PinLock({
                 >
                   <div className={`w-32 h-32 rounded-full bg-white/10 backdrop-blur-md border-2 border-white/30 flex items-center justify-center transition-all duration-300 ${isAuthenticating ? 'animate-pulse scale-105' : 'hover:scale-110 hover:bg-white/20'}`}>
                     <svg 
-                      viewBox="0 0 64 64" 
+                      viewBox="0 0 100 100" 
                       fill="none" 
                       stroke="currentColor" 
                       className="w-16 h-16 text-white"
-                      strokeWidth="1.5"
+                      strokeWidth="3"
                       strokeLinecap="round"
+                      strokeLinejoin="round"
                     >
-                      {/* Ranhuras da impressão digital */}
-                      <path d="M32 10 C32 10, 28 12, 28 18 C28 24, 32 26, 32 26" />
-                      <path d="M32 10 C32 10, 36 12, 36 18 C36 24, 32 26, 32 26" />
-                      <path d="M32 14 C32 14, 25 16, 25 24 C25 32, 32 34, 32 34" />
-                      <path d="M32 14 C32 14, 39 16, 39 24 C39 32, 32 34, 32 34" />
-                      <path d="M32 18 C32 18, 22 20, 22 30 C22 40, 32 42, 32 42" />
-                      <path d="M32 18 C32 18, 42 20, 42 30 C42 40, 32 42, 32 42" />
-                      <path d="M32 22 C32 22, 19 24, 19 36 C19 48, 32 50, 32 50" />
-                      <path d="M32 22 C32 22, 45 24, 45 36 C45 48, 32 50, 32 50" />
-                      <path d="M32 26 C32 26, 16 28, 16 42 C16 54, 32 56, 32 56" />
-                      <path d="M32 26 C32 26, 48 28, 48 42 C48 54, 32 56, 32 56" />
+                      {/* Ranhuras concêntricas da impressão digital */}
+                      <path d="M 50 25 Q 35 30, 30 45 Q 28 55, 32 65" />
+                      <path d="M 50 25 Q 65 30, 70 45 Q 72 55, 68 65" />
+                      <path d="M 50 20 Q 30 25, 24 45 Q 22 58, 27 72" />
+                      <path d="M 50 20 Q 70 25, 76 45 Q 78 58, 73 72" />
+                      <path d="M 50 15 Q 25 20, 18 45 Q 15 62, 22 80" />
+                      <path d="M 50 15 Q 75 20, 82 45 Q 85 62, 78 80" />
+                      <path d="M 45 30 C 42 32, 40 38, 40 45 C 40 52, 42 58, 45 62" />
+                      <path d="M 55 30 C 58 32, 60 38, 60 45 C 60 52, 58 58, 55 62" />
+                      <path d="M 50 35 C 48 37, 47 40, 47 45 C 47 50, 48 53, 50 55" />
                     </svg>
                   </div>
                   {isAuthenticating && (
