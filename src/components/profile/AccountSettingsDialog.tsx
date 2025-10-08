@@ -59,8 +59,8 @@ export function AccountSettingsDialog({
       title: checked ? "Rádio ativada" : "Rádio desativada",
       description: checked ? "A rádio flutuante está visível" : "A rádio flutuante foi ocultada",
     });
-    // Força reload da página para aplicar mudança
-    window.location.reload();
+    // Dispara evento customizado para o FloatingPlayButton escutar
+    window.dispatchEvent(new CustomEvent('radioVisibilityChanged', { detail: { visible: checked } }));
   };
 
   // Atualizar email quando userEmail mudar

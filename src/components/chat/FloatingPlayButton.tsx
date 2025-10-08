@@ -58,6 +58,18 @@ export const FloatingPlayButton = memo(function FloatingPlayButton() {
     localStorage.setItem('radioVisible', isVisible.toString());
   }, [isVisible]);
 
+  // Escutar mudanças de visibilidade do toggle de configurações
+  useEffect(() => {
+    const handleVisibilityChange = (event: CustomEvent) => {
+      setIsVisible(event.detail.visible);
+    };
+
+    window.addEventListener('radioVisibilityChanged', handleVisibilityChange as EventListener);
+    return () => {
+      window.removeEventListener('radioVisibilityChanged', handleVisibilityChange as EventListener);
+    };
+  }, []);
+
   const handleClose = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (playing && audioRef.current) {
