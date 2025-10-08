@@ -53,9 +53,40 @@ export function CreateGroupDialog({ open, onOpenChange, onSuccess }: CreateGroup
       return;
     }
 
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+
+    // Buscar amigos aceitos (em ambas direções)
+    const { data: friendRequests, error: friendError } = await supabase
+      .from('friend_requests')
+      .select('sender_id, receiver_id')
+      .eq('status', 'accepted')
+      .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`);
+
+    if (friendError) {
+      console.error('Error fetching friends:', friendError);
+      return;
+    }
+
+    // Extrair IDs dos amigos
+    const friendIds = friendRequests?.map(fr => 
+      fr.sender_id === user.id ? fr.receiver_id : fr.sender_id
+    ) || [];
+
+    if (friendIds.length === 0) {
+      setProfiles([]);
+      toast({
+        title: "Sem amigos",
+        description: "Você ainda não tem amigos para adicionar",
+      });
+      return;
+    }
+
+    // Buscar profiles apenas dos amigos
     const { data, error } = await supabase
       .from('profiles')
       .select('id, user_id, full_name, avatar_url')
+      .in('user_id', friendIds)
       .ilike('full_name', `%${query}%`)
       .limit(10);
 

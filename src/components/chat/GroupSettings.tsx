@@ -119,14 +119,47 @@ export function GroupSettings({
       return;
     }
 
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+
+    // Buscar amigos aceitos (em ambas direções)
+    const { data: friendRequests, error: friendError } = await supabase
+      .from('friend_requests')
+      .select('sender_id, receiver_id')
+      .eq('status', 'accepted')
+      .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`);
+
+    if (friendError) {
+      console.error('Error fetching friends:', friendError);
+      return;
+    }
+
+    // Extrair IDs dos amigos
+    const friendIds = friendRequests?.map(fr => 
+      fr.sender_id === user.id ? fr.receiver_id : fr.sender_id
+    ) || [];
+
     // IDs dos membros atuais
     const memberIds = members.map(m => m.user_id);
+    
+    // Filtrar amigos que não são membros
+    const availableFriendIds = friendIds.filter(id => !memberIds.includes(id));
 
+    if (availableFriendIds.length === 0) {
+      setSearchResults([]);
+      toast({
+        title: "Sem amigos disponíveis",
+        description: "Todos os seus amigos já estão no grupo",
+      });
+      return;
+    }
+
+    // Buscar profiles apenas dos amigos disponíveis
     const { data, error } = await supabase
       .from('profiles')
       .select('id, user_id, full_name, avatar_url')
+      .in('user_id', availableFriendIds)
       .ilike('full_name', `%${query}%`)
-      .not('user_id', 'in', `(${memberIds.join(',')})`)
       .limit(10);
 
     if (error) {
