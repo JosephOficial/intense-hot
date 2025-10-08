@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { Switch } from "@/components/ui/switch";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
 interface AccountSettingsDialogProps {
@@ -39,6 +40,10 @@ export function AccountSettingsDialog({
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [radioVisible, setRadioVisible] = useState(() => {
+    const saved = localStorage.getItem('radioVisible');
+    return saved === null ? true : saved === 'true';
+  });
   
   const [formData, setFormData] = useState({
     full_name: profile.full_name || '',
@@ -46,6 +51,17 @@ export function AccountSettingsDialog({
     phone: profile.phone || '',
     email: userEmail || '',
   });
+
+  const handleRadioToggle = (checked: boolean) => {
+    setRadioVisible(checked);
+    localStorage.setItem('radioVisible', checked.toString());
+    toast({
+      title: checked ? "Rádio ativada" : "Rádio desativada",
+      description: checked ? "A rádio flutuante está visível" : "A rádio flutuante foi ocultada",
+    });
+    // Força reload da página para aplicar mudança
+    window.location.reload();
+  };
 
   // Atualizar email quando userEmail mudar
   useEffect(() => {
@@ -212,6 +228,22 @@ export function AccountSettingsDialog({
             >
               {loading ? "Salvando..." : "Salvar Alterações"}
             </Button>
+
+            <Separator />
+
+            <div className="flex items-center justify-between">
+              <div className="space-y-0.5">
+                <Label htmlFor="radio-toggle">Rádio Flutuante</Label>
+                <p className="text-sm text-muted-foreground">
+                  Mostrar/ocultar o player de rádio
+                </p>
+              </div>
+              <Switch
+                id="radio-toggle"
+                checked={radioVisible}
+                onCheckedChange={handleRadioToggle}
+              />
+            </div>
 
             <Separator />
 

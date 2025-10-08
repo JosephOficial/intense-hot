@@ -1,6 +1,5 @@
-
-import { useRef, useState, useEffect } from "react";
-import { Play, StopCircle, Radio, Music, Guitar, Move } from "lucide-react";
+import { useRef, useState, useEffect, memo } from "react";
+import { Play, StopCircle, Radio, Music, Guitar, Move, X } from "lucide-react";
 import { useToast } from "../ui/use-toast";
 
 interface RadioStation {
@@ -31,11 +30,15 @@ const RADIO_STATIONS: RadioStation[] = [
   }
 ];
 
-export function FloatingPlayButton() {
+export const FloatingPlayButton = memo(function FloatingPlayButton() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState(false);
   const [showRadioList, setShowRadioList] = useState(false);
   const [selectedRadio, setSelectedRadio] = useState<RadioStation>(RADIO_STATIONS[0]);
+  const [isVisible, setIsVisible] = useState(() => {
+    const saved = localStorage.getItem('radioVisible');
+    return saved === null ? true : saved === 'true';
+  });
   const { toast } = useToast();
 
   // Estados para arrastar
@@ -46,10 +49,23 @@ export function FloatingPlayButton() {
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
 
-  // Salvar posição no localStorage
+  // Salvar posição e visibilidade no localStorage
   useEffect(() => {
     localStorage.setItem('radioButtonPosition', JSON.stringify(position));
   }, [position]);
+
+  useEffect(() => {
+    localStorage.setItem('radioVisible', isVisible.toString());
+  }, [isVisible]);
+
+  const handleClose = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (playing && audioRef.current) {
+      audioRef.current.pause();
+      setPlaying(false);
+    }
+    setIsVisible(false);
+  };
 
   // Fechar dropdown ao clicar fora
   useEffect(() => {
@@ -215,6 +231,8 @@ export function FloatingPlayButton() {
     dropdownPosition.y = position.y - 200 - 8;
   }
 
+  if (!isVisible) return null;
+
   return (
     <div className="radio-dropdown">
       <audio ref={audioRef} src={selectedRadio.url} loop />
@@ -247,6 +265,15 @@ export function FloatingPlayButton() {
         ) : (
           <Play size={28} className="text-white drop-shadow-[0_2px_8px_rgba(255,255,255,0.8)]" />
         )}
+        
+        {/* Botão X para fechar */}
+        <button
+          onClick={handleClose}
+          className="absolute -top-1 -left-1 bg-destructive/90 rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-destructive z-10"
+          title="Fechar rádio"
+        >
+          <X size={12} className="text-white" />
+        </button>
         
         {/* Ícone de arrastar */}
         <div className="absolute -bottom-1 -right-1 bg-primary/80 rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -325,7 +352,7 @@ export function FloatingPlayButton() {
       )}
     </div>
   );
-}
+});
 
 /**
  * NOTA IMPORTANTE:
