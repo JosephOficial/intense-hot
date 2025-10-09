@@ -1,4 +1,4 @@
-import { Check, X } from "lucide-react";
+import { Check, X, User } from "lucide-react";
 import { OptimizedAvatar } from "@/components/optimized/OptimizedAvatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -45,15 +45,23 @@ export function FriendRequestsList() {
         <Card key={request.id} className="bg-dark-lighter border-gray-800">
           <CardContent className="p-4">
             <div className="flex items-center gap-4">
-              <OptimizedAvatar
-                src={request.sender_profile?.avatar_url}
-                alt={request.sender_profile?.full_name || 'Usuário'}
-                fallback={request.sender_profile?.full_name?.charAt(0) || 'U'}
-                size={48}
-                className="h-12 w-12"
-              />
+              <div 
+                className="cursor-pointer hover:opacity-80 transition-opacity"
+                onClick={() => navigate(`/perfil/${request.sender_id}`)}
+              >
+                <OptimizedAvatar
+                  src={request.sender_profile?.avatar_url}
+                  alt={request.sender_profile?.full_name || 'Usuário'}
+                  fallback={request.sender_profile?.full_name?.charAt(0) || 'U'}
+                  size={48}
+                  className="h-12 w-12"
+                />
+              </div>
               
-              <div className="flex-1 min-w-0">
+              <div 
+                className="flex-1 min-w-0 cursor-pointer hover:opacity-80 transition-opacity"
+                onClick={() => navigate(`/perfil/${request.sender_id}`)}
+              >
                 <p className="text-white font-medium truncate">
                   {request.sender_profile?.full_name || 'Usuário'}
                 </p>
@@ -66,8 +74,19 @@ export function FriendRequestsList() {
                 <Button
                   size="icon"
                   variant="ghost"
+                  className="h-10 w-10 bg-blue-500/20 hover:bg-blue-500/30 text-blue-500"
+                  onClick={() => navigate(`/perfil/${request.sender_id}`)}
+                  title="Ver perfil"
+                >
+                  <User className="h-5 w-5" />
+                </Button>
+                
+                <Button
+                  size="icon"
+                  variant="ghost"
                   className="h-10 w-10 bg-green-500/20 hover:bg-green-500/30 text-green-500"
                   onClick={() => handleAccept(request.id, request.sender_id)}
+                  title="Aceitar"
                 >
                   <Check className="h-5 w-5" />
                 </Button>
@@ -77,6 +96,7 @@ export function FriendRequestsList() {
                   variant="ghost"
                   className="h-10 w-10 bg-red-500/20 hover:bg-red-500/30 text-red-500"
                   onClick={() => rejectRequest(request.id)}
+                  title="Recusar"
                 >
                   <X className="h-5 w-5" />
                 </Button>
