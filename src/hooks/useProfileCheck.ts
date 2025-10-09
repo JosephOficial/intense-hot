@@ -9,19 +9,19 @@ export function useProfileCheck() {
     queryKey: ['profile-check', user?.id],
     queryFn: async () => {
       if (!user?.id) return false;
-      
+
       const { data, error } = await supabase
         .from('profiles')
         .select('id')
         .eq('user_id', user.id)
-        .maybeSingle();
-        
+        .limit(1);
+
       if (error) {
         console.error('Error checking profile:', error);
         return false;
       }
-      
-      return !!data;
+
+      return Array.isArray(data) && data.length > 0;
     },
     enabled: !!user?.id,
     staleTime: 1000, // Check frequently to catch new profiles

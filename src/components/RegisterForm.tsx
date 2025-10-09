@@ -271,13 +271,35 @@ export function RegisterForm() {
 
       console.log('Creating profile with data:', profileData);
       
-      const { error } = await supabase
+      // Ensure single profile per user: update if exists, else insert
+      const { data: existing, error: existingError } = await supabase
         .from('profiles')
-        .upsert(profileData);
+        .select('id')
+        .eq('user_id', user.id)
+        .limit(1);
 
-      if (error) {
-        console.error('Profile creation error:', error);
-        throw error;
+      if (existingError) {
+        console.error('Existing profile check error:', existingError);
+      }
+
+      let mutationError: any = null;
+
+      if (Array.isArray(existing) && existing.length > 0) {
+        const { error: updErr } = await supabase
+          .from('profiles')
+          .update(profileData)
+          .eq('user_id', user.id);
+        mutationError = updErr || null;
+      } else {
+        const { error: insErr } = await supabase
+          .from('profiles')
+          .insert(profileData);
+        mutationError = insErr || null;
+      }
+
+      if (mutationError) {
+        console.error('Profile save error:', mutationError);
+        throw mutationError;
       }
       
       console.log('Profile created successfully');
