@@ -1,9 +1,19 @@
 import { useUser } from "@supabase/auth-helpers-react";
-import { Plus } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useState } from "react";
 import { ImageViewer } from "./ImageViewer";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 interface PhotoGalleryProps {
   photos: any[];
@@ -18,6 +28,8 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate, canUpload = fa
   const maxPhotos = 4;
   const [viewerOpen, setViewerOpen] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [photoToDelete, setPhotoToDelete] = useState<{ id: string; url: string } | null>(null);
 
   const photoUrls = photos.slice(0, maxPhotos).map(photo => photo.photo_url);
 
@@ -128,20 +140,94 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate, canUpload = fa
     }
   };
 
+  const handleDeleteClick = (photoId: string, photoUrl: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setPhotoToDelete({ id: photoId, url: photoUrl });
+    setDeleteDialogOpen(true);
+  };
+
+  const handlePhotoDelete = async () => {
+    if (!photoToDelete) return;
+
+    try {
+      if (!user) {
+        toast({
+          title: "Erro",
+          description: "Você precisa estar logado para excluir fotos",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // Extract file path from URL
+      const url = new URL(photoToDelete.url);
+      const pathMatch = url.pathname.match(/\/storage\/v1\/object\/public\/user-content\/(.+)/);
+      
+      if (pathMatch) {
+        const filePath = pathMatch[1];
+        
+        // Delete from storage
+        const { error: storageError } = await supabase.storage
+          .from('user-content')
+          .remove([filePath]);
+
+        if (storageError) {
+          console.error('Storage deletion error:', storageError);
+        }
+      }
+
+      // Delete from database
+      const { error: dbError } = await supabase
+        .from('gallery_photos')
+        .delete()
+        .eq('id', photoToDelete.id);
+
+      if (dbError) {
+        console.error('Database deletion error:', dbError);
+        throw dbError;
+      }
+
+      onPhotosUpdate();
+      toast({
+        title: "Sucesso",
+        description: "Foto excluída com sucesso",
+      });
+    } catch (error: any) {
+      console.error('Error deleting photo:', error);
+      toast({
+        title: "Erro",
+        description: `Falha ao excluir foto: ${error.message || 'Erro desconhecido'}`,
+        variant: "destructive",
+      });
+    } finally {
+      setDeleteDialogOpen(false);
+      setPhotoToDelete(null);
+    }
+  };
+
   return (
     <>
       <div className="grid grid-cols-2 gap-3">
         {photos.slice(0, maxPhotos).map((photo, index) => (
           <div 
             key={photo.id} 
-            className="aspect-square rounded-2xl overflow-hidden border border-gray-700/50 cursor-pointer hover:opacity-90 transition-opacity"
+            className="aspect-square rounded-2xl overflow-hidden border border-gray-700/50 cursor-pointer group relative"
             onClick={() => handleImageClick(index)}
           >
             <img
               src={photo.photo_url}
               alt="Gallery"
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover transition-transform group-hover:scale-105"
             />
+            {canUpload && (
+              <button
+                onClick={(e) => handleDeleteClick(photo.id, photo.photo_url, e)}
+                className="absolute top-2 right-2 bg-black/50 hover:bg-black/70 backdrop-blur-sm text-white p-2 rounded-full opacity-0 group-hover:opacity-100 transition-all z-10"
+                aria-label="Excluir foto"
+              >
+                <Trash2 className="h-4 w-4 text-primary" />
+              </button>
+            )}
           </div>
         ))}
         {canUpload && photos.length < maxPhotos && (
@@ -166,6 +252,28 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate, canUpload = fa
           onPrevious={handlePrevious}
         />
       )}
+
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent className="bg-dark-lighter border-gray-700">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-white">Excluir Foto</AlertDialogTitle>
+            <AlertDialogDescription className="text-gray-400">
+              Tem certeza que deseja excluir esta foto? Esta ação não pode ser desfeita.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="bg-dark-lightest text-white border-gray-600 hover:bg-dark-lighter">
+              Cancelar
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handlePhotoDelete}
+              className="bg-primary text-white hover:bg-primary-hover"
+            >
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }
