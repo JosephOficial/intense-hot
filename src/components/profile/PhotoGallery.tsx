@@ -222,10 +222,12 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate, canUpload = fa
             {canUpload && (
               <button
                 onClick={(e) => handleDeleteClick(photo.id, photo.photo_url, e)}
-                className="absolute top-2 right-2 bg-black/50 hover:bg-black/70 backdrop-blur-sm text-white p-2 rounded-full opacity-0 group-hover:opacity-100 transition-all z-10"
+                className="absolute top-2 right-2 bg-red-600/80 hover:bg-red-700 backdrop-blur-sm text-white p-2.5 rounded-full 
+                           opacity-70 md:opacity-0 md:group-hover:opacity-100 
+                           transition-all z-10 shadow-lg border-2 border-red-500/50 h-10 w-10 flex items-center justify-center"
                 aria-label="Excluir foto"
               >
-                <Trash2 className="h-4 w-4 text-primary" />
+                <Trash2 className="h-5 w-5" />
               </button>
             )}
           </div>

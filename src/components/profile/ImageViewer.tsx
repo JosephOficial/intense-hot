@@ -32,9 +32,9 @@ export function ImageViewer({ images, currentIndex, onClose, onNext, onPrevious 
         onClick={onClose}
         variant="ghost"
         size="icon"
-        className="absolute top-2 right-2 md:top-4 md:right-4 text-white hover:bg-black/50 z-50 h-10 w-10 md:h-12 md:w-12"
+        className="absolute top-3 right-3 md:top-6 md:right-6 text-white hover:bg-black/70 z-50 h-11 w-11 md:h-12 md:w-12 transition-colors"
       >
-        <X className="h-5 w-5 md:h-6 md:w-6" />
+        <X className="h-6 w-6 md:h-7 md:w-7" />
       </Button>
 
       {/* Seta Esquerda */}
@@ -46,21 +46,22 @@ export function ImageViewer({ images, currentIndex, onClose, onNext, onPrevious 
           }}
           variant="ghost"
           size="icon"
-          className="absolute left-2 md:left-6 z-50 h-12 w-12 md:h-14 md:w-14 bg-black/30 hover:bg-black/50 backdrop-blur-sm rounded-full transition-all"
+          className="absolute left-3 md:left-8 top-1/2 -translate-y-1/2 z-50 h-14 w-14 md:h-16 md:w-16 bg-black/40 hover:bg-black/60 backdrop-blur-sm rounded-full transition-all shadow-xl"
         >
-          <ChevronLeft className="h-8 w-8 md:h-10 md:w-10 text-primary" />
+          <ChevronLeft className="h-9 w-9 md:h-11 md:w-11 text-primary drop-shadow-lg" />
         </Button>
       )}
 
       {/* Imagem */}
       <div 
-        className="w-full h-full flex items-center justify-center p-2 md:p-4"
+        className="fixed inset-0 flex items-center justify-center px-4 py-24 md:px-24 md:py-24"
         onClick={(e) => e.stopPropagation()}
       >
         <img
           src={images[currentIndex]}
           alt={`Foto ${currentIndex + 1}`}
-          className="max-w-full max-h-full w-auto h-auto object-contain"
+          className="max-w-full max-h-full w-auto h-auto object-contain rounded-lg shadow-2xl"
+          style={{ maxHeight: 'calc(100vh - 192px)', maxWidth: 'calc(100vw - 96px)' }}
         />
       </div>
 
@@ -73,14 +74,14 @@ export function ImageViewer({ images, currentIndex, onClose, onNext, onPrevious 
           }}
           variant="ghost"
           size="icon"
-          className="absolute right-2 md:right-6 z-50 h-12 w-12 md:h-14 md:w-14 bg-black/30 hover:bg-black/50 backdrop-blur-sm rounded-full transition-all"
+          className="absolute right-3 md:right-8 top-1/2 -translate-y-1/2 z-50 h-14 w-14 md:h-16 md:w-16 bg-black/40 hover:bg-black/60 backdrop-blur-sm rounded-full transition-all shadow-xl"
         >
-          <ChevronRight className="h-8 w-8 md:h-10 md:w-10 text-primary" />
+          <ChevronRight className="h-9 w-9 md:h-11 md:w-11 text-primary drop-shadow-lg" />
         </Button>
       )}
 
       {/* Contador de fotos */}
-      <div className="absolute bottom-4 md:bottom-6 left-1/2 -translate-x-1/2 text-white text-xs md:text-sm bg-black/60 backdrop-blur-sm px-3 py-1.5 md:px-4 md:py-2 rounded-full">
+      <div className="absolute bottom-6 md:bottom-8 left-1/2 -translate-x-1/2 text-white text-sm md:text-base bg-black/70 backdrop-blur-md px-5 py-2 md:px-6 md:py-2.5 rounded-full shadow-lg font-medium z-50">
         {currentIndex + 1} / {images.length}
       </div>
     </div>
