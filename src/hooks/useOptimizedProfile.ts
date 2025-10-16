@@ -87,47 +87,31 @@ export function useOptimizedProfile() {
         .eq('profile_id', profileData.id)
         .order('created_at', { ascending: false });
 
-      if (profileResponse.error) {
-        if (profileResponse.error.code === 'PGRST116') {
-          // No profile found - this is expected for new users
-          console.log('No profile found for user:', userId);
-          setProfile(null);
-          return;
-        } else {
-          console.error('Profile fetch error:', profileResponse.error);
-          throw profileResponse.error;
-        }
-      }
-
+      // Check photos error (don't block profile display)
       if (photosResponse.error) {
         console.error('Photos fetch error:', photosResponse.error);
-        // Don't throw error for photos - profile can still be shown
-      }
-
-      if (profileResponse.data) {
-        // Ensure all required fields have safe default values
-        const profileData = profileResponse.data;
-        const safeProfile: Profile = {
-          ...profileData,
-          full_name: profileData.full_name || 'Usuário',
-          age: profileData.age || 18,
-          city: profileData.city || '',
-          state: profileData.state || '',
-          is_couple: profileData.is_couple || false,
-          partner_name: profileData.partner_name || null,
-          avatar_url: profileData.avatar_url || null,
-          bio: profileData.bio || null,
-          referral_code: (profileData as any).referral_code || undefined,
-          referrals: (profileData as any).referrals || 0,
-          created_at: profileData.created_at || new Date().toISOString(),
-        };
-        
-        setProfile(safeProfile);
-      }
-      
-      if (photosResponse.data) {
+        setPhotos([]);
+      } else {
         setPhotos(photosResponse.data as Photo[]);
       }
+
+      // Ensure all required fields have safe default values
+      const safeProfile: Profile = {
+        ...profileData,
+        full_name: profileData.full_name || 'Usuário',
+        age: profileData.age || 18,
+        city: profileData.city || '',
+        state: profileData.state || '',
+        is_couple: profileData.is_couple || false,
+        partner_name: profileData.partner_name || null,
+        avatar_url: profileData.avatar_url || null,
+        bio: profileData.bio || null,
+        referral_code: (profileData as any).referral_code || undefined,
+        referrals: (profileData as any).referrals || 0,
+        created_at: profileData.created_at || new Date().toISOString(),
+      };
+      
+      setProfile(safeProfile);
     } catch (error: any) {
       console.error('Error fetching profile:', error);
       
