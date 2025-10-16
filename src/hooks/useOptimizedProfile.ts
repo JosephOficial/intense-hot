@@ -59,26 +59,30 @@ export function useOptimizedProfile() {
     try {
       setLoading(true);
       
-      // Fetch profile first to get correct profile.id
-      const profileResponse = await supabase
+      // Fetch profile - get most recent if multiple exist
+      const { data: profiles, error: profileError } = await supabase
         .from('profiles')
         .select('*')
         .eq('user_id', userId)
-        .single();
+        .order('created_at', { ascending: false })
+        .limit(1);
 
-      if (profileResponse.error) {
-        if (profileResponse.error.code === 'PGRST116') {
-          console.log('No profile found for user:', userId);
-          setProfile(null);
-          setPhotos([]);
-          return;
-        } else {
-          console.error('Profile fetch error:', profileResponse.error);
-          throw profileResponse.error;
-        }
+      // Check for errors
+      if (profileError) {
+        console.error('Profile fetch error:', profileError);
+        throw profileError;
       }
 
-      const profileData = profileResponse.data;
+      // Check if profile exists
+      if (!profiles || profiles.length === 0) {
+        console.log('No profile found for user:', userId);
+        setProfile(null);
+        setPhotos([]);
+        return;
+      }
+
+      const profileData = profiles[0];
+
 
       // Now fetch photos using profile.id
       const photosResponse = await supabase
