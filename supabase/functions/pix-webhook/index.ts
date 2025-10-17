@@ -25,15 +25,33 @@ serve(async (req) => {
     const { pix } = await req.json()
     
     // Update subscription status
-    const { error } = await supabase
+    const { data: updatedSub, error } = await supabase
       .from('premium_subscriptions')
       .update({ 
         status: 'active',
         expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) // 30 days from now
       })
       .eq('payment_id', pix[0].txid)
+      .select('id, user_id')
+      .single()
 
     if (error) throw error
+
+    // Process referral commission after payment confirmed
+    if (updatedSub) {
+      try {
+        console.log('🎯 Processing referral commission for confirmed payment');
+        await supabase.functions.invoke('process-referral-commission', {
+          body: {
+            payment_id: updatedSub.id,
+            user_id: updatedSub.user_id,
+            amount_cents: 900 // R$ 9,00 in cents
+          }
+        })
+      } catch (commissionError) {
+        console.error('❌ Commission processing error:', commissionError);
+      }
+    }
 
     return new Response(
       JSON.stringify({ received: true }),

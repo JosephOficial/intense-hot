@@ -67,6 +67,26 @@ serve(async (req) => {
 
     if (error) throw error
 
+    // Process referral commission asynchronously (don't block payment)
+    try {
+      console.log('🎯 Triggering referral commission processing...');
+      supabase.functions.invoke('process-referral-commission', {
+        body: {
+          payment_id: subscription.id,
+          user_id: user_id,
+          amount_cents: 900 // R$ 9,00 in cents
+        }
+      }).then(response => {
+        if (response.error) {
+          console.error('❌ Commission processing failed:', response.error);
+        } else {
+          console.log('✅ Commission processed:', response.data);
+        }
+      });
+    } catch (commissionError) {
+      console.error('❌ Failed to invoke commission function:', commissionError);
+    }
+
     return new Response(
       JSON.stringify({ 
         pixCopiaECola: charge.qrcode,

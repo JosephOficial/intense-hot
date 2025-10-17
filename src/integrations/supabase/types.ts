@@ -720,6 +720,9 @@ export type Database = {
           privacy_settings: Json
           rating_count: number | null
           rating_sum: number | null
+          referral_code: string | null
+          referrals: number | null
+          referred_by: string | null
           state: string
           updated_at: string
           user_id: string | null
@@ -750,6 +753,9 @@ export type Database = {
           privacy_settings?: Json
           rating_count?: number | null
           rating_sum?: number | null
+          referral_code?: string | null
+          referrals?: number | null
+          referred_by?: string | null
           state: string
           updated_at?: string
           user_id?: string | null
@@ -780,6 +786,9 @@ export type Database = {
           privacy_settings?: Json
           rating_count?: number | null
           rating_sum?: number | null
+          referral_code?: string | null
+          referrals?: number | null
+          referred_by?: string | null
           state?: string
           updated_at?: string
           user_id?: string | null
@@ -791,6 +800,74 @@ export type Database = {
             columns: ["creator_profile_id"]
             isOneToOne: false
             referencedRelation: "creator_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profiles_referred_by_fkey"
+            columns: ["referred_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      referral_commissions: {
+        Row: {
+          amount_cents: number
+          created_at: string | null
+          credited_at: string | null
+          id: string
+          original_amount_cents: number
+          payment_id: string | null
+          referred_user_id: string
+          referrer_id: string
+          status: string
+          updated_at: string | null
+        }
+        Insert: {
+          amount_cents: number
+          created_at?: string | null
+          credited_at?: string | null
+          id?: string
+          original_amount_cents: number
+          payment_id?: string | null
+          referred_user_id: string
+          referrer_id: string
+          status?: string
+          updated_at?: string | null
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string | null
+          credited_at?: string | null
+          id?: string
+          original_amount_cents?: number
+          payment_id?: string | null
+          referred_user_id?: string
+          referrer_id?: string
+          status?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "referral_commissions_payment_id_fkey"
+            columns: ["payment_id"]
+            isOneToOne: false
+            referencedRelation: "premium_subscriptions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "referral_commissions_referred_user_id_fkey"
+            columns: ["referred_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "referral_commissions_referrer_id_fkey"
+            columns: ["referrer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -1185,12 +1262,20 @@ export type Database = {
         Args: { encryption_key: string; plain_text: string }
         Returns: string
       }
+      generate_next_referral_code: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       get_app_user_counts: {
         Args: Record<PropertyKey, never>
         Returns: {
           online_users: number
           total_users: number
         }[]
+      }
+      increment_balance: {
+        Args: { p_amount: number; p_user_id: string }
+        Returns: number
       }
       is_group_admin: {
         Args: { group_uuid: string; user_uuid: string }

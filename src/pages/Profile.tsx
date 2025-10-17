@@ -9,6 +9,7 @@ import { GallerySection } from "@/components/profile/GallerySection";
 import { Card, CardContent } from "@/components/ui/card";
 import { Copy } from "lucide-react";
 import { useOptimizedProfile } from "@/hooks/useOptimizedProfile";
+import { useReferralBalance } from "@/hooks/useReferralBalance";
 import { LoadingSpinner } from "@/components/common/LoadingSpinner";
 
 export default function Profile() {
@@ -23,6 +24,8 @@ export default function Profile() {
     loading, 
     refetch 
   } = useOptimizedProfile();
+
+  const { balance, loading: balanceLoading } = useReferralBalance();
 
   const copyReferralCode = () => {
     if (profile?.referral_code) {
@@ -75,25 +78,37 @@ export default function Profile() {
         {/* Referral Code Card */}
         <Card className="bg-dark-lighter border border-gray-800">
           <CardContent className="p-4">
-            <h3 className="text-white font-semibold mb-2">Meu Código de Indicação</h3>
+            <h3 className="text-white font-semibold mb-3">Meu Código de Indicação</h3>
             <div className="flex items-center justify-between bg-black/30 rounded p-3">
-              <span className="text-gray-300">
-                {profile.referral_code || 'Código não disponível'}
+              <span className="text-gray-300 font-mono text-lg tracking-wider">
+                {profile.referral_code || 'Gerando...'}
               </span>
               <Button 
                 variant="ghost" 
                 size="icon" 
                 className="text-gray-400 hover:text-primary" 
                 onClick={copyReferralCode}
+                disabled={!profile.referral_code}
               >
                 <Copy className="h-4 w-4" />
               </Button>
             </div>
-            <div className="mt-4 flex items-center justify-between">
-              <span className="text-gray-400">Total de Indicações:</span>
-              <span className="text-white font-bold">{profile.referrals || 0}</span>
+            
+            <div className="mt-4 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-gray-400">Total de Indicações:</span>
+                <span className="text-white font-bold">{profile.referrals || 0}</span>
+              </div>
+              
+              <div className="flex items-center justify-between pt-2 border-t border-gray-700">
+                <span className="text-gray-400">Comissões Acumuladas:</span>
+                <span className="text-primary font-bold text-lg">
+                  {balanceLoading ? '...' : `R$ ${((balance?.available_balance_cents || 0) / 100).toFixed(2)}`}
+                </span>
+              </div>
             </div>
-            <div className="mt-2">
+            
+            <div className="mt-4">
               <Button 
                 variant="outline" 
                 className="w-full text-primary border-primary hover:bg-primary/10"
