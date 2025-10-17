@@ -247,6 +247,7 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate, canUpload = fa
 
       {viewerOpen && (
         <ImageViewer
+          open={viewerOpen}
           images={photoUrls}
           currentIndex={currentImageIndex}
           onClose={() => setViewerOpen(false)}
