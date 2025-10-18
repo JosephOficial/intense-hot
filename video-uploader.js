@@ -13,18 +13,32 @@ const chokidar = require('chokidar');
 const fs = require('fs');
 const path = require('path');
 
-// Configurações do Supabase
+// 🔐 Ler credenciais das variáveis de ambiente
 const SUPABASE_URL = 'https://zghvcuigadcamheqnaxg.supabase.co';
-const SUPABASE_SERVICE_KEY = 'SEU_SERVICE_ROLE_KEY_AQUI'; // Substituir com a service role key
+const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-// Pasta monitorada
-const WATCH_FOLDER = 'C:\\Users\\josep\\Downloads\\Telegram Desktop';
+if (!SUPABASE_SERVICE_KEY) {
+  console.error('❌ ERRO: SUPABASE_SERVICE_ROLE_KEY não está definida!');
+  console.error('Execute o script: scripts/windows/create-env-and-task.ps1');
+  process.exit(1);
+}
+
+// Pasta monitorada (configurável via variável de ambiente)
+const WATCH_FOLDER = process.env.WATCH_FOLDER || 'C:\\Users\\josep\\Downloads\\Telegram Desktop';
 
 // Inicializar cliente Supabase com service role
 const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
 
-console.log('🎬 Video Uploader iniciado');
+// 🔍 Validar se a pasta existe
+if (!fs.existsSync(WATCH_FOLDER)) {
+  console.error(`❌ ERRO: Pasta não encontrada: ${WATCH_FOLDER}`);
+  console.error('Verifique o caminho ou defina a variável WATCH_FOLDER');
+  process.exit(1);
+}
+
+console.log('🎬 IntenseHot Video Uploader iniciado');
 console.log(`📁 Monitorando pasta: ${WATCH_FOLDER}`);
+console.log(`🔐 Conectado ao Supabase: ${SUPABASE_URL}`);
 console.log('⏳ Aguardando novos vídeos .mp4...\n');
 
 // Função para fazer upload do vídeo
@@ -96,7 +110,7 @@ const watcher = chokidar.watch(`${WATCH_FOLDER}/*.mp4`, {
   persistent: true,
   ignoreInitial: false, // Processar arquivos existentes na inicialização
   awaitWriteFinish: {
-    stabilityThreshold: 2000,
+    stabilityThreshold: 5000, // Aguardar 5s para garantir que o arquivo foi completamente gravado
     pollInterval: 100
   }
 });

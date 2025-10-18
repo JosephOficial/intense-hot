@@ -2,38 +2,31 @@
 
 ## 📋 Descrição
 
-Script Node.js que monitora automaticamente a pasta `C:\Users\josep\Downloads\Telegram Desktop` e faz upload de novos vídeos `.mp4` para o Supabase.
+Sistema automático que monitora uma pasta no Windows e faz upload de novos vídeos `.mp4` para o Supabase, tornando-os disponíveis instantaneamente no app.
 
-## 🚀 Instalação
+## 🚀 Configuração Rápida (Windows)
 
-### 1. Instalar dependências
-
-```bash
-npm install @supabase/supabase-js chokidar
-```
-
-### 2. Configurar Service Role Key
-
-1. Acesse o Supabase Dashboard: https://supabase.com/dashboard/project/zghvcuigadcamheqnaxg/settings/api
-2. Copie a **Service Role Key** (não confundir com anon key)
-3. Abra o arquivo `video-uploader.js`
-4. Substitua `'SEU_SERVICE_ROLE_KEY_AQUI'` pela sua chave
-
-**⚠️ IMPORTANTE:** A Service Role Key tem permissões de administrador. Mantenha-a segura!
-
-## ▶️ Como Usar
-
-1. Execute o script:
+### Passo 1: Instalar dependências
 
 ```bash
-node video-uploader.js
+npm run video:setup
 ```
 
-2. O script ficará rodando e monitorando a pasta
-3. Quando um novo `.mp4` aparecer na pasta, será automaticamente:
-   - Feito upload para o bucket `videos` no Supabase Storage
-   - Registrado na tabela `explorar` do banco de dados
-   - Disponível instantaneamente no app na seção "Explorar"
+### Passo 2: Configuração automática
+
+1. **Clique com o botão direito** em `scripts/windows/create-env-and-task.ps1`
+2. Selecione **"Executar com PowerShell"**
+3. Cole sua **Service Role Key** do Supabase quando solicitado
+   - 🔗 Encontre em: [Supabase Dashboard → Settings → API → service_role](https://supabase.com/dashboard/project/zghvcuigadcamheqnaxg/settings/api)
+4. Pressione Enter
+
+✅ **Pronto!** O sistema está configurado e rodando em segundo plano.
+
+### Passo 3: Testar
+
+1. Coloque um arquivo `.mp4` em: `C:\Users\josep\Downloads\Telegram Desktop`
+2. Aguarde alguns segundos
+3. Abra o app e vá para `/explorar` - o vídeo aparecerá automaticamente em grade de 3 colunas
 
 ## 📊 Funcionalidades
 
@@ -79,52 +72,107 @@ node video-uploader.js
 🎉 Processo concluído com sucesso!
 ```
 
-## 🛑 Parar o Script
+## ⚙️ Configurações Opcionais
 
-Pressione `Ctrl + C` para encerrar o monitoramento.
+### 🔍 Ver logs em tempo real
 
-## ⚙️ Configurações Avançadas
+Para testar e ver os logs do uploader:
 
-### Alterar pasta monitorada
-
-Edite a linha 12 do `video-uploader.js`:
-
-```javascript
-const WATCH_FOLDER = 'C:\\Sua\\Nova\\Pasta';
+```powershell
+scripts\windows\start-once.ps1
 ```
 
-### Deletar arquivos após upload
+### 📁 Alterar pasta monitorada
 
-Descomente as linhas 82-83 em `video-uploader.js`:
+1. Abra **PowerShell** como administrador
+2. Execute:
+
+```powershell
+[System.Environment]::SetEnvironmentVariable("WATCH_FOLDER", "C:\Sua\Nova\Pasta", [System.EnvironmentVariableTarget]::User)
+```
+
+3. Reinicie a tarefa agendada:
+
+```powershell
+Restart-Computer -Force
+```
+
+Ou simplesmente execute novamente `scripts\windows\create-env-and-task.ps1`
+
+### 🗑️ Remover tarefa agendada
+
+Para desativar o upload automático:
+
+```powershell
+Unregister-ScheduledTask -TaskName "IntenseHot Video Uploader" -Confirm:$false
+```
+
+### 🔄 Deletar arquivos após upload (opcional)
+
+Se quiser que os vídeos sejam automaticamente removidos da pasta após upload:
+
+1. Abra `video-uploader.js`
+2. Localize as linhas comentadas no final da função `uploadVideo`:
 
 ```javascript
-fs.unlinkSync(filePath);
-console.log('🗑️  Arquivo local deletado');
+// fs.unlinkSync(filePath);
+// console.log('🗑️  Arquivo local deletado');
 ```
+
+3. Remova os `//` para ativar a deleção automática
 
 ## 🔒 Segurança
 
-- A Service Role Key **NÃO deve** ser compartilhada
-- Mantenha o arquivo `video-uploader.js` seguro
-- Não commite a chave no Git
-- Use variáveis de ambiente em produção
+- ✅ Service Role Key armazenada como variável de ambiente (não no código)
+- ✅ Key não é commitada no Git
+- ✅ Acesso apenas pelo seu usuário Windows
+- ⚠️ **NUNCA** compartilhe sua Service Role Key
 
 ## 🐛 Troubleshooting
 
-### "Erro no upload: Row Level Security"
-- Verifique se você está usando a **Service Role Key** (não a anon key)
+### ❌ "SUPABASE_SERVICE_ROLE_KEY não está definida"
 
-### "Pasta não encontrada"
-- Verifique se o caminho da pasta está correto
-- Use `\\` em vez de `\` no Windows
+Execute novamente o script de configuração:
 
-### "Erro ao registrar no banco"
-- Verifique se a tabela `explorar` existe
-- Confirme se as RLS policies estão configuradas corretamente
+```powershell
+scripts\windows\create-env-and-task.ps1
+```
 
-## 📞 Suporte
+### ❌ "Pasta não encontrada"
 
-Para problemas, verifique:
-1. Os logs do script
-2. O dashboard do Supabase Storage
-3. A tabela `explorar` no banco de dados
+Verifique se a pasta existe ou defina uma nova:
+
+```powershell
+[System.Environment]::SetEnvironmentVariable("WATCH_FOLDER", "C:\Seu\Caminho", [System.EnvironmentVariableTarget]::User)
+```
+
+### ❌ Vídeos não aparecem no app
+
+1. Verifique se o upload foi feito:
+   - [Supabase Storage → videos](https://supabase.com/dashboard/project/zghvcuigadcamheqnaxg/storage/buckets/videos)
+2. Verifique se foi registrado no banco:
+   - [Supabase → Table Editor → explorar](https://supabase.com/dashboard/project/zghvcuigadcamheqnaxg/editor)
+3. Veja os logs em tempo real:
+   ```powershell
+   scripts\windows\start-once.ps1
+   ```
+
+### ❌ Tarefa agendada não está rodando
+
+Verifique o status:
+
+```powershell
+Get-ScheduledTask -TaskName "IntenseHot Video Uploader"
+```
+
+Reinicie manualmente:
+
+```powershell
+Start-ScheduledTask -TaskName "IntenseHot Video Uploader"
+```
+
+## 📞 Links Úteis
+
+- 🗂️ [Bucket videos (Storage)](https://supabase.com/dashboard/project/zghvcuigadcamheqnaxg/storage/buckets/videos)
+- 🗃️ [Tabela explorar (Database)](https://supabase.com/dashboard/project/zghvcuigadcamheqnaxg/editor)
+- 🔑 [API Keys](https://supabase.com/dashboard/project/zghvcuigadcamheqnaxg/settings/api)
