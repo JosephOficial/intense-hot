@@ -19,12 +19,7 @@ const DirectMessages = lazy(() => import("@/pages/DirectMessages"));
 const DirectChat = lazy(() => import("@/components/chat/DirectChat").then(module => ({ default: module.DirectChat })));
 const GroupChat = lazy(() => import("@/pages/GroupChat"));
 const SwingHouses = lazy(() => import("@/pages/SwingHouses"));
-const Divulgacoes = lazy(() => import("@/pages/Divulgacoes"));
-const DivulgueAqui = lazy(() => import("@/pages/DivulgueAqui"));
-const CreatorContent = lazy(() => import("@/pages/CreatorContent"));
-const Balance = lazy(() => import("@/pages/Balance"));
-const Withdraw = lazy(() => import("@/pages/Withdraw"));
-const EditDivulgacao = lazy(() => import("@/pages/EditDivulgacao"));
+const Explorar = lazy(() => import("@/pages/Explorar"));
 const Store = lazy(() => import("@/pages/Store"));
 const Perfil = lazy(() => import("@/components/profile/UserProfile").then(module => ({ default: module.UserProfile })));
 const Payment = lazy(() => import("@/pages/Payment"));
@@ -85,15 +80,10 @@ export function ProtectedRoutes() {
         <Route path="/direct/:userId" element={<DirectChat />} />
         <Route path="/swing-houses" element={<SwingHouses />} />
         <Route path="/casas-de-swing" element={<SwingHouses />} />
-        <Route path="/divulgacoes" element={<Divulgacoes />} />
-        <Route path="/divulgue-aqui" element={<DivulgueAqui />} />
-        <Route path="/creator/:creatorId" element={<CreatorContent />} />
+        <Route path="/explorar" element={<Explorar />} />
         <Route path="/parties" element={<Parties />} />
         <Route path="/salas" element={<Parties />} />
         <Route path="/referrals" element={<Referrals />} />
-        <Route path="/balance" element={<Balance />} />
-        <Route path="/withdraw" element={<Withdraw />} />
-        <Route path="/edit-divulgacao" element={<EditDivulgacao />} />
         <Route path="/loja" element={<Store />} />
         <Route path="/login" element={<Navigate to="/" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />

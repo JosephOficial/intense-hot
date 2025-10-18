@@ -59,11 +59,11 @@ const Index = memo(() => {
     path: "/referrals"
   }, {
     id: 2,
-    title: "Divulgações",
-    users: "Explorar",
+    title: "Explorar",
+    users: "Ver vídeos",
     icon: <Crown className="h-6 w-6 text-yellow-500" />,
     image: "https://images.unsplash.com/photo-1516571748831-5d81767b788d",
-    path: "/divulgacoes"
+    path: "/explorar"
   }, {
     id: 3,
     title: "Loja Intense Hoot",

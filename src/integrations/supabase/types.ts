@@ -14,104 +14,6 @@ export type Database = {
   }
   public: {
     Tables: {
-      content_items: {
-        Row: {
-          content_type: string
-          content_url: string
-          created_at: string
-          creator_id: string | null
-          description: string | null
-          id: string
-          is_preview: boolean | null
-          title: string
-        }
-        Insert: {
-          content_type: string
-          content_url: string
-          created_at?: string
-          creator_id?: string | null
-          description?: string | null
-          id?: string
-          is_preview?: boolean | null
-          title: string
-        }
-        Update: {
-          content_type?: string
-          content_url?: string
-          created_at?: string
-          creator_id?: string | null
-          description?: string | null
-          id?: string
-          is_preview?: boolean | null
-          title?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "content_items_creator_id_fkey"
-            columns: ["creator_id"]
-            isOneToOne: false
-            referencedRelation: "creator_profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      content_purchases: {
-        Row: {
-          amount_cents: number
-          app_share_cents: number
-          buyer_id: string | null
-          completed_at: string | null
-          content_id: string | null
-          created_at: string
-          creator_id: string | null
-          creator_share_cents: number
-          id: string
-          payment_id: string | null
-          status: string | null
-        }
-        Insert: {
-          amount_cents: number
-          app_share_cents: number
-          buyer_id?: string | null
-          completed_at?: string | null
-          content_id?: string | null
-          created_at?: string
-          creator_id?: string | null
-          creator_share_cents: number
-          id?: string
-          payment_id?: string | null
-          status?: string | null
-        }
-        Update: {
-          amount_cents?: number
-          app_share_cents?: number
-          buyer_id?: string | null
-          completed_at?: string | null
-          content_id?: string | null
-          created_at?: string
-          creator_id?: string | null
-          creator_share_cents?: number
-          id?: string
-          payment_id?: string | null
-          status?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "content_purchases_content_id_fkey"
-            columns: ["content_id"]
-            isOneToOne: false
-            referencedRelation: "content_items"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "content_purchases_creator_id_fkey"
-            columns: ["creator_id"]
-            isOneToOne: false
-            referencedRelation: "creator_profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       creator_balances: {
         Row: {
           available_balance_cents: number
@@ -141,107 +43,6 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
-      }
-      creator_profiles: {
-        Row: {
-          bio: string | null
-          created_at: string
-          display_name: string
-          id: string
-          instagram_url: string | null
-          is_active: boolean | null
-          onlyfans_url: string | null
-          preview_image_url: string | null
-          preview_video_url: string | null
-          price_cents: number
-          privacy_url: string | null
-          rating: number | null
-          telegram_url: string | null
-          total_sales: number | null
-          updated_at: string
-          user_id: string | null
-          username: string
-          xvideos_url: string | null
-        }
-        Insert: {
-          bio?: string | null
-          created_at?: string
-          display_name: string
-          id?: string
-          instagram_url?: string | null
-          is_active?: boolean | null
-          onlyfans_url?: string | null
-          preview_image_url?: string | null
-          preview_video_url?: string | null
-          price_cents?: number
-          privacy_url?: string | null
-          rating?: number | null
-          telegram_url?: string | null
-          total_sales?: number | null
-          updated_at?: string
-          user_id?: string | null
-          username: string
-          xvideos_url?: string | null
-        }
-        Update: {
-          bio?: string | null
-          created_at?: string
-          display_name?: string
-          id?: string
-          instagram_url?: string | null
-          is_active?: boolean | null
-          onlyfans_url?: string | null
-          preview_image_url?: string | null
-          preview_video_url?: string | null
-          price_cents?: number
-          privacy_url?: string | null
-          rating?: number | null
-          telegram_url?: string | null
-          total_sales?: number | null
-          updated_at?: string
-          user_id?: string | null
-          username?: string
-          xvideos_url?: string | null
-        }
-        Relationships: []
-      }
-      creator_withdrawals: {
-        Row: {
-          amount_cents: number
-          banking_info_id: string | null
-          created_at: string
-          id: string
-          status: string
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          amount_cents: number
-          banking_info_id?: string | null
-          created_at?: string
-          id?: string
-          status?: string
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          amount_cents?: number
-          banking_info_id?: string | null
-          created_at?: string
-          id?: string
-          status?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "creator_withdrawals_banking_info_id_fkey"
-            columns: ["banking_info_id"]
-            isOneToOne: false
-            referencedRelation: "secure_banking_info"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       direct_messages: {
         Row: {
@@ -297,6 +98,45 @@ export type Database = {
           receiver_id?: string
           sender_id?: string
           type?: string
+        }
+        Relationships: []
+      }
+      explorar: {
+        Row: {
+          created_at: string | null
+          duration: number | null
+          file_name: string
+          file_size: number | null
+          id: string
+          thumbnail_url: string | null
+          title: string | null
+          updated_at: string | null
+          video_url: string
+          views: number | null
+        }
+        Insert: {
+          created_at?: string | null
+          duration?: number | null
+          file_name: string
+          file_size?: number | null
+          id?: string
+          thumbnail_url?: string | null
+          title?: string | null
+          updated_at?: string | null
+          video_url: string
+          views?: number | null
+        }
+        Update: {
+          created_at?: string | null
+          duration?: number | null
+          file_name?: string
+          file_size?: number | null
+          id?: string
+          thumbnail_url?: string | null
+          title?: string | null
+          updated_at?: string | null
+          video_url?: string
+          views?: number | null
         }
         Relationships: []
       }
@@ -704,7 +544,6 @@ export type Database = {
           city: string
           contact_info: Json | null
           created_at: string
-          creator_profile_id: string | null
           full_name: string
           id: string
           interests: string[] | null
@@ -737,7 +576,6 @@ export type Database = {
           city: string
           contact_info?: Json | null
           created_at?: string
-          creator_profile_id?: string | null
           full_name: string
           id?: string
           interests?: string[] | null
@@ -770,7 +608,6 @@ export type Database = {
           city?: string
           contact_info?: Json | null
           created_at?: string
-          creator_profile_id?: string | null
           full_name?: string
           id?: string
           interests?: string[] | null
@@ -796,76 +633,8 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "profiles_creator_profile_id_fkey"
-            columns: ["creator_profile_id"]
-            isOneToOne: false
-            referencedRelation: "creator_profiles"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "profiles_referred_by_fkey"
             columns: ["referred_by"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      referral_commissions: {
-        Row: {
-          amount_cents: number
-          created_at: string | null
-          credited_at: string | null
-          id: string
-          original_amount_cents: number
-          payment_id: string | null
-          referred_user_id: string
-          referrer_id: string
-          status: string
-          updated_at: string | null
-        }
-        Insert: {
-          amount_cents: number
-          created_at?: string | null
-          credited_at?: string | null
-          id?: string
-          original_amount_cents: number
-          payment_id?: string | null
-          referred_user_id: string
-          referrer_id: string
-          status?: string
-          updated_at?: string | null
-        }
-        Update: {
-          amount_cents?: number
-          created_at?: string | null
-          credited_at?: string | null
-          id?: string
-          original_amount_cents?: number
-          payment_id?: string | null
-          referred_user_id?: string
-          referrer_id?: string
-          status?: string
-          updated_at?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "referral_commissions_payment_id_fkey"
-            columns: ["payment_id"]
-            isOneToOne: false
-            referencedRelation: "premium_subscriptions"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "referral_commissions_referred_user_id_fkey"
-            columns: ["referred_user_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "referral_commissions_referrer_id_fkey"
-            columns: ["referrer_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -1016,45 +785,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      secure_banking_info: {
-        Row: {
-          account_holder_document_encrypted: string
-          account_holder_name_encrypted: string
-          account_number_encrypted: string
-          account_type_encrypted: string
-          agency_encrypted: string
-          bank_name_encrypted: string
-          created_at: string
-          id: string
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          account_holder_document_encrypted: string
-          account_holder_name_encrypted: string
-          account_number_encrypted: string
-          account_type_encrypted: string
-          agency_encrypted: string
-          bank_name_encrypted: string
-          created_at?: string
-          id?: string
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          account_holder_document_encrypted?: string
-          account_holder_name_encrypted?: string
-          account_number_encrypted?: string
-          account_type_encrypted?: string
-          agency_encrypted?: string
-          bank_name_encrypted?: string
-          created_at?: string
-          id?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
       }
       security_audit_log: {
         Row: {
@@ -1250,17 +980,9 @@ export type Database = {
         }
         Returns: Json
       }
-      decrypt_banking_field: {
-        Args: { encrypted_data: string; encryption_key: string }
-        Returns: string
-      }
       delete_old_messages: {
         Args: Record<PropertyKey, never>
         Returns: undefined
-      }
-      encrypt_banking_field: {
-        Args: { encryption_key: string; plain_text: string }
-        Returns: string
       }
       generate_next_referral_code: {
         Args: Record<PropertyKey, never>
