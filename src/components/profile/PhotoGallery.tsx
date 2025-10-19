@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
-import { Upload, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Plus, Trash2 } from "lucide-react";
 import { ImageViewer } from "./ImageViewer";
 import {
   AlertDialog,
@@ -35,6 +36,7 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate, canUpload = fa
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [photoToDelete, setPhotoToDelete] = useState<any>(null);
+  const [deleteMode, setDeleteMode] = useState(false);
   const maxPhotos = 4;
 
   const handleImageClick = (index: number) => {
@@ -111,10 +113,21 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate, canUpload = fa
     }
   };
 
-  const handleDeleteClick = (photo: any, e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleDeleteClick = (photo: any) => {
     setPhotoToDelete(photo);
     setDeleteDialogOpen(true);
+    setDeleteMode(false);
+  };
+
+  const toggleDeleteMode = () => {
+    const newMode = !deleteMode;
+    setDeleteMode(newMode);
+    if (newMode) {
+      toast({
+        title: "Modo de exclusão ativado",
+        description: "Selecione uma foto para excluir",
+      });
+    }
   };
 
   const handlePhotoDelete = async () => {
@@ -158,6 +171,49 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate, canUpload = fa
 
   return (
     <>
+      {/* Header com Título + Botões */}
+      <div className="flex items-center justify-between mb-4">
+        <h3 className="text-white font-semibold">
+          Galeria de Fotos ({photos.length}/{maxPhotos})
+        </h3>
+        
+        <div className="flex items-center gap-2">
+          {/* Botão Adicionar */}
+          {canUpload && photos.length < maxPhotos && (
+            <label className="cursor-pointer">
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handlePhotoUpload}
+                className="hidden"
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                className="h-8 w-8 border-primary text-primary hover:bg-primary/10"
+              >
+                <Plus className="h-4 w-4" />
+              </Button>
+            </label>
+          )}
+          
+          {/* Botão Lixeira (modo seleção) */}
+          {canUpload && photos.length > 0 && (
+            <Button
+              variant="outline"
+              size="icon"
+              className={`h-8 w-8 border-destructive text-destructive hover:bg-destructive/10 ${
+                deleteMode ? 'bg-destructive/20' : ''
+              }`}
+              onClick={toggleDeleteMode}
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          )}
+        </div>
+      </div>
+
       <Carousel
         opts={{
           align: "start",
@@ -168,6 +224,7 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate, canUpload = fa
           Autoplay({
             delay: 3000,
             stopOnInteraction: true,
+            stopOnMouseEnter: deleteMode,
           }),
         ]}
         className="w-full"
@@ -176,43 +233,28 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate, canUpload = fa
           {photos.map((photo, index) => (
             <CarouselItem key={photo.id} className="pl-2 basis-full md:basis-1/2 lg:basis-1/4">
               <div
-                className="relative aspect-square rounded-xl overflow-hidden cursor-pointer group transition-transform hover:scale-105"
-                onClick={() => handleImageClick(index)}
+                className={`relative aspect-square rounded-xl overflow-hidden cursor-pointer group transition-all ${
+                  deleteMode 
+                    ? 'ring-2 ring-destructive hover:ring-4' 
+                    : 'hover:scale-105'
+                }`}
+                onClick={() => deleteMode ? handleDeleteClick(photo) : handleImageClick(index)}
               >
                 <img
                   src={photo.photo_url}
                   alt={`Foto ${index + 1}`}
                   className="w-full h-full object-cover"
                 />
-                {canUpload && (
-                  <button
-                    onClick={(e) => handleDeleteClick(photo, e)}
-                    className="absolute top-2 right-2 p-2 bg-destructive/80 backdrop-blur-sm text-white rounded-full opacity-0 group-hover:opacity-100 md:opacity-100 transition-opacity z-10"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                
+                {/* Indicador de modo exclusão */}
+                {deleteMode && (
+                  <div className="absolute inset-0 bg-destructive/20 backdrop-blur-[2px] flex items-center justify-center">
+                    <Trash2 className="h-8 w-8 text-white drop-shadow-lg" />
+                  </div>
                 )}
               </div>
             </CarouselItem>
           ))}
-          
-          {canUpload && photos.length < maxPhotos && (
-            <CarouselItem className="pl-2 basis-full md:basis-1/2 lg:basis-1/4">
-              <label className="relative aspect-square rounded-xl border-2 border-dashed border-gray-600 flex flex-col items-center justify-center cursor-pointer hover:border-primary transition-colors bg-dark-lighter/50">
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handlePhotoUpload}
-                  className="hidden"
-                />
-                <Upload className="h-8 w-8 text-gray-400 mb-2" />
-                <span className="text-sm text-gray-400">Adicionar Foto</span>
-                <span className="text-xs text-gray-500 mt-1">
-                  {photos.length}/{maxPhotos}
-                </span>
-              </label>
-            </CarouselItem>
-          )}
         </CarouselContent>
         
         <CarouselPrevious className="left-0 bg-background/80 backdrop-blur-sm border-border hover:bg-background/90" />

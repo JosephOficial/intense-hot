@@ -74,12 +74,12 @@ export default function Profile() {
           
           <StatusCards profile={profile} />
 
-          <div className="container max-w-6xl p-6 space-y-6">
+          <div className="container max-w-7xl mx-auto px-4 md:px-6 space-y-6">
             {/* Grid 2 colunas no desktop, 1 no mobile */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
               
               {/* Coluna 1: Card de Indicação */}
-              <Card className="bg-dark-lighter border border-gray-800">
+              <Card className="bg-dark-lighter border border-gray-800 h-full">
                 <CardContent className="p-4">
                   <h3 className="text-white font-semibold mb-3">Meu Código de Indicação</h3>
                   <div className="flex items-center justify-between bg-black/30 rounded p-3">
@@ -124,9 +124,8 @@ export default function Profile() {
               </Card>
 
               {/* Coluna 2: Galeria em Carrossel */}
-              <Card className="bg-dark-lighter border border-gray-800">
+              <Card className="bg-dark-lighter border border-gray-800 h-full">
                 <CardContent className="p-4">
-                  <h3 className="text-white font-semibold mb-4">Galeria de Fotos</h3>
                   <PhotoGallery
                     photos={photos}
                     profileId={profile.id}
