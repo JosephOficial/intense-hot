@@ -1,8 +1,7 @@
-import { useUser } from "@supabase/auth-helpers-react";
-import { Plus, Trash2 } from "lucide-react";
-import { useToast } from "@/components/ui/use-toast";
-import { supabase } from "@/integrations/supabase/client";
 import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/components/ui/use-toast";
+import { Upload, Trash2 } from "lucide-react";
 import { ImageViewer } from "./ImageViewer";
 import {
   AlertDialog,
@@ -14,6 +13,14 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
+import Autoplay from "embla-carousel-autoplay";
 
 interface PhotoGalleryProps {
   photos: any[];
@@ -23,15 +30,12 @@ interface PhotoGalleryProps {
 }
 
 export function PhotoGallery({ photos, profileId, onPhotosUpdate, canUpload = false }: PhotoGalleryProps) {
-  const user = useUser();
   const { toast } = useToast();
-  const maxPhotos = 4;
   const [viewerOpen, setViewerOpen] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [photoToDelete, setPhotoToDelete] = useState<{ id: string; url: string } | null>(null);
-
-  const photoUrls = photos.slice(0, maxPhotos).map(photo => photo.photo_url);
+  const [photoToDelete, setPhotoToDelete] = useState<any>(null);
+  const maxPhotos = 4;
 
   const handleImageClick = (index: number) => {
     setCurrentImageIndex(index);
@@ -39,79 +43,48 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate, canUpload = fa
   };
 
   const handleNext = () => {
-    if (currentImageIndex < photoUrls.length - 1) {
-      setCurrentImageIndex(currentImageIndex + 1);
-    }
+    setCurrentImageIndex((prev) => (prev + 1) % photos.length);
   };
 
   const handlePrevious = () => {
-    if (currentImageIndex > 0) {
-      setCurrentImageIndex(currentImageIndex - 1);
-    }
+    setCurrentImageIndex((prev) => (prev - 1 + photos.length) % photos.length);
   };
 
   const handlePhotoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      toast({
+        title: "Erro",
+        description: "Por favor, selecione apenas arquivos de imagem",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast({
+        title: "Erro",
+        description: "A imagem deve ter no máximo 5MB",
+        variant: "destructive",
+      });
+      return;
+    }
+
     try {
-      if (!user) {
-        toast({
-          title: "Erro",
-          description: "Você precisa estar logado para enviar fotos",
-          variant: "destructive",
-        });
-        return;
-      }
-
-      if (photos.length >= maxPhotos) {
-        toast({
-          title: "Limite atingido",
-          description: "Você já atingiu o limite máximo de 4 fotos",
-          variant: "destructive",
-        });
-        return;
-      }
-
-      const file = event.target.files?.[0];
-      if (!file) return;
-
-      // Validate file type
-      if (!file.type.startsWith('image/')) {
-        toast({
-          title: "Erro",
-          description: "Por favor, selecione apenas arquivos de imagem",
-          variant: "destructive",
-        });
-        return;
-      }
-
-      // Validate file size (max 5MB)
-      if (file.size > 5 * 1024 * 1024) {
-        toast({
-          title: "Erro",
-          description: "A imagem deve ter no máximo 5MB",
-          variant: "destructive",
-        });
-        return;
-      }
-
       const fileExt = file.name.split('.').pop();
-      const filePath = `${user.id}/${crypto.randomUUID()}.${fileExt}`;
+      const fileName = `${profileId}/${Math.random()}.${fileExt}`;
 
       const { error: uploadError } = await supabase.storage
         .from('user-content')
-        .upload(filePath, file, {
-          upsert: true,
-          contentType: file.type,
-          cacheControl: '3600'
-        });
+        .upload(fileName, file);
 
-      if (uploadError) {
-        console.error('Upload error:', uploadError);
-        throw uploadError;
-      }
+      if (uploadError) throw uploadError;
 
       const { data: { publicUrl } } = supabase.storage
         .from('user-content')
-        .getPublicUrl(filePath);
+        .getPublicUrl(fileName);
 
       const { error: dbError } = await supabase
         .from('gallery_photos')
@@ -120,29 +93,27 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate, canUpload = fa
           photo_url: publicUrl,
         });
 
-      if (dbError) {
-        console.error('Database error:', dbError);
-        throw dbError;
-      }
+      if (dbError) throw dbError;
+
+      toast({
+        title: "Sucesso!",
+        description: "Foto adicionada à galeria",
+      });
 
       onPhotosUpdate();
-      toast({
-        title: "Sucesso",
-        description: "Foto enviada com sucesso",
-      });
-    } catch (error: any) {
+    } catch (error) {
       console.error('Error uploading photo:', error);
       toast({
         title: "Erro",
-        description: `Falha ao enviar foto: ${error.message || 'Erro desconhecido'}`,
+        description: "Não foi possível adicionar a foto",
         variant: "destructive",
       });
     }
   };
 
-  const handleDeleteClick = (photoId: string, photoUrl: string, e: React.MouseEvent) => {
+  const handleDeleteClick = (photo: any, e: React.MouseEvent) => {
     e.stopPropagation();
-    setPhotoToDelete({ id: photoId, url: photoUrl });
+    setPhotoToDelete(photo);
     setDeleteDialogOpen(true);
   };
 
@@ -150,53 +121,33 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate, canUpload = fa
     if (!photoToDelete) return;
 
     try {
-      if (!user) {
-        toast({
-          title: "Erro",
-          description: "Você precisa estar logado para excluir fotos",
-          variant: "destructive",
-        });
-        return;
-      }
+      const urlParts = photoToDelete.photo_url.split('/');
+      const fileName = urlParts.slice(-2).join('/');
 
-      // Extract file path from URL
-      const url = new URL(photoToDelete.url);
-      const pathMatch = url.pathname.match(/\/storage\/v1\/object\/public\/user-content\/(.+)/);
-      
-      if (pathMatch) {
-        const filePath = pathMatch[1];
-        
-        // Delete from storage
-        const { error: storageError } = await supabase.storage
-          .from('user-content')
-          .remove([filePath]);
+      const { error: storageError } = await supabase.storage
+        .from('user-content')
+        .remove([fileName]);
 
-        if (storageError) {
-          console.error('Storage deletion error:', storageError);
-        }
-      }
+      if (storageError) throw storageError;
 
-      // Delete from database
       const { error: dbError } = await supabase
         .from('gallery_photos')
         .delete()
         .eq('id', photoToDelete.id);
 
-      if (dbError) {
-        console.error('Database deletion error:', dbError);
-        throw dbError;
-      }
+      if (dbError) throw dbError;
+
+      toast({
+        title: "Sucesso!",
+        description: "Foto removida da galeria",
+      });
 
       onPhotosUpdate();
-      toast({
-        title: "Sucesso",
-        description: "Foto excluída com sucesso",
-      });
-    } catch (error: any) {
+    } catch (error) {
       console.error('Error deleting photo:', error);
       toast({
         title: "Erro",
-        description: `Falha ao excluir foto: ${error.message || 'Erro desconhecido'}`,
+        description: "Não foi possível remover a foto",
         variant: "destructive",
       });
     } finally {
@@ -207,48 +158,71 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate, canUpload = fa
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-3">
-        {photos.slice(0, maxPhotos).map((photo, index) => (
-          <div 
-            key={photo.id} 
-            className="aspect-square rounded-2xl overflow-hidden border border-gray-700/50 cursor-pointer group relative"
-            onClick={() => handleImageClick(index)}
-          >
-            <img
-              src={photo.photo_url}
-              alt="Gallery"
-              className="w-full h-full object-cover transition-transform group-hover:scale-105"
-            />
-            {canUpload && (
-              <button
-                onClick={(e) => handleDeleteClick(photo.id, photo.photo_url, e)}
-                className="absolute top-2 right-2 bg-red-600/80 hover:bg-red-700 backdrop-blur-sm text-white p-2.5 rounded-full 
-                           opacity-70 md:opacity-0 md:group-hover:opacity-100 
-                           transition-all z-10 shadow-lg border-2 border-red-500/50 h-10 w-10 flex items-center justify-center"
-                aria-label="Excluir foto"
+      <Carousel
+        opts={{
+          align: "start",
+          loop: true,
+          slidesToScroll: 1,
+        }}
+        plugins={[
+          Autoplay({
+            delay: 3000,
+            stopOnInteraction: true,
+          }),
+        ]}
+        className="w-full"
+      >
+        <CarouselContent className="-ml-2">
+          {photos.map((photo, index) => (
+            <CarouselItem key={photo.id} className="pl-2 basis-full md:basis-1/2 lg:basis-1/4">
+              <div
+                className="relative aspect-square rounded-xl overflow-hidden cursor-pointer group transition-transform hover:scale-105"
+                onClick={() => handleImageClick(index)}
               >
-                <Trash2 className="h-5 w-5" />
-              </button>
-            )}
-          </div>
-        ))}
-        {canUpload && photos.length < maxPhotos && (
-          <label className="aspect-square rounded-2xl border-2 border-dashed border-gray-600 flex items-center justify-center cursor-pointer hover:border-cyan-500 transition-colors">
-            <input
-              type="file"
-              accept="image/*"
-              onChange={handlePhotoUpload}
-              className="hidden"
-            />
-            <Plus className="h-8 w-8 text-gray-400" />
-          </label>
-        )}
-      </div>
+                <img
+                  src={photo.photo_url}
+                  alt={`Foto ${index + 1}`}
+                  className="w-full h-full object-cover"
+                />
+                {canUpload && (
+                  <button
+                    onClick={(e) => handleDeleteClick(photo, e)}
+                    className="absolute top-2 right-2 p-2 bg-destructive/80 backdrop-blur-sm text-white rounded-full opacity-0 group-hover:opacity-100 md:opacity-100 transition-opacity z-10"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+            </CarouselItem>
+          ))}
+          
+          {canUpload && photos.length < maxPhotos && (
+            <CarouselItem className="pl-2 basis-full md:basis-1/2 lg:basis-1/4">
+              <label className="relative aspect-square rounded-xl border-2 border-dashed border-gray-600 flex flex-col items-center justify-center cursor-pointer hover:border-primary transition-colors bg-dark-lighter/50">
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePhotoUpload}
+                  className="hidden"
+                />
+                <Upload className="h-8 w-8 text-gray-400 mb-2" />
+                <span className="text-sm text-gray-400">Adicionar Foto</span>
+                <span className="text-xs text-gray-500 mt-1">
+                  {photos.length}/{maxPhotos}
+                </span>
+              </label>
+            </CarouselItem>
+          )}
+        </CarouselContent>
+        
+        <CarouselPrevious className="left-0 bg-background/80 backdrop-blur-sm border-border hover:bg-background/90" />
+        <CarouselNext className="right-0 bg-background/80 backdrop-blur-sm border-border hover:bg-background/90" />
+      </Carousel>
 
-      {viewerOpen && (
+      {viewerOpen && photos.length > 0 && (
         <ImageViewer
           open={viewerOpen}
-          images={photoUrls}
+          images={photos.map(p => p.photo_url)}
           currentIndex={currentImageIndex}
           onClose={() => setViewerOpen(false)}
           onNext={handleNext}
@@ -257,7 +231,7 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate, canUpload = fa
       )}
 
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <AlertDialogContent className="bg-dark-lighter border-gray-700">
+        <AlertDialogContent className="bg-dark-lighter border-gray-800">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-white">Excluir Foto</AlertDialogTitle>
             <AlertDialogDescription className="text-gray-400">
@@ -265,12 +239,12 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate, canUpload = fa
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="bg-dark-lightest text-white border-gray-600 hover:bg-dark-lighter">
+            <AlertDialogCancel className="bg-dark border-gray-700 text-white hover:bg-dark-lighter">
               Cancelar
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={handlePhotoDelete}
-              className="bg-primary text-white hover:bg-primary-hover"
+              className="bg-destructive text-white hover:bg-destructive/90"
             >
               Excluir
             </AlertDialogAction>

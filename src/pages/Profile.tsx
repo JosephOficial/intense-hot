@@ -5,7 +5,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { BottomNav } from "@/components/BottomNav";
 import { ProfileHeader } from "@/components/profile/ProfileHeader";
 import { StatusCards } from "@/components/profile/StatusCards";
-import { GallerySection } from "@/components/profile/GallerySection";
+import { PhotoGallery } from "@/components/profile/PhotoGallery";
 import { Card, CardContent } from "@/components/ui/card";
 import { Copy } from "lucide-react";
 import { useOptimizedProfile } from "@/hooks/useOptimizedProfile";
@@ -74,63 +74,74 @@ export default function Profile() {
           
           <StatusCards profile={profile} />
 
-          <div className="container max-w-md p-6 space-y-6">
-        {/* Referral Code Card */}
-        <Card className="bg-dark-lighter border border-gray-800">
-          <CardContent className="p-4">
-            <h3 className="text-white font-semibold mb-3">Meu Código de Indicação</h3>
-            <div className="flex items-center justify-between bg-black/30 rounded p-3">
-              <span className="text-gray-300 font-mono text-lg tracking-wider">
-                {profile.referral_code || 'Gerando...'}
-              </span>
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                className="text-gray-400 hover:text-primary" 
-                onClick={copyReferralCode}
-                disabled={!profile.referral_code}
-              >
-                <Copy className="h-4 w-4" />
-              </Button>
-            </div>
-            
-            <div className="mt-4 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-gray-400">Total de Indicações:</span>
-                <span className="text-white font-bold">{profile.referrals || 0}</span>
-              </div>
+          <div className="container max-w-6xl p-6 space-y-6">
+            {/* Grid 2 colunas no desktop, 1 no mobile */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               
-              <div className="flex items-center justify-between pt-2 border-t border-gray-700">
-                <span className="text-gray-400">Comissões Acumuladas:</span>
-                <span className="text-primary font-bold text-lg">
-                  {balanceLoading ? '...' : `R$ ${((balance?.available_balance_cents || 0) / 100).toFixed(2)}`}
-                </span>
-              </div>
-            </div>
-            
-            <div className="mt-4">
-              <Button 
-                variant="outline" 
-                className="w-full text-primary border-primary hover:bg-primary/10"
-                onClick={() => navigate('/referrals')}
-              >
-                Ver Ranking de Indicações
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+              {/* Coluna 1: Card de Indicação */}
+              <Card className="bg-dark-lighter border border-gray-800">
+                <CardContent className="p-4">
+                  <h3 className="text-white font-semibold mb-3">Meu Código de Indicação</h3>
+                  <div className="flex items-center justify-between bg-black/30 rounded p-3">
+                    <span className="text-gray-300 font-mono text-lg tracking-wider">
+                      {profile.referral_code || 'Gerando...'}
+                    </span>
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      className="text-gray-400 hover:text-primary" 
+                      onClick={copyReferralCode}
+                      disabled={!profile.referral_code}
+                    >
+                      <Copy className="h-4 w-4" />
+                    </Button>
+                  </div>
+                  
+                  <div className="mt-4 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-gray-400">Total de Indicações:</span>
+                      <span className="text-white font-bold">{profile.referrals || 0}</span>
+                    </div>
+                    
+                    <div className="flex items-center justify-between pt-2 border-t border-gray-700">
+                      <span className="text-gray-400">Comissões Acumuladas:</span>
+                      <span className="text-primary font-bold text-lg">
+                        {balanceLoading ? '...' : `R$ ${((balance?.available_balance_cents || 0) / 100).toFixed(2)}`}
+                      </span>
+                    </div>
+                  </div>
+                  
+                  <div className="mt-4">
+                    <Button 
+                      variant="outline" 
+                      className="w-full text-primary border-primary hover:bg-primary/10"
+                      onClick={() => navigate('/referrals')}
+                    >
+                      Ver Ranking de Indicações
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
 
-        <GallerySection
-          photos={photos}
-          profileId={profile.id}
-          onPhotosUpdate={refetch}
-          isOwnProfile={true}
-        />
+              {/* Coluna 2: Galeria em Carrossel */}
+              <Card className="bg-dark-lighter border border-gray-800">
+                <CardContent className="p-4">
+                  <h3 className="text-white font-semibold mb-4">Galeria de Fotos</h3>
+                  <PhotoGallery
+                    photos={photos}
+                    profileId={profile.id}
+                    onPhotosUpdate={refetch}
+                    canUpload={true}
+                  />
+                </CardContent>
+              </Card>
+            </div>
 
-        <Button onClick={handleLogout} variant="destructive" className="w-full">
-          Logout
-        </Button>
-      </div>
+            {/* Botão Logout (largura total) */}
+            <Button onClick={handleLogout} variant="destructive" className="w-full">
+              Logout
+            </Button>
+          </div>
       </>
       )}
       

@@ -6,7 +6,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { ProfileHeader } from "./ProfileHeader";
 import { ProfileActions } from "./ProfileActions";
-import { GallerySection } from "./GallerySection";
+import { PhotoGallery } from "./PhotoGallery";
 import { ProfileStats } from "./ProfileStats";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -206,12 +206,19 @@ export function UserProfile() {
         </div>
       )}
 
-      <GallerySection
-        photos={photos}
-        profileId={profile?.id || ""}
-        onPhotosUpdate={getPhotos}
-        isOwnProfile={userId === currentUser?.id}
-      />
+      <div className="container max-w-md p-6">
+        <Card className="bg-dark-lighter border border-gray-800">
+          <CardContent className="p-4">
+            <h3 className="text-white font-semibold mb-4">Galeria de Fotos</h3>
+            <PhotoGallery
+              photos={photos}
+              profileId={profile?.id || ""}
+              onPhotosUpdate={getPhotos}
+              canUpload={userId === currentUser?.id}
+            />
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }
