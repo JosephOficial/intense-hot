@@ -58,8 +58,18 @@ export function ProfileHeader({
   }, [isOwnProfile]);
   const handleAvatarChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     try {
+      console.log('[ProfileHeader] Avatar change triggered');
       const file = event.target.files?.[0];
-      if (!file || uploading) return;
+      if (!file || uploading) {
+        console.log('[ProfileHeader] No file or already uploading', { file, uploading });
+        return;
+      }
+
+      console.log('[ProfileHeader] File selected:', { 
+        name: file.name, 
+        type: file.type, 
+        size: file.size 
+      });
 
       // Validar tipo e tamanho
       if (!file.type.startsWith('image/')) {
@@ -236,7 +246,7 @@ export function ProfileHeader({
       <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
         <div className="flex justify-between items-end">
           <div className="flex items-center gap-4">
-            {isOwnProfile && <button onClick={() => navigate('/balance')} className="bg-black/50 p-2 rounded-full hover:bg-black/70 transition-colors">
+            {isOwnProfile && <button onClick={() => navigate('/payment')} className="bg-black/50 p-2 rounded-full hover:bg-black/70 transition-colors">
                 <Wallet className="h-5 w-5 text-white" />
               </button>}
           </div>

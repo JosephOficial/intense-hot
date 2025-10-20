@@ -100,18 +100,47 @@ export const GroupChat = memo(function GroupChat({ groupId }: GroupChatProps) {
     getUser();
   }, []);
 
-  // Subscribe to messages
+  // Subscribe to messages with specific event handlers
   useEffect(() => {
     fetchMessages();
 
     const channel = supabase
       .channel(`group_${groupId}`)
       .on('postgres_changes', {
-        event: '*',
+        event: 'INSERT',
+        schema: 'public',
+        table: 'group_messages',
+        filter: `group_id=eq.${groupId}`
+      }, (payload) => {
+        console.log('[GroupChat] Real-time new message:', payload);
+        
+        const newMessage: Message = {
+          id: payload.new.id,
+          content: payload.new.content || '',
+          sender: payload.new.user_id,
+          timestamp: payload.new.created_at,
+          type: payload.new.message_type,
+          profile: payload.new.profile_data,
+          file_url: payload.new.file_url,
+          delivery_status: payload.new.delivery_status,
+          replyTo: undefined
+        };
+        
+        setMessages(prev => {
+          // Check if message already exists to avoid duplicates
+          if (prev.some(m => m.id === newMessage.id)) {
+            return prev;
+          }
+          return [...prev, newMessage];
+        });
+      })
+      .on('postgres_changes', {
+        event: 'DELETE',
         schema: 'public',
         table: 'group_messages',
         filter: `group_id=eq.${groupId}`
       }, () => {
+        console.log('[GroupChat] Messages deleted, refetching...');
         fetchMessages();
       })
       .subscribe();

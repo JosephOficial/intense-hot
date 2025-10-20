@@ -53,8 +53,13 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate, canUpload = fa
   };
 
   const handlePhotoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    console.log('[PhotoGallery] Upload triggered', event.target.files);
     const file = event.target.files?.[0];
-    if (!file) return;
+    if (!file) {
+      console.log('[PhotoGallery] No file selected');
+      return;
+    }
+    console.log('[PhotoGallery] File selected:', { name: file.name, type: file.type, size: file.size });
 
     if (!file.type.startsWith('image/')) {
       toast({
@@ -75,18 +80,23 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate, canUpload = fa
     }
 
     try {
+      console.log('[PhotoGallery] Starting upload...');
       const fileExt = file.name.split('.').pop();
-      const fileName = `${profileId}/${Math.random()}.${fileExt}`;
+      const fileName = `${profileId}/gallery/${Date.now()}.${fileExt}`;
+      console.log('[PhotoGallery] Upload path:', fileName);
 
       const { error: uploadError } = await supabase.storage
         .from('user-content')
         .upload(fileName, file);
 
+      console.log('[PhotoGallery] Upload result:', { uploadError });
       if (uploadError) throw uploadError;
 
       const { data: { publicUrl } } = supabase.storage
         .from('user-content')
         .getPublicUrl(fileName);
+
+      console.log('[PhotoGallery] Public URL:', publicUrl);
 
       const { error: dbError } = await supabase
         .from('gallery_photos')
@@ -95,21 +105,32 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate, canUpload = fa
           photo_url: publicUrl,
         });
 
+      console.log('[PhotoGallery] Insert result:', { dbError });
       if (dbError) throw dbError;
 
+      console.log('[PhotoGallery] Photo uploaded successfully');
       toast({
         title: "Sucesso!",
         description: "Foto adicionada à galeria",
       });
 
       onPhotosUpdate();
-    } catch (error) {
-      console.error('Error uploading photo:', error);
+    } catch (error: any) {
+      console.error('[PhotoGallery] Complete error:', error);
+      console.error('[PhotoGallery] Error details:', {
+        message: error.message,
+        status: error.status,
+        hint: error.hint,
+        details: error.details
+      });
       toast({
         title: "Erro",
-        description: "Não foi possível adicionar a foto",
+        description: error.message || "Não foi possível adicionar a foto",
         variant: "destructive",
       });
+    } finally {
+      // Reset input
+      event.target.value = '';
     }
   };
 
@@ -180,8 +201,9 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate, canUpload = fa
         <div className="flex items-center gap-2">
           {/* Botão Adicionar */}
           {canUpload && photos.length < maxPhotos && (
-            <label className="cursor-pointer">
+            <>
               <input
+                id="photo-upload-input"
                 type="file"
                 accept="image/*"
                 onChange={handlePhotoUpload}
@@ -191,11 +213,12 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate, canUpload = fa
                 type="button"
                 variant="outline"
                 size="icon"
+                onClick={() => document.getElementById('photo-upload-input')?.click()}
                 className="h-8 w-8 border-primary text-primary hover:bg-primary/10"
               >
                 <Plus className="h-4 w-4" />
               </Button>
-            </label>
+            </>
           )}
           
           {/* Botão Lixeira (modo seleção) */}

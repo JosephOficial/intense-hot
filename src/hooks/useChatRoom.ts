@@ -104,9 +104,7 @@ export function useChatRoom(groupId: string) {
         (payload) => {
           console.log("[useChatRoom] Real-time new message:", payload);
           
-          // Only add if it's not from the current user (to avoid duplicates)
-          if (payload.new.user_id !== user?.id) {
-            const newMessage: Message = {
+          const newMessage: Message = {
               id: payload.new.id,
               content: payload.new.content || payload.new.file_url || '',
               sender: payload.new.user_id,
@@ -120,19 +118,18 @@ export function useChatRoom(groupId: string) {
                 timestamp: '',
                 type: 'text',
                 profile: null,
-                replyTo: null
-              } : null
-            };
-            
-            setMessages(prev => {
-              // Check if message already exists to avoid duplicates
-              if (prev.some(m => m.id === newMessage.id)) {
-                return prev;
-              }
-              return [...prev, newMessage];
-            });
-            setMessageCount(prev => prev + 1);
-          }
+              replyTo: null
+            } : null
+          };
+          
+          setMessages(prev => {
+            // Check if message already exists to avoid duplicates
+            if (prev.some(m => m.id === newMessage.id)) {
+              return prev;
+            }
+            return [...prev, newMessage];
+          });
+          setMessageCount(prev => prev + 1);
         }
       )
       .on(
