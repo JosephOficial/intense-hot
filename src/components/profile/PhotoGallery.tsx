@@ -155,12 +155,14 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate, canUpload = fa
     if (!photoToDelete) return;
 
     try {
-      const urlParts = photoToDelete.photo_url.split('/');
-      const fileName = urlParts.slice(-2).join('/');
-
+      console.log('[PhotoGallery] Starting photo delete:', photoToDelete.photo_url);
+      
+      const path = photoToDelete.photo_url.split('/user-content/')[1];
+      console.log('[PhotoGallery] Extracted file path:', path);
+      
       const { error: storageError } = await supabase.storage
         .from('user-content')
-        .remove([fileName]);
+        .remove([path]);
 
       if (storageError) throw storageError;
 
@@ -203,21 +205,25 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate, canUpload = fa
           {canUpload && photos.length < maxPhotos && (
             <>
               <input
-                id="photo-upload-input"
+                id={`photo-upload-input-${profileId}`}
                 type="file"
                 accept="image/*"
                 onChange={handlePhotoUpload}
                 className="hidden"
               />
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                onClick={() => document.getElementById('photo-upload-input')?.click()}
-                className="h-8 w-8 border-primary text-primary hover:bg-primary/10"
-              >
-                <Plus className="h-4 w-4" />
-              </Button>
+              <label htmlFor={`photo-upload-input-${profileId}`}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  className="h-8 w-8 border-primary text-primary hover:bg-primary/10 cursor-pointer"
+                  asChild
+                >
+                  <span>
+                    <Plus className="h-4 w-4" />
+                  </span>
+                </Button>
+              </label>
             </>
           )}
           

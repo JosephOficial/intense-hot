@@ -124,7 +124,7 @@ export function ProfileHeader({
       if (updateError) throw updateError;
 
       // Atualizar estado local e forçar re-render
-      setLocalAvatarUrl(`${publicUrl}?t=${Date.now()}`);
+      setLocalAvatarUrl(`${publicUrl}?v=${Date.now()}`);
       
       toast({
         title: "Sucesso",
@@ -170,15 +170,31 @@ export function ProfileHeader({
   };
   return <div className="relative h-[70vh]">
       <div className="absolute inset-0">
-        {localAvatarUrl || profile.avatar_url ? <>
-            <img src={`${localAvatarUrl || profile.avatar_url}?t=${Date.now()}`} alt={profile.full_name} className="w-full h-full object-cover" onError={e => {
-          console.error('Erro ao carregar imagem:', e);
-          // Tentar recarregar sem cache
-          const target = e.target as HTMLImageElement;
-          if (!target.src.includes('retry=1')) {
-            target.src = `${localAvatarUrl || profile.avatar_url}?retry=1&t=${Date.now()}`;
-          }
-        }} />
+        {(() => {
+          const finalAvatarSrc = localAvatarUrl || profile.avatar_url || undefined;
+          return finalAvatarSrc ? <>
+            <img 
+              key={finalAvatarSrc}
+              src={finalAvatarSrc} 
+              alt={profile.full_name} 
+              className="w-full h-full object-cover" 
+              loading="eager"
+              onError={(e) => {
+                const target = e.currentTarget;
+                console.log('[ProfileHeader] Image failed to load:', target.src);
+                if (finalAvatarSrc && !finalAvatarSrc.includes('retry=1')) {
+                  try {
+                    const url = new URL(finalAvatarSrc);
+                    url.searchParams.set('retry', '1');
+                    target.src = url.toString();
+                  } catch {
+                    target.src = `${finalAvatarSrc}?retry=1`;
+                  }
+                } else {
+                  target.style.display = 'none';
+                }
+              }}
+            />
             <div className="absolute inset-0 bg-gradient-to-b from-transparent via-black/40 to-black/80" />
             {isOwnProfile && <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -240,13 +256,14 @@ export function ProfileHeader({
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>}
-          </div>}
+          </div>;
+        })()}
       </div>
       
       <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
         <div className="flex justify-between items-end">
           <div className="flex items-center gap-4">
-            {isOwnProfile && <button onClick={() => navigate('/payment')} className="bg-black/50 p-2 rounded-full hover:bg-black/70 transition-colors">
+            {isOwnProfile && <button onClick={() => navigate('/balance')} className="bg-black/50 p-2 rounded-full hover:bg-black/70 transition-colors">
                 <Wallet className="h-5 w-5 text-white" />
               </button>}
           </div>
