@@ -14,18 +14,18 @@ export function useProfileCheck() {
         .from('profiles')
         .select('id')
         .eq('user_id', user.id)
-        .limit(1);
+        .maybeSingle();
 
       if (error) {
         console.error('Error checking profile:', error);
         return false;
       }
 
-      return Array.isArray(data) && data.length > 0;
+      return !!data;
     },
     enabled: !!user?.id,
-    staleTime: 1000, // Check frequently to catch new profiles
-    gcTime: 2000,
+    staleTime: 5000,
+    gcTime: 10000,
   });
 
   return { 

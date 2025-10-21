@@ -191,10 +191,7 @@ export function RegisterForm() {
   };
 
   const onSubmit = async (values: FormValues) => {
-    console.log('Form submitted with values:', values);
-    
     if (!user) {
-      console.error('User not authenticated');
       toast({
         title: "Erro",
         description: "Usuário não autenticado",
@@ -203,9 +200,23 @@ export function RegisterForm() {
       return;
     }
 
-    console.log('User authenticated:', user.id);
-
     try {
+      // Check for existing profile
+      const { data: existingProfile } = await supabase
+        .from('profiles')
+        .select('id')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (existingProfile) {
+        toast({
+          title: "Atenção",
+          description: "Você já possui um perfil cadastrado",
+          variant: "destructive",
+        });
+        navigate('/');
+        return;
+      }
       // Check if columns exist
       const hasReferralCodeColumn = await columnExists('profiles', 'referral_code');
       const hasReferralsColumn = await columnExists('profiles', 'referrals');
@@ -271,31 +282,13 @@ export function RegisterForm() {
 
       console.log('Creating profile with data:', profileData);
       
-      // Ensure single profile per user: update if exists, else insert
-      const { data: existing, error: existingError } = await supabase
+      // Use upsert to handle existing profiles (one profile per user enforced by DB)
+      const { error: mutationError } = await supabase
         .from('profiles')
-        .select('id')
-        .eq('user_id', user.id)
-        .limit(1);
-
-      if (existingError) {
-        console.error('Existing profile check error:', existingError);
-      }
-
-      let mutationError: any = null;
-
-      if (Array.isArray(existing) && existing.length > 0) {
-        const { error: updErr } = await supabase
-          .from('profiles')
-          .update(profileData)
-          .eq('user_id', user.id);
-        mutationError = updErr || null;
-      } else {
-        const { error: insErr } = await supabase
-          .from('profiles')
-          .insert(profileData);
-        mutationError = insErr || null;
-      }
+        .upsert(profileData, {
+          onConflict: 'user_id',
+          ignoreDuplicates: false
+        });
 
       if (mutationError) {
         console.error('Profile save error:', mutationError);
