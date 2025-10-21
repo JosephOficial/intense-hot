@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { FloatingPlayButton } from "./chat/FloatingPlayButton";
 import { CountdownOverlay } from "./chat/CountdownOverlay";
 import { useSharedCountdown } from "@/hooks/useSharedCountdown";
+import { RoomSettings } from "./chat/RoomSettings";
 
 interface ChatRoomProps {
   groupId: string;
@@ -47,9 +48,28 @@ export const ChatRoom = memo(function ChatRoom({ groupId, groupName }: ChatRoomP
     isTyping: false,
     isRecording: false
   });
+  const [showSettings, setShowSettings] = useState(false);
+  const [isCreator, setIsCreator] = useState(false);
 
   // Usar o hook de countdown compartilhado
-  const { showCountdown, remainingTime, hideCountdown } = useSharedCountdown(groupId);
+  const { showCountdown, remainingTime, hideCountdown, startCountdown } = useSharedCountdown(groupId);
+
+  // Verificar se o usuário é o criador da sala
+  useEffect(() => {
+    const checkCreator = async () => {
+      if (!user?.id) return;
+      
+      const { data } = await supabase
+        .from('user_rooms')
+        .select('creator_id')
+        .eq('id', groupId)
+        .single();
+      
+      setIsCreator(data?.creator_id === user.id);
+    };
+    
+    checkCreator();
+  }, [user?.id, groupId]);
 
   // Memoize clear messages handler
   const handleClearMessages = useCallback(async () => {
@@ -201,6 +221,16 @@ export const ChatRoom = memo(function ChatRoom({ groupId, groupName }: ChatRoomP
         messageCount={messageCount}
         onClearMessages={handleClearMessages}
         userStatus={userStatus}
+        onOpenSettings={() => setShowSettings(true)}
+        showSettings={isCreator}
+      />
+
+      <RoomSettings
+        open={showSettings}
+        onOpenChange={setShowSettings}
+        roomId={groupId}
+        isCreator={isCreator}
+        onStartCountdown={startCountdown}
       />
 
       <ChatRoomContent 

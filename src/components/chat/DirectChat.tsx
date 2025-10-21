@@ -1,14 +1,19 @@
 import { useParams } from "react-router-dom";
 import { ChatHeader } from "./ChatHeader";
 import { DirectChatContent } from "./DirectChatContent";
+import { DirectChatSettings } from "./DirectChatSettings";
 import { useDirectChat } from "@/hooks/useDirectChat";
 import { Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
+import { useState } from "react";
 
 export function DirectChat() {
   const { userId } = useParams();
   const { toast } = useToast();
+  const [showSettings, setShowSettings] = useState(false);
+  const [temporaryMessagesEnabled, setTemporaryMessagesEnabled] = useState(false);
+  
   const { 
     messages, 
     messageCount, 
@@ -73,6 +78,23 @@ export function DirectChat() {
         messageCount={messageCount}
         onClearMessages={handleClearMessages}
         avatarUrl={profile.avatar_url}
+        onOpenSettings={() => setShowSettings(true)}
+        showSettings={true}
+      />
+
+      <DirectChatSettings
+        open={showSettings}
+        onOpenChange={setShowSettings}
+        temporaryMessagesEnabled={temporaryMessagesEnabled}
+        onToggleTemporary={(enabled) => {
+          setTemporaryMessagesEnabled(enabled);
+          toast({
+            title: enabled ? "Mensagens temporárias ativadas" : "Mensagens temporárias desativadas",
+            description: enabled 
+              ? "As mensagens serão apagadas após 9 segundos"
+              : "As mensagens não serão mais apagadas automaticamente"
+          });
+        }}
       />
 
       <DirectChatContent 

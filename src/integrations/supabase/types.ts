@@ -44,6 +44,36 @@ export type Database = {
         }
         Relationships: []
       }
+      direct_message_settings: {
+        Row: {
+          countdown_enabled: boolean | null
+          created_at: string | null
+          duration_seconds: number | null
+          id: string
+          updated_at: string | null
+          user1_id: string
+          user2_id: string
+        }
+        Insert: {
+          countdown_enabled?: boolean | null
+          created_at?: string | null
+          duration_seconds?: number | null
+          id?: string
+          updated_at?: string | null
+          user1_id: string
+          user2_id: string
+        }
+        Update: {
+          countdown_enabled?: boolean | null
+          created_at?: string | null
+          duration_seconds?: number | null
+          id?: string
+          updated_at?: string | null
+          user1_id?: string
+          user2_id?: string
+        }
+        Relationships: []
+      }
       direct_messages: {
         Row: {
           content: string | null

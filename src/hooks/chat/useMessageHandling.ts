@@ -69,7 +69,11 @@ export function useMessageHandling(
         .from('messages')
         .insert(messageData)
         .select()
-        .single();
+        .maybeSingle();
+      
+      if (!message) {
+        throw new Error('Mensagem não foi criada');
+      }
 
       if (messageError) {
         console.error("[useMessageHandling] Insert error:", messageError);

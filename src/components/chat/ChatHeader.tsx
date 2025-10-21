@@ -14,6 +14,8 @@ interface ChatHeaderProps {
     isTyping?: boolean;
     isRecording?: boolean;
   };
+  onOpenSettings?: () => void;
+  showSettings?: boolean;
 }
 
 // Messages that will rotate in the marquee
@@ -22,7 +24,9 @@ const announcements = ["Seja bem-vindo ao nosso grupo! 🎉", "Respeite todos os
 export function ChatHeader({
   groupName,
   onlineUsers,
-  userStatus
+  userStatus,
+  onOpenSettings,
+  showSettings = false
 }: ChatHeaderProps) {
   const navigate = useNavigate();
 
@@ -40,9 +44,16 @@ export function ChatHeader({
                 </Button>
                 <h2 className="text-xl font-semibold text-white">{groupName}</h2>
               </div>
-              <Button variant="ghost" size="icon" className="text-white hover:bg-white/20">
-                <MoreVertical className="h-5 w-5" />
-              </Button>
+              {showSettings && onOpenSettings && (
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  className="text-white hover:bg-white/20"
+                  onClick={onOpenSettings}
+                >
+                  <MoreVertical className="h-5 w-5" />
+                </Button>
+              )}
             </div>
           </div>
         </div>

@@ -105,18 +105,19 @@ export function useDirectChat(userId: string | undefined) {
     fetchProfile();
     markMessagesAsRead();
 
-    // Setup real-time subscription with optimized event handling
+    // Setup real-time subscriptions with separate channels for better reliability
     const channel = supabase.channel(`direct_chat:${memoizedUserId}`)
       .on(
         'postgres_changes',
         {
-          event: '*',
+          event: 'INSERT',
           schema: 'public',
           table: 'direct_messages',
-          filter: `or(sender_id.eq.${memoizedCurrentUserId},receiver_id.eq.${memoizedCurrentUserId})`
+          filter: `sender_id=eq.${memoizedUserId}`
         },
         async (payload) => {
-          if (payload.eventType === 'INSERT') {
+          // Message received from the other user
+          if (payload.new.receiver_id === memoizedCurrentUserId) {
             const newMessage: Message = {
               id: payload.new.id,
               content: payload.new.content || payload.new.file_url || '',
@@ -128,22 +129,41 @@ export function useDirectChat(userId: string | undefined) {
               is_temporary: payload.new.is_temporary || false
             };
             setMessages(prev => {
-              // Check for duplicates to prevent duplicate messages
               if (prev.some(m => m.id === newMessage.id)) {
                 return prev;
               }
               return [...prev, newMessage];
             });
             setMessageCount(prev => prev + 1);
-            
-            // Mark as read if message is for current user
-            if (payload.new.receiver_id === memoizedCurrentUserId) {
-              markMessagesAsRead();
-            }
-          } else if (payload.eventType === 'DELETE') {
-            setMessages([]);
-            setMessageCount(0);
+            markMessagesAsRead();
           }
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'direct_messages',
+          filter: `sender_id=eq.${memoizedCurrentUserId}`
+        },
+        async (payload) => {
+          // Message sent by current user (confirmation)
+          if (payload.new.receiver_id === memoizedUserId) {
+            console.log('[useDirectChat] Message sent confirmed:', payload.new.id);
+          }
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: 'DELETE',
+          schema: 'public',
+          table: 'direct_messages'
+        },
+        async () => {
+          setMessages([]);
+          setMessageCount(0);
         }
       )
       .subscribe();
