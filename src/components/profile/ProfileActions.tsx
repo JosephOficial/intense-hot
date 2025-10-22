@@ -72,7 +72,7 @@ export function ProfileActions({
           disabled={checkingFriendship}
           className="w-full bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-600 hover:to-cyan-700 text-white py-6 text-xl font-bold rounded-xl shadow-lg uppercase tracking-wider"
         >
-          {checkingFriendship ? 'Verificando...' : isFriend ? 'Iniciar Conversa' : 'Enviar Solicitação'}
+          {checkingFriendship ? 'VERIFICANDO...' : isFriend ? 'CONVERSAR' : 'VAMOS BATER UM PAPO'}
         </Button>
       </div>
     </div>
