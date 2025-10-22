@@ -35,7 +35,7 @@ export function useMessages() {
     loadMessages();
   }, [loadMessages]);
 
-  // Optimized addMessage function
+  // Optimized addMessage function without messages dependency
   const addMessage = useCallback(async (
     content: string,
     type: MessageType = "text",
@@ -55,28 +55,29 @@ export function useMessages() {
         is_temporary: isTemporary
       });
       
-      // Find reply message if needed
-      let replyToMessage: Message | undefined;
-      if (replyToMessageId) {
-        replyToMessage = messages.find(m => m.id === replyToMessageId);
-      }
-      
-      // Optimized state update
-      setMessages(prev => [
-        ...prev,
-        {
-          ...newMessage,
-          timestamp: new Date().toISOString(),
-          replyTo: replyToMessage ? {
-            id: replyToMessage.id,
-            content: replyToMessage.content,
-            sender: replyToMessage.sender,
-            timestamp: replyToMessage.timestamp,
-            type: replyToMessage.type as MessageType,
-            profile: replyToMessage.profile,
-          } : undefined
+      // Optimized state update using functional form
+      setMessages(prev => {
+        let replyToMessage: Message | undefined;
+        if (replyToMessageId) {
+          replyToMessage = prev.find(m => m.id === replyToMessageId);
         }
-      ]);
+        
+        return [
+          ...prev,
+          {
+            ...newMessage,
+            timestamp: new Date().toISOString(),
+            replyTo: replyToMessage ? {
+              id: replyToMessage.id,
+              content: replyToMessage.content,
+              sender: replyToMessage.sender,
+              timestamp: replyToMessage.timestamp,
+              type: replyToMessage.type as MessageType,
+              profile: replyToMessage.profile,
+            } : undefined
+          }
+        ];
+      });
       
       return newMessage;
     } catch (err) {
@@ -84,7 +85,7 @@ export function useMessages() {
       setError(err instanceof Error ? err : new Error("Failed to send message"));
       throw err;
     }
-  }, [memoizedRoomId, messages]);
+  }, [memoizedRoomId]);
 
   return {
     messages,

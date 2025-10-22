@@ -26,8 +26,11 @@ export function useMessageSubscription({
       filter = entries.map(([key, value]) => `${key}.eq.${value}`).join(',');
     }
 
+    // Create unique channel ID to prevent conflicts
+    const channelId = `${tableName}_${JSON.stringify(conditions)}_${Date.now()}`;
+    
     const channel = supabase
-      .channel(tableName)
+      .channel(channelId)
       .on(
         'postgres_changes',
         {
@@ -58,5 +61,5 @@ export function useMessageSubscription({
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [tableName, conditions, onNewMessage, onDeleteMessages]);
+  }, [tableName, JSON.stringify(conditions)]);
 }

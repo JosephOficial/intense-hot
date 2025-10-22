@@ -104,9 +104,15 @@ export function useDirectChat(userId: string | undefined) {
     fetchMessages();
     fetchProfile();
     markMessagesAsRead();
+  }, [memoizedUserId, memoizedCurrentUserId, fetchMessages, fetchProfile, markMessagesAsRead]);
 
-    // Setup real-time subscriptions with separate channels for better reliability
-    const channel = supabase.channel(`direct_chat:${memoizedUserId}`)
+  // Separate effect for subscriptions to prevent recreation
+  useEffect(() => {
+    if (!memoizedUserId || !memoizedCurrentUserId) return;
+
+    // Setup real-time subscription with single channel
+    const channel = supabase
+      .channel(`direct_chat:${memoizedUserId}:${memoizedCurrentUserId}`)
       .on(
         'postgres_changes',
         {
@@ -116,7 +122,6 @@ export function useDirectChat(userId: string | undefined) {
           filter: `sender_id=eq.${memoizedUserId}`
         },
         async (payload) => {
-          // Message received from the other user
           if (payload.new.receiver_id === memoizedCurrentUserId) {
             const newMessage: Message = {
               id: payload.new.id,
@@ -129,28 +134,10 @@ export function useDirectChat(userId: string | undefined) {
               is_temporary: payload.new.is_temporary || false
             };
             setMessages(prev => {
-              if (prev.some(m => m.id === newMessage.id)) {
-                return prev;
-              }
+              if (prev.some(m => m.id === newMessage.id)) return prev;
               return [...prev, newMessage];
             });
             setMessageCount(prev => prev + 1);
-            markMessagesAsRead();
-          }
-        }
-      )
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'direct_messages',
-          filter: `sender_id=eq.${memoizedCurrentUserId}`
-        },
-        async (payload) => {
-          // Message sent by current user (confirmation)
-          if (payload.new.receiver_id === memoizedUserId) {
-            console.log('[useDirectChat] Message sent confirmed:', payload.new.id);
           }
         }
       )
@@ -161,7 +148,7 @@ export function useDirectChat(userId: string | undefined) {
           schema: 'public',
           table: 'direct_messages'
         },
-        async () => {
+        () => {
           setMessages([]);
           setMessageCount(0);
         }
@@ -169,9 +156,9 @@ export function useDirectChat(userId: string | undefined) {
       .subscribe();
 
     return () => {
-      channel.unsubscribe();
+      supabase.removeChannel(channel);
     };
-  }, [memoizedUserId, memoizedCurrentUserId, fetchMessages, fetchProfile, markMessagesAsRead]);
+  }, [memoizedUserId, memoizedCurrentUserId]);
 
   // Optimized sendMessage function with memoized dependencies
   const sendMessage = useCallback(async (content: string, type: string, fileUrl?: string, isTemporary?: boolean) => {

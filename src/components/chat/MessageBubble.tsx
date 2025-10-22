@@ -11,7 +11,7 @@ import { Button } from "../ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "../ui/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import { useProfileCache } from "@/hooks/useProfileCache";
 
 interface MessageBubbleProps {
   message: Message;
@@ -23,22 +23,17 @@ interface MessageBubbleProps {
 export const MessageBubble = memo(function MessageBubble({ message, isOwnMessage, onReply, currentUserId }: MessageBubbleProps) {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { getProfile } = useProfileCache();
   const [isCheckingProfile, setIsCheckingProfile] = useState(false);
 
-  // Memoize profile click handler
+  // Optimized profile click handler with cache
   const handleProfileClick = useCallback(async () => {
     if (!message.profile?.user_id || isCheckingProfile) return;
     
     setIsCheckingProfile(true);
     
     try {
-      const { data: profile, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('user_id', message.profile.user_id)
-        .single();
-
-      if (error) throw error;
+      const profile = await getProfile(message.profile.user_id);
 
       if (!profile) {
         toast({
@@ -60,7 +55,7 @@ export const MessageBubble = memo(function MessageBubble({ message, isOwnMessage
     } finally {
       setIsCheckingProfile(false);
     }
-  }, [message.profile?.user_id, isCheckingProfile, navigate, toast]);
+  }, [message.profile?.user_id, isCheckingProfile, navigate, toast, getProfile]);
 
   // Memoize reply handler
   const handleReply = useCallback(() => {
