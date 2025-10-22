@@ -76,9 +76,19 @@ export function ProtectedRoutes() {
         <Route path="/rooms" element={<Rooms />} />
         <Route path="/chat" element={<DirectMessages />} />
         <Route path="/chat/:roomId/:groupId" element={<Chat />} />
-        <Route path="/chat/direct/:userId" element={<DirectChat />} />
+        <Route 
+          path="/chat/direct/:userId" 
+          element={
+            <DirectChat key={window.location.pathname} />
+          } 
+        />
         <Route path="/chat/group/:groupId" element={<GroupChat />} />
-        <Route path="/direct/:userId" element={<DirectChat />} />
+        <Route 
+          path="/direct/:userId" 
+          element={
+            <DirectChat key={window.location.pathname} />
+          } 
+        />
         <Route path="/swing-houses" element={<SwingHouses />} />
         <Route path="/casas-de-swing" element={<SwingHouses />} />
         <Route path="/explorar" element={<Explorar />} />
