@@ -26,11 +26,6 @@ export function PinLock({
 
   const handleBiometricAuth = async () => {
     setIsAuthenticating(true);
-    
-    toast({
-      title: "Toque no sensor para autenticar",
-      description: "Use sua impressão digital",
-    });
 
     const result = await authenticate();
     setIsAuthenticating(false);
