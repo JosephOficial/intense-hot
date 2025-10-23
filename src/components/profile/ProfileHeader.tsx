@@ -5,10 +5,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { EditProfileDialog } from "./EditProfileDialog";
 import { AccountSettingsDialog } from "./AccountSettingsDialog";
+import { CoupleAvatarDisplay } from "./CoupleAvatarDisplay";
 import { useNavigate } from "react-router-dom";
 interface ProfileHeaderProps {
   profile: {
     avatar_url?: string | null;
+    partner_avatar_url?: string | null;
     full_name: string;
     is_couple: boolean;
     partner_name?: string | null;
@@ -172,6 +174,43 @@ export function ProfileHeader({
       <div className="absolute inset-0">
         {(() => {
           const finalAvatarSrc = localAvatarUrl || profile.avatar_url || undefined;
+          
+          // Verificar se é casal com foto do parceiro
+          if (profile.is_couple && profile.partner_avatar_url && finalAvatarSrc) {
+            return <>
+              <CoupleAvatarDisplay
+                primaryAvatar={finalAvatarSrc}
+                partnerAvatar={profile.partner_avatar_url}
+                primaryName={profile.full_name}
+                partnerName={profile.partner_name}
+              />
+              {isOwnProfile && <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button className="absolute top-4 right-4 cursor-pointer bg-black/50 p-2 rounded-full hover:bg-black/70 transition-colors z-30">
+                      <Settings className="h-6 w-6 text-white" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent className="w-48">
+                    <DropdownMenuItem onSelect={() => setAccountSettingsOpen(true)}>
+                      Minha Conta
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem>
+                      <label className={`cursor-pointer w-full ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>
+                        {uploading ? 'Enviando...' : 'Trocar foto'}
+                        <input type="file" accept="image/*" onChange={handleAvatarChange} className="hidden" disabled={uploading} />
+                      </label>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => navigate('/edit-divulgacao')}>
+                      Editar divulgação
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                  </DropdownMenuContent>
+                </DropdownMenu>}
+            </>;
+          }
+          
+          // Comportamento atual para perfis não-casais ou sem foto do parceiro
           return finalAvatarSrc ? <>
             <img 
               key={finalAvatarSrc}
