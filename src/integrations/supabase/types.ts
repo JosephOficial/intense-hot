@@ -821,7 +821,7 @@ export type Database = {
           action: string
           created_at: string | null
           id: string
-          ip_address: unknown | null
+          ip_address: unknown
           resource_id: string | null
           resource_type: string | null
           user_agent: string | null
@@ -831,7 +831,7 @@ export type Database = {
           action: string
           created_at?: string | null
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           resource_id?: string | null
           resource_type?: string | null
           user_agent?: string | null
@@ -841,7 +841,7 @@ export type Database = {
           action?: string
           created_at?: string | null
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           resource_id?: string | null
           resource_type?: string | null
           user_agent?: string | null
@@ -1010,16 +1010,10 @@ export type Database = {
         }
         Returns: Json
       }
-      delete_old_messages: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
-      generate_next_referral_code: {
-        Args: Record<PropertyKey, never>
-        Returns: string
-      }
+      delete_old_messages: { Args: never; Returns: undefined }
+      generate_next_referral_code: { Args: never; Returns: string }
       get_app_user_counts: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           online_users: number
           total_users: number
@@ -1053,18 +1047,12 @@ export type Database = {
         }
         Returns: undefined
       }
-      set_user_offline: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
+      set_user_offline: { Args: never; Returns: undefined }
       update_user_online_status: {
         Args: { status: string }
         Returns: undefined
       }
-      user_group_count: {
-        Args: { _user_id: string }
-        Returns: number
-      }
+      user_group_count: { Args: { _user_id: string }; Returns: number }
     }
     Enums: {
       [_ in never]: never

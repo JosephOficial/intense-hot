@@ -202,11 +202,21 @@ export function RegisterForm() {
 
     try {
       // Check for existing profile
-      const { data: existingProfile } = await supabase
+      const { data: existingProfile, error: checkError } = await supabase
         .from('profiles')
         .select('id')
         .eq('user_id', user.id)
-        .maybeSingle();
+        .single();
+
+      // Handle multiple profiles error
+      if (checkError?.code === 'PGRST116') {
+        toast({
+          title: "Erro no Sistema",
+          description: "Múltiplos perfis detectados. Contate o suporte.",
+          variant: "destructive",
+        });
+        return;
+      }
 
       if (existingProfile) {
         toast({
@@ -282,13 +292,10 @@ export function RegisterForm() {
 
       console.log('Creating profile with data:', profileData);
       
-      // Use upsert to handle existing profiles (one profile per user enforced by DB)
+      // Use insert since unique constraint prevents duplicates
       const { error: mutationError } = await supabase
         .from('profiles')
-        .upsert(profileData, {
-          onConflict: 'user_id',
-          ignoreDuplicates: false
-        });
+        .insert(profileData);
 
       if (mutationError) {
         console.error('Profile save error:', mutationError);

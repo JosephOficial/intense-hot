@@ -14,7 +14,13 @@ export function useProfileCheck() {
         .from('profiles')
         .select('id')
         .eq('user_id', user.id)
-        .maybeSingle();
+        .single();
+
+      // Handle multiple profiles error - block registration
+      if (error?.code === 'PGRST116') {
+        console.error('Multiple profiles detected for user:', user.id);
+        return true; // Return true to prevent new registration
+      }
 
       if (error) {
         console.error('Error checking profile:', error);
