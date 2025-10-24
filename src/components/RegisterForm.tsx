@@ -206,7 +206,7 @@ export function RegisterForm() {
         .from('profiles')
         .select('id')
         .eq('user_id', user.id)
-        .single();
+        .maybeSingle();
 
       // Handle multiple profiles error
       if (checkError?.code === 'PGRST116') {
