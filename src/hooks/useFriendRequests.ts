@@ -68,6 +68,27 @@ export function useFriendRequests() {
     if (!user) return false;
 
     try {
+      // Verifica antes se já existe uma solicitação pendente enviada
+      const { data: existing, error: existingError } = await supabase
+        .from('friend_requests')
+        .select('id')
+        .eq('sender_id', user.id)
+        .eq('receiver_id', receiverId)
+        .eq('status', 'pending')
+        .maybeSingle();
+
+      if (existingError && existingError.code !== 'PGRST116') {
+        throw existingError;
+      }
+
+      if (existing) {
+        toast({
+          title: 'AGUARDE SER ACEITO',
+          description: 'Sua solicitação já foi enviada.',
+        });
+        return true;
+      }
+
       const { error } = await supabase
         .from('friend_requests')
         .insert({
@@ -77,21 +98,21 @@ export function useFriendRequests() {
         });
 
       if (error) {
-        if (error.message.includes('duplicate')) {
+        // Tratamento para violação de chave única (duplicado)
+        if (error.code === '23505' || /duplicate key value/i.test(error.message)) {
           toast({
-            title: 'Solicitação já enviada',
-            description: 'Você já enviou uma solicitação para este usuário',
-            variant: 'destructive',
+            title: 'AGUARDE SER ACEITO',
+            description: 'Sua solicitação já foi enviada.',
           });
+          return true;
         } else {
           throw error;
         }
-        return false;
       }
 
       toast({
         title: 'Solicitação enviada',
-        description: 'Aguarde a resposta do usuário',
+        description: 'Aguarde ser aceito.',
       });
       return true;
     } catch (error: any) {
@@ -178,6 +199,25 @@ export function useFriendRequests() {
     }
   }, [user]);
 
+  const hasPendingSentRequest = useCallback(async (otherUserId: string): Promise<boolean> => {
+    if (!user) return false;
+    try {
+      const { data, error } = await supabase
+        .from('friend_requests')
+        .select('id')
+        .eq('sender_id', user.id)
+        .eq('receiver_id', otherUserId)
+        .eq('status', 'pending')
+        .maybeSingle();
+
+      if (error && error.code !== 'PGRST116') throw error;
+      return !!data;
+    } catch (error: any) {
+      console.error('Error checking pending request:', error);
+      return false;
+    }
+  }, [user]);
+
   useEffect(() => {
     fetchPendingRequests();
   }, [fetchPendingRequests]);
@@ -214,6 +254,7 @@ export function useFriendRequests() {
     acceptRequest,
     rejectRequest,
     checkFriendship,
+    hasPendingSentRequest,
     refetch: fetchPendingRequests,
   };
 }

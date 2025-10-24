@@ -24,20 +24,30 @@ export function ProfileActions({
 }: ProfileActionsProps) {
   const user = useUser();
   const navigate = useNavigate();
-  const { sendFriendRequest, checkFriendship } = useFriendRequests();
+  const { sendFriendRequest, checkFriendship, hasPendingSentRequest } = useFriendRequests();
   const [isFriend, setIsFriend] = useState(false);
   const [checkingFriendship, setCheckingFriendship] = useState(true);
+  const [isPending, setIsPending] = useState(false);
 
   useEffect(() => {
-    if (profileUserId && user?.id !== profileUserId) {
-      checkFriendship(profileUserId).then((result) => {
-        setIsFriend(result);
+    const run = async () => {
+      if (profileUserId && user?.id !== profileUserId) {
+        try {
+          const [friend, pending] = await Promise.all([
+            checkFriendship(profileUserId),
+            hasPendingSentRequest(profileUserId),
+          ]);
+          setIsFriend(friend);
+          setIsPending(pending);
+        } finally {
+          setCheckingFriendship(false);
+        }
+      } else {
         setCheckingFriendship(false);
-      });
-    } else {
-      setCheckingFriendship(false);
-    }
-  }, [profileUserId, user, checkFriendship]);
+      }
+    };
+    run();
+  }, [profileUserId, user, checkFriendship, hasPendingSentRequest]);
 
   const handleChatClick = async () => {
     if (!profileUserId) return;
@@ -48,11 +58,10 @@ export function ProfileActions({
       return;
     }
 
-    // Se não são amigos, envia solicitação
+    // Se não são amigos, envia solicitação (hook já trata duplicados)
     const success = await sendFriendRequest(profileUserId);
     if (success) {
-      // Opcional: redirecionar para aba de solicitações
-      // navigate('/chat');
+      setIsPending(true);
     }
   };
 
@@ -72,7 +81,7 @@ export function ProfileActions({
           disabled={checkingFriendship}
           className="w-full bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-600 hover:to-cyan-700 text-white py-6 text-xl font-bold rounded-xl shadow-lg uppercase tracking-wider"
         >
-          {checkingFriendship ? 'VERIFICANDO...' : isFriend ? 'CONVERSAR' : 'VAMOS BATER UM PAPO'}
+          {checkingFriendship ? 'VERIFICANDO...' : isFriend ? 'CONVERSAR' : isPending ? 'AGUARDE SER ACEITO' : 'VAMOS BATER UM PAPO'}
         </Button>
       </div>
     </div>
