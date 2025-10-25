@@ -339,28 +339,36 @@ export const FloatingPlayButton = memo(function FloatingPlayButton() {
         </div>
       )}
 
-      {/* Botão de play/pause separado */}
+      {/* Botão de play/pause dentro da lista */}
       {showRadioList && (
-        <button
-          onClick={toggleAudio}
-          className={`
-            fixed z-50
-            w-12 h-12 rounded-full bg-white/20 backdrop-blur-lg border border-white/30 shadow-xl
-            transition-all duration-200
-            hover:bg-white/40 hover:scale-105
-            flex items-center justify-center
-          `}
+        <div 
+          className="fixed z-50 flex items-center gap-2"
           style={{
-            left: `${position.x - 64}px`,
-            top: `${position.y}px`
+            left: `${Math.max(0, position.x - 68)}px`,
+            top: `${position.y + 4}px`
           }}
         >
-          {playing ? (
-            <StopCircle size={20} className="text-white" />
-          ) : (
-            <Play size={20} className="text-white" />
-          )}
-        </button>
+          <button
+            onClick={toggleAudio}
+            className={`
+              w-12 h-12 rounded-full backdrop-blur-lg border shadow-xl
+              transition-all duration-200
+              hover:scale-105 active:scale-95
+              flex items-center justify-center
+              ${playing 
+                ? 'bg-red-500/90 border-red-400/50 hover:bg-red-600/90' 
+                : 'bg-green-500/90 border-green-400/50 hover:bg-green-600/90'
+              }
+            `}
+            title={playing ? "Parar rádio" : "Tocar rádio"}
+          >
+            {playing ? (
+              <StopCircle size={24} className="text-white drop-shadow-lg" />
+            ) : (
+              <Play size={24} className="text-white drop-shadow-lg ml-0.5" />
+            )}
+          </button>
+        </div>
       )}
     </div>
   );

@@ -71,10 +71,9 @@ export function useFriendRequests() {
       // Verifica antes se já existe uma solicitação pendente enviada
       const { data: existing, error: existingError } = await supabase
         .from('friend_requests')
-        .select('id')
+        .select('id, status')
         .eq('sender_id', user.id)
         .eq('receiver_id', receiverId)
-        .eq('status', 'pending')
         .maybeSingle();
 
       if (existingError && existingError.code !== 'PGRST116') {
@@ -82,20 +81,29 @@ export function useFriendRequests() {
       }
 
       if (existing) {
-        toast({
-          title: 'AGUARDE SER ACEITO',
-          description: 'Sua solicitação já foi enviada.',
-        });
-        return true;
+        if (existing.status === 'accepted') {
+          // Já são amigos, retornar sucesso silenciosamente
+          return true;
+        }
+        
+        if (existing.status === 'pending') {
+          toast({
+            title: 'AGUARDE SER ACEITO',
+            description: 'Sua solicitação já foi enviada.',
+          });
+          return true;
+        }
       }
 
-      const { error } = await supabase
+      const { data: insertedRequest, error } = await supabase
         .from('friend_requests')
         .insert({
           sender_id: user.id,
           receiver_id: receiverId,
           status: 'pending',
-        });
+        })
+        .select('status')
+        .single();
 
       if (error) {
         // Tratamento para violação de chave única (duplicado)
@@ -108,6 +116,25 @@ export function useFriendRequests() {
         } else {
           throw error;
         }
+      }
+
+      // Verificar se foi aceito automaticamente (trigger de solicitação mútua)
+      // Aguardar um pouco para o trigger processar
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      const { data: updatedRequest } = await supabase
+        .from('friend_requests')
+        .select('status')
+        .eq('sender_id', user.id)
+        .eq('receiver_id', receiverId)
+        .single();
+
+      if (updatedRequest?.status === 'accepted') {
+        toast({
+          title: '✨ Solicitação Aceita Automaticamente!',
+          description: 'Vocês já podem conversar agora!',
+        });
+        return 'auto-accepted' as any;
       }
 
       toast({

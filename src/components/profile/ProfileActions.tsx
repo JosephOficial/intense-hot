@@ -60,7 +60,13 @@ export function ProfileActions({
 
     // Se não são amigos, envia solicitação (hook já trata duplicados)
     const success = await sendFriendRequest(profileUserId);
-    if (success) {
+    
+    if (success === 'auto-accepted') {
+      // Solicitação mútua! Aceita automaticamente - ir direto para o chat
+      setTimeout(() => {
+        navigate(`/direct/${profileUserId}`);
+      }, 800);
+    } else if (success) {
       setIsPending(true);
     }
   };
