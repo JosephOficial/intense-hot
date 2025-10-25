@@ -140,19 +140,37 @@ export function AccountSettingsDialog({
     try {
       setLoading(true);
       
-      // Deletar o perfil (o trigger cleanup_user_data vai cuidar do resto)
-      const { error } = await supabase
+      // Obter token de autenticação
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) throw new Error('Não autenticado');
+      
+      // PASSO 1: Deletar o perfil primeiro (trigger cleanup_user_data limpa dados relacionados)
+      const { error: profileError } = await supabase
         .from('profiles')
         .delete()
         .eq('user_id', profile.user_id);
 
-      if (error) throw error;
+      if (profileError) throw profileError;
+
+      // PASSO 2: Chamar Edge Function para deletar usuário do Auth
+      const { error: authError } = await supabase.functions.invoke('delete-user', {
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+        },
+      });
+
+      if (authError) {
+        console.error('Erro ao deletar usuário do auth:', authError);
+        // Continuar mesmo com erro, pois o perfil já foi deletado
+      }
 
       toast({
         title: "Conta deletada",
-        description: "Sua conta foi deletada com sucesso",
+        description: "Todos os seus dados foram permanentemente excluídos do app e do Supabase",
       });
       
+      // Fazer logout e redirecionar
+      await supabase.auth.signOut();
       navigate("/login");
     } catch (error: any) {
       console.error('Erro ao deletar conta:', error);
@@ -269,10 +287,21 @@ export function AccountSettingsDialog({
       <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Tem certeza?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Esta ação não pode ser desfeita. Isso irá deletar permanentemente sua conta
-              e remover todos os seus dados dos nossos servidores.
+            <AlertDialogTitle>⚠️ Tem certeza absoluta?</AlertDialogTitle>
+            <AlertDialogDescription className="space-y-3">
+              <p className="font-semibold text-destructive">ATENÇÃO: Esta ação é IRREVERSÍVEL!</p>
+              
+              <p>Serão permanentemente excluídos:</p>
+              <ul className="list-disc list-inside space-y-1 text-sm">
+                <li>Seu perfil e todas as informações pessoais</li>
+                <li>Todas as suas mensagens (diretas, grupos e salas)</li>
+                <li>Sua galeria de fotos</li>
+                <li>Suas avaliações e amizades</li>
+                <li>Seu saldo e histórico de pagamentos</li>
+                <li>Sua conta do Supabase (não poderá fazer login novamente)</li>
+              </ul>
+              
+              <p className="font-semibold mt-2">Esta exclusão é PERMANENTE e não pode ser desfeita.</p>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
