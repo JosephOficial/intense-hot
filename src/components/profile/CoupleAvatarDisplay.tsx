@@ -52,20 +52,21 @@ export function CoupleAvatarDisplay({
       {/* Gradiente de sobreposição */}
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-black/40 to-black/80" />
       
-      {/* Foto menor (clicável) com efeito neon vermelho */}
+      {/* Foto menor (clicável) com efeito neon vermelho - quadrado e centralizado */}
       {partnerAvatar && (
         <div 
           onClick={handleSwap}
           className={cn(
             "absolute left-1/2 -translate-x-1/2",
-            "w-20 h-20 md:w-28 md:h-28 lg:w-32 lg:w-32",
-            "bottom-4 md:bottom-6 lg:bottom-8",
-            "rounded-full overflow-hidden",
-            "ring-2 ring-red-500/50",
-            "shadow-[0_0_15px_rgba(239,68,68,0.6)]",
-            "hover:shadow-[0_0_25px_rgba(239,68,68,0.8)]",
-            "hover:ring-red-500/70",
-            "transition-all duration-300",
+            "w-28 h-28 sm:w-32 sm:h-32 md:w-40 md:h-40 lg:w-44 lg:h-44",
+            "bottom-6 sm:bottom-8 md:bottom-10 lg:bottom-12",
+            "rounded-xl overflow-hidden",
+            "ring-4 ring-red-500/60",
+            "shadow-[0_0_20px_rgba(239,68,68,0.7),0_0_40px_rgba(239,68,68,0.4)]",
+            "hover:shadow-[0_0_30px_rgba(239,68,68,0.9),0_0_50px_rgba(239,68,68,0.6)]",
+            "hover:ring-red-500/80",
+            "hover:scale-105",
+            "transition-all duration-300 ease-out",
             "cursor-pointer z-20",
             "backdrop-blur-sm"
           )}
