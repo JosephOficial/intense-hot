@@ -2,15 +2,12 @@
 import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Smile, Mic, Send, X, GanttChart } from "lucide-react";
-import data from '@emoji-mart/data';
-import Picker from '@emoji-mart/react';
+import { Sparkles, Mic, Send, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { Message } from "./types";
 import { MediaUploadHandler } from "./MediaUploadHandler";
-import { GifPicker } from "./GifPicker";
-import { MediaSelectionMenu } from "./MediaSelectionMenu";
+import { EmojiGifPremiumPicker, PremiumEmoticon } from "./EmojiGifPremiumPicker";
 import { AudioRecorder } from "./AudioRecorder";
 import {
   Popover,
@@ -31,8 +28,8 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
   const [isRecording, setIsRecording] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
-  const [showEmoji, setShowEmoji] = useState(false);
-  const [showGif, setShowGif] = useState(false);
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const [hasPremiumAccess, setHasPremiumAccess] = useState(false); // TODO: Conectar com sistema de pagamento
   const typingTimeoutRef = useRef<NodeJS.Timeout>();
   const audioFileInputRef = useRef<HTMLInputElement>(null);
   const audioChunksRef = useRef<BlobPart[]>([]);
@@ -58,14 +55,11 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
     }
     setMessage("");
     updateTypingStatus(false);
-    setShowEmoji(false);
+    setShowEmojiPicker(false);
   };
 
   // Lida com seleção de emoji via Picker
   const handleEmojiSelect = (emoji: any) => {
-    // O Picker da versão 1.x retorna o objeto com emoji no campo 'emoji'
-    // (https://github.com/missive/emoji-mart#onemojiselect)
-    // e não .native (que era na v3).
     const emojiChar = emoji?.native || emoji?.emoji || "";
     setMessage(prev => prev + emojiChar);
   };
@@ -73,7 +67,13 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
   // Lida com seleção de GIF
   const handleGifSelect = async (gifUrl: string) => {
     await onSendMessage(gifUrl, "gif");
-    setShowGif(false);
+    setShowEmojiPicker(false);
+  };
+
+  // Lida com seleção de emoticon premium
+  const handlePremiumEmoticonSelect = async (emoticon: PremiumEmoticon) => {
+    await onSendMessage(emoticon.url, "premium_emoticon");
+    setShowEmojiPicker(false);
   };
 
   // Lida com upload de imagem/vídeo via MediaUploadHandler
@@ -343,54 +343,38 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
           }}
         />
 
-        {/* GIF */}
-        <Popover open={showGif} onOpenChange={setShowGif}>
-          <PopoverTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className={cn("text-gray-400 hover:text-primary", showGif && "bg-white/10")}
-              aria-label="Escolher GIF"
-            >
-              <GanttChart className="h-6 w-6" />
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-80 p-0">
-            <GifPicker onGifSelect={handleGifSelect} onClose={() => setShowGif(false)} />
-          </PopoverContent>
-        </Popover>
-
         {/* IMAGEM / VÍDEO */}
-        {/* Mantém também o menu/handler existente para garantir compatibilidade! */}
         <MediaUploadHandler
           groupId={groupId}
           onSendMessage={handleMediaUpload}
         />
 
-        {/* EMOJI */}
-        <Popover open={showEmoji} onOpenChange={setShowEmoji}>
+        {/* EMOJI + GIF + PREMIUM - TUDO EM UM */}
+        <Popover open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
           <PopoverTrigger asChild>
             <Button
               variant="ghost"
               size="icon"
-              className={cn("text-gray-400 hover:text-primary", showEmoji && "bg-white/10")}
-              aria-label="Escolher emoji"
+              className={cn(
+                "text-gray-400 hover:text-primary relative",
+                showEmojiPicker && "bg-white/10"
+              )}
+              aria-label="Emojis, GIFs e Premium"
             >
-              <Smile className="h-6 w-6" />
+              <Sparkles className="h-6 w-6" />
+              {hasPremiumAccess && (
+                <span className="absolute -top-1 -right-1 w-3 h-3 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full animate-pulse" />
+              )}
             </Button>
           </PopoverTrigger>
-          <PopoverContent side="top" className="w-auto bg-white/95 rounded-xl p-0 border-none">
-            {data && (
-              <Picker
-                data={data}
-                onEmojiSelect={handleEmojiSelect}
-                theme="light"
-                autoFocus
-                navPosition="top"
-                previewPosition="none"
-                searchPosition="none"
-              />
-            )}
+          <PopoverContent side="top" className="w-[350px] sm:w-[400px] p-3 border-none bg-transparent">
+            <EmojiGifPremiumPicker
+              onEmojiSelect={handleEmojiSelect}
+              onGifSelect={handleGifSelect}
+              onPremiumEmoticonSelect={handlePremiumEmoticonSelect}
+              onClose={() => setShowEmojiPicker(false)}
+              hasPremiumAccess={hasPremiumAccess}
+            />
           </PopoverContent>
         </Popover>
 

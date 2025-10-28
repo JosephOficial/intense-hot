@@ -6,7 +6,7 @@ import { AudioMessage } from "./AudioMessage";
 import { TextMessage } from "./TextMessage";
 import { TemporaryMediaMessage } from "./TemporaryMediaMessage";
 import { MessageStatus } from "./MessageStatus";
-import { Reply } from "lucide-react";
+import { Reply, Sparkles } from "lucide-react";
 import { Button } from "../ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { useNavigate } from "react-router-dom";
@@ -176,6 +176,19 @@ export const MessageBubble = memo(function MessageBubble({ message, isOwnMessage
                 className="max-h-48 rounded-lg"
                 style={{ display: 'block' }}
               />
+            )}
+            {message.type === "premium_emoticon" && (
+              <div className="relative">
+                <img
+                  src={message.content}
+                  alt="Emoticon Premium"
+                  className="max-h-48 rounded-lg"
+                  style={{ display: 'block' }}
+                />
+                <div className="absolute -top-2 -right-2 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full p-1">
+                  <Sparkles className="h-3 w-3 text-white" />
+                </div>
+              </div>
             )}
             {(message.type === "text" || message.type === "emoji") && (
               <TextMessage message={message} />
