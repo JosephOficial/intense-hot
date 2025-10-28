@@ -279,13 +279,13 @@ export const FloatingPlayButton = memo(function FloatingPlayButton() {
         )}
         
         {/* Botão X para fechar */}
-        <button
+        <div
           onClick={handleClose}
-          className="absolute -top-1 -left-1 bg-destructive/90 rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-destructive z-10"
+          className="absolute -top-1 -left-1 bg-destructive/90 rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-destructive z-10 cursor-pointer"
           title="Fechar rádio"
         >
           <X size={12} className="text-white" />
-        </button>
+        </div>
         
         {/* Ícone de arrastar */}
         <div className="absolute -bottom-1 -right-1 bg-primary/80 rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity">

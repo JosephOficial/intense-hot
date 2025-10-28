@@ -70,30 +70,31 @@ const Explorar = () => {
   const [selectedVideo, setSelectedVideo] = useState<string | null>(null);
   const { toast } = useToast();
 
-  useEffect(() => {
-    fetchVideos();
-  }, []);
+  // Usando vídeos de exemplo - comentado fetch do banco
+  // useEffect(() => {
+  //   fetchVideos();
+  // }, []);
 
-  const fetchVideos = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('explorar')
-        .select('*')
-        .order('created_at', { ascending: false });
+  // const fetchVideos = async () => {
+  //   try {
+  //     const { data, error } = await supabase
+  //       .from('explorar')
+  //       .select('*')
+  //       .order('created_at', { ascending: false });
 
-      if (error) throw error;
-      setVideos(data || []);
-    } catch (error) {
-      console.error('Error fetching videos:', error);
-      toast({
-        title: "Erro",
-        description: "Não foi possível carregar os vídeos.",
-        variant: "destructive",
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
+  //     if (error) throw error;
+  //     setVideos(data || []);
+  //   } catch (error) {
+  //     console.error('Error fetching videos:', error);
+  //     toast({
+  //       title: "Erro",
+  //       description: "Não foi possível carregar os vídeos.",
+  //       variant: "destructive",
+  //     });
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
 
   const handleVideoClick = (videoUrl: string) => {
     setSelectedVideo(videoUrl);
