@@ -16,8 +16,57 @@ interface Video {
 }
 
 const Explorar = () => {
-  const [videos, setVideos] = useState<Video[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [videos, setVideos] = useState<Video[]>([
+    {
+      id: '1',
+      video_url: 'https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+      thumbnail_url: 'https://images.unsplash.com/photo-1574269909862-7e1d70bb8078',
+      title: 'Vídeo 1',
+      views: 1250,
+      created_at: new Date().toISOString()
+    },
+    {
+      id: '2',
+      video_url: 'https://storage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
+      thumbnail_url: 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7',
+      title: 'Vídeo 2',
+      views: 980,
+      created_at: new Date().toISOString()
+    },
+    {
+      id: '3',
+      video_url: 'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+      thumbnail_url: 'https://images.unsplash.com/photo-1581833971358-2c8b550f87b3',
+      title: 'Vídeo 3',
+      views: 2100,
+      created_at: new Date().toISOString()
+    },
+    {
+      id: '4',
+      video_url: 'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
+      thumbnail_url: 'https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3',
+      title: 'Vídeo 4',
+      views: 1560,
+      created_at: new Date().toISOString()
+    },
+    {
+      id: '5',
+      video_url: 'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4',
+      thumbnail_url: 'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2',
+      title: 'Vídeo 5',
+      views: 890,
+      created_at: new Date().toISOString()
+    },
+    {
+      id: '6',
+      video_url: 'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4',
+      thumbnail_url: 'https://images.unsplash.com/photo-1607748862156-7c548e7e98f4',
+      title: 'Vídeo 6',
+      views: 3200,
+      created_at: new Date().toISOString()
+    }
+  ]);
+  const [loading, setLoading] = useState(false);
   const [selectedVideo, setSelectedVideo] = useState<string | null>(null);
   const { toast } = useToast();
 
@@ -57,7 +106,7 @@ const Explorar = () => {
   if (loading) {
     return (
       <div className="min-h-screen bg-dark pb-16">
-        <Header title="Explorar" />
+        <Header title="Hot Vídeos" />
         <div className="flex items-center justify-center h-64">
           <div className="text-white">Carregando vídeos...</div>
         </div>
@@ -68,7 +117,7 @@ const Explorar = () => {
 
   return (
     <div className="min-h-screen bg-dark pb-16">
-      <Header title="Explorar" />
+      <Header title="Hot Vídeos" />
       <ScrollArea className="h-[calc(100vh-120px)]">
         <div className="p-4">
           <div className="grid grid-cols-3 gap-2">
