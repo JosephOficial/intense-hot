@@ -4,7 +4,7 @@ import { BottomNav } from "@/components/BottomNav";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Play } from "lucide-react";
+import { Play, X, ChevronLeft, ChevronRight } from "lucide-react";
 
 interface Video {
   id: string;
@@ -67,7 +67,7 @@ const Explorar = () => {
     }
   ]);
   const [loading, setLoading] = useState(false);
-  const [selectedVideo, setSelectedVideo] = useState<string | null>(null);
+  const [selectedVideoIndex, setSelectedVideoIndex] = useState<number | null>(null);
   const { toast } = useToast();
 
   // Usando vídeos de exemplo - comentado fetch do banco
@@ -96,13 +96,47 @@ const Explorar = () => {
   //   }
   // };
 
-  const handleVideoClick = (videoUrl: string) => {
-    setSelectedVideo(videoUrl);
+  const handleVideoClick = (index: number) => {
+    setSelectedVideoIndex(index);
   };
 
   const closeVideo = () => {
-    setSelectedVideo(null);
+    setSelectedVideoIndex(null);
   };
+
+  const goToNextVideo = () => {
+    if (selectedVideoIndex !== null) {
+      setSelectedVideoIndex((selectedVideoIndex + 1) % videos.length);
+    }
+  };
+
+  const goToPreviousVideo = () => {
+    if (selectedVideoIndex !== null) {
+      setSelectedVideoIndex((selectedVideoIndex - 1 + videos.length) % videos.length);
+    }
+  };
+
+  // Suporte a teclas do teclado
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (selectedVideoIndex === null) return;
+
+      switch (e.key) {
+        case 'Escape':
+          closeVideo();
+          break;
+        case 'ArrowRight':
+          goToNextVideo();
+          break;
+        case 'ArrowLeft':
+          goToPreviousVideo();
+          break;
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedVideoIndex]);
 
   if (loading) {
     return (
@@ -122,10 +156,10 @@ const Explorar = () => {
       <ScrollArea className="h-[calc(100vh-120px)]">
         <div className="p-4">
           <div className="grid grid-cols-3 gap-2">
-            {videos.map((video) => (
+            {videos.map((video, index) => (
               <div
                 key={video.id}
-                onClick={() => handleVideoClick(video.video_url)}
+                onClick={() => handleVideoClick(index)}
                 className="relative aspect-[9/16] cursor-pointer group overflow-hidden rounded-lg"
               >
                 <video
@@ -147,18 +181,47 @@ const Explorar = () => {
         </div>
       </ScrollArea>
 
-      {selectedVideo && (
-        <div
-          className="fixed inset-0 bg-black z-50 flex items-center justify-center"
-          onClick={closeVideo}
-        >
+      {selectedVideoIndex !== null && (
+        <div className="fixed inset-0 bg-black z-50 flex items-center justify-center">
           <video
-            src={selectedVideo}
+            src={videos[selectedVideoIndex].video_url}
             className="w-full h-full object-contain"
             controls
             autoPlay
-            onClick={(e) => e.stopPropagation()}
+            key={videos[selectedVideoIndex].id}
           />
+          
+          {/* Botão X - Fechar */}
+          <button
+            onClick={closeVideo}
+            className="absolute top-4 right-4 z-50 bg-black/50 hover:bg-black/70 rounded-full p-3 text-white transition-colors"
+            aria-label="Fechar vídeo"
+          >
+            <X className="w-6 h-6" />
+          </button>
+          
+          {/* Seta Esquerda - Vídeo Anterior */}
+          <button
+            onClick={goToPreviousVideo}
+            className="absolute left-4 top-1/2 -translate-y-1/2 z-50 bg-black/50 hover:bg-black/70 rounded-full p-3 text-white transition-colors"
+            aria-label="Vídeo anterior"
+          >
+            <ChevronLeft className="w-8 h-8" />
+          </button>
+          
+          {/* Seta Direita - Próximo Vídeo */}
+          <button
+            onClick={goToNextVideo}
+            className="absolute right-4 top-1/2 -translate-y-1/2 z-50 bg-black/50 hover:bg-black/70 rounded-full p-3 text-white transition-colors"
+            aria-label="Próximo vídeo"
+          >
+            <ChevronRight className="w-8 h-8" />
+          </button>
+          
+          {/* Indicador de posição */}
+          <div className="absolute bottom-20 left-1/2 -translate-x-1/2 bg-black/70 text-white px-4 py-2 rounded-full text-sm">
+            {selectedVideoIndex + 1} / {videos.length}
+          </div>
         </div>
       )}
 
