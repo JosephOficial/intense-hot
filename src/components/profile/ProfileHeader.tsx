@@ -175,8 +175,8 @@ export function ProfileHeader({
         {(() => {
           const finalAvatarSrc = localAvatarUrl || profile.avatar_url || undefined;
           
-          // Verificar se é casal com foto do parceiro
-          if (profile.is_couple && profile.partner_avatar_url && finalAvatarSrc) {
+          // Verificar se é casal (com ou sem foto do parceiro)
+          if (profile.is_couple && finalAvatarSrc) {
             return <>
               <CoupleAvatarDisplay
                 primaryAvatar={finalAvatarSrc}
