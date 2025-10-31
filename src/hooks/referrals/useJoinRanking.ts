@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useToast } from "@/components/ui/use-toast";
 import { Referral } from "@/components/referrals/types";
+import { supabase } from "@/integrations/supabase/client";
 
 export function useJoinRanking() {
   const [isAddingUser, setIsAddingUser] = useState(false);
@@ -26,29 +27,34 @@ export function useJoinRanking() {
     setIsAddingUser(true);
     
     try {
+      // Atualizar no banco de dados
+      const { error } = await supabase
+        .from('profiles')
+        .update({ 
+          in_ranking: true,
+          joined_ranking_at: new Date().toISOString()
+        })
+        .eq('user_id', currentUser.user_id);
+      
+      if (error) throw error;
+      
+      // Adicionar ao estado local imediatamente (optimistic update)
       const userExists = referrals.some(r => r.user_id === currentUser.user_id);
       
       if (!userExists) {
-        console.log("Adding user to referrals:", currentUser);
+        console.log("Adding user to ranking:", currentUser);
         
         setReferrals(prev => {
-          const updated = [...prev, currentUser];
+          const updated = [...prev, { ...currentUser, in_ranking: true }];
           return updated.sort((a, b) => b.referrals - a.referrals);
         });
-        
-        toast({
-          title: "Sucesso!",
-          description: "Você foi adicionado ao ranking de indicações!",
-          variant: "default",
-        });
-      } else {
-        console.log("User already exists in referrals list");
-        toast({
-          title: "Informação",
-          description: "Você já está participando do ranking!",
-          variant: "default",
-        });
       }
+      
+      toast({
+        title: "Sucesso!",
+        description: "Você entrou no ranking de indicações!",
+        variant: "default",
+      });
       
       if (onJoinRanking) {
         onJoinRanking();
@@ -57,7 +63,7 @@ export function useJoinRanking() {
       console.error('Error joining ranking:', error);
       toast({
         title: "Erro",
-        description: "Não foi possível adicionar você ao ranking",
+        description: "Não foi possível entrar no ranking",
         variant: "destructive",
       });
     } finally {

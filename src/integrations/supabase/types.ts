@@ -576,8 +576,10 @@ export type Database = {
           created_at: string
           full_name: string
           id: string
+          in_ranking: boolean | null
           interests: string[] | null
           is_couple: boolean | null
+          joined_ranking_at: string | null
           marital_status: string
           paid_at: string | null
           partner_age: number | null
@@ -608,8 +610,10 @@ export type Database = {
           created_at?: string
           full_name: string
           id?: string
+          in_ranking?: boolean | null
           interests?: string[] | null
           is_couple?: boolean | null
+          joined_ranking_at?: string | null
           marital_status: string
           paid_at?: string | null
           partner_age?: number | null
@@ -640,8 +644,10 @@ export type Database = {
           created_at?: string
           full_name?: string
           id?: string
+          in_ranking?: boolean | null
           interests?: string[] | null
           is_couple?: boolean | null
+          joined_ranking_at?: string | null
           marital_status?: string
           paid_at?: string | null
           partner_age?: number | null

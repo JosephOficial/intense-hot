@@ -10,13 +10,6 @@ export function ReferralGrid({ onJoinRanking, showJoinButton }: ReferralGridProp
   const { referrals, isLoading, currentUser, isAddingUser, handleJoinRanking } = useReferrals();
   const [displayedReferrals, setDisplayedReferrals] = useState(referrals);
 
-  // Automatically join ranking when button is hidden
-  useEffect(() => {
-    if (!showJoinButton && currentUser && !isAddingUser) {
-      handleJoinRanking(onJoinRanking);
-    }
-  }, [showJoinButton, currentUser, onJoinRanking, isAddingUser, handleJoinRanking]);
-
   // Filter referrals to only show those who joined the ranking
   useEffect(() => {
     try {

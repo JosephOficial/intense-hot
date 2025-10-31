@@ -6,6 +6,8 @@ export interface Referral {
   avatar_url: string | null;
   referrals: number;
   referral_code?: string;
+  in_ranking?: boolean;
+  joined_ranking_at?: string;
 }
 
 export interface ReferralGridProps {
