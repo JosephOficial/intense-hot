@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { useToast } from "@/components/ui/use-toast";
+import { useToast } from "@/hooks/use-toast";
 import { Referral } from "@/components/referrals/types";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -14,8 +14,10 @@ export function useJoinRanking() {
     setReferrals: React.Dispatch<React.SetStateAction<Referral[]>>, 
     onJoinRanking?: () => void
   ) => {
+    console.log('🎯 handleJoinRanking called', { currentUser, referralsCount: referrals.length });
+    
     if (!currentUser) {
-      console.error('Cannot join ranking: Current user not found');
+      console.error('❌ Cannot join ranking: Current user not found');
       toast({
         title: "Erro",
         description: "Não foi possível adicionar você ao ranking. Tente novamente.",
@@ -27,6 +29,8 @@ export function useJoinRanking() {
     setIsAddingUser(true);
     
     try {
+      console.log('📝 Updating database for user:', currentUser.user_id);
+      
       // Atualizar no banco de dados
       const { error } = await supabase
         .from('profiles')
@@ -36,18 +40,25 @@ export function useJoinRanking() {
         })
         .eq('user_id', currentUser.user_id);
       
-      if (error) throw error;
+      if (error) {
+        console.error('❌ Database update error:', error);
+        throw error;
+      }
+      
+      console.log('✅ Database updated successfully');
       
       // Adicionar ao estado local imediatamente (optimistic update)
       const userExists = referrals.some(r => r.user_id === currentUser.user_id);
       
       if (!userExists) {
-        console.log("Adding user to ranking:", currentUser);
+        console.log("➕ Adding user to ranking list:", currentUser);
         
         setReferrals(prev => {
           const updated = [...prev, { ...currentUser, in_ranking: true }];
           return updated.sort((a, b) => b.referrals - a.referrals);
         });
+      } else {
+        console.log("ℹ️ User already in ranking list");
       }
       
       toast({
@@ -60,7 +71,7 @@ export function useJoinRanking() {
         onJoinRanking();
       }
     } catch (error) {
-      console.error('Error joining ranking:', error);
+      console.error('❌ Error joining ranking:', error);
       toast({
         title: "Erro",
         description: "Não foi possível entrar no ranking",

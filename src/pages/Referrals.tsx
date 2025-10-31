@@ -4,12 +4,12 @@ import { ReferralGrid } from "@/components/referrals/ReferralGrid";
 import { BottomNav } from "@/components/BottomNav";
 import { useState } from "react";
 import { ReferralCodeForm } from "@/components/referrals/ReferralCodeForm";
-import { JoinRankingButton } from "@/components/referrals/JoinRankingButton";
 
 export default function Referrals() {
   const [showJoinButton, setShowJoinButton] = useState(true);
   
   const handleJoinRanking = () => {
+    console.log('📄 Referrals page: User joined ranking, hiding button');
     setShowJoinButton(false);
   };
   
@@ -20,11 +20,6 @@ export default function Referrals() {
         <div className="container mx-auto p-4">
           <ReferralCodeForm />
         </div>
-        
-        <JoinRankingButton 
-          showButton={showJoinButton} 
-          onJoinClick={handleJoinRanking} 
-        />
         
         <ReferralGrid 
           onJoinRanking={handleJoinRanking} 

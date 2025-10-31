@@ -18,11 +18,15 @@ export function useCurrentUserReferral() {
           // Check column existence first
           const hasReferralCodeColumn = await columnExists('profiles', 'referral_code');
           const hasReferralsColumn = await columnExists('profiles', 'referrals');
+          const hasInRankingColumn = await columnExists('profiles', 'in_ranking');
+          const hasJoinedRankingAtColumn = await columnExists('profiles', 'joined_ranking_at');
           
           // Adjust select query based on existing columns
           let selectQuery = 'id, user_id, full_name, avatar_url';
           if (hasReferralCodeColumn) selectQuery += ', referral_code';
           if (hasReferralsColumn) selectQuery += ', referrals';
+          if (hasInRankingColumn) selectQuery += ', in_ranking';
+          if (hasJoinedRankingAtColumn) selectQuery += ', joined_ranking_at';
           
           const { data, error } = await supabase
             .from('profiles')
@@ -55,7 +59,9 @@ export function useCurrentUserReferral() {
               full_name: safeGet(data, 'full_name', ''),
               avatar_url: safeGet(data, 'avatar_url', null),
               referral_code: referralCode || '',
-              referrals: hasReferralsColumn && 'referrals' in data ? safeGet(data, 'referrals', 0) : 0
+              referrals: hasReferralsColumn && 'referrals' in data ? safeGet(data, 'referrals', 0) : 0,
+              in_ranking: hasInRankingColumn && 'in_ranking' in data ? safeGet(data, 'in_ranking', false) : false,
+              joined_ranking_at: hasJoinedRankingAtColumn && 'joined_ranking_at' in data ? safeGet(data, 'joined_ranking_at', '') : ''
             };
             
             setCurrentUser(userWithReferrals);
@@ -67,7 +73,7 @@ export function useCurrentUserReferral() {
     };
     
     getCurrentUser();
-  }, [generateReferralCode, updateUserReferralCode]);
+  }, []); // Remover dependências para evitar loops infinitos
 
   return {
     currentUser
