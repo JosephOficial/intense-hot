@@ -82,8 +82,67 @@ export function useJoinRanking() {
     }
   };
 
+  const handleLeaveRanking = async (
+    currentUser: Referral | null,
+    referrals: Referral[],
+    setReferrals: React.Dispatch<React.SetStateAction<Referral[]>>
+  ) => {
+    console.log('🚪 handleLeaveRanking called', { currentUser });
+    
+    if (!currentUser) {
+      console.error('❌ Cannot leave ranking: Current user not found');
+      toast({
+        title: "Erro",
+        description: "Não foi possível sair do ranking. Tente novamente.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    setIsAddingUser(true);
+    
+    try {
+      console.log('📝 Updating database to remove user from ranking:', currentUser.user_id);
+      
+      const { error } = await supabase
+        .from('profiles')
+        .update({ 
+          in_ranking: false,
+          joined_ranking_at: null
+        })
+        .eq('user_id', currentUser.user_id);
+      
+      if (error) {
+        console.error('❌ Database update error:', error);
+        throw error;
+      }
+      
+      console.log('✅ Database updated - user removed from ranking');
+      
+      // Remover do estado local (optimistic update)
+      setReferrals(prev => prev.filter(r => r.user_id !== currentUser.user_id));
+      
+      console.log('✅ Local state updated - user removed from list');
+      
+      toast({
+        title: "Removido do ranking",
+        description: "Você saiu do ranking. Suas indicações continuam ativas.",
+      });
+    } catch (error) {
+      console.error('❌ Error leaving ranking:', error);
+      toast({
+        title: "Erro",
+        description: "Não foi possível sair do ranking",
+        variant: "destructive",
+      });
+    } finally {
+      setIsAddingUser(false);
+    }
+  };
+
   return {
     isAddingUser,
-    handleJoinRanking
+    handleJoinRanking,
+    handleLeaveRanking
   };
 }

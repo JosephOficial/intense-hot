@@ -8,7 +8,7 @@ import { Referral } from "@/components/referrals/types";
 export function useReferrals() {
   const { referrals: fetchedReferrals, isLoading } = useReferralsList();
   const { currentUser } = useCurrentUserReferral();
-  const { isAddingUser, handleJoinRanking: joinRankingHandler } = useJoinRanking();
+  const { isAddingUser, handleJoinRanking: joinRankingHandler, handleLeaveRanking: leaveRankingHandler } = useJoinRanking();
   const [referrals, setReferrals] = useState<Referral[]>(fetchedReferrals);
 
   // Update referrals when fetchedReferrals changes
@@ -20,11 +20,16 @@ export function useReferrals() {
     joinRankingHandler(currentUser, referrals, setReferrals, onJoinRanking);
   };
 
+  const handleLeaveRanking = () => {
+    leaveRankingHandler(currentUser, referrals, setReferrals);
+  };
+
   return {
     referrals,
     isLoading,
     currentUser,
     isAddingUser,
-    handleJoinRanking
+    handleJoinRanking,
+    handleLeaveRanking
   };
 }

@@ -8,7 +8,7 @@ import { safeGet } from "@/utils/supabaseHelpers";
 import { JoinRankingButton } from "./JoinRankingButton";
 
 export function ReferralGrid({ onJoinRanking, showJoinButton }: ReferralGridProps) {
-  const { referrals, isLoading, currentUser, isAddingUser, handleJoinRanking } = useReferrals();
+  const { referrals, isLoading, currentUser, isAddingUser, handleJoinRanking, handleLeaveRanking } = useReferrals();
   const [displayedReferrals, setDisplayedReferrals] = useState(referrals);
 
   console.log('🎨 ReferralGrid render:', { 
@@ -61,6 +61,7 @@ export function ReferralGrid({ onJoinRanking, showJoinButton }: ReferralGridProp
                 referral={referral} 
                 isTopRanked={index === 0}
                 isCurrentUser={currentUser ? safeGet(referral, 'user_id', '') === safeGet(currentUser, 'user_id', '') : false}
+                onLeaveRanking={currentUser && safeGet(referral, 'user_id', '') === safeGet(currentUser, 'user_id', '') ? handleLeaveRanking : undefined}
               />
             ))}
           </div>
