@@ -11,14 +11,6 @@ export function ReferralGrid({ onJoinRanking, showJoinButton }: ReferralGridProp
   const { referrals, isLoading, currentUser, isAddingUser, handleJoinRanking, handleLeaveRanking } = useReferrals();
   const [displayedReferrals, setDisplayedReferrals] = useState(referrals);
 
-  console.log('🎨 ReferralGrid render:', { 
-    referralsCount: referrals.length, 
-    currentUser: currentUser?.full_name,
-    showJoinButton,
-    isAddingUser,
-    currentUserInRanking: currentUser?.in_ranking
-  });
-
   // Filter referrals to only show those who joined the ranking
   useEffect(() => {
     try {
@@ -30,7 +22,6 @@ export function ReferralGrid({ onJoinRanking, showJoinButton }: ReferralGridProp
   }, [referrals]);
   
   const handleButtonClick = () => {
-    console.log('🚀 Calling handleJoinRanking from ReferralGrid');
     handleJoinRanking(onJoinRanking);
   };
 

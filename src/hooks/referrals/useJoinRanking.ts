@@ -14,10 +14,7 @@ export function useJoinRanking() {
     setReferrals: React.Dispatch<React.SetStateAction<Referral[]>>, 
     onJoinRanking?: () => void
   ) => {
-    console.log('🎯 handleJoinRanking called', { currentUser, referralsCount: referrals.length });
-    
     if (!currentUser) {
-      console.error('❌ Cannot join ranking: Current user not found');
       toast({
         title: "Erro",
         description: "Não foi possível adicionar você ao ranking. Tente novamente.",
@@ -29,8 +26,6 @@ export function useJoinRanking() {
     setIsAddingUser(true);
     
     try {
-      console.log('📝 Updating database for user:', currentUser.user_id);
-      
       // Atualizar no banco de dados
       const { error } = await supabase
         .from('profiles')
@@ -40,25 +35,16 @@ export function useJoinRanking() {
         })
         .eq('user_id', currentUser.user_id);
       
-      if (error) {
-        console.error('❌ Database update error:', error);
-        throw error;
-      }
-      
-      console.log('✅ Database updated successfully');
+      if (error) throw error;
       
       // Adicionar ao estado local imediatamente (optimistic update)
       const userExists = referrals.some(r => r.user_id === currentUser.user_id);
       
       if (!userExists) {
-        console.log("➕ Adding user to ranking list:", currentUser);
-        
         setReferrals(prev => {
           const updated = [...prev, { ...currentUser, in_ranking: true }];
           return updated.sort((a, b) => b.referrals - a.referrals);
         });
-      } else {
-        console.log("ℹ️ User already in ranking list");
       }
       
       toast({
@@ -71,7 +57,6 @@ export function useJoinRanking() {
         onJoinRanking();
       }
     } catch (error) {
-      console.error('❌ Error joining ranking:', error);
       toast({
         title: "Erro",
         description: "Não foi possível entrar no ranking",
@@ -87,10 +72,7 @@ export function useJoinRanking() {
     referrals: Referral[],
     setReferrals: React.Dispatch<React.SetStateAction<Referral[]>>
   ) => {
-    console.log('🚪 handleLeaveRanking called', { currentUser });
-    
     if (!currentUser) {
-      console.error('❌ Cannot leave ranking: Current user not found');
       toast({
         title: "Erro",
         description: "Não foi possível sair do ranking. Tente novamente.",
@@ -102,8 +84,6 @@ export function useJoinRanking() {
     setIsAddingUser(true);
     
     try {
-      console.log('📝 Updating database to remove user from ranking:', currentUser.user_id);
-      
       const { error } = await supabase
         .from('profiles')
         .update({ 
@@ -112,24 +92,16 @@ export function useJoinRanking() {
         })
         .eq('user_id', currentUser.user_id);
       
-      if (error) {
-        console.error('❌ Database update error:', error);
-        throw error;
-      }
-      
-      console.log('✅ Database updated - user removed from ranking');
+      if (error) throw error;
       
       // Remover do estado local (optimistic update)
       setReferrals(prev => prev.filter(r => r.user_id !== currentUser.user_id));
-      
-      console.log('✅ Local state updated - user removed from list');
       
       toast({
         title: "Removido do ranking",
         description: "Você saiu do ranking. Suas indicações continuam ativas.",
       });
     } catch (error) {
-      console.error('❌ Error leaving ranking:', error);
       toast({
         title: "Erro",
         description: "Não foi possível sair do ranking",

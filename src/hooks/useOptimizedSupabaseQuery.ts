@@ -139,40 +139,6 @@ export function useOptimizedUserCounts() {
   const [onlineUsers, setOnlineUsers] = useState(0);
   const [loading, setLoading] = useState(true);
 
-  // Set current user as online when component mounts
-  useEffect(() => {
-    const setUserOnline = async () => {
-      try {
-        const { error } = await supabase.rpc('update_user_online_status', { status: 'online' });
-        if (error) console.log('Could not set user online:', error);
-      } catch (error) {
-        console.log('Could not set user online:', error);
-      }
-    };
-
-    setUserOnline();
-
-    // Set user offline when page unloads
-    const handleBeforeUnload = async () => {
-      try {
-        const { error } = await supabase.rpc('set_user_offline');
-        if (error) console.log('Could not set user offline:', error);
-      } catch (error) {
-        console.log('Could not set user offline:', error);
-      }
-    };
-
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    
-    return () => {
-      window.removeEventListener('beforeunload', handleBeforeUnload);
-      // Set user offline when component unmounts
-      supabase.rpc('set_user_offline').then(({ error }) => {
-        if (error) console.log('Could not set user offline:', error);
-      });
-    };
-  }, []);
-
   // Fetch initial counts and set up real-time updates
   useEffect(() => {
     const fetchCounts = async () => {

@@ -35,12 +35,13 @@ export function useCurrentUserReferral() {
             .single();
             
           if (error) {
-            console.error('Error fetching current user profile:', error);
+            if (process.env.NODE_ENV === 'development') {
+              console.error('Error fetching current user profile:', error);
+            }
             return;
           }
           
           if (data) {
-            console.log("Current user profile:", data);
             
             let referralCode = hasReferralCodeColumn && 'referral_code' in data 
               ? safeGet(data, 'referral_code', null) 
@@ -68,7 +69,9 @@ export function useCurrentUserReferral() {
           }
         }
       } catch (error) {
-        console.error('Error getting current user:', error);
+        if (process.env.NODE_ENV === 'development') {
+          console.error('Error getting current user:', error);
+        }
       }
     };
     

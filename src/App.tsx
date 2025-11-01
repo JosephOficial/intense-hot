@@ -17,9 +17,9 @@ const App = memo(function App() {
   const queryClient = useMemo(() => new QueryClient({
     defaultOptions: {
       queries: {
-        staleTime: 5 * 60 * 1000, // 5 minutes
-        gcTime: 10 * 60 * 1000, // 10 minutes (formerly cacheTime)
-        refetchOnWindowFocus: false,
+        staleTime: 2 * 60 * 1000, // 2 minutes (reduced for better cache invalidation)
+        gcTime: 5 * 60 * 1000, // 5 minutes (reduced for better memory management)
+        refetchOnWindowFocus: true, // Enable refetch on window focus
         refetchOnReconnect: true,
         retry: (failureCount, error: any) => {
           // Don't retry on 404s or auth errors

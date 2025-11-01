@@ -7,12 +7,9 @@ interface JoinRankingButtonProps {
 }
 
 export function JoinRankingButton({ showButton, onJoinClick }: JoinRankingButtonProps) {
-  console.log('🔘 JoinRankingButton render:', { showButton });
-  
   if (!showButton) return null;
   
   const handleClick = () => {
-    console.log('👆 Join ranking button clicked!');
     onJoinClick();
   };
   
