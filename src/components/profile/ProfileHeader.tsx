@@ -7,6 +7,7 @@ import { EditProfileDialog } from "./EditProfileDialog";
 import { AccountSettingsDialog } from "./AccountSettingsDialog";
 import { CoupleAvatarDisplay } from "./CoupleAvatarDisplay";
 import { useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 interface ProfileHeaderProps {
   profile: {
     avatar_url?: string | null;
@@ -32,6 +33,7 @@ export function ProfileHeader({
     toast
   } = useToast();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [accountSettingsOpen, setAccountSettingsOpen] = useState(false);
   const [editType, setEditType] = useState<'name' | 'location'>('name');
@@ -127,6 +129,9 @@ export function ProfileHeader({
 
       // Atualizar estado local e forçar re-render
       setLocalAvatarUrl(`${publicUrl}?v=${Date.now()}`);
+      
+      // Invalidar cache do React Query para forçar refetch
+      await queryClient.invalidateQueries({ queryKey: ['profile'] });
       
       toast({
         title: "Sucesso",
