@@ -117,8 +117,7 @@ const Login = () => {
           title: "Cadastro realizado!",
           description: "Bem-vindo ao App Intense",
         });
-        // Deixar o ProtectedRoutes fazer o redirecionamento automaticamente
-        navigate('/');
+        navigate('/register');
       }
     } catch (error: any) {
       toast({
