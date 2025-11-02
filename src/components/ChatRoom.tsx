@@ -29,7 +29,6 @@ interface PresenceState {
 }
 
 export const ChatRoom = memo(function ChatRoom({ groupId, groupName }: ChatRoomProps) {
-  console.log("[ChatRoom] Rendering with groupId:", groupId, "groupName:", groupName);
 
   const {
     messages,
@@ -99,8 +98,6 @@ export const ChatRoom = memo(function ChatRoom({ groupId, groupName }: ChatRoomP
 
   // Handler para quando a contagem regressiva terminar
   const handleCountdownComplete = useCallback(async () => {
-    console.log('[ChatRoom] Contagem regressiva finalizada, apagando mensagens da sala...');
-    
     try {
       // Apaga todas as mensagens desta sala
       const { error } = await supabase
@@ -136,8 +133,6 @@ export const ChatRoom = memo(function ChatRoom({ groupId, groupName }: ChatRoomP
   }, [setReplyTo]);
 
   useEffect(() => {
-    console.log("[ChatRoom] Messages updated (count):", messages?.length);
-
     const channel = supabase.channel(`room_${groupId}`)
       .on('presence', { event: 'sync' }, () => {
         const state = channel.presenceState();
@@ -168,12 +163,10 @@ export const ChatRoom = memo(function ChatRoom({ groupId, groupName }: ChatRoomP
           filter: `room_id=eq.${groupId}`
         },
         () => {
-          console.log("[ChatRoom] New message detected, refetching...");
           refetchMessages();
         }
       )
       .subscribe(async (status) => {
-        console.log("[ChatRoom] Subscription status:", status);
         if (status === 'SUBSCRIBED') {
           await refetchMessages();
           
@@ -201,8 +194,6 @@ export const ChatRoom = memo(function ChatRoom({ groupId, groupName }: ChatRoomP
       channel.unsubscribe();
     };
   }, [groupId, refetchMessages]);
-
-  console.log("[ChatRoom] About to render ChatRoomContent with messages:", messages?.length);
 
   return (
     <div className="flex h-screen flex-col bg-dark">

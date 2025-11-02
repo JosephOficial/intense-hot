@@ -46,8 +46,6 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
   const handleSendMessage = async () => {
     if (!message.trim()) return;
     
-    console.log("[ChatInput] Enviando mensagem de texto:", message.substring(0, 50));
-    
     if (/^(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}|\s)+$/u.test(message)) {
       await onSendMessage(message, "emoji");
     } else {
@@ -84,8 +82,6 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
   // Áudio (com gravação/upload já corretos usando groupId)
   const startRecording = async () => {
     try {
-      console.log("[AudioRecord] Iniciando gravação...");
-      
       const constraints = {
         audio: {
           channelCount: 1,
@@ -96,7 +92,6 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
       };
 
       const stream = await navigator.mediaDevices.getUserMedia(constraints);
-      console.log("[AudioRecord] Stream obtido:", stream.getAudioTracks());
 
       if (typeof MediaRecorder === "undefined") {
         toast.error("Seu navegador não suporta gravação de áudio.");
@@ -117,8 +112,6 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
           })
         : undefined;
 
-      console.log("[AudioRecord] MIME type suportado:", supported || "padrão");
-
       const recorder = supported
         ? new MediaRecorder(stream, { mimeType: supported })
         : new MediaRecorder(stream);
@@ -127,14 +120,12 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
       audioChunksRef.current = [];
 
       recorder.ondataavailable = (e) => {
-        console.log("[AudioRecord] Chunk recebido:", e.data.size, "bytes");
         if (e.data && e.data.size > 0) {
           audioChunksRef.current.push(e.data);
         }
       };
 
       recorder.onstop = () => {
-        console.log("[AudioRecord] Gravação parada. Total de chunks:", audioChunksRef.current.length);
       };
 
       recorder.onerror = (e: any) => {
@@ -145,7 +136,6 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
 
       // Coletar chunks a cada 1 segundo para garantir captura
       recorder.start(1000);
-      console.log("[AudioRecord] Gravação iniciada");
       
       setMediaRecorder(recorder);
       audioChunksRef.current = [];
@@ -195,8 +185,6 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
       return;
     }
 
-    console.log("[AudioRecord] Preparando para enviar. Estado:", mediaRecorder.state);
-
     // Parar a gravação se ainda estiver ativa
     if (mediaRecorder.state === "recording" || mediaRecorder.state === "paused") {
       // Solicitar último chunk
@@ -211,8 +199,6 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
       await new Promise(resolve => setTimeout(resolve, 800));
     }
 
-    console.log("[AudioRecord] Chunks disponíveis:", audioChunksRef.current.length);
-
     if (!audioChunksRef.current || audioChunksRef.current.length === 0) {
       console.error("[AudioRecord] Nenhum chunk de áudio disponível");
       toast.error("Nenhum áudio gravado. Tente novamente.");
@@ -224,7 +210,6 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
     const ext = mime.includes("ogg") ? "ogg" : mime.includes("mp4") ? "m4a" : "webm";
 
     const audioBlob = new Blob(audioChunksRef.current, { type: mime });
-    console.log("[AudioRecord] Blob criado:", audioBlob.size, "bytes, tipo:", mime);
 
     if (audioBlob.size === 0) {
       console.error("[AudioRecord] Blob vazio!");
@@ -237,7 +222,6 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
     const filePath = `${groupId}/${crypto.randomUUID()}.${ext}`;
 
     try {
-      console.log("[AudioRecord] Fazendo upload para:", filePath);
       const supabase = (await import("@/integrations/supabase/client")).supabase;
 
       const { error: uploadError } = await supabase
@@ -256,9 +240,6 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
         .storage
         .from("chat-media")
         .getPublicUrl(filePath);
-
-      console.log("[AudioRecord] Upload bem-sucedido. URL:", publicUrl);
-      console.log("[AudioRecord] Enviando mensagem de áudio...");
 
       await onSendMessage(publicUrl, "audio");
 

@@ -289,8 +289,6 @@ export function RegisterForm() {
       if (hasReferredByColumn && referrerId) {
         profileData.referred_by = referrerId;
       }
-
-      console.log('Creating profile with data:', profileData);
       
       // Use insert since unique constraint prevents duplicates
       const { error: mutationError } = await supabase
@@ -298,11 +296,8 @@ export function RegisterForm() {
         .insert(profileData);
 
       if (mutationError) {
-        console.error('Profile save error:', mutationError);
         throw mutationError;
       }
-      
-      console.log('Profile created successfully');
 
       toast({
         title: "Sucesso!",

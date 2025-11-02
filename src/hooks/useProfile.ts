@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@supabase/auth-helpers-react";
+import { CACHE_CONFIG } from "@/lib/constants";
 
 interface Profile {
   id: string;
@@ -28,8 +29,9 @@ export function useProfile() {
       return data as Profile | null;
     },
     enabled: !!user?.id,
-    staleTime: 5 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
+    staleTime: CACHE_CONFIG.PROFILE_STALE_TIME,
+    gcTime: CACHE_CONFIG.PROFILE_GC_TIME,
+    refetchOnWindowFocus: true,
   });
   
   return { 

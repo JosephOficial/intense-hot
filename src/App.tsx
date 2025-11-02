@@ -10,21 +10,23 @@ import { ThemeProvider } from "./components/theme/theme-provider";
 import { FloatingPlayButton } from "./components/chat/FloatingPlayButton";
 import { ErrorBoundary } from "./components/common/ErrorBoundary";
 import { InstallAppPromo } from "./components/common/InstallAppPromo";
+import { NetworkStatus } from "./components/common/NetworkStatus";
 import { memo, useMemo } from "react";
+import { CACHE_CONFIG, API_CONFIG } from "./lib/constants";
 
 const App = memo(function App() {
   // Memoize QueryClient to prevent recreation on every render
   const queryClient = useMemo(() => new QueryClient({
     defaultOptions: {
       queries: {
-        staleTime: 2 * 60 * 1000, // 2 minutes (reduced for better cache invalidation)
-        gcTime: 5 * 60 * 1000, // 5 minutes (reduced for better memory management)
-        refetchOnWindowFocus: true, // Enable refetch on window focus
+        staleTime: CACHE_CONFIG.STALE_TIME,
+        gcTime: CACHE_CONFIG.GC_TIME,
+        refetchOnWindowFocus: true,
         refetchOnReconnect: true,
         retry: (failureCount, error: any) => {
           // Don't retry on 404s or auth errors
           if (error?.status === 404 || error?.status === 401) return false;
-          return failureCount < 2;
+          return failureCount < API_CONFIG.RETRY_ATTEMPTS;
         },
       },
       mutations: {
@@ -42,6 +44,7 @@ const App = memo(function App() {
               <Toaster />
               <Sonner />
               <BrowserRouter>
+                <NetworkStatus />
                 <ProtectedRoutes />
                 <FloatingPlayButton />
                 <InstallAppPromo />
