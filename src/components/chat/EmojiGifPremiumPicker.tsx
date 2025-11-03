@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
-import { Loader2, Sparkles, Image as ImageIcon, Smile } from "lucide-react";
+import { Loader2, Sparkles, Image as ImageIcon, Smile, Sticker } from "lucide-react";
 import data from '@emoji-mart/data';
 import Picker from '@emoji-mart/react';
 import { Button } from "@/components/ui/button";
@@ -13,11 +13,22 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { UserStickersTab } from "./UserStickersTab";
+import intenseHeart from "@/assets/stickers/premium/intense-heart.webp";
+import bomDia from "@/assets/stickers/premium/bom-dia.webp";
+import tentacao from "@/assets/stickers/premium/tentacao.webp";
+import invadirPv from "@/assets/stickers/premium/invadir-pv.webp";
+import interrogacao from "@/assets/stickers/premium/interrogacao.webp";
+import intenseLogo from "@/assets/stickers/premium/intense-logo-fire.webp";
+import intenseSimple from "@/assets/stickers/premium/intense-logo-simple.webp";
+import intenseDark from "@/assets/stickers/premium/intense-dark-bg.webp";
+import pegaFogo from "@/assets/stickers/premium/pega-fogo.webp";
 
 interface EmojiGifPremiumPickerProps {
   onEmojiSelect: (emoji: any) => void;
   onGifSelect: (url: string) => void;
   onPremiumEmoticonSelect: (emoticon: PremiumEmoticon) => void;
+  onCustomStickerSelect: (url: string) => void;
   onClose: () => void;
   hasPremiumAccess?: boolean;
 }
@@ -31,37 +42,61 @@ export interface PremiumEmoticon {
 
 const GIPHY_API_KEY = "dc6zaTOxFJmzC"; // Public demo key
 
-// 5 emoticons premium personalizados
+// 9 figurinhas premium exclusivas do Intense Hot
 export const PREMIUM_EMOTICONS: PremiumEmoticon[] = [
   {
-    id: "fire-love",
-    name: "Amor em Chamas",
-    url: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExcXN6eHBqZGt3Zjk4dDJ6MzBsMmZoYzVqN3l6NGE5eHFxcjZ5ZGF5eCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/3o6Zt6PW6Vup7cTiEw/giphy.gif",
-    preview: "🔥❤️"
+    id: "intense-heart",
+    name: "Intense Heart",
+    url: intenseHeart,
+    preview: "❤️"
   },
   {
-    id: "dancing-party",
-    name: "Festa Animada",
-    url: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExMmFxazF3bnB6Z3BjbWl2dGQ5cHdxaGxpbWRqdzF5dGQxYjZsZTJ5biZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/l0HlNQ03J5JxX6lva/giphy.gif",
-    preview: "🎉💃"
+    id: "bom-dia",
+    name: "Bom Dia",
+    url: bomDia,
+    preview: "🔥"
   },
   {
-    id: "sexy-wink",
-    name: "Piscadinha Sexy",
-    url: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJxdGxpMzh5bWFzaGFndHN2Y2J2eGpkZmF3Y2JmcjN3aHN6MTB3eiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/xUPGcC0R9QjyxkPnS8/giphy.gif",
-    preview: "😘✨"
+    id: "tentacao",
+    name: "Tentação!",
+    url: tentacao,
+    preview: "💋"
   },
   {
-    id: "naughty-devil",
-    name: "Diabinho Safado",
-    url: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExZGNkcjR5eTFjbmNxZ25iOHh1d2RkbHl6NjB0aWN6YWJzd2o5YW5tciZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/3ohhworAhxSEHT3zDa/giphy.gif",
-    preview: "😈🔥"
+    id: "invadir-pv",
+    name: "Invadir PV É BAN",
+    url: invadirPv,
+    preview: "🌶️"
   },
   {
-    id: "romantic-heart",
-    name: "Coração Romântico",
-    url: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExcWh6MWt6dGJtOGZ0aWg5bXBkaDJ5eGx3eTU1ZXh6a2l6Y3R6d2praCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/3o7qDSOvfaCO9b3MlO/giphy.gif",
-    preview: "💕💖"
+    id: "interrogacao",
+    name: "Intense Hot?",
+    url: interrogacao,
+    preview: "❓"
+  },
+  {
+    id: "intense-logo-fire",
+    name: "Logo Fogo",
+    url: intenseLogo,
+    preview: "🔥"
+  },
+  {
+    id: "intense-simple",
+    name: "Logo Simples",
+    url: intenseSimple,
+    preview: "❤️"
+  },
+  {
+    id: "intense-dark",
+    name: "Logo Dark",
+    url: intenseDark,
+    preview: "🔥"
+  },
+  {
+    id: "pega-fogo",
+    name: "PEGA FOGO",
+    url: pegaFogo,
+    preview: "🔥"
   }
 ];
 
@@ -69,6 +104,7 @@ export function EmojiGifPremiumPicker({
   onEmojiSelect, 
   onGifSelect, 
   onPremiumEmoticonSelect,
+  onCustomStickerSelect,
   onClose,
   hasPremiumAccess = false 
 }: EmojiGifPremiumPickerProps) {
@@ -109,7 +145,7 @@ export function EmojiGifPremiumPicker({
   return (
     <>
       <Tabs defaultValue="emoji" className="w-full">
-        <TabsList className="grid w-full grid-cols-3 mb-2">
+        <TabsList className="grid w-full grid-cols-4 mb-2">
           <TabsTrigger value="emoji" className="text-xs sm:text-sm">
             <Smile className="h-4 w-4 mr-1" />
             Emojis
@@ -121,6 +157,10 @@ export function EmojiGifPremiumPicker({
           <TabsTrigger value="premium" className="text-xs sm:text-sm">
             <Sparkles className="h-4 w-4 mr-1" />
             Premium
+          </TabsTrigger>
+          <TabsTrigger value="custom" className="text-xs sm:text-sm">
+            <Sticker className="h-4 w-4 mr-1" />
+            Minhas
           </TabsTrigger>
         </TabsList>
 
@@ -198,29 +238,26 @@ export function EmojiGifPremiumPicker({
               )}
             </div>
             
-            <div className="grid grid-cols-2 gap-3 max-h-[300px] overflow-y-auto">
+            <div className="grid grid-cols-3 gap-3 max-h-[300px] overflow-y-auto">
               {PREMIUM_EMOTICONS.map((emoticon) => (
                 <div
                   key={emoticon.id}
                   onClick={() => handlePremiumEmoticonClick(emoticon)}
-                  className="relative group cursor-pointer bg-white rounded-xl p-3 hover:shadow-lg transition-all border-2 border-purple-200 hover:border-purple-400"
+                  className="relative group cursor-pointer bg-white rounded-xl p-2 hover:shadow-lg transition-all border-2 border-purple-200 hover:border-purple-400"
                 >
-                  <div className="aspect-square bg-gradient-to-br from-purple-100 to-pink-100 rounded-lg overflow-hidden mb-2 flex items-center justify-center">
+                  <div className="aspect-square bg-gradient-to-br from-purple-100 to-pink-100 rounded-lg overflow-hidden flex items-center justify-center">
                     <img 
                       src={emoticon.url} 
                       alt={emoticon.name}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-contain p-1"
                     />
                   </div>
-                  <p className="text-xs font-medium text-center text-gray-700 truncate">
+                  <p className="text-[10px] font-medium text-center text-gray-700 truncate mt-1">
                     {emoticon.name}
                   </p>
-                  <div className="text-center text-2xl mt-1">
-                    {emoticon.preview}
-                  </div>
                   {!hasPremiumAccess && (
                     <div className="absolute inset-0 bg-black/40 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <Sparkles className="h-8 w-8 text-yellow-300" />
+                      <Sparkles className="h-6 w-6 text-yellow-300" />
                     </div>
                   )}
                 </div>
@@ -233,6 +270,13 @@ export function EmojiGifPremiumPicker({
               </p>
             )}
           </div>
+        </TabsContent>
+
+        <TabsContent value="custom" className="mt-0">
+          <UserStickersTab
+            onStickerSelect={onCustomStickerSelect}
+            onClose={onClose}
+          />
         </TabsContent>
       </Tabs>
 
@@ -268,7 +312,7 @@ export function EmojiGifPremiumPicker({
               )}
 
               <div className="space-y-2 text-sm text-gray-600">
-                <p>✨ 5 emoticons exclusivos e animados</p>
+                <p>✨ 9 figurinhas exclusivas do Intense Hot</p>
                 <p>💝 Surpreenda seu parceiro com mensagens especiais</p>
                 <p>🔥 Expresse emoções de forma única</p>
                 <p>⚡ Renovação automática após 45 dias</p>

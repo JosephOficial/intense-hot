@@ -74,6 +74,12 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
     setShowEmojiPicker(false);
   };
 
+  // Lida com seleção de figurinha personalizada
+  const handleCustomStickerSelect = async (stickerUrl: string) => {
+    await onSendMessage(stickerUrl, "custom_sticker");
+    setShowEmojiPicker(false);
+  };
+
   // Lida com upload de imagem/vídeo via MediaUploadHandler
   const handleMediaUpload = async (url: string, type: string, fileUrl?: string, isTemporary?: boolean) => {
     await onSendMessage(url, type, fileUrl, isTemporary);
@@ -353,6 +359,7 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
               onEmojiSelect={handleEmojiSelect}
               onGifSelect={handleGifSelect}
               onPremiumEmoticonSelect={handlePremiumEmoticonSelect}
+              onCustomStickerSelect={handleCustomStickerSelect}
               onClose={() => setShowEmojiPicker(false)}
               hasPremiumAccess={hasPremiumAccess}
             />

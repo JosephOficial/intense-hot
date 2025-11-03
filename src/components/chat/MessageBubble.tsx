@@ -190,6 +190,16 @@ export const MessageBubble = memo(function MessageBubble({ message, isOwnMessage
                 </div>
               </div>
             )}
+            {message.type === "custom_sticker" && (
+              <div className="relative">
+                <img
+                  src={message.content}
+                  alt="Figurinha"
+                  className="max-h-48 rounded-lg"
+                  style={{ display: 'block' }}
+                />
+              </div>
+            )}
             {(message.type === "text" || message.type === "emoji") && (
               <TextMessage message={message} />
             )}
