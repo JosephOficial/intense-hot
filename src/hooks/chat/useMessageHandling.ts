@@ -51,15 +51,21 @@ export function useMessageHandling(
         return;
       }
 
+      // Tipos que são apenas texto
+      const isTextType = type === 'text' || type === 'emoji';
+      
+      // Tipos que são arquivos de mídia (incluindo figurinhas)
+      const isMediaType = ['image', 'video', 'audio', 'gif', 'temporary_image', 'temporary_video', 'premium_emoticon', 'custom_sticker'].includes(type);
+
       const messageData = {
-        content: type === 'text' || type === 'emoji' ? content : (fileUrl || content),
+        content: isTextType ? content : (fileUrl || content),
         group_id: groupId,
         room_id: groupId,
         user_id: user.id,
         type,
         profile_data: profile,
         reply_to: null,
-        file_url: type !== 'text' && type !== 'emoji' ? (fileUrl || content) : null,
+        file_url: isMediaType ? (fileUrl || content) : null,
         is_temporary: isTemporary || false
       };
 
@@ -70,14 +76,14 @@ export function useMessageHandling(
         .insert(messageData)
         .select()
         .maybeSingle();
-      
-      if (!message) {
-        throw new Error('Mensagem não foi criada');
-      }
 
       if (messageError) {
         console.error("[useMessageHandling] Insert error:", messageError);
         throw messageError;
+      }
+      
+      if (!message) {
+        throw new Error('Mensagem não foi criada');
       }
 
       console.log("[useMessageHandling] Message sent successfully:", message);
