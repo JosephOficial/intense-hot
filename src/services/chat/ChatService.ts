@@ -2,15 +2,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { Message, MessageType } from "@/components/chat/types";
 
-// Cache for profiles to avoid repeated queries
-const profileCache = new Map<string, any>();
-const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
-
-interface CachedProfile {
-  data: any;
-  timestamp: number;
-}
-
 interface SendMessageParams {
   content: string;
   type: MessageType;
@@ -33,64 +24,11 @@ const safeGetProfile = (profileData: any) => {
   };
 };
 
-// Optimized profile fetching with cache
-const fetchProfileWithCache = async (userId: string) => {
-  const cached = profileCache.get(userId) as CachedProfile;
-  const now = Date.now();
-  
-  if (cached && (now - cached.timestamp) < CACHE_DURATION) {
-    return cached.data;
-  }
-  
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('id, user_id, username, avatar_url, full_name')
-    .eq('user_id', userId)
-    .single();
-  
-  if (profile) {
-    profileCache.set(userId, { data: profile, timestamp: now });
-  }
-  
-  return profile;
-};
-
-// Batch fetch profiles for multiple users
-const batchFetchProfiles = async (userIds: string[]) => {
-  const uniqueUserIds = [...new Set(userIds)];
-  const uncachedIds: string[] = [];
-  const profiles: Record<string, any> = {};
-  const now = Date.now();
-  
-  // Check cache first
-  uniqueUserIds.forEach(userId => {
-    const cached = profileCache.get(userId) as CachedProfile;
-    if (cached && (now - cached.timestamp) < CACHE_DURATION) {
-      profiles[userId] = cached.data;
-    } else {
-      uncachedIds.push(userId);
-    }
-  });
-  
-  // Fetch uncached profiles in one query
-  if (uncachedIds.length > 0) {
-    const { data: fetchedProfiles } = await supabase
-      .from('profiles')
-      .select('id, user_id, username, avatar_url, full_name')
-      .in('user_id', uncachedIds);
-    
-    if (fetchedProfiles) {
-      fetchedProfiles.forEach(profile => {
-        profiles[profile.user_id] = profile;
-        profileCache.set(profile.user_id, { data: profile, timestamp: now });
-      });
-    }
-  }
-  
-  return profiles;
-};
-
-export const fetchMessages = async (roomId: string): Promise<Message[]> => {
+/**
+ * Buscar mensagens de uma sala (sem cache manual - React Query cuida disso)
+ * NOTA: Profiles agora devem ser buscados separadamente com useProfileData
+ */
+export const fetchMessages = async (roomId: string, limit = 50, offset = 0): Promise<Message[]> => {
   try {
     const { data, error } = await supabase
       .from('messages')
@@ -106,7 +44,8 @@ export const fetchMessages = async (roomId: string): Promise<Message[]> => {
         is_temporary
       `)
       .eq('room_id', roomId)
-      .order('created_at', { ascending: true });
+      .order('created_at', { ascending: false })
+      .range(offset, offset + limit - 1);
 
     if (error) {
       console.error("Error fetching messages:", error);
@@ -115,21 +54,10 @@ export const fetchMessages = async (roomId: string): Promise<Message[]> => {
 
     if (!data) return [];
 
-    // Get all unique user IDs for batch profile fetching
-    const userIds = [...new Set(data.map(msg => msg.user_id))];
-    const profiles = await batchFetchProfiles(userIds);
-
-    // Transform messages with optimized profile handling
+    // Transform messages - profile_data já vem do banco
     const messages: Message[] = await Promise.all(
       data.map(async (message) => {
-        let profileData = message.profile_data;
-        
-        // Use cached profile if message doesn't have profile data
-        if (!profileData) {
-          profileData = profiles[message.user_id];
-        }
-
-        const safeProfile = safeGetProfile(profileData);
+        const safeProfile = safeGetProfile(message.profile_data);
 
         // Handle reply_to messages
         let replyTo: Message['replyTo'] = undefined;
@@ -150,13 +78,7 @@ export const fetchMessages = async (roomId: string): Promise<Message[]> => {
             .single();
 
           if (replyData) {
-            let replyProfileData = replyData.profile_data;
-            
-            if (!replyProfileData) {
-              replyProfileData = profiles[replyData.user_id];
-            }
-
-            const safeReplyProfile = safeGetProfile(replyProfileData);
+            const safeReplyProfile = safeGetProfile(replyData.profile_data);
 
             replyTo = {
               id: replyData.id,
@@ -190,6 +112,9 @@ export const fetchMessages = async (roomId: string): Promise<Message[]> => {
   }
 };
 
+/**
+ * Enviar mensagem (busca profile na hora do envio)
+ */
 export const sendMessage = async (params: SendMessageParams): Promise<Message> => {
   try {
     const { data: { user } } = await supabase.auth.getUser();
@@ -198,8 +123,12 @@ export const sendMessage = async (params: SendMessageParams): Promise<Message> =
       throw new Error("User not authenticated");
     }
     
-    // Use cached profile or fetch if not available
-    const userProfile = await fetchProfileWithCache(user.id);
+    // Buscar profile do usuário atual
+    const { data: userProfile } = await supabase
+      .from('profiles')
+      .select('id, user_id, username, avatar_url, full_name')
+      .eq('user_id', user.id)
+      .single();
     
     const messageData = {
       content: params.content,

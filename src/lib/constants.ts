@@ -4,10 +4,27 @@
 
 // Cache Configuration
 export const CACHE_CONFIG = {
-  STALE_TIME: 2 * 60 * 1000, // 2 minutes
-  GC_TIME: 5 * 60 * 1000, // 5 minutes
-  PROFILE_STALE_TIME: 2 * 60 * 1000, // 2 minutes for profile data
-  PROFILE_GC_TIME: 10 * 60 * 1000, // 10 minutes for profile cache
+  // Cache rápido (contadores, listas)
+  FAST_STALE_TIME: 30 * 1000, // 30 segundos
+  FAST_GC_TIME: 2 * 60 * 1000, // 2 minutos
+  
+  // Cache médio (profiles, mensagens)
+  MEDIUM_STALE_TIME: 2 * 60 * 1000, // 2 minutos
+  MEDIUM_GC_TIME: 5 * 60 * 1000, // 5 minutos
+  
+  // Cache lento (dados estáticos)
+  SLOW_STALE_TIME: 10 * 60 * 1000, // 10 minutos
+  SLOW_GC_TIME: 30 * 60 * 1000, // 30 minutos
+  
+  // Configurações legadas (manter compatibilidade)
+  STALE_TIME: 2 * 60 * 1000,
+  GC_TIME: 5 * 60 * 1000,
+  
+  // Configurações específicas
+  PROFILE_STALE_TIME: 2 * 60 * 1000,
+  PROFILE_GC_TIME: 10 * 60 * 1000,
+  MESSAGES_STALE_TIME: 1 * 60 * 1000, // 1 minuto
+  MESSAGES_GC_TIME: 5 * 60 * 1000,
 } as const;
 
 // Upload Configuration

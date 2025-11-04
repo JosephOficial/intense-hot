@@ -1,41 +1,49 @@
-
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useMemo, useCallback } from "react";
 import { useParams } from "react-router-dom";
+import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { MessageType, Message } from "../../components/chat/types";
 import { fetchMessages, sendMessage } from "@/services/chat/ChatService";
+import { CACHE_CONFIG } from "@/lib/constants";
 
 export function useMessages() {
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<Error | null>(null);
   const { id: roomId } = useParams<{ id: string }>();
+  const queryClient = useQueryClient();
+  const MESSAGES_PER_PAGE = 50;
 
   // Memoize the room ID to prevent unnecessary re-renders
   const memoizedRoomId = useMemo(() => roomId, [roomId]);
 
-  // Fetch messages with useCallback to prevent re-creation
-  const loadMessages = useCallback(async () => {
-    if (!memoizedRoomId) return;
-    
-    setIsLoading(true);
-    try {
-      const fetchedMessages = await fetchMessages(memoizedRoomId);
-      setMessages(fetchedMessages);
-      setError(null);
-    } catch (err) {
-      console.error("Error fetching messages:", err);
-      setError(err instanceof Error ? err : new Error("Failed to fetch messages"));
-    } finally {
-      setIsLoading(false);
-    }
-  }, [memoizedRoomId]);
+  // Use infinite query para paginação de mensagens
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isLoading,
+    error
+  } = useInfiniteQuery({
+    queryKey: ['messages', memoizedRoomId],
+    queryFn: async ({ pageParam = 0 }) => {
+      if (!memoizedRoomId) return [];
+      return await fetchMessages(memoizedRoomId, MESSAGES_PER_PAGE, pageParam);
+    },
+    getNextPageParam: (lastPage, allPages) => {
+      if (!lastPage || lastPage.length < MESSAGES_PER_PAGE) return undefined;
+      return allPages.length * MESSAGES_PER_PAGE;
+    },
+    initialPageParam: 0,
+    enabled: !!memoizedRoomId,
+    staleTime: CACHE_CONFIG.MESSAGES_STALE_TIME,
+    gcTime: CACHE_CONFIG.MESSAGES_GC_TIME,
+  });
 
-  // Load messages on mount and room change
-  useEffect(() => {
-    loadMessages();
-  }, [loadMessages]);
+  // Achatar todas as páginas em um único array (ordem correta: mais antigas primeiro)
+  const messages = useMemo(() => {
+    if (!data?.pages) return [];
+    return data.pages.flatMap(page => page).reverse();
+  }, [data]);
 
-  // Optimized addMessage function without messages dependency
+  // Função para enviar mensagem
   const addMessage = useCallback(async (
     content: string,
     type: MessageType = "text",
@@ -55,42 +63,24 @@ export function useMessages() {
         is_temporary: isTemporary
       });
       
-      // Optimized state update using functional form
-      setMessages(prev => {
-        let replyToMessage: Message | undefined;
-        if (replyToMessageId) {
-          replyToMessage = prev.find(m => m.id === replyToMessageId);
-        }
-        
-        return [
-          ...prev,
-          {
-            ...newMessage,
-            timestamp: new Date().toISOString(),
-            replyTo: replyToMessage ? {
-              id: replyToMessage.id,
-              content: replyToMessage.content,
-              sender: replyToMessage.sender,
-              timestamp: replyToMessage.timestamp,
-              type: replyToMessage.type as MessageType,
-              profile: replyToMessage.profile,
-            } : undefined
-          }
-        ];
-      });
+      // Invalidar cache para refazer query
+      queryClient.invalidateQueries({ queryKey: ['messages', memoizedRoomId] });
       
       return newMessage;
     } catch (err) {
       console.error("Error sending message:", err);
-      setError(err instanceof Error ? err : new Error("Failed to send message"));
       throw err;
     }
-  }, [memoizedRoomId]);
+  }, [memoizedRoomId, queryClient]);
 
   return {
     messages,
     addMessage,
     isLoading,
-    error
+    error: error as Error | null,
+    // Funções de paginação
+    loadMore: fetchNextPage,
+    hasMore: hasNextPage,
+    isLoadingMore: isFetchingNextPage
   };
 }

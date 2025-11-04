@@ -1,4 +1,4 @@
-import { memo, useState, useCallback, useMemo } from "react";
+import { memo, useCallback, useMemo } from "react";
 import { cn } from "@/lib/utils";
 import { Message } from "./types";
 import { ImageMessage } from "./ImageMessage";
@@ -10,8 +10,6 @@ import { Reply, Sparkles } from "lucide-react";
 import { Button } from "../ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { useNavigate } from "react-router-dom";
-import { useToast } from "../ui/use-toast";
-import { useProfileCache } from "@/hooks/useProfileCache";
 
 interface MessageBubbleProps {
   message: Message;
@@ -22,40 +20,12 @@ interface MessageBubbleProps {
 
 export const MessageBubble = memo(function MessageBubble({ message, isOwnMessage, onReply, currentUserId }: MessageBubbleProps) {
   const navigate = useNavigate();
-  const { toast } = useToast();
-  const { getProfile } = useProfileCache();
-  const [isCheckingProfile, setIsCheckingProfile] = useState(false);
 
-  // Optimized profile click handler with cache
-  const handleProfileClick = useCallback(async () => {
-    if (!message.profile?.user_id || isCheckingProfile) return;
-    
-    setIsCheckingProfile(true);
-    
-    try {
-      const profile = await getProfile(message.profile.user_id);
-
-      if (!profile) {
-        toast({
-          title: "Perfil não encontrado",
-          description: "Este perfil foi excluído ou está fora da área",
-          variant: "destructive",
-        });
-        return;
-      }
-
-      navigate(`/perfil/${message.profile.user_id}`);
-    } catch (error) {
-      console.error('Error checking profile:', error);
-      toast({
-        title: "Perfil indisponível",
-        description: "Este perfil foi excluído ou está fora da área",
-        variant: "destructive",
-      });
-    } finally {
-      setIsCheckingProfile(false);
-    }
-  }, [message.profile?.user_id, isCheckingProfile, navigate, toast, getProfile]);
+  // Simplified profile click handler - apenas navega para o perfil
+  const handleProfileClick = useCallback(() => {
+    if (!message.profile?.user_id) return;
+    navigate(`/perfil/${message.profile.user_id}`);
+  }, [message.profile?.user_id, navigate]);
 
   // Memoize reply handler
   const handleReply = useCallback(() => {
