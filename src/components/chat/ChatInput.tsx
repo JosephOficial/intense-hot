@@ -10,10 +10,10 @@ import { MediaUploadHandler } from "./MediaUploadHandler";
 import { EmojiGifPremiumPicker, PremiumEmoticon } from "./EmojiGifPremiumPicker";
 import { AudioRecorder } from "./AudioRecorder";
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+  Sheet,
+  SheetContent,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { usePresence } from "./usePresence";
 
 interface ChatInputProps {
@@ -337,8 +337,8 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
         />
 
         {/* EMOJI + GIF + PREMIUM - TUDO EM UM */}
-        <Popover open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
-          <PopoverTrigger asChild>
+        <Sheet open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
+          <SheetTrigger asChild>
             <Button
               variant="ghost"
               size="icon"
@@ -353,18 +353,20 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
                 <span className="absolute -top-1 -right-1 w-3 h-3 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full animate-pulse" />
               )}
             </Button>
-          </PopoverTrigger>
-          <PopoverContent side="top" className="w-[350px] sm:w-[400px] p-3 border-none bg-transparent">
-            <EmojiGifPremiumPicker
-              onEmojiSelect={handleEmojiSelect}
-              onGifSelect={handleGifSelect}
-              onPremiumEmoticonSelect={handlePremiumEmoticonSelect}
-              onCustomStickerSelect={handleCustomStickerSelect}
-              onClose={() => setShowEmojiPicker(false)}
-              hasPremiumAccess={hasPremiumAccess}
-            />
-          </PopoverContent>
-        </Popover>
+          </SheetTrigger>
+          <SheetContent side="bottom" className="p-0 h-[70vh] sm:h-[60vh] overflow-y-auto border-t">
+            <div className="p-3">
+              <EmojiGifPremiumPicker
+                onEmojiSelect={handleEmojiSelect}
+                onGifSelect={handleGifSelect}
+                onPremiumEmoticonSelect={handlePremiumEmoticonSelect}
+                onCustomStickerSelect={handleCustomStickerSelect}
+                onClose={() => setShowEmojiPicker(false)}
+                hasPremiumAccess={hasPremiumAccess}
+              />
+            </div>
+          </SheetContent>
+        </Sheet>
 
         {/* ENVIAR */}
         {message.trim() ? (
