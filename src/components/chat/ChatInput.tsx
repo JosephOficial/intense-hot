@@ -33,6 +33,7 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
   const typingTimeoutRef = useRef<NodeJS.Timeout>();
   const audioFileInputRef = useRef<HTMLInputElement>(null);
   const audioChunksRef = useRef<BlobPart[]>([]);
+  const inputRef = useRef<HTMLInputElement>(null);
   const { updateTypingStatus, updateRecordingStatus } = usePresence(groupId);
   const handleMessageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setMessage(e.target.value);
@@ -319,6 +320,7 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
 
       <div className="flex items-center space-x-2">
         <Input
+          ref={inputRef}
           value={message}
           onChange={handleMessageChange}
           placeholder="Digitar mensagem..."
@@ -337,7 +339,16 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
         />
 
         {/* EMOJI + GIF + PREMIUM - TUDO EM UM */}
-        <Drawer open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
+        <Drawer 
+          open={showEmojiPicker} 
+          onOpenChange={(open) => {
+            setShowEmojiPicker(open);
+            // Fechar teclado quando drawer abre (comportamento WhatsApp)
+            if (open && inputRef.current) {
+              inputRef.current.blur();
+            }
+          }}
+        >
           <DrawerTrigger asChild>
             <Button
               variant="ghost"
