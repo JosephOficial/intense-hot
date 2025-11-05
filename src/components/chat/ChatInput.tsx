@@ -10,10 +10,10 @@ import { MediaUploadHandler } from "./MediaUploadHandler";
 import { EmojiGifPremiumPicker, PremiumEmoticon } from "./EmojiGifPremiumPicker";
 import { AudioRecorder } from "./AudioRecorder";
 import {
-  Sheet,
-  SheetContent,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+  Drawer,
+  DrawerContent,
+  DrawerTrigger,
+} from "@/components/ui/drawer";
 import { usePresence } from "./usePresence";
 
 interface ChatInputProps {
@@ -337,8 +337,8 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
         />
 
         {/* EMOJI + GIF + PREMIUM - TUDO EM UM */}
-        <Sheet open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
-          <SheetTrigger asChild>
+        <Drawer open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
+          <DrawerTrigger asChild>
             <Button
               variant="ghost"
               size="icon"
@@ -353,9 +353,9 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
                 <span className="absolute -top-1 -right-1 w-3 h-3 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full animate-pulse" />
               )}
             </Button>
-          </SheetTrigger>
-          <SheetContent side="bottom" className="p-0 h-[70vh] sm:h-[60vh] overflow-y-auto border-t">
-            <div className="p-3">
+          </DrawerTrigger>
+          <DrawerContent className="p-0 h-[50vh] sm:h-[60vh] max-h-[70vh]">
+            <div className="p-3 overflow-y-auto h-full">
               <EmojiGifPremiumPicker
                 onEmojiSelect={handleEmojiSelect}
                 onGifSelect={handleGifSelect}
@@ -365,8 +365,8 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
                 hasPremiumAccess={hasPremiumAccess}
               />
             </div>
-          </SheetContent>
-        </Sheet>
+          </DrawerContent>
+        </Drawer>
 
         {/* ENVIAR */}
         {message.trim() ? (
