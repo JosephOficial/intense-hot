@@ -6,10 +6,12 @@ import { AudioMessage } from "./AudioMessage";
 import { TextMessage } from "./TextMessage";
 import { TemporaryMediaMessage } from "./TemporaryMediaMessage";
 import { MessageStatus } from "./MessageStatus";
-import { Reply, Sparkles } from "lucide-react";
+import { Reply, Sparkles, Plus, Check } from "lucide-react";
 import { Button } from "../ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { useNavigate } from "react-router-dom";
+import { useUserStickers } from "@/hooks/useUserStickers";
+import { toast } from "sonner";
 
 interface MessageBubbleProps {
   message: Message;
@@ -20,12 +22,44 @@ interface MessageBubbleProps {
 
 export const MessageBubble = memo(function MessageBubble({ message, isOwnMessage, onReply, currentUserId }: MessageBubbleProps) {
   const navigate = useNavigate();
+  const { stickers, uploadSticker, deleteSticker } = useUserStickers();
+
+  // Verificar se a figurinha já está salva
+  const isStickerSaved = useMemo(() => {
+    if (message.type !== "custom_sticker") return false;
+    return stickers.some(s => s.sticker_url === message.content);
+  }, [message.type, message.content, stickers]);
 
   // Simplified profile click handler - apenas navega para o perfil
   const handleProfileClick = useCallback(() => {
     if (!message.profile?.user_id) return;
     navigate(`/perfil/${message.profile.user_id}`);
   }, [message.profile?.user_id, navigate]);
+
+  // Handler para salvar/remover figurinha
+  const handleToggleSticker = useCallback(async () => {
+    if (!message.content) return;
+
+    if (isStickerSaved) {
+      // Remover figurinha
+      const stickerToRemove = stickers.find(s => s.sticker_url === message.content);
+      if (stickerToRemove) {
+        deleteSticker.mutate(stickerToRemove.id);
+      }
+    } else {
+      // Salvar figurinha - converter URL em File
+      try {
+        const response = await fetch(message.content);
+        const blob = await response.blob();
+        const filename = `sticker_${Date.now()}.webp`;
+        const file = new File([blob], filename, { type: blob.type });
+        
+        await uploadSticker.mutateAsync(file);
+      } catch (error) {
+        toast.error("Erro ao salvar figurinha");
+      }
+    }
+  }, [message.content, isStickerSaved, stickers, deleteSticker, uploadSticker]);
 
   // Memoize reply handler
   const handleReply = useCallback(() => {
@@ -161,13 +195,32 @@ export const MessageBubble = memo(function MessageBubble({ message, isOwnMessage
               </div>
             )}
             {message.type === "custom_sticker" && (
-              <div className="relative">
+              <div className="relative group/sticker">
                 <img
                   src={message.content}
                   alt="Figurinha"
                   className="max-h-48 rounded-lg"
                   style={{ display: 'block' }}
                 />
+                {/* Botão para adicionar/remover figurinha (apenas se não for própria mensagem) */}
+                {!isOwnMessage && (
+                  <Button
+                    variant={isStickerSaved ? "default" : "secondary"}
+                    size="icon"
+                    className={cn(
+                      "absolute top-2 right-2 opacity-0 group-hover/sticker:opacity-100 transition-all h-8 w-8 shadow-lg",
+                      isStickerSaved && "bg-green-600 hover:bg-red-600"
+                    )}
+                    onClick={handleToggleSticker}
+                    disabled={uploadSticker.isPending || deleteSticker.isPending}
+                  >
+                    {isStickerSaved ? (
+                      <Check className="h-4 w-4" />
+                    ) : (
+                      <Plus className="h-4 w-4" />
+                    )}
+                  </Button>
+                )}
               </div>
             )}
             {(message.type === "text" || message.type === "emoji") && (
