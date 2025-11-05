@@ -108,13 +108,13 @@ export function UserStickersTab({ onStickerSelect, onClose }: UserStickersTabPro
       <input
         ref={fileInputRef}
         type="file"
-        accept=".webp,.png,.jpg,.jpeg,.gif"
+        accept=".webp,.png"
         onChange={handleFileSelect}
         className="hidden"
       />
 
       <p className="text-xs text-muted-foreground text-center mt-4">
-        Formatos: WEBP, PNG, JPG, GIF • Máx: 500KB • Limite: 50 figurinhas
+        PNG ou WEBP • 512x512px • Máx: 100KB • Fundo transparente • Limite: 50
       </p>
     </div>
   );

@@ -31,37 +31,52 @@ export function useUserStickers() {
   // Upload de figurinha
   const uploadSticker = useMutation({
     mutationFn: async (file: File) => {
-      // 1. Validar tamanho
-      if (file.size > 500 * 1024) {
-        throw new Error('Arquivo muito grande. Máximo: 500KB');
+      // 1. Validar tamanho (100KB máximo - regra WhatsApp)
+      if (file.size > 100 * 1024) {
+        throw new Error('Arquivo muito grande. Máximo: 100KB');
       }
 
-      // 2. Validar formato
-      const allowedTypes = ['image/webp', 'image/png', 'image/jpeg', 'image/jpg', 'image/gif'];
+      // 2. Validar formato (apenas PNG e WEBP)
+      const allowedTypes = ['image/webp', 'image/png'];
       if (!allowedTypes.includes(file.type)) {
-        throw new Error('Formato inválido. Use WEBP, PNG, JPG ou GIF');
+        throw new Error('Formato inválido. Use apenas PNG ou WEBP');
       }
 
-      // 3. Gerar nome único
+      // 3. Validar dimensões (512x512px - regra WhatsApp)
+      const img = new Image();
+      const imageLoadPromise = new Promise((resolve, reject) => {
+        img.onload = () => resolve(true);
+        img.onerror = () => reject(new Error('Erro ao carregar imagem'));
+      });
+      img.src = URL.createObjectURL(file);
+      await imageLoadPromise;
+
+      if (img.width !== 512 || img.height !== 512) {
+        URL.revokeObjectURL(img.src);
+        throw new Error('Dimensões inválidas. Use 512x512 pixels');
+      }
+      URL.revokeObjectURL(img.src);
+
+      // 4. Gerar nome único
       const fileExt = file.name.split('.').pop();
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Usuário não autenticado');
 
       const filePath = `${user.id}/${crypto.randomUUID()}.${fileExt}`;
 
-      // 4. Upload para storage
+      // 5. Upload para storage
       const { error: uploadError } = await supabase.storage
         .from('stickers')
         .upload(filePath, file);
 
       if (uploadError) throw uploadError;
 
-      // 5. Obter URL pública
+      // 6. Obter URL pública
       const { data: { publicUrl } } = supabase.storage
         .from('stickers')
         .getPublicUrl(filePath);
 
-      // 6. Salvar no banco
+      // 7. Salvar no banco
       const { data, error: dbError } = await supabase
         .from('user_stickers')
         .insert({
