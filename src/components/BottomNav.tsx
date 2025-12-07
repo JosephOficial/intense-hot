@@ -26,7 +26,7 @@ export const BottomNav = memo(function BottomNav() {
         </Link>
         <Link to="/sorte" className={`bottom-nav-item ${location.pathname === "/sorte" ? "active" : ""}`}>
           <Dices size={24} />
-          <span className="text-xs">Sorte</span>
+          <span className="text-xs">Giro</span>
         </Link>
         <Link to="/profile" className={`bottom-nav-item ${location.pathname === "/profile" ? "active" : ""}`}>
           <User size={24} />

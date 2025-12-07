@@ -24,36 +24,132 @@ interface SpinWheelProps {
   onSpinEnd: (prize: string) => void;
 }
 
+// Base64 encoded spinning/clicking sound (short tick sound)
+const SPIN_SOUND_URL = "data:audio/wav;base64,UklGRl9vT19teleQAKAAAgABAAEAAABEAQACBQAAAGNobk7AAAAAFAAAAAEAAQD//wEA";
+
 export function SpinWheel({ isSpinning, onSpinEnd }: SpinWheelProps) {
   const [rotation, setRotation] = useState(0);
   const wheelRef = useRef<HTMLDivElement>(null);
   const hasSpunRef = useRef(false);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const tickIntervalRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Generate tick sound using Web Audio API
+  const playTickSound = () => {
+    try {
+      if (!audioContextRef.current) {
+        audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+      }
+      
+      const ctx = audioContextRef.current;
+      const oscillator = ctx.createOscillator();
+      const gainNode = ctx.createGain();
+      
+      oscillator.connect(gainNode);
+      gainNode.connect(ctx.destination);
+      
+      oscillator.frequency.value = 800 + Math.random() * 400; // Random frequency for variety
+      oscillator.type = 'sine';
+      
+      gainNode.gain.setValueAtTime(0.1, ctx.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.05);
+      
+      oscillator.start(ctx.currentTime);
+      oscillator.stop(ctx.currentTime + 0.05);
+    } catch (e) {
+      // Audio not supported, continue silently
+    }
+  };
+
+  // Play victory sound
+  const playVictorySound = () => {
+    try {
+      if (!audioContextRef.current) {
+        audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+      }
+      
+      const ctx = audioContextRef.current;
+      const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6 (victory chord)
+      
+      notes.forEach((freq, index) => {
+        const oscillator = ctx.createOscillator();
+        const gainNode = ctx.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(ctx.destination);
+        
+        oscillator.frequency.value = freq;
+        oscillator.type = 'sine';
+        
+        const startTime = ctx.currentTime + index * 0.1;
+        gainNode.gain.setValueAtTime(0.15, startTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 0.3);
+        
+        oscillator.start(startTime);
+        oscillator.stop(startTime + 0.3);
+      });
+    } catch (e) {
+      // Audio not supported
+    }
+  };
 
   useEffect(() => {
     if (isSpinning && !hasSpunRef.current) {
       hasSpunRef.current = true;
       
+      // Start tick sounds - faster at start, slower at end
+      let tickDelay = 50;
+      const maxDelay = 300;
+      const totalDuration = 3800; // Stop ticks before animation ends
+      let elapsed = 0;
+      
+      const tick = () => {
+        if (elapsed < totalDuration) {
+          playTickSound();
+          elapsed += tickDelay;
+          // Gradually slow down the ticks
+          tickDelay = Math.min(tickDelay * 1.03, maxDelay);
+          tickIntervalRef.current = setTimeout(tick, tickDelay);
+        }
+      };
+      
+      tick();
+      
       // Random prize selection
       const prizeIndex = Math.floor(Math.random() * PRIZES.length);
       const segmentAngle = 360 / PRIZES.length;
       
-      // Calculate rotation: multiple full rotations + offset to land on prize
-      // The pointer is at top (0°), so we need to calculate where the prize should stop
+      // Calculate rotation
       const prizeAngle = prizeIndex * segmentAngle;
-      const extraRotations = 5 * 360; // 5 full rotations
-      const randomOffset = Math.random() * (segmentAngle * 0.6) + (segmentAngle * 0.2); // Random within segment
+      const extraRotations = 5 * 360;
+      const randomOffset = Math.random() * (segmentAngle * 0.6) + (segmentAngle * 0.2);
       
-      // Final rotation (clockwise, so we subtract the prize position)
       const finalRotation = extraRotations + (360 - prizeAngle - randomOffset);
       
       setRotation(prev => prev + finalRotation);
       
       // Trigger end after animation
       setTimeout(() => {
+        // Clear tick interval
+        if (tickIntervalRef.current) {
+          clearTimeout(tickIntervalRef.current);
+        }
+        
+        // Play victory sound for winning prizes
+        if (!PRIZES[prizeIndex].label.toLowerCase().includes("tentando")) {
+          playVictorySound();
+        }
+        
         onSpinEnd(PRIZES[prizeIndex].label);
         hasSpunRef.current = false;
       }, 4000);
     }
+    
+    return () => {
+      if (tickIntervalRef.current) {
+        clearTimeout(tickIntervalRef.current);
+      }
+    };
   }, [isSpinning, onSpinEnd]);
 
   const segmentAngle = 360 / PRIZES.length;
@@ -79,7 +175,7 @@ export function SpinWheel({ isSpinning, onSpinEnd }: SpinWheelProps) {
         >
           <svg viewBox="0 0 100 100" className="w-full h-full">
             {PRIZES.map((prize, index) => {
-              const startAngle = index * segmentAngle - 90; // Start from top
+              const startAngle = index * segmentAngle - 90;
               const endAngle = (index + 1) * segmentAngle - 90;
               
               const startRad = (startAngle * Math.PI) / 180;
@@ -94,7 +190,6 @@ export function SpinWheel({ isSpinning, onSpinEnd }: SpinWheelProps) {
               
               const pathD = `M 50 50 L ${x1} ${y1} A 50 50 0 ${largeArcFlag} 1 ${x2} ${y2} Z`;
               
-              // Text position
               const midAngle = ((startAngle + endAngle) / 2) * Math.PI / 180;
               const textX = 50 + 32 * Math.cos(midAngle);
               const textY = 50 + 32 * Math.sin(midAngle);

@@ -2,14 +2,18 @@ import { useState, useEffect } from "react";
 import { SpinWheel } from "@/components/sorte/SpinWheel";
 import { PrizeModal } from "@/components/sorte/PrizeModal";
 import { ConfettiEffect } from "@/components/sorte/ConfettiEffect";
+import { BottomNav } from "@/components/BottomNav";
 import { Button } from "@/components/ui/button";
 import { Dices, Sparkles } from "lucide-react";
 
-const SPIN_KEY = "lastSpinDate";
+const SPINS_DATE_KEY = "dailySpinsDate";
+const SPINS_COUNT_KEY = "dailySpinsCount";
+const MAX_DAILY_SPINS = 3;
 
 export default function Sorte() {
   const [isSpinning, setIsSpinning] = useState(false);
   const [canSpin, setCanSpin] = useState(true);
+  const [remainingSpins, setRemainingSpins] = useState(MAX_DAILY_SPINS);
   const [wonPrize, setWonPrize] = useState<string | null>(null);
   const [showConfetti, setShowConfetti] = useState(false);
   const [showModal, setShowModal] = useState(false);
@@ -19,20 +23,32 @@ export default function Sorte() {
   }, []);
 
   const checkCanSpin = () => {
-    const lastSpin = localStorage.getItem(SPIN_KEY);
-    if (!lastSpin) {
-      setCanSpin(true);
-      return;
-    }
-    
-    const lastDate = new Date(lastSpin).toDateString();
+    const savedDate = localStorage.getItem(SPINS_DATE_KEY);
+    const savedCount = localStorage.getItem(SPINS_COUNT_KEY);
     const today = new Date().toDateString();
-    setCanSpin(lastDate !== today);
+
+    if (!savedDate || savedDate !== today) {
+      // New day, reset spins
+      localStorage.setItem(SPINS_DATE_KEY, today);
+      localStorage.setItem(SPINS_COUNT_KEY, "0");
+      setRemainingSpins(MAX_DAILY_SPINS);
+      setCanSpin(true);
+    } else {
+      const usedSpins = parseInt(savedCount || "0");
+      const remaining = MAX_DAILY_SPINS - usedSpins;
+      setRemainingSpins(remaining);
+      setCanSpin(remaining > 0);
+    }
   };
 
   const recordSpin = () => {
-    localStorage.setItem(SPIN_KEY, new Date().toISOString());
-    setCanSpin(false);
+    const currentCount = parseInt(localStorage.getItem(SPINS_COUNT_KEY) || "0");
+    const newCount = currentCount + 1;
+    localStorage.setItem(SPINS_COUNT_KEY, newCount.toString());
+
+    const remaining = MAX_DAILY_SPINS - newCount;
+    setRemainingSpins(remaining);
+    setCanSpin(remaining > 0);
   };
 
   const handleSpin = () => {
@@ -56,7 +72,7 @@ export default function Sorte() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-950 via-black to-gray-900 relative overflow-hidden pb-20">
+    <div className="min-h-screen bg-gradient-to-br from-gray-950 via-black to-gray-900 relative overflow-hidden pb-24">
       {/* Background effects */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-amber-900/20 via-transparent to-transparent" />
       <div className="absolute top-0 left-1/4 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl" />
@@ -70,7 +86,7 @@ export default function Sorte() {
           <div className="flex items-center justify-center gap-2 mb-2">
             <Sparkles className="w-6 h-6 text-amber-400 animate-pulse" />
             <h1 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-200 bg-clip-text text-transparent tracking-wider">
-              ROLETA DA SORTE
+              ROLETA DO GIRO
             </h1>
             <Sparkles className="w-6 h-6 text-amber-400 animate-pulse" />
           </div>
@@ -119,7 +135,7 @@ export default function Sorte() {
 
         {canSpin && !isSpinning && (
           <p className="mt-4 text-gray-500 text-sm">
-            Você tem 1 giro disponível hoje
+            Você tem {remainingSpins} {remainingSpins === 1 ? 'giro disponível' : 'giros disponíveis'} hoje
           </p>
         )}
       </div>
@@ -130,6 +146,9 @@ export default function Sorte() {
         onClose={() => setShowModal(false)}
         prize={wonPrize}
       />
+
+      {/* Bottom Navigation */}
+      <BottomNav />
     </div>
   );
 }
