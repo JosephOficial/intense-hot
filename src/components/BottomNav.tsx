@@ -1,4 +1,4 @@
-import { Home, MessageSquare, User, MessageCircle, PartyPopper, Heart } from "lucide-react";
+import { Home, MessageSquare, User, MessageCircle, Dices } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { memo } from "react";
 import { useUnreadMessages } from "@/hooks/useUnreadMessages";
@@ -23,6 +23,10 @@ export const BottomNav = memo(function BottomNav() {
               </span>}
           </div>
           <span className="text-xs">Chat</span>
+        </Link>
+        <Link to="/sorte" className={`bottom-nav-item ${location.pathname === "/sorte" ? "active" : ""}`}>
+          <Dices size={24} />
+          <span className="text-xs">Sorte</span>
         </Link>
         <Link to="/profile" className={`bottom-nav-item ${location.pathname === "/profile" ? "active" : ""}`}>
           <User size={24} />
