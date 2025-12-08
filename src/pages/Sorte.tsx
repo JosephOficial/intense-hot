@@ -51,10 +51,14 @@ export default function Sorte() {
     setCanSpin(remaining > 0);
   };
 
-  const handleSpin = () => {
+  const handleSpinStart = () => {
     if (!canSpin || isSpinning) return;
     setIsSpinning(true);
     setWonPrize(null);
+  };
+
+  const handleSpin = () => {
+    handleSpinStart();
   };
 
   const handleSpinEnd = (prize: string) => {
@@ -104,7 +108,9 @@ export default function Sorte() {
           <div className="relative bg-white/5 backdrop-blur-xl rounded-3xl p-6 md:p-8 border border-white/10 shadow-2xl">
             <SpinWheel 
               isSpinning={isSpinning} 
-              onSpinEnd={handleSpinEnd} 
+              onSpinEnd={handleSpinEnd}
+              onSpinStart={handleSpinStart}
+              canSpin={canSpin}
             />
           </div>
         </div>
