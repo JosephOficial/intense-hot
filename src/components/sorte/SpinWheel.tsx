@@ -61,7 +61,7 @@ export function SpinWheel({ isSpinning, onSpinEnd }: SpinWheelProps) {
     }
   };
 
-  // Play victory sound
+  // Play epic victory sound
   const playVictorySound = () => {
     try {
       if (!audioContextRef.current) {
@@ -69,7 +69,8 @@ export function SpinWheel({ isSpinning, onSpinEnd }: SpinWheelProps) {
       }
       
       const ctx = audioContextRef.current;
-      const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6 (victory chord)
+      // Epic fanfare: C5, E5, G5, C6, E6 (ascending victory)
+      const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
       
       notes.forEach((freq, index) => {
         const oscillator = ctx.createOscillator();
@@ -79,15 +80,29 @@ export function SpinWheel({ isSpinning, onSpinEnd }: SpinWheelProps) {
         gainNode.connect(ctx.destination);
         
         oscillator.frequency.value = freq;
-        oscillator.type = 'sine';
+        oscillator.type = 'triangle'; // Brighter, more celebratory sound
         
-        const startTime = ctx.currentTime + index * 0.1;
-        gainNode.gain.setValueAtTime(0.15, startTime);
-        gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 0.3);
+        const startTime = ctx.currentTime + index * 0.12;
+        gainNode.gain.setValueAtTime(0.2, startTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 0.4);
         
         oscillator.start(startTime);
-        oscillator.stop(startTime + 0.3);
+        oscillator.stop(startTime + 0.4);
       });
+      
+      // Add shimmer effect at the end
+      setTimeout(() => {
+        const shimmer = ctx.createOscillator();
+        const shimmerGain = ctx.createGain();
+        shimmer.connect(shimmerGain);
+        shimmerGain.connect(ctx.destination);
+        shimmer.frequency.value = 2093.00; // C7 - high sparkle
+        shimmer.type = 'sine';
+        shimmerGain.gain.setValueAtTime(0.15, ctx.currentTime);
+        shimmerGain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
+        shimmer.start(ctx.currentTime);
+        shimmer.stop(ctx.currentTime + 0.5);
+      }, 600);
     } catch (e) {
       // Audio not supported
     }
@@ -97,18 +112,18 @@ export function SpinWheel({ isSpinning, onSpinEnd }: SpinWheelProps) {
     if (isSpinning && !hasSpunRef.current) {
       hasSpunRef.current = true;
       
-      // Start tick sounds - faster at start, slower at end
-      let tickDelay = 50;
-      const maxDelay = 300;
-      const totalDuration = 3800; // Stop ticks before animation ends
+      // Start tick sounds - faster at start, slower at end (longer duration for suspense)
+      let tickDelay = 40;
+      const maxDelay = 400;
+      const totalDuration = 5500; // Longer tick duration for more suspense
       let elapsed = 0;
       
       const tick = () => {
         if (elapsed < totalDuration) {
           playTickSound();
           elapsed += tickDelay;
-          // Gradually slow down the ticks
-          tickDelay = Math.min(tickDelay * 1.03, maxDelay);
+          // Gradually slow down the ticks more dramatically
+          tickDelay = Math.min(tickDelay * 1.04, maxDelay);
           tickIntervalRef.current = setTimeout(tick, tickDelay);
         }
       };
@@ -119,16 +134,16 @@ export function SpinWheel({ isSpinning, onSpinEnd }: SpinWheelProps) {
       const prizeIndex = Math.floor(Math.random() * PRIZES.length);
       const segmentAngle = 360 / PRIZES.length;
       
-      // Calculate rotation
+      // Calculate rotation - MORE rotations for suspense
       const prizeAngle = prizeIndex * segmentAngle;
-      const extraRotations = 5 * 360;
+      const extraRotations = 8 * 360; // 8 full rotations instead of 5
       const randomOffset = Math.random() * (segmentAngle * 0.6) + (segmentAngle * 0.2);
       
       const finalRotation = extraRotations + (360 - prizeAngle - randomOffset);
       
       setRotation(prev => prev + finalRotation);
       
-      // Trigger end after animation
+      // Trigger end after animation (6 seconds now)
       setTimeout(() => {
         // Clear tick interval
         if (tickIntervalRef.current) {
@@ -142,7 +157,7 @@ export function SpinWheel({ isSpinning, onSpinEnd }: SpinWheelProps) {
         
         onSpinEnd(PRIZES[prizeIndex].label);
         hasSpunRef.current = false;
-      }, 4000);
+      }, 6000);
     }
     
     return () => {
@@ -170,7 +185,7 @@ export function SpinWheel({ isSpinning, onSpinEnd }: SpinWheelProps) {
           className="relative w-full h-full rounded-full overflow-hidden shadow-inner"
           style={{
             transform: `rotate(${rotation}deg)`,
-            transition: isSpinning ? 'transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99)' : 'none',
+            transition: isSpinning ? 'transform 6s cubic-bezier(0.15, 0.70, 0.08, 1.0)' : 'none',
           }}
         >
           <svg viewBox="0 0 100 100" className="w-full h-full">
