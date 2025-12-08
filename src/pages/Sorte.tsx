@@ -8,7 +8,7 @@ import { Dices, Sparkles } from "lucide-react";
 
 const SPINS_DATE_KEY = "dailySpinsDate";
 const SPINS_COUNT_KEY = "dailySpinsCount";
-const MAX_DAILY_SPINS = 3;
+const MAX_DAILY_SPINS = 10;
 
 export default function Sorte() {
   const [isSpinning, setIsSpinning] = useState(false);
