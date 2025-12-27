@@ -23,10 +23,10 @@ interface SpinWheelProps {
   isSpinning: boolean;
   onSpinEnd: (prize: string) => void;
   onSpinStart?: () => void;
-  canSpin: boolean;
+  hasFreeSpin: boolean;
 }
 
-export function SpinWheel({ isSpinning, onSpinEnd, onSpinStart, canSpin }: SpinWheelProps) {
+export function SpinWheel({ isSpinning, onSpinEnd, onSpinStart, hasFreeSpin }: SpinWheelProps) {
   const [rotation, setRotation] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -138,7 +138,7 @@ export function SpinWheel({ isSpinning, onSpinEnd, onSpinStart, canSpin }: SpinW
 
   // Start spinning animation with velocity
   const startSpinAnimation = useCallback((initialVelocity: number) => {
-    if (!canSpin || isAnimating) return;
+    if (isAnimating) return;
     
     // Need minimum velocity to trigger spin
     const minVelocity = 5;
@@ -152,8 +152,16 @@ export function SpinWheel({ isSpinning, onSpinEnd, onSpinStart, canSpin }: SpinW
     const extraRotations = (3 + velocityFactor) * 360;
     const direction = initialVelocity > 0 ? 1 : -1;
     
-    // Random prize selection
-    const prizeIndex = Math.floor(Math.random() * PRIZES.length);
+    // Prize selection - if no free spin, always land on "Fique Tentando"
+    let prizeIndex: number;
+    if (hasFreeSpin) {
+      prizeIndex = Math.floor(Math.random() * PRIZES.length);
+    } else {
+      // Find a "Fique Tentando" segment
+      prizeIndex = PRIZES.findIndex(p => p.label.toLowerCase().includes("tentando"));
+      if (prizeIndex === -1) prizeIndex = 1; // fallback
+    }
+    
     const segmentAngle = 360 / PRIZES.length;
     const prizeAngle = prizeIndex * segmentAngle;
     const randomOffset = Math.random() * (segmentAngle * 0.6) + (segmentAngle * 0.2);
@@ -185,18 +193,19 @@ export function SpinWheel({ isSpinning, onSpinEnd, onSpinStart, canSpin }: SpinW
         clearTimeout(tickIntervalRef.current);
       }
       
-      if (!PRIZES[prizeIndex].label.toLowerCase().includes("tentando")) {
+      // Only play victory sound if has free spin and won
+      if (hasFreeSpin && !PRIZES[prizeIndex].label.toLowerCase().includes("tentando")) {
         playVictorySound();
       }
       
       onSpinEnd(PRIZES[prizeIndex].label);
       setIsAnimating(false);
     }, 6000);
-  }, [canSpin, isAnimating, rotation, onSpinStart, onSpinEnd, playTickSound, playVictorySound]);
+  }, [isAnimating, rotation, onSpinStart, onSpinEnd, playTickSound, playVictorySound, hasFreeSpin]);
 
   // Handle drag start
   const handleDragStart = useCallback((clientX: number, clientY: number) => {
-    if (!canSpin || isAnimating || isSpinning) return;
+    if (isAnimating || isSpinning) return;
     
     setIsDragging(true);
     const angle = getAngleFromCenter(clientX, clientY);
@@ -205,7 +214,7 @@ export function SpinWheel({ isSpinning, onSpinEnd, onSpinStart, canSpin }: SpinW
     lastAngle.current = angle;
     lastTime.current = Date.now();
     velocityHistory.current = [];
-  }, [canSpin, isAnimating, isSpinning, rotation, getAngleFromCenter]);
+  }, [isAnimating, isSpinning, rotation, getAngleFromCenter]);
 
   // Handle drag move
   const handleDragMove = useCallback((clientX: number, clientY: number) => {
@@ -321,7 +330,7 @@ export function SpinWheel({ isSpinning, onSpinEnd, onSpinStart, canSpin }: SpinW
   return (
     <div 
       ref={containerRef}
-      className={`relative w-72 h-72 md:w-80 md:h-80 ${canSpin && !isAnimating ? 'cursor-grab' : ''} ${isDragging ? 'cursor-grabbing' : ''}`}
+      className={`relative w-72 h-72 md:w-80 md:h-80 ${!isAnimating ? 'cursor-grab' : ''} ${isDragging ? 'cursor-grabbing' : ''}`}
     >
       {/* Pointer */}
       <div className="absolute -top-2 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
@@ -330,9 +339,9 @@ export function SpinWheel({ isSpinning, onSpinEnd, onSpinStart, canSpin }: SpinW
       </div>
 
       {/* Drag hint */}
-      {canSpin && !isAnimating && !isDragging && (
+      {!isAnimating && !isDragging && (
         <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 text-amber-400/60 text-xs whitespace-nowrap animate-pulse">
-          👆 Arraste para girar
+          👆 Arraste para girar {!hasFreeSpin && '(por diversão)'}
         </div>
       )}
 
