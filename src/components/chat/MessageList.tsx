@@ -1,6 +1,7 @@
 import { memo } from "react";
 import { Message } from "./types";
 import { MessageBubble } from "./MessageBubble";
+import { useAdminUsers } from "@/hooks/useAdminCheck";
 
 interface MessageListProps {
   messages: Message[];
@@ -9,6 +10,8 @@ interface MessageListProps {
 }
 
 export const MessageList = memo(function MessageList({ messages, userId, onReply }: MessageListProps) {
+  const { data: adminUsers } = useAdminUsers();
+  
   // Use flex-col-reverse to avoid array reversal
   return (
     <div 
@@ -17,15 +20,21 @@ export const MessageList = memo(function MessageList({ messages, userId, onReply
         background: "linear-gradient(to bottom, hsl(217, 33%, 12%), hsl(217, 33%, 8%))"
       }}
     >
-      {messages.map((message) => (
-        <MessageBubble
-          key={message.id}
-          message={message}
-          isOwnMessage={message.sender === userId}
-          onReply={onReply}
-          currentUserId={userId}
-        />
-      )).reverse()}
+      {messages.map((message) => {
+        // Check if message sender is admin
+        const isAdmin = adminUsers?.has(message.profile?.user_id || '') || false;
+        
+        return (
+          <MessageBubble
+            key={message.id}
+            message={message}
+            isOwnMessage={message.sender === userId}
+            onReply={onReply}
+            currentUserId={userId}
+            isAdmin={isAdmin}
+          />
+        );
+      }).reverse()}
     </div>
   );
 });
