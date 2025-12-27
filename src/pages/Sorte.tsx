@@ -12,11 +12,12 @@ const MAX_DAILY_SPINS = 10;
 
 export default function Sorte() {
   const [isSpinning, setIsSpinning] = useState(false);
-  const [canSpin, setCanSpin] = useState(true);
   const [remainingSpins, setRemainingSpins] = useState(MAX_DAILY_SPINS);
   const [wonPrize, setWonPrize] = useState<string | null>(null);
   const [showConfetti, setShowConfetti] = useState(false);
   const [showModal, setShowModal] = useState(false);
+  
+  const hasFreeSpin = remainingSpins > 0;
 
   useEffect(() => {
     checkCanSpin();
@@ -32,12 +33,10 @@ export default function Sorte() {
       localStorage.setItem(SPINS_DATE_KEY, today);
       localStorage.setItem(SPINS_COUNT_KEY, "0");
       setRemainingSpins(MAX_DAILY_SPINS);
-      setCanSpin(true);
     } else {
       const usedSpins = parseInt(savedCount || "0");
       const remaining = MAX_DAILY_SPINS - usedSpins;
       setRemainingSpins(remaining);
-      setCanSpin(remaining > 0);
     }
   };
 
@@ -48,11 +47,10 @@ export default function Sorte() {
 
     const remaining = MAX_DAILY_SPINS - newCount;
     setRemainingSpins(remaining);
-    setCanSpin(remaining > 0);
   };
 
   const handleSpinStart = () => {
-    if (!canSpin || isSpinning) return;
+    if (isSpinning) return;
     setIsSpinning(true);
     setWonPrize(null);
   };
@@ -63,6 +61,15 @@ export default function Sorte() {
 
   const handleSpinEnd = (prize: string) => {
     setIsSpinning(false);
+    
+    // Se não tem giro grátis, é só por diversão
+    if (!hasFreeSpin) {
+      setWonPrize("Apenas por diversão!");
+      setTimeout(() => setShowModal(true), 500);
+      return;
+    }
+    
+    // Giro com prêmio real
     setWonPrize(prize);
     recordSpin();
     
@@ -110,7 +117,7 @@ export default function Sorte() {
               isSpinning={isSpinning} 
               onSpinEnd={handleSpinEnd}
               onSpinStart={handleSpinStart}
-              canSpin={canSpin}
+              hasFreeSpin={hasFreeSpin}
             />
           </div>
         </div>
@@ -118,28 +125,30 @@ export default function Sorte() {
         {/* Spin Button */}
         <Button
           onClick={handleSpin}
-          disabled={!canSpin || isSpinning}
+          disabled={isSpinning}
           className={`
             relative px-12 py-6 text-xl font-bold rounded-full
             transition-all duration-300 transform
-            ${canSpin && !isSpinning 
-              ? 'bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-500 hover:from-amber-400 hover:via-yellow-400 hover:to-amber-400 text-black hover:scale-105 shadow-[0_0_30px_rgba(245,158,11,0.5)]' 
+            ${!isSpinning 
+              ? hasFreeSpin 
+                ? 'bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-500 hover:from-amber-400 hover:via-yellow-400 hover:to-amber-400 text-black hover:scale-105 shadow-[0_0_30px_rgba(245,158,11,0.5)]'
+                : 'bg-gradient-to-r from-purple-500 via-pink-500 to-purple-500 hover:from-purple-400 hover:via-pink-400 hover:to-purple-400 text-white hover:scale-105 shadow-[0_0_30px_rgba(168,85,247,0.5)]'
               : 'bg-gray-700 text-gray-400 cursor-not-allowed'
             }
           `}
         >
           <Dices className={`w-6 h-6 mr-2 ${isSpinning ? 'animate-spin' : ''}`} />
-          {isSpinning ? 'GIRANDO...' : canSpin ? 'GIRAR!' : 'VOLTE AMANHÃ'}
+          {isSpinning ? 'GIRANDO...' : hasFreeSpin ? 'GIRAR!' : 'GIRAR POR DIVERSÃO'}
         </Button>
 
         {/* Status message */}
-        {!canSpin && !isSpinning && (
-          <p className="mt-4 text-amber-400/80 text-center animate-pulse">
-            ✨ Volte amanhã para tentar novamente! ✨
+        {!hasFreeSpin && !isSpinning && (
+          <p className="mt-4 text-purple-400/80 text-center animate-pulse">
+            🎉 Giros esgotados! Gire por diversão! 🎉
           </p>
         )}
 
-        {canSpin && !isSpinning && (
+        {hasFreeSpin && !isSpinning && (
           <p className="mt-4 text-gray-500 text-sm">
             Você tem {remainingSpins} {remainingSpins === 1 ? 'giro disponível' : 'giros disponíveis'} hoje
           </p>
