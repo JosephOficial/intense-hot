@@ -9,6 +9,7 @@ import { toast } from "sonner";
 
 interface AdminColorSettingsProps {
   userId: string;
+  children?: React.ReactNode;
 }
 
 const PRESET_LINE_COLORS = [
@@ -31,7 +32,7 @@ const PRESET_TEXT_COLORS = [
   '#00ffff', // Ciano
 ];
 
-export function AdminColorSettings({ userId }: AdminColorSettingsProps) {
+export function AdminColorSettings({ userId, children }: AdminColorSettingsProps) {
   const { data: adminInfo } = useAdminCheck(userId);
   const updateColors = useUpdateAdminColors();
   
@@ -54,10 +55,12 @@ export function AdminColorSettings({ userId }: AdminColorSettingsProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="ghost" size="sm" className="gap-2">
-          <Palette className="h-4 w-4" />
-          Cores Admin
-        </Button>
+        {children || (
+          <Button variant="ghost" size="sm" className="gap-2">
+            <Palette className="h-4 w-4" />
+            Cores Admin
+          </Button>
+        )}
       </DialogTrigger>
       <DialogContent className="max-w-sm">
         <DialogHeader>

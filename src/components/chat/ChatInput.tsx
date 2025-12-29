@@ -2,7 +2,7 @@
 import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Sparkles, Mic, Send, X } from "lucide-react";
+import { Sparkles, Mic, Send, X, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { Message } from "./types";
@@ -15,6 +15,9 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer";
 import { usePresence } from "./usePresence";
+import { useSession } from "@supabase/auth-helpers-react";
+import { useAdminCheck } from "@/hooks/useAdminCheck";
+import { AdminColorSettings } from "@/components/admin/AdminColorSettings";
 
 interface ChatInputProps {
   groupId: string;
@@ -35,6 +38,10 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
   const audioChunksRef = useRef<BlobPart[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
   const { updateTypingStatus, updateRecordingStatus } = usePresence(groupId);
+  
+  const session = useSession();
+  const userId = session?.user?.id || "";
+  const { data: adminInfo } = useAdminCheck(userId);
   const handleMessageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setMessage(e.target.value);
     if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
@@ -319,6 +326,20 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
         )}
 
       <div className="flex items-center space-x-2">
+        {/* Engrenagem de configurações de cores para ADM */}
+        {adminInfo?.isAdmin && userId && (
+          <AdminColorSettings userId={userId}>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-gray-400 hover:text-primary shrink-0"
+              aria-label="Configurações de cores do ADM"
+            >
+              <Settings className="h-5 w-5" />
+            </Button>
+          </AdminColorSettings>
+        )}
+        
         <Input
           ref={inputRef}
           value={message}
