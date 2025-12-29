@@ -344,11 +344,11 @@
 /* Admin Message Animations */
 @keyframes admin-neon-pulse {
   0%, 100% {
-    box-shadow: 0 0 5px #ff0000, 0 0 10px #ff0000, 0 0 20px #ff0000;
+    box-shadow: 0 0 5px var(--admin-line-color, #ff0000), 0 0 10px var(--admin-line-color, #ff0000), 0 0 20px var(--admin-line-color, #ff0000);
     opacity: 1;
   }
   50% {
-    box-shadow: 0 0 10px #ff0000, 0 0 20px #ff0000, 0 0 40px #ff0000;
+    box-shadow: 0 0 10px var(--admin-line-color, #ff0000), 0 0 20px var(--admin-line-color, #ff0000), 0 0 40px var(--admin-line-color, #ff0000);
     opacity: 0.7;
   }
 }
@@ -356,34 +356,68 @@
 @keyframes admin-text-pulse {
   0%, 100% {
     opacity: 1;
-    text-shadow: 0 0 5px rgba(255, 255, 255, 0.8);
+    text-shadow: 0 0 5px var(--admin-text-color, #ffffff);
   }
   50% {
     opacity: 0.85;
-    text-shadow: 0 0 15px rgba(255, 255, 255, 1), 0 0 25px rgba(255, 255, 255, 0.5);
+    text-shadow: 0 0 15px var(--admin-text-color, #ffffff), 0 0 25px var(--admin-text-color, #ffffff);
   }
 }
 
 .admin-neon-line {
   height: 3px;
-  background: linear-gradient(90deg, transparent 0%, #ff0000 20%, #ff4444 50%, #ff0000 80%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, var(--admin-line-color, #ff0000) 20%, var(--admin-line-color, #ff0000) 50%, var(--admin-line-color, #ff0000) 80%, transparent 100%);
   animation: admin-neon-pulse 1.5s ease-in-out infinite;
   border-radius: 2px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-neon-line::before {
+  content: '⚠️ ATENÇÃO ⚠️';
+  position: absolute;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: var(--admin-line-color, #ff0000);
+  text-shadow: 0 0 5px var(--admin-line-color, #ff0000), 0 0 10px var(--admin-line-color, #ff0000);
+  background: hsl(var(--background));
+  padding: 0 12px;
+  animation: admin-text-pulse 1.5s ease-in-out infinite;
 }
 
 .admin-text-glow {
-  color: white !important;
+  color: var(--admin-text-color, #ffffff) !important;
   font-weight: 700 !important;
   animation: admin-text-pulse 2s ease-in-out infinite;
 }
 
 .admin-message-wrapper {
   position: relative;
-  padding: 8px 0;
+  padding: 12px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.admin-message-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 85%;
 }
 
 .admin-badge {
-  background: linear-gradient(135deg, #ff0000, #ff4444);
-  box-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+  background: linear-gradient(135deg, var(--admin-line-color, #ff0000), var(--admin-line-color, #ff0000));
+  box-shadow: 0 0 10px var(--admin-line-color, #ff0000);
   animation: admin-neon-pulse 2s ease-in-out infinite;
+}
+
+.admin-bubble {
+  border: 2px solid var(--admin-line-color, #ff0000) !important;
+  box-shadow: 0 0 15px var(--admin-line-color, #ff0000);
 }

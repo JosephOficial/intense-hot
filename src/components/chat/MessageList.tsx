@@ -10,7 +10,7 @@ interface MessageListProps {
 }
 
 export const MessageList = memo(function MessageList({ messages, userId, onReply }: MessageListProps) {
-  const { data: adminUsers } = useAdminUsers();
+  const { data: adminUsersMap } = useAdminUsers();
   
   // Use flex-col-reverse to avoid array reversal
   return (
@@ -21,8 +21,9 @@ export const MessageList = memo(function MessageList({ messages, userId, onReply
       }}
     >
       {messages.map((message) => {
-        // Check if message sender is admin
-        const isAdmin = adminUsers?.has(message.profile?.user_id || '') || false;
+        // Check if message sender is admin and get their colors
+        const adminInfo = adminUsersMap?.get(message.profile?.user_id || '');
+        const isAdmin = !!adminInfo;
         
         return (
           <MessageBubble
@@ -32,6 +33,8 @@ export const MessageList = memo(function MessageList({ messages, userId, onReply
             onReply={onReply}
             currentUserId={userId}
             isAdmin={isAdmin}
+            adminLineColor={adminInfo?.lineColor || '#ff0000'}
+            adminTextColor={adminInfo?.textColor || '#ffffff'}
           />
         );
       }).reverse()}

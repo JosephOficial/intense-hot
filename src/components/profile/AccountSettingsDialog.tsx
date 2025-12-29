@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { AdminColorSettings } from "@/components/admin/AdminColorSettings";
 
 interface AccountSettingsDialogProps {
   isOpen: boolean;
@@ -262,6 +263,9 @@ export function AccountSettingsDialog({
                 onCheckedChange={handleRadioToggle}
               />
             </div>
+
+            {/* Admin Color Settings - only visible for admins */}
+            <AdminColorSettings userId={profile.user_id} />
 
             <Separator />
 
