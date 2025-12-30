@@ -165,11 +165,31 @@ export function useDirectChat(userId: string | undefined) {
     if (!memoizedCurrentUserId || !memoizedUserId) return;
 
     try {
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('user_id', memoizedCurrentUserId)
-        .single();
+      // Buscar profile e verificar se é admin em paralelo
+      const [profileResult, adminResult] = await Promise.all([
+        supabase
+          .from('profiles')
+          .select('*')
+          .eq('user_id', memoizedCurrentUserId)
+          .single(),
+        supabase
+          .from('user_roles')
+          .select('role, line_color, text_color')
+          .eq('user_id', memoizedCurrentUserId)
+          .eq('role', 'admin')
+          .maybeSingle()
+      ]);
+
+      const profile = profileResult.data;
+      const adminInfo = adminResult.data;
+
+      // Incluir cores do admin no profile_data se for admin
+      const profileDataWithAdmin = {
+        ...profile,
+        isAdmin: !!adminInfo,
+        adminLineColor: adminInfo?.line_color || '#ff0000',
+        adminTextColor: adminInfo?.text_color || '#ffffff'
+      };
 
       const { error } = await supabase
         .from('direct_messages')
@@ -179,7 +199,7 @@ export function useDirectChat(userId: string | undefined) {
           sender_id: memoizedCurrentUserId,
           receiver_id: memoizedUserId,
           type,
-          profile_data: profile,
+          profile_data: profileDataWithAdmin,
           is_temporary: isTemporary || false
         });
 

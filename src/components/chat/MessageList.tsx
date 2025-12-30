@@ -1,7 +1,6 @@
 import { memo } from "react";
 import { Message } from "./types";
 import { MessageBubble } from "./MessageBubble";
-import { useAdminUsers } from "@/hooks/useAdminCheck";
 
 interface MessageListProps {
   messages: Message[];
@@ -10,8 +9,6 @@ interface MessageListProps {
 }
 
 export const MessageList = memo(function MessageList({ messages, userId, onReply }: MessageListProps) {
-  const { data: adminUsersMap } = useAdminUsers();
-  
   // Use flex-col-reverse to avoid array reversal
   return (
     <div 
@@ -21,9 +18,11 @@ export const MessageList = memo(function MessageList({ messages, userId, onReply
       }}
     >
       {messages.map((message) => {
-        // Check if message sender is admin and get their colors
-        const adminInfo = adminUsersMap?.get(message.profile?.user_id || '');
-        const isAdmin = !!adminInfo;
+        // Ler cores do profile_data da mensagem (salvas no momento do envio)
+        const profileData = message.profile as any;
+        const isAdmin = profileData?.isAdmin === true;
+        const adminLineColor = profileData?.adminLineColor || '#ff0000';
+        const adminTextColor = profileData?.adminTextColor || '#ffffff';
         
         return (
           <MessageBubble
@@ -33,8 +32,8 @@ export const MessageList = memo(function MessageList({ messages, userId, onReply
             onReply={onReply}
             currentUserId={userId}
             isAdmin={isAdmin}
-            adminLineColor={adminInfo?.lineColor || '#ff0000'}
-            adminTextColor={adminInfo?.textColor || '#ffffff'}
+            adminLineColor={adminLineColor}
+            adminTextColor={adminTextColor}
           />
         );
       }).reverse()}
