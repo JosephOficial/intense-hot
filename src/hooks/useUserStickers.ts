@@ -28,34 +28,51 @@ export function useUserStickers() {
     }
   });
 
-  // Upload de figurinha
+  // Upload de figurinha (suporta figurinhas animadas do WhatsApp)
   const uploadSticker = useMutation({
     mutationFn: async (file: File) => {
-      // 1. Validar tamanho (100KB máximo - regra WhatsApp)
-      if (file.size > 100 * 1024) {
-        throw new Error('Arquivo muito grande. Máximo: 100KB');
+      // 1. Validar tamanho (500KB máximo para figurinhas animadas)
+      const MAX_SIZE_KB = 500;
+      if (file.size > MAX_SIZE_KB * 1024) {
+        throw new Error(`Arquivo muito grande. Máximo: ${MAX_SIZE_KB}KB`);
       }
 
-      // 2. Validar formato (apenas PNG e WEBP)
-      const allowedTypes = ['image/webp', 'image/png'];
-      if (!allowedTypes.includes(file.type)) {
-        throw new Error('Formato inválido. Use apenas PNG ou WEBP');
+      // 2. Validar formato (WebP - inclui animado)
+      const allowedTypes = ['image/webp'];
+      const fileName = file.name.toLowerCase();
+      const isValidExtension = fileName.endsWith('.webp') || fileName.endsWith('.awebp');
+      
+      if (!allowedTypes.includes(file.type) && !isValidExtension) {
+        throw new Error('Formato inválido. Use apenas WebP (.webp ou .awebp)');
       }
 
       // 3. Validar dimensões (512x512px - regra WhatsApp)
-      const img = new Image();
-      const imageLoadPromise = new Promise((resolve, reject) => {
-        img.onload = () => resolve(true);
-        img.onerror = () => reject(new Error('Erro ao carregar imagem'));
-      });
-      img.src = URL.createObjectURL(file);
-      await imageLoadPromise;
-
-      if (img.width !== 512 || img.height !== 512) {
+      // Para WebP animado, usamos createImageBitmap que funciona melhor
+      let width: number;
+      let height: number;
+      
+      try {
+        const bitmap = await createImageBitmap(file);
+        width = bitmap.width;
+        height = bitmap.height;
+        bitmap.close();
+      } catch {
+        // Fallback para Image se createImageBitmap falhar
+        const img = new Image();
+        const imageLoadPromise = new Promise<void>((resolve, reject) => {
+          img.onload = () => resolve();
+          img.onerror = () => reject(new Error('Erro ao carregar imagem'));
+        });
+        img.src = URL.createObjectURL(file);
+        await imageLoadPromise;
+        width = img.width;
+        height = img.height;
         URL.revokeObjectURL(img.src);
+      }
+
+      if (width !== 512 || height !== 512) {
         throw new Error('Dimensões inválidas. Use 512x512 pixels');
       }
-      URL.revokeObjectURL(img.src);
 
       // 4. Gerar nome único
       const fileExt = file.name.split('.').pop();
