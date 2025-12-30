@@ -159,12 +159,31 @@ export const GroupChat = memo(function GroupChat({ groupId }: GroupChatProps) {
     if (!user) return;
 
     try {
-      // Get user profile
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('user_id', user.id)
-        .single();
+      // Get user profile e verificar se é admin em paralelo
+      const [profileResult, adminResult] = await Promise.all([
+        supabase
+          .from('profiles')
+          .select('*')
+          .eq('user_id', user.id)
+          .single(),
+        supabase
+          .from('user_roles')
+          .select('role, line_color, text_color')
+          .eq('user_id', user.id)
+          .eq('role', 'admin')
+          .maybeSingle()
+      ]);
+
+      const profile = profileResult.data;
+      const adminInfo = adminResult.data;
+
+      // Incluir cores do admin no profile_data se for admin
+      const profileDataWithAdmin = {
+        ...profile,
+        isAdmin: !!adminInfo,
+        adminLineColor: adminInfo?.line_color || '#ff0000',
+        adminTextColor: adminInfo?.text_color || '#ffffff'
+      };
 
       const { error } = await supabase
         .from('group_messages')
@@ -174,7 +193,7 @@ export const GroupChat = memo(function GroupChat({ groupId }: GroupChatProps) {
           content,
           message_type: type,
           file_url: fileUrl,
-          profile_data: profile,
+          profile_data: profileDataWithAdmin,
           reply_to: replyTo?.id
         });
 

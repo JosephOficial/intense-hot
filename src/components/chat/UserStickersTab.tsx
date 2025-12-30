@@ -114,7 +114,7 @@ export function UserStickersTab({ onStickerSelect, onClose }: UserStickersTabPro
       />
 
       <p className="text-xs text-muted-foreground text-center mt-4">
-        WebP animado • 512x512px • Máx: 500KB • Limite: 50
+        WebP animado • Máx: 500KB • Limite: 50
       </p>
     </div>
   );

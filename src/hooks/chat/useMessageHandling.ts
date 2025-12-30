@@ -30,16 +30,28 @@ export function useMessageHandling(
     console.log("[useMessageHandling] Sending message:", { content, type, groupId, userId: user.id });
 
     try {
-      const { data: profile, error: profileError } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('user_id', user.id)
-        .maybeSingle();
+      // Buscar profile e verificar se é admin em paralelo
+      const [profileResult, adminResult] = await Promise.all([
+        supabase
+          .from('profiles')
+          .select('*')
+          .eq('user_id', user.id)
+          .maybeSingle(),
+        supabase
+          .from('user_roles')
+          .select('role, line_color, text_color')
+          .eq('user_id', user.id)
+          .eq('role', 'admin')
+          .maybeSingle()
+      ]);
 
-      if (profileError) {
-        console.error("[useMessageHandling] Profile error:", profileError);
-        throw profileError;
+      if (profileResult.error) {
+        console.error("[useMessageHandling] Profile error:", profileResult.error);
+        throw profileResult.error;
       }
+
+      const profile = profileResult.data;
+      const adminInfo = adminResult.data;
 
       if (!profile) {
         console.error("[useMessageHandling] No profile found for user");
@@ -57,13 +69,21 @@ export function useMessageHandling(
       // Tipos que são arquivos de mídia (incluindo figurinhas)
       const isMediaType = ['image', 'video', 'audio', 'gif', 'temporary_image', 'temporary_video', 'premium_emoticon', 'custom_sticker'].includes(type);
 
+      // Incluir cores do admin no profile_data se for admin
+      const profileDataWithAdmin = {
+        ...profile,
+        isAdmin: !!adminInfo,
+        adminLineColor: adminInfo?.line_color || '#ff0000',
+        adminTextColor: adminInfo?.text_color || '#ffffff'
+      };
+
       const messageData = {
         content: isTextType ? content : (fileUrl || content),
         group_id: groupId,
         room_id: groupId,
         user_id: user.id,
         type,
-        profile_data: profile,
+        profile_data: profileDataWithAdmin,
         reply_to: null,
         file_url: isMediaType ? (fileUrl || content) : null,
         is_temporary: isTemporary || false
