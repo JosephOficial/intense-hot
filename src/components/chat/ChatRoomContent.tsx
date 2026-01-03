@@ -1,6 +1,6 @@
-
+import { memo } from "react";
 import { Message } from "./types";
-import { MessageList } from "./MessageList";
+import { OptimizedMessageList } from "./OptimizedMessageList";
 import { ChatInput } from "./ChatInput";
 
 interface ChatRoomContentProps {
@@ -14,7 +14,7 @@ interface ChatRoomContentProps {
   isLoading?: boolean;
 }
 
-export function ChatRoomContent({
+export const ChatRoomContent = memo(function ChatRoomContent({
   messages,
   userId,
   replyTo,
@@ -24,8 +24,6 @@ export function ChatRoomContent({
   groupId,
   isLoading = false
 }: ChatRoomContentProps) {
-  console.log("[ChatRoomContent] Rendering with messages:", messages?.length || 0);
-  
   return (
     <div className="flex flex-col h-screen pt-36">
       {isLoading ? (
@@ -33,7 +31,7 @@ export function ChatRoomContent({
           <div className="text-white">Carregando mensagens...</div>
         </div>
       ) : (
-        <MessageList 
+        <OptimizedMessageList 
           messages={messages}
           userId={userId}
           onReply={onReply}
@@ -48,4 +46,4 @@ export function ChatRoomContent({
       />
     </div>
   );
-}
+});

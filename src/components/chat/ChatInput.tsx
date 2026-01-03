@@ -1,5 +1,4 @@
-
-import { useState, useRef } from "react";
+import { useState, useRef, memo, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sparkles, Mic, Send, X, Settings } from "lucide-react";
@@ -26,7 +25,7 @@ interface ChatInputProps {
   onCancelReply?: () => void;
 }
 
-export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: ChatInputProps) {
+export const ChatInput = memo(function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: ChatInputProps) {
   const [message, setMessage] = useState("");
   const [isRecording, setIsRecording] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
@@ -443,4 +442,4 @@ export function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: Ch
       </div>
     </>
   );
-}
+});

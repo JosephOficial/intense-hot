@@ -1,5 +1,6 @@
+import { memo } from "react";
 import { Message } from "./types";
-import { MessageList } from "./MessageList";
+import { OptimizedMessageList } from "./OptimizedMessageList";
 import { ChatInput } from "./ChatInput";
 
 interface DirectChatContentProps {
@@ -8,14 +9,14 @@ interface DirectChatContentProps {
   onSendMessage: (content: string, type: string, fileUrl?: string) => Promise<void>;
 }
 
-export function DirectChatContent({ 
+export const DirectChatContent = memo(function DirectChatContent({ 
   messages, 
   userId, 
   onSendMessage 
 }: DirectChatContentProps) {
   return (
     <>
-      <MessageList 
+      <OptimizedMessageList 
         messages={messages}
         userId={userId}
         onReply={() => {}}
@@ -29,4 +30,4 @@ export function DirectChatContent({
       </div>
     </>
   );
-}
+});
