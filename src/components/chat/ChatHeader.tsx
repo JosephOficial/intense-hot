@@ -1,8 +1,8 @@
-
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, MoreVertical } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { RoomMembersDialog } from "./RoomMembersDialog";
 
 interface ChatHeaderProps {
   groupName: string;
@@ -16,6 +16,7 @@ interface ChatHeaderProps {
   };
   onOpenSettings?: () => void;
   showSettings?: boolean;
+  roomId?: string;
 }
 
 // Messages that will rotate in the marquee
@@ -26,56 +27,86 @@ export function ChatHeader({
   onlineUsers,
   userStatus,
   onOpenSettings,
-  showSettings = false
+  showSettings = false,
+  roomId
 }: ChatHeaderProps) {
   const navigate = useNavigate();
+  const [showMembers, setShowMembers] = useState(false);
 
-  return <div className="fixed top-0 left-0 right-0 z-10">
-      <div className="bg-cover bg-center h-40 max-w-4xl mx-auto" style={{
-      backgroundImage: `url(${getGroupImage(groupName)})`,
-      position: 'relative'
-    }}>
-        <div className="absolute inset-0 bg-gradient-to-b from-black/60 to-transparent">
-          <div className="p-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-3">
-                <Button variant="ghost" size="icon" className="text-white hover:bg-white/20" onClick={() => navigate(-1)}>
-                  <ChevronLeft className="h-6 w-6" />
-                </Button>
-                <h2 className="text-xl font-semibold text-white">{groupName}</h2>
+  return (
+    <>
+      <div className="fixed top-0 left-0 right-0 z-10">
+        <div 
+          className="bg-cover bg-center h-40 max-w-4xl mx-auto cursor-pointer" 
+          style={{
+            backgroundImage: `url(${getGroupImage(groupName)})`,
+            position: 'relative'
+          }}
+          onClick={() => roomId && setShowMembers(true)}
+        >
+          <div className="absolute inset-0 bg-gradient-to-b from-black/60 to-transparent">
+            <div className="p-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-3">
+                  <Button 
+                    variant="ghost" 
+                    size="icon" 
+                    className="text-white hover:bg-white/20" 
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      navigate(-1);
+                    }}
+                  >
+                    <ChevronLeft className="h-6 w-6" />
+                  </Button>
+                  <h2 className="text-xl font-semibold text-white">{groupName}</h2>
+                </div>
+                {showSettings && onOpenSettings && (
+                  <Button 
+                    variant="ghost" 
+                    size="icon" 
+                    className="text-white hover:bg-white/20"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onOpenSettings();
+                    }}
+                  >
+                    <MoreVertical className="h-5 w-5" />
+                  </Button>
+                )}
               </div>
-              {showSettings && onOpenSettings && (
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  className="text-white hover:bg-white/20"
-                  onClick={onOpenSettings}
-                >
-                  <MoreVertical className="h-5 w-5" />
-                </Button>
-              )}
+            </div>
+          </div>
+        </div>
+        
+        <div className="bg-dark border-b border-gray-800 overflow-hidden">
+          <div className="py-3 px-4 relative overflow-hidden">
+            <div className="marquee-container overflow-hidden w-full">
+              <div className="sequential-marquee flex">
+                {announcements.map((announcement, index) => (
+                  <span 
+                    key={index} 
+                    className="inline-block whitespace-nowrap px-8 sequential-marquee-item"
+                  >
+                    {announcement}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
         </div>
       </div>
-      
-      <div className="bg-dark border-b border-gray-800 overflow-hidden">
-        <div className="py-3 px-4 relative overflow-hidden">
-          <div className="marquee-container overflow-hidden w-full">
-            <div className="sequential-marquee flex">
-              {announcements.map((announcement, index) => (
-                <span 
-                  key={index} 
-                  className="inline-block whitespace-nowrap px-8 sequential-marquee-item"
-                >
-                  {announcement}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>;
+
+      {roomId && (
+        <RoomMembersDialog
+          open={showMembers}
+          onOpenChange={setShowMembers}
+          roomId={roomId}
+          roomName={groupName}
+        />
+      )}
+    </>
+  );
 }
 
 function getGroupImage(groupName: string): string {

@@ -53,9 +53,9 @@ export const ChatRoom = memo(function ChatRoom({ groupId, groupName }: ChatRoomP
   // Usar o hook de countdown compartilhado
   const { showCountdown, remainingTime, hideCountdown, startCountdown } = useSharedCountdown(groupId);
 
-  // Verificar se o usuário é o criador da sala
+  // Verificar se o usuário é o criador da sala e adicionar como membro
   useEffect(() => {
-    const checkCreator = async () => {
+    const checkCreatorAndJoinRoom = async () => {
       if (!user?.id) return;
       
       const { data } = await supabase
@@ -65,9 +65,41 @@ export const ChatRoom = memo(function ChatRoom({ groupId, groupName }: ChatRoomP
         .single();
       
       setIsCreator(data?.creator_id === user.id);
+
+      // Adicionar usuário como membro da sala (se ainda não for)
+      const { data: existingMember } = await supabase
+        .from('room_members')
+        .select('id')
+        .eq('room_id', groupId)
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (!existingMember) {
+        await supabase
+          .from('room_members')
+          .insert({
+            room_id: groupId,
+            user_id: user.id,
+            role: data?.creator_id === user.id ? 'admin' : 'member'
+          });
+      }
     };
     
-    checkCreator();
+    checkCreatorAndJoinRoom();
+
+    // Remover usuário da sala quando sair
+    return () => {
+      if (user?.id) {
+        supabase
+          .from('room_members')
+          .delete()
+          .eq('room_id', groupId)
+          .eq('user_id', user.id)
+          .then(() => {
+            console.log('[ChatRoom] User left room');
+          });
+      }
+    };
   }, [user?.id, groupId]);
 
   // Memoize clear messages handler
@@ -214,6 +246,7 @@ export const ChatRoom = memo(function ChatRoom({ groupId, groupName }: ChatRoomP
         userStatus={userStatus}
         onOpenSettings={() => setShowSettings(true)}
         showSettings={isCreator}
+        roomId={groupId}
       />
 
       <RoomSettings
