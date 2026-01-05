@@ -62,18 +62,8 @@ export function ProfileHeader({
   }, [isOwnProfile]);
   const handleAvatarChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     try {
-      console.log('[ProfileHeader] Avatar change triggered');
       const file = event.target.files?.[0];
-      if (!file || uploading) {
-        console.log('[ProfileHeader] No file or already uploading', { file, uploading });
-        return;
-      }
-
-      console.log('[ProfileHeader] File selected:', { 
-        name: file.name, 
-        type: file.type, 
-        size: file.size 
-      });
+      if (!file || uploading) return;
 
       // Validar tipo e tamanho
       if (!file.type.startsWith('image/')) {
@@ -100,19 +90,28 @@ export function ProfileHeader({
         description: "Fazendo upload da nova foto"
       });
 
-      // Upload para o storage
-      const fileExt = file.name.split('.').pop();
-      const filePath = `${profile.user_id}/${crypto.randomUUID()}.${fileExt}`;
+      // Obter o auth.uid() atual - IMPORTANTE: usar auth.uid() e não profile.user_id
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        throw new Error('Usuário não autenticado');
+      }
+
+      // Upload para o storage usando auth.uid() no path (exigido pela política RLS)
+      const fileExt = file.name.split('.').pop()?.toLowerCase() || 'jpg';
+      const filePath = `${user.id}/${crypto.randomUUID()}.${fileExt}`;
       
       const { error: uploadError } = await supabase.storage
         .from('user-content')
         .upload(filePath, file, {
           upsert: false,
           contentType: file.type,
-          cacheControl: '0'
+          cacheControl: '3600'
         });
 
-      if (uploadError) throw uploadError;
+      if (uploadError) {
+        console.error('Upload error:', uploadError);
+        throw new Error(`Erro no upload: ${uploadError.message}`);
+      }
 
       // Obter URL pública
       const { data: { publicUrl } } = supabase.storage
@@ -123,22 +122,25 @@ export function ProfileHeader({
       const { error: updateError } = await supabase
         .from('profiles')
         .update({ avatar_url: publicUrl })
-        .eq('user_id', profile.user_id);
+        .eq('user_id', user.id);
 
-      if (updateError) throw updateError;
+      if (updateError) {
+        console.error('Update error:', updateError);
+        throw new Error(`Erro ao salvar: ${updateError.message}`);
+      }
 
-      // Atualizar estado local e forçar re-render
+      // Atualizar estado local
       setLocalAvatarUrl(`${publicUrl}?v=${Date.now()}`);
       
-      // Invalidar cache do React Query para forçar refetch
+      // Invalidar cache
       await queryClient.invalidateQueries({ queryKey: ['profile'] });
+      await queryClient.invalidateQueries({ queryKey: ['optimized-profile'] });
       
       toast({
         title: "Sucesso",
-        description: "Foto de perfil atualizada com sucesso"
+        description: "Foto de perfil atualizada!"
       });
 
-      // Limpar input e chamar callback
       event.target.value = "";
       onAvatarUpdate?.(publicUrl);
       onProfileUpdate?.();
