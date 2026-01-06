@@ -53,6 +53,28 @@ export const ChatRoom = memo(function ChatRoom({ groupId, groupName }: ChatRoomP
   // Usar o hook de countdown compartilhado
   const { showCountdown, remainingTime, hideCountdown, startCountdown } = useSharedCountdown(groupId);
 
+  // Chave para armazenar membros das salas no storage
+  const ROOM_MEMBERS_KEY = 'room_members_registry';
+
+  // Função para obter o registro de membros
+  const getMembersRegistry = useCallback(() => {
+    try {
+      const stored = localStorage.getItem(ROOM_MEMBERS_KEY);
+      return stored ? JSON.parse(stored) : {};
+    } catch {
+      return {};
+    }
+  }, []);
+
+  // Função para salvar o registro de membros
+  const saveMembersRegistry = useCallback((registry: Record<string, Record<string, { oderId: string; joinedAt: string }>>) => {
+    localStorage.setItem(ROOM_MEMBERS_KEY, JSON.stringify(registry));
+    window.dispatchEvent(new StorageEvent('storage', {
+      key: ROOM_MEMBERS_KEY,
+      newValue: JSON.stringify(registry)
+    }));
+  }, []);
+
   // Verificar se o usuário é o criador da sala e adicionar como membro
   useEffect(() => {
     const checkCreatorAndJoinRoom = async () => {
@@ -66,23 +88,19 @@ export const ChatRoom = memo(function ChatRoom({ groupId, groupName }: ChatRoomP
       
       setIsCreator(data?.creator_id === user.id);
 
-      // Adicionar usuário como membro da sala (se ainda não for)
-      const { data: existingMember } = await supabase
-        .from('room_members')
-        .select('id')
-        .eq('room_id', groupId)
-        .eq('user_id', user.id)
-        .maybeSingle();
-
-      if (!existingMember) {
-        await supabase
-          .from('room_members')
-          .insert({
-            room_id: groupId,
-            user_id: user.id,
-            role: data?.creator_id === user.id ? 'admin' : 'member'
-          });
+      // Adicionar usuário ao registro de membros local
+      const registry = getMembersRegistry();
+      
+      if (!registry[groupId]) {
+        registry[groupId] = {};
       }
+      
+      registry[groupId][user.id] = {
+        oderId: user.id,
+        joinedAt: new Date().toISOString()
+      };
+      
+      saveMembersRegistry(registry);
     };
     
     checkCreatorAndJoinRoom();
@@ -90,17 +108,17 @@ export const ChatRoom = memo(function ChatRoom({ groupId, groupName }: ChatRoomP
     // Remover usuário da sala quando sair
     return () => {
       if (user?.id) {
-        supabase
-          .from('room_members')
-          .delete()
-          .eq('room_id', groupId)
-          .eq('user_id', user.id)
-          .then(() => {
-            console.log('[ChatRoom] User left room');
-          });
+        const registry = getMembersRegistry();
+        
+        if (registry[groupId] && registry[groupId][user.id]) {
+          delete registry[groupId][user.id];
+          saveMembersRegistry(registry);
+        }
+        
+        console.log('[ChatRoom] User left room');
       }
     };
-  }, [user?.id, groupId]);
+  }, [user?.id, groupId, getMembersRegistry, saveMembersRegistry]);
 
   // Memoize clear messages handler
   const handleClearMessages = useCallback(async () => {
