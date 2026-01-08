@@ -1,12 +1,12 @@
-import { memo, useEffect, useState } from "react";
+import { memo, useEffect, useState, useMemo } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
-import { User, LogOut, Image, Play } from "lucide-react";
+import { User, LogOut, Image, Play, Search, ChevronRight } from "lucide-react";
 import { useUser } from "@supabase/auth-helpers-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -58,6 +58,7 @@ export const RoomMembersDialog = memo(function RoomMembersDialog({
   const [isLoadingMedia, setIsLoadingMedia] = useState(true);
   const [isLeaving, setIsLeaving] = useState(false);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
   const navigate = useNavigate();
   const user = useUser();
   const { toast } = useToast();
@@ -75,7 +76,6 @@ export const RoomMembersDialog = memo(function RoomMembersDialog({
   // Função para salvar o registro de membros
   const saveMembersRegistry = (registry: RoomMembersRegistry) => {
     localStorage.setItem(ROOM_MEMBERS_KEY, JSON.stringify(registry));
-    // Disparar evento para outras tabs/componentes
     window.dispatchEvent(new StorageEvent('storage', {
       key: ROOM_MEMBERS_KEY,
       newValue: JSON.stringify(registry)
@@ -89,7 +89,6 @@ export const RoomMembersDialog = memo(function RoomMembersDialog({
     const fetchMembers = async () => {
       setIsLoading(true);
       try {
-        // Obter IDs dos membros do registro local
         const registry = getMembersRegistry();
         const roomMembers = registry[roomId] || {};
         const userIds = Object.keys(roomMembers);
@@ -100,7 +99,6 @@ export const RoomMembersDialog = memo(function RoomMembersDialog({
           return;
         }
 
-        // Buscar perfis dos membros
         const { data: profiles, error: profilesError } = await supabase
           .from('profiles')
           .select('id, user_id, username, full_name, avatar_url, is_couple, partner_avatar_url')
@@ -118,7 +116,6 @@ export const RoomMembersDialog = memo(function RoomMembersDialog({
 
     fetchMembers();
 
-    // Listener para mudanças no localStorage
     const handleStorageChange = (e: StorageEvent) => {
       if (e.key === ROOM_MEMBERS_KEY) {
         fetchMembers();
@@ -126,8 +123,6 @@ export const RoomMembersDialog = memo(function RoomMembersDialog({
     };
 
     window.addEventListener('storage', handleStorageChange);
-
-    // Atualizar periodicamente
     const interval = setInterval(fetchMembers, 3000);
 
     return () => {
@@ -176,7 +171,6 @@ export const RoomMembersDialog = memo(function RoomMembersDialog({
     setIsLeaving(true);
     
     try {
-      // Remover usuário do registro de membros
       const registry = getMembersRegistry();
       
       if (registry[roomId] && registry[roomId][user.id]) {
@@ -203,44 +197,117 @@ export const RoomMembersDialog = memo(function RoomMembersDialog({
     }
   };
 
-  const photos = media.filter(m => m.type === 'image' || m.type === 'temporary_image');
-  const videos = media.filter(m => m.type === 'video' || m.type === 'temporary_video');
+  // Filtrar membros pela pesquisa
+  const filteredMembers = useMemo(() => {
+    if (!searchTerm.trim()) return members;
+    
+    const search = searchTerm.toLowerCase();
+    return members.filter(member => 
+      member.full_name?.toLowerCase().includes(search) ||
+      member.username?.toLowerCase().includes(search)
+    );
+  }, [members, searchTerm]);
+
+  const isVideo = (type: string) => type === 'video' || type === 'temporary_video';
 
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="bg-dark border-white/10 text-white max-w-sm flex flex-col max-h-[85vh]">
-          <DialogHeader>
+        <DialogContent className="bg-dark border-white/10 text-white max-w-sm flex flex-col max-h-[85vh] p-0">
+          <DialogHeader className="p-4 pb-0">
             <DialogTitle className="text-white flex items-center gap-2">
               <User className="h-5 w-5" />
               {roomName}
             </DialogTitle>
           </DialogHeader>
 
-          <Tabs defaultValue="members" className="flex-1 flex flex-col min-h-0">
-            <TabsList className="grid w-full grid-cols-2 bg-white/5">
-              <TabsTrigger value="members" className="data-[state=active]:bg-primary">
-                Membros ({members.length})
-              </TabsTrigger>
-              <TabsTrigger value="media" className="data-[state=active]:bg-primary">
-                Mídias ({media.length})
-              </TabsTrigger>
-            </TabsList>
+          <ScrollArea className="flex-1 min-h-0">
+            <div className="p-4 space-y-4">
+              {/* Seção de Mídias - Carrossel Horizontal */}
+              <div className="bg-white/5 rounded-xl p-3">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-sm text-gray-300">Mídia, links e docs</span>
+                  <div className="flex items-center gap-1 text-primary">
+                    <span className="text-sm font-medium">{media.length}</span>
+                    <ChevronRight className="h-4 w-4" />
+                  </div>
+                </div>
+                
+                {isLoadingMedia ? (
+                  <div className="flex items-center justify-center py-4">
+                    <div className="text-gray-400 text-sm">Carregando...</div>
+                  </div>
+                ) : media.length === 0 ? (
+                  <div className="flex items-center justify-center py-4 gap-2">
+                    <Image className="h-5 w-5 text-gray-500" />
+                    <span className="text-gray-500 text-sm">Nenhuma mídia</span>
+                  </div>
+                ) : (
+                  <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
+                    {media.slice(0, 10).map((item) => (
+                      <button
+                        key={item.id}
+                        onClick={() => !isVideo(item.type) && setSelectedImage(item.file_url)}
+                        className="flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden bg-white/10 relative"
+                      >
+                        {isVideo(item.type) ? (
+                          <>
+                            <video
+                              src={item.file_url}
+                              className="w-full h-full object-cover"
+                            />
+                            <div className="absolute inset-0 flex items-center justify-center bg-black/30">
+                              <Play className="h-4 w-4 text-white fill-white" />
+                            </div>
+                          </>
+                        ) : (
+                          <img
+                            src={item.file_url}
+                            alt="Mídia"
+                            className="w-full h-full object-cover"
+                          />
+                        )}
+                      </button>
+                    ))}
+                    {media.length > 10 && (
+                      <div className="flex-shrink-0 w-16 h-16 rounded-lg bg-white/10 flex items-center justify-center">
+                        <span className="text-xs text-gray-400">+{media.length - 10}</span>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
 
-            {/* Aba de Membros */}
-            <TabsContent value="members" className="flex-1 min-h-0 mt-2">
-              <ScrollArea className="h-[45vh]">
+              {/* Campo de Pesquisa */}
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                <Input
+                  placeholder="Pesquisar membros..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-10 bg-white/5 border-white/10 text-white placeholder:text-gray-500"
+                />
+              </div>
+
+              {/* Lista de Membros */}
+              <div>
+                <div className="flex items-center gap-2 mb-3">
+                  <span className="text-sm text-gray-400">{filteredMembers.length} membros</span>
+                </div>
+
                 {isLoading ? (
                   <div className="flex items-center justify-center py-8">
                     <div className="text-gray-400">Carregando...</div>
                   </div>
-                ) : members.length === 0 ? (
+                ) : filteredMembers.length === 0 ? (
                   <div className="flex items-center justify-center py-8">
-                    <div className="text-gray-400">Nenhum membro na sala</div>
+                    <div className="text-gray-400">
+                      {searchTerm ? "Nenhum membro encontrado" : "Nenhum membro na sala"}
+                    </div>
                   </div>
                 ) : (
                   <div className="space-y-1">
-                    {members.map((member) => (
+                    {filteredMembers.map((member) => (
                       <button
                         key={member.id}
                         onClick={() => handleMemberClick(member.user_id)}
@@ -258,7 +325,6 @@ export const RoomMembersDialog = memo(function RoomMembersDialog({
                             </AvatarFallback>
                           </Avatar>
                           
-                          {/* Avatar do parceiro para casais */}
                           {member.is_couple && member.partner_avatar_url && (
                             <Avatar className="h-6 w-6 absolute -bottom-1 -right-1 border-2 border-dark">
                               <AvatarImage 
@@ -283,98 +349,16 @@ export const RoomMembersDialog = memo(function RoomMembersDialog({
                             </p>
                           )}
                         </div>
-                        
-                        {/* Indicador de online */}
-                        <div className="h-2 w-2 rounded-full bg-green-500" />
                       </button>
                     ))}
                   </div>
                 )}
-              </ScrollArea>
-            </TabsContent>
-
-            {/* Aba de Mídias */}
-            <TabsContent value="media" className="flex-1 min-h-0 mt-2">
-              <ScrollArea className="h-[45vh]">
-                {isLoadingMedia ? (
-                  <div className="flex items-center justify-center py-8">
-                    <div className="text-gray-400">Carregando mídias...</div>
-                  </div>
-                ) : media.length === 0 ? (
-                  <div className="flex items-center justify-center py-8 flex-col gap-2">
-                    <Image className="h-12 w-12 text-gray-500" />
-                    <div className="text-gray-400">Nenhuma mídia na sala</div>
-                  </div>
-                ) : (
-                  <div className="space-y-4">
-                    {/* Fotos */}
-                    {photos.length > 0 && (
-                      <div>
-                        <h4 className="text-sm font-medium text-gray-400 mb-2 flex items-center gap-2">
-                          <Image className="h-4 w-4" />
-                          Fotos ({photos.length})
-                        </h4>
-                        <div className="grid grid-cols-3 gap-2">
-                          {photos.map((photo) => (
-                            <button
-                              key={photo.id}
-                              onClick={() => setSelectedImage(photo.file_url)}
-                              className="aspect-square rounded-lg overflow-hidden bg-white/5 hover:opacity-80 transition-opacity"
-                            >
-                              <img
-                                src={photo.file_url}
-                                alt="Foto"
-                                className="w-full h-full object-cover"
-                              />
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Vídeos */}
-                    {videos.length > 0 && (
-                      <div>
-                        <h4 className="text-sm font-medium text-gray-400 mb-2 flex items-center gap-2">
-                          <Play className="h-4 w-4" />
-                          Vídeos ({videos.length})
-                        </h4>
-                        <div className="grid grid-cols-3 gap-2">
-                          {videos.map((video) => (
-                            <div
-                              key={video.id}
-                              className="aspect-square rounded-lg overflow-hidden bg-white/5 relative"
-                            >
-                              <video
-                                src={video.file_url}
-                                className="w-full h-full object-cover"
-                                onClick={(e) => {
-                                  const videoEl = e.currentTarget;
-                                  if (videoEl.paused) {
-                                    videoEl.play();
-                                  } else {
-                                    videoEl.pause();
-                                  }
-                                }}
-                              />
-                              <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                                <div className="bg-black/50 rounded-full p-2">
-                                  <Play className="h-4 w-4 text-white fill-white" />
-                                </div>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </ScrollArea>
-            </TabsContent>
-          </Tabs>
+              </div>
+            </div>
+          </ScrollArea>
           
-          <div className="pt-2 border-t border-white/10">
-            {/* Botão Sair da Sala */}
+          {/* Botão Sair da Sala - Fixo no rodapé */}
+          <div className="p-4 border-t border-white/10">
             <Button
               onClick={handleLeaveRoom}
               disabled={isLeaving}
