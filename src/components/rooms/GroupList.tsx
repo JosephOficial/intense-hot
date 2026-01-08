@@ -38,6 +38,7 @@ export function GroupList({
   const [messageCounts, setMessageCounts] = useState<Record<string, number>>({});
   const [memberCounts, setMemberCounts] = useState<Record<string, number>>({});
   const [joiningRoom, setJoiningRoom] = useState<string | null>(null);
+  const [joinedRooms, setJoinedRooms] = useState<Set<string>>(new Set());
 
   // Função para obter o registro de membros
   const getMembersRegistry = (): RoomMembersRegistry => {
@@ -53,6 +54,22 @@ export function GroupList({
   const saveMembersRegistry = (registry: RoomMembersRegistry) => {
     localStorage.setItem(ROOM_MEMBERS_KEY, JSON.stringify(registry));
   };
+
+  // Verificar em quais salas o usuário está
+  const checkJoinedRooms = useCallback(() => {
+    if (!user) return;
+    
+    const registry = getMembersRegistry();
+    const joined = new Set<string>();
+    
+    groups.forEach(group => {
+      if (registry[group.id] && registry[group.id][user.id]) {
+        joined.add(group.id);
+      }
+    });
+    
+    setJoinedRooms(joined);
+  }, [user, groups]);
 
   // Atualizar contagens de membros
   const updateMemberCounts = useCallback(() => {
@@ -114,27 +131,32 @@ export function GroupList({
     };
   }, []);
 
-  // Atualizar contagens de membros inicialmente e configurar listener
+  // Atualizar contagens de membros e verificar salas
   useEffect(() => {
     updateMemberCounts();
+    checkJoinedRooms();
 
     // Listener para mudanças no localStorage (outras abas)
     const handleStorageChange = (e: StorageEvent) => {
       if (e.key === ROOM_MEMBERS_KEY) {
         updateMemberCounts();
+        checkJoinedRooms();
       }
     };
 
     window.addEventListener('storage', handleStorageChange);
 
     // Atualizar periodicamente
-    const interval = setInterval(updateMemberCounts, 2000);
+    const interval = setInterval(() => {
+      updateMemberCounts();
+      checkJoinedRooms();
+    }, 2000);
 
     return () => {
       window.removeEventListener('storage', handleStorageChange);
       clearInterval(interval);
     };
-  }, [updateMemberCounts]);
+  }, [updateMemberCounts, checkJoinedRooms]);
 
   const handleEnterRoom = async (e: React.MouseEvent, groupId: string) => {
     e.stopPropagation();
@@ -158,6 +180,7 @@ export function GroupList({
       
       saveMembersRegistry(registry);
       updateMemberCounts();
+      checkJoinedRooms();
 
       // Navegar para a sala
       onGroupClick(groupId);
@@ -165,6 +188,13 @@ export function GroupList({
       console.error('Error joining room:', error);
     } finally {
       setJoiningRoom(null);
+    }
+  };
+
+  // Handler para clicar na sala (só entra se já é membro)
+  const handleRoomClick = (groupId: string) => {
+    if (joinedRooms.has(groupId)) {
+      onGroupClick(groupId);
     }
   };
 
@@ -184,63 +214,84 @@ export function GroupList({
     return imageMap[groupName] || "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&q=80";
   };
 
+  const isUserInRoom = (groupId: string) => joinedRooms.has(groupId);
+
   return (
     <div className="space-y-4">
-      {groups.map(group => (
-        <div 
-          key={group.id} 
-          className="relative overflow-hidden rounded-xl bg-gray-900/50 transition-all hover:bg-gray-800/50"
-        >
-          <div className="relative h-[140px] w-full max-w-4xl mx-auto">
-            <div className="absolute inset-0">
-              <img 
-                src={getGroupImage(group.name)} 
-                alt={group.name} 
-                className="w-full h-full object-cover opacity-50" 
-              />
-              <div className="absolute inset-0 bg-gradient-to-b from-black/30 to-black/80" />
-            </div>
-            
-            <div className="relative z-10 h-full p-4 flex flex-col justify-between">
-              <div className="space-y-1">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-lg font-semibold text-white">
-                    {group.name}
-                  </h3>
-                  {group.isHot && (
-                    <Badge variant="secondary" className="text-dark bg-amber-400">
-                      PREMIUM
-                    </Badge>
-                  )}
-                </div>
-                
-                <div className="flex items-center gap-4">
-                  <div className="flex items-center gap-1 text-sm text-gray-300">
-                    <Users className="h-4 w-4" />
-                    <span>{memberCounts[group.id] || 0} na sala</span>
-                  </div>
-                  <p className="text-sm text-gray-300">
-                    {messageCounts[group.id] || 0} mensagens
-                  </p>
-                </div>
+      {groups.map(group => {
+        const isMember = isUserInRoom(group.id);
+        
+        return (
+          <div 
+            key={group.id} 
+            onClick={() => handleRoomClick(group.id)}
+            className={`relative overflow-hidden rounded-xl bg-gray-900/50 transition-all hover:bg-gray-800/50 ${
+              isMember ? 'cursor-pointer' : 'cursor-default'
+            }`}
+          >
+            <div className="relative h-[140px] w-full max-w-4xl mx-auto">
+              <div className="absolute inset-0">
+                <img 
+                  src={getGroupImage(group.name)} 
+                  alt={group.name} 
+                  className="w-full h-full object-cover opacity-50" 
+                />
+                <div className="absolute inset-0 bg-gradient-to-b from-black/30 to-black/80" />
               </div>
+              
+              <div className="relative z-10 h-full p-4 flex flex-col justify-between">
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-lg font-semibold text-white">
+                      {group.name}
+                    </h3>
+                    {group.isHot && (
+                      <Badge variant="secondary" className="text-dark bg-amber-400">
+                        PREMIUM
+                      </Badge>
+                    )}
+                  </div>
+                  
+                  <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-1 text-sm text-gray-300">
+                      <Users className="h-4 w-4" />
+                      <span>{memberCounts[group.id] || 0} na sala</span>
+                    </div>
+                    <p className="text-sm text-gray-300">
+                      {messageCounts[group.id] || 0} mensagens
+                    </p>
+                  </div>
+                </div>
 
-              {/* Botão Entrar com estilo transparente */}
-              <div className="flex justify-center">
-                <Button
-                  size="sm"
-                  onClick={(e) => handleEnterRoom(e, group.id)}
-                  disabled={joiningRoom === group.id}
-                  className="bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white border border-white/30 gap-2 px-6"
-                >
-                  <LogIn className="h-4 w-4" />
-                  {joiningRoom === group.id ? "Entrando..." : "Entrar"}
-                </Button>
+                {/* Botão Entrar - só aparece se usuário NÃO está na sala */}
+                {!isMember && (
+                  <div className="flex justify-center">
+                    <Button
+                      size="sm"
+                      onClick={(e) => handleEnterRoom(e, group.id)}
+                      disabled={joiningRoom === group.id}
+                      className="bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white border border-white/30 gap-2 px-6"
+                    >
+                      <LogIn className="h-4 w-4" />
+                      {joiningRoom === group.id ? "Entrando..." : "Entrar"}
+                    </Button>
+                  </div>
+                )}
+
+                {/* Indicador de membro quando já está na sala */}
+                {isMember && (
+                  <div className="flex justify-center">
+                    <div className="flex items-center gap-2 text-sm text-emerald-400">
+                      <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                      <span>Você está nesta sala</span>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
