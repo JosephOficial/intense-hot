@@ -1,14 +1,14 @@
 import { memo, useEffect, useState, useMemo } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
-import { User, LogOut, Image, Play, Search, ChevronRight } from "lucide-react";
+import { LogOut, Image, Play, Search, ChevronRight, X, Users } from "lucide-react";
 import { useUser } from "@supabase/auth-helpers-react";
 import { useToast } from "@/hooks/use-toast";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 
 // Chave para armazenar membros das salas no storage
 const ROOM_MEMBERS_KEY = 'room_members_registry';
@@ -210,23 +210,49 @@ export const RoomMembersDialog = memo(function RoomMembersDialog({
 
   const isVideo = (type: string) => type === 'video' || type === 'temporary_video';
 
+  const photoCount = media.filter(m => !isVideo(m.type)).length;
+  const videoCount = media.filter(m => isVideo(m.type)).length;
+
   return (
     <>
-      <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="bg-dark border-white/10 text-white max-w-sm flex flex-col max-h-[85vh] p-0">
-          <DialogHeader className="p-4 pb-0">
-            <DialogTitle className="text-white flex items-center gap-2">
-              <User className="h-5 w-5" />
-              {roomName}
-            </DialogTitle>
-          </DialogHeader>
+      <Sheet open={open} onOpenChange={onOpenChange}>
+        <SheetContent 
+          side="bottom" 
+          className="bg-background border-border h-[100dvh] p-0 flex flex-col"
+        >
+          {/* Header Fixo */}
+          <SheetHeader className="flex-shrink-0 px-4 py-4 border-b border-border bg-background">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
+                  <Users className="h-5 w-5 text-primary" />
+                </div>
+                <div>
+                  <SheetTitle className="text-foreground text-left">{roomName}</SheetTitle>
+                  <p className="text-sm text-muted-foreground">{members.length} participantes</p>
+                </div>
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => onOpenChange(false)}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <X className="h-5 w-5" />
+              </Button>
+            </div>
+          </SheetHeader>
 
-          <ScrollArea className="flex-1 min-h-0">
-            <div className="p-4 space-y-4">
-              {/* Seção de Mídias - Carrossel Horizontal */}
-              <div className="bg-white/5 rounded-xl p-3">
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-sm text-gray-300">Mídia, links e docs</span>
+          {/* Conteúdo Scrollável */}
+          <div className="flex-1 overflow-y-auto">
+            <div className="px-4 py-4 space-y-6">
+              {/* Seção de Mídias */}
+              <div className="bg-muted/30 rounded-2xl p-4">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-2">
+                    <Image className="h-5 w-5 text-primary" />
+                    <span className="font-medium text-foreground">Mídia, links e docs</span>
+                  </div>
                   <div className="flex items-center gap-1 text-primary">
                     <span className="text-sm font-medium">{media.length}</span>
                     <ChevronRight className="h-4 w-4" />
@@ -234,76 +260,95 @@ export const RoomMembersDialog = memo(function RoomMembersDialog({
                 </div>
                 
                 {isLoadingMedia ? (
-                  <div className="flex items-center justify-center py-4">
-                    <div className="text-gray-400 text-sm">Carregando...</div>
+                  <div className="flex items-center justify-center py-6">
+                    <div className="text-muted-foreground text-sm">Carregando...</div>
                   </div>
                 ) : media.length === 0 ? (
-                  <div className="flex items-center justify-center py-4 gap-2">
-                    <Image className="h-5 w-5 text-gray-500" />
-                    <span className="text-gray-500 text-sm">Nenhuma mídia</span>
+                  <div className="flex flex-col items-center justify-center py-8 gap-2">
+                    <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center">
+                      <Image className="h-8 w-8 text-muted-foreground" />
+                    </div>
+                    <span className="text-muted-foreground text-sm">Nenhuma mídia compartilhada</span>
                   </div>
                 ) : (
-                  <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
-                    {media.slice(0, 10).map((item) => (
-                      <button
-                        key={item.id}
-                        onClick={() => !isVideo(item.type) && setSelectedImage(item.file_url)}
-                        className="flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden bg-white/10 relative"
-                      >
-                        {isVideo(item.type) ? (
-                          <>
-                            <video
+                  <>
+                    {/* Contadores de mídia */}
+                    <div className="flex gap-4 mb-4 text-sm text-muted-foreground">
+                      <span>{photoCount} fotos</span>
+                      <span>{videoCount} vídeos</span>
+                    </div>
+                    
+                    {/* Grid de mídias */}
+                    <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 gap-2">
+                      {media.slice(0, 16).map((item) => (
+                        <button
+                          key={item.id}
+                          onClick={() => !isVideo(item.type) && setSelectedImage(item.file_url)}
+                          className="aspect-square rounded-xl overflow-hidden bg-muted relative group"
+                        >
+                          {isVideo(item.type) ? (
+                            <>
+                              <video
+                                src={item.file_url}
+                                className="w-full h-full object-cover"
+                              />
+                              <div className="absolute inset-0 flex items-center justify-center bg-black/40 group-hover:bg-black/50 transition-colors">
+                                <div className="w-8 h-8 rounded-full bg-white/90 flex items-center justify-center">
+                                  <Play className="h-4 w-4 text-black fill-black ml-0.5" />
+                                </div>
+                              </div>
+                            </>
+                          ) : (
+                            <img
                               src={item.file_url}
-                              className="w-full h-full object-cover"
+                              alt="Mídia"
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                             />
-                            <div className="absolute inset-0 flex items-center justify-center bg-black/30">
-                              <Play className="h-4 w-4 text-white fill-white" />
-                            </div>
-                          </>
-                        ) : (
-                          <img
-                            src={item.file_url}
-                            alt="Mídia"
-                            className="w-full h-full object-cover"
-                          />
-                        )}
-                      </button>
-                    ))}
-                    {media.length > 10 && (
-                      <div className="flex-shrink-0 w-16 h-16 rounded-lg bg-white/10 flex items-center justify-center">
-                        <span className="text-xs text-gray-400">+{media.length - 10}</span>
-                      </div>
-                    )}
-                  </div>
+                          )}
+                        </button>
+                      ))}
+                      {media.length > 16 && (
+                        <div className="aspect-square rounded-xl bg-muted flex items-center justify-center">
+                          <span className="text-sm font-medium text-muted-foreground">+{media.length - 16}</span>
+                        </div>
+                      )}
+                    </div>
+                  </>
                 )}
               </div>
 
               {/* Campo de Pesquisa */}
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                 <Input
-                  placeholder="Pesquisar membros..."
+                  placeholder="Pesquisar participantes..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 bg-white/5 border-white/10 text-white placeholder:text-gray-500"
+                  className="pl-12 h-12 bg-muted/30 border-border text-foreground placeholder:text-muted-foreground rounded-xl"
                 />
               </div>
 
               {/* Lista de Membros */}
               <div>
-                <div className="flex items-center gap-2 mb-3">
-                  <span className="text-sm text-gray-400">{filteredMembers.length} membros</span>
+                <div className="flex items-center gap-2 mb-4">
+                  <Users className="h-4 w-4 text-muted-foreground" />
+                  <span className="text-sm font-medium text-muted-foreground">
+                    {filteredMembers.length} {filteredMembers.length === 1 ? 'membro' : 'membros'}
+                  </span>
                 </div>
 
                 {isLoading ? (
-                  <div className="flex items-center justify-center py-8">
-                    <div className="text-gray-400">Carregando...</div>
+                  <div className="flex items-center justify-center py-12">
+                    <div className="text-muted-foreground">Carregando membros...</div>
                   </div>
                 ) : filteredMembers.length === 0 ? (
-                  <div className="flex items-center justify-center py-8">
-                    <div className="text-gray-400">
-                      {searchTerm ? "Nenhum membro encontrado" : "Nenhum membro na sala"}
+                  <div className="flex flex-col items-center justify-center py-12 gap-3">
+                    <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center">
+                      <Users className="h-8 w-8 text-muted-foreground" />
                     </div>
+                    <span className="text-muted-foreground">
+                      {searchTerm ? "Nenhum membro encontrado" : "Nenhum membro na sala"}
+                    </span>
                   </div>
                 ) : (
                   <div className="space-y-1">
@@ -311,22 +356,22 @@ export const RoomMembersDialog = memo(function RoomMembersDialog({
                       <button
                         key={member.id}
                         onClick={() => handleMemberClick(member.user_id)}
-                        className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-white/5 transition-colors text-left"
+                        className="w-full flex items-center gap-4 p-3 rounded-xl hover:bg-muted/50 transition-colors text-left active:scale-[0.98]"
                       >
                         <div className="relative">
-                          <Avatar className="h-12 w-12 border-2 border-primary/30">
+                          <Avatar className="h-14 w-14 border-2 border-primary/20">
                             <AvatarImage 
                               src={member.avatar_url || ''} 
                               alt={member.full_name || 'Membro'}
                               className="object-cover"
                             />
-                            <AvatarFallback className="bg-primary/20 text-primary">
+                            <AvatarFallback className="bg-primary/10 text-primary text-lg">
                               {member.full_name?.charAt(0) || 'M'}
                             </AvatarFallback>
                           </Avatar>
                           
                           {member.is_couple && member.partner_avatar_url && (
-                            <Avatar className="h-6 w-6 absolute -bottom-1 -right-1 border-2 border-dark">
+                            <Avatar className="h-7 w-7 absolute -bottom-1 -right-1 border-2 border-background">
                               <AvatarImage 
                                 src={member.partner_avatar_url} 
                                 alt="Parceiro"
@@ -340,49 +385,50 @@ export const RoomMembersDialog = memo(function RoomMembersDialog({
                         </div>
                         
                         <div className="flex-1 min-w-0">
-                          <p className="font-medium text-white truncate">
+                          <p className="font-semibold text-foreground truncate text-base">
                             {member.full_name || 'Usuário'}
                           </p>
                           {member.username && (
-                            <p className="text-sm text-gray-400 truncate">
+                            <p className="text-sm text-muted-foreground truncate">
                               @{member.username}
                             </p>
                           )}
                         </div>
+
+                        <ChevronRight className="h-5 w-5 text-muted-foreground flex-shrink-0" />
                       </button>
                     ))}
                   </div>
                 )}
               </div>
             </div>
-          </ScrollArea>
+          </div>
           
           {/* Botão Sair da Sala - Fixo no rodapé */}
-          <div className="p-4 border-t border-white/10">
+          <div className="flex-shrink-0 p-4 border-t border-border bg-background safe-area-bottom">
             <Button
               onClick={handleLeaveRoom}
               disabled={isLeaving}
-              className="w-full bg-red-600 hover:bg-red-700 text-white gap-2"
+              variant="destructive"
+              className="w-full h-12 gap-2 text-base rounded-xl"
             >
-              <LogOut className="h-4 w-4" />
+              <LogOut className="h-5 w-5" />
               {isLeaving ? "Saindo..." : "Sair da Sala"}
             </Button>
           </div>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
       {/* Modal de imagem ampliada */}
-      {selectedImage && (
-        <Dialog open={!!selectedImage} onOpenChange={() => setSelectedImage(null)}>
-          <DialogContent className="bg-black border-white/10 p-0 max-w-[90vw] max-h-[90vh]">
-            <img
-              src={selectedImage}
-              alt="Imagem ampliada"
-              className="w-full h-full object-contain"
-            />
-          </DialogContent>
-        </Dialog>
-      )}
+      <Dialog open={!!selectedImage} onOpenChange={() => setSelectedImage(null)}>
+        <DialogContent className="bg-black border-none p-0 max-w-[95vw] max-h-[95vh] w-auto">
+          <img
+            src={selectedImage || ''}
+            alt="Imagem ampliada"
+            className="max-w-full max-h-[90vh] object-contain"
+          />
+        </DialogContent>
+      </Dialog>
     </>
   );
 });
