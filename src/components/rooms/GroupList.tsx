@@ -53,6 +53,11 @@ export function GroupList({
   // Função para salvar o registro de membros
   const saveMembersRegistry = (registry: RoomMembersRegistry) => {
     localStorage.setItem(ROOM_MEMBERS_KEY, JSON.stringify(registry));
+    // Disparar evento para a mesma aba
+    window.dispatchEvent(new StorageEvent('storage', {
+      key: ROOM_MEMBERS_KEY,
+      newValue: JSON.stringify(registry)
+    }));
   };
 
   // Verificar em quais salas o usuário está
