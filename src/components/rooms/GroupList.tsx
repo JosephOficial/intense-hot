@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -19,26 +19,21 @@ interface GroupListProps {
 }
 
 // Chave para armazenar membros das salas no storage
-const ROOM_MEMBERS_KEY = 'room_members_registry';
+const ROOM_MEMBERS_KEY = "room_members_registry";
 
 interface RoomMembersRegistry {
   [roomId: string]: {
     [oderId: string]: {
       oderId: string;
       joinedAt: string;
-    }
-  }
+    };
+  };
 }
 
-export function GroupList({
-  groups,
-  onGroupClick
-}: GroupListProps) {
+export function GroupList({ groups, onGroupClick }: GroupListProps) {
   const user = useUser();
   const [messageCounts, setMessageCounts] = useState<Record<string, number>>({});
-  const [memberCounts, setMemberCounts] = useState<Record<string, number>>({});
   const [joiningRoom, setJoiningRoom] = useState<string | null>(null);
-  const [joinedRooms, setJoinedRooms] = useState<Set<string>>(new Set());
 
   // Função para obter o registro de membros
   const getMembersRegistry = (): RoomMembersRegistry => {
@@ -50,60 +45,63 @@ export function GroupList({
     }
   };
 
+  const [membersRegistry, setMembersRegistry] = useState<RoomMembersRegistry>(() => getMembersRegistry());
+
   // Função para salvar o registro de membros
   const saveMembersRegistry = (registry: RoomMembersRegistry) => {
     localStorage.setItem(ROOM_MEMBERS_KEY, JSON.stringify(registry));
-    // Disparar evento para a mesma aba
-    window.dispatchEvent(new StorageEvent('storage', {
-      key: ROOM_MEMBERS_KEY,
-      newValue: JSON.stringify(registry)
-    }));
+    // Atualiza imediatamente a UI nesta aba
+    setMembersRegistry(registry);
   };
 
-  // Verificar em quais salas o usuário está
-  const checkJoinedRooms = useCallback(() => {
-    if (!user) return;
-    
-    const registry = getMembersRegistry();
-    const joined = new Set<string>();
-    
-    groups.forEach(group => {
-      if (registry[group.id] && registry[group.id][user.id]) {
-        joined.add(group.id);
-      }
-    });
-    
-    setJoinedRooms(joined);
-  }, [user, groups]);
+  // Sincronizar mudanças do localStorage (outras abas/janelas)
+  useEffect(() => {
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key !== ROOM_MEMBERS_KEY) return;
 
-  // Atualizar contagens de membros
-  const updateMemberCounts = useCallback(() => {
-    const registry = getMembersRegistry();
+      try {
+        const parsed = e.newValue ? (JSON.parse(e.newValue) as RoomMembersRegistry) : {};
+        setMembersRegistry(parsed);
+      } catch {
+        // ignore
+      }
+    };
+
+    window.addEventListener("storage", handleStorageChange);
+    return () => window.removeEventListener("storage", handleStorageChange);
+  }, []);
+
+  const isMemberOfGroup = useCallback(
+    (groupId: string) => {
+      if (!user) return false;
+      return !!membersRegistry[groupId]?.[user.id];
+    },
+    [membersRegistry, user]
+  );
+
+  const membersCountByGroup = useMemo(() => {
     const counts: Record<string, number> = {};
-    
-    groups.forEach(group => {
-      const roomMembers = registry[group.id] || {};
-      counts[group.id] = Object.keys(roomMembers).length;
-    });
-    
-    setMemberCounts(counts);
-  }, [groups]);
+    for (const g of groups) {
+      counts[g.id] = Object.keys(membersRegistry[g.id] || {}).length;
+    }
+    return counts;
+  }, [groups, membersRegistry]);
 
   // Fetch message counts
   useEffect(() => {
     const fetchMessageCounts = async () => {
       const { data, error } = await supabase
-        .from('messages')
-        .select('group_id, id')
-        .order('created_at', { ascending: false });
+        .from("messages")
+        .select("group_id, id")
+        .order("created_at", { ascending: false });
 
       if (error) {
-        console.error('Error fetching message counts:', error);
+        console.error("Error fetching message counts:", error);
         return;
       }
 
       const counts: Record<string, number> = {};
-      data.forEach(message => {
+      data.forEach((message) => {
         counts[message.group_id] = (counts[message.group_id] || 0) + 1;
       });
       setMessageCounts(counts);
@@ -111,24 +109,29 @@ export function GroupList({
 
     fetchMessageCounts();
 
-    const channel = supabase.channel('group_message_counts')
-      .on('postgres_changes', {
-        event: '*',
-        schema: 'public',
-        table: 'messages'
-      }, payload => {
-        if (payload.eventType === 'INSERT') {
-          setMessageCounts(prev => ({
-            ...prev,
-            [payload.new.group_id]: (prev[payload.new.group_id] || 0) + 1
-          }));
-        } else if (payload.eventType === 'DELETE') {
-          setMessageCounts(prev => ({
-            ...prev,
-            [payload.old.group_id]: Math.max(0, (prev[payload.old.group_id] || 1) - 1)
-          }));
+    const channel = supabase
+      .channel("group_message_counts")
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "messages",
+        },
+        (payload) => {
+          if (payload.eventType === "INSERT") {
+            setMessageCounts((prev) => ({
+              ...prev,
+              [payload.new.group_id]: (prev[payload.new.group_id] || 0) + 1,
+            }));
+          } else if (payload.eventType === "DELETE") {
+            setMessageCounts((prev) => ({
+              ...prev,
+              [payload.old.group_id]: Math.max(0, (prev[payload.old.group_id] || 1) - 1),
+            }));
+          }
         }
-      })
+      )
       .subscribe();
 
     return () => {
@@ -136,64 +139,31 @@ export function GroupList({
     };
   }, []);
 
-  // Atualizar contagens de membros e verificar salas
-  useEffect(() => {
-    updateMemberCounts();
-    checkJoinedRooms();
-
-    // Listener para mudanças no localStorage (outras abas)
-    const handleStorageChange = (e: StorageEvent) => {
-      if (e.key === ROOM_MEMBERS_KEY) {
-        updateMemberCounts();
-        checkJoinedRooms();
-      }
-    };
-
-    window.addEventListener('storage', handleStorageChange);
-
-    // Atualizar periodicamente
-    const interval = setInterval(() => {
-      updateMemberCounts();
-      checkJoinedRooms();
-    }, 2000);
-
-    return () => {
-      window.removeEventListener('storage', handleStorageChange);
-      clearInterval(interval);
-    };
-  }, [updateMemberCounts, checkJoinedRooms]);
-
   const handleEnterRoom = async (e: React.MouseEvent, groupId: string) => {
     e.stopPropagation();
-    
+
     if (!user) return;
-    
+
     setJoiningRoom(groupId);
-    
+
     try {
-      // Adicionar usuário ao registro de membros
       const registry = getMembersRegistry();
-      
+
       if (!registry[groupId]) {
         registry[groupId] = {};
       }
-      
+
       registry[groupId][user.id] = {
         oderId: user.id,
-        joinedAt: new Date().toISOString()
+        joinedAt: new Date().toISOString(),
       };
-      
+
       saveMembersRegistry(registry);
-      
-      // CORREÇÃO: Atualizar estado DIRETAMENTE e IMEDIATAMENTE
-      setJoinedRooms(prev => new Set([...prev, groupId]));
-      
-      updateMemberCounts();
 
       // Navegar para a sala
       onGroupClick(groupId);
     } catch (error) {
-      console.error('Error joining room:', error);
+      console.error("Error joining room:", error);
     } finally {
       setJoiningRoom(null);
     }
@@ -201,7 +171,7 @@ export function GroupList({
 
   // Handler para clicar na sala (só entra se já é membro)
   const handleRoomClick = (groupId: string) => {
-    if (joinedRooms.has(groupId)) {
+    if (isMemberOfGroup(groupId)) {
       onGroupClick(groupId);
     }
   };
@@ -222,11 +192,11 @@ export function GroupList({
     return imageMap[groupName] || "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&q=80";
   };
 
-  const isUserInRoom = (groupId: string) => joinedRooms.has(groupId);
+  const isUserInRoom = (groupId: string) => isMemberOfGroup(groupId);
 
   return (
     <div className="space-y-4">
-      {groups.map(group => {
+      {groups.map((group) => {
         const isMember = isUserInRoom(group.id);
         
         return (
@@ -263,7 +233,7 @@ export function GroupList({
                   <div className="flex items-center gap-4">
                     <div className="flex items-center gap-1 text-sm text-gray-300">
                       <Users className="h-4 w-4" />
-                      <span>{memberCounts[group.id] || 0} na sala</span>
+                      <span>{membersCountByGroup[group.id] || 0} na sala</span>
                     </div>
                     <p className="text-sm text-gray-300">
                       {messageCounts[group.id] || 0} mensagens
