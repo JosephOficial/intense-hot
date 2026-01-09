@@ -184,8 +184,11 @@ export function GroupList({
       };
       
       saveMembersRegistry(registry);
+      
+      // CORREÇÃO: Atualizar estado DIRETAMENTE e IMEDIATAMENTE
+      setJoinedRooms(prev => new Set([...prev, groupId]));
+      
       updateMemberCounts();
-      checkJoinedRooms();
 
       // Navegar para a sala
       onGroupClick(groupId);
