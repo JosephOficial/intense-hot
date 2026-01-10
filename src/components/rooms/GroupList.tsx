@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@supabase/auth-helpers-react";
 import { LogIn, Users } from "lucide-react";
-
 interface GroupListProps {
   groups: Array<{
     id: string;
@@ -20,7 +19,6 @@ interface GroupListProps {
 
 // Chave para armazenar membros das salas no storage
 const ROOM_MEMBERS_KEY = "room_members_registry";
-
 interface RoomMembersRegistry {
   [roomId: string]: {
     [oderId: string]: {
@@ -29,8 +27,10 @@ interface RoomMembersRegistry {
     };
   };
 }
-
-export function GroupList({ groups, onGroupClick }: GroupListProps) {
+export function GroupList({
+  groups,
+  onGroupClick
+}: GroupListProps) {
   const user = useUser();
   const [messageCounts, setMessageCounts] = useState<Record<string, number>>({});
   const [joiningRoom, setJoiningRoom] = useState<string | null>(null);
@@ -44,7 +44,6 @@ export function GroupList({ groups, onGroupClick }: GroupListProps) {
       return {};
     }
   };
-
   const [membersRegistry, setMembersRegistry] = useState<RoomMembersRegistry>(() => getMembersRegistry());
 
   // Função para salvar o registro de membros
@@ -58,27 +57,20 @@ export function GroupList({ groups, onGroupClick }: GroupListProps) {
   useEffect(() => {
     const handleStorageChange = (e: StorageEvent) => {
       if (e.key !== ROOM_MEMBERS_KEY) return;
-
       try {
-        const parsed = e.newValue ? (JSON.parse(e.newValue) as RoomMembersRegistry) : {};
+        const parsed = e.newValue ? JSON.parse(e.newValue) as RoomMembersRegistry : {};
         setMembersRegistry(parsed);
       } catch {
         // ignore
       }
     };
-
     window.addEventListener("storage", handleStorageChange);
     return () => window.removeEventListener("storage", handleStorageChange);
   }, []);
-
-  const isMemberOfGroup = useCallback(
-    (groupId: string) => {
-      if (!user) return false;
-      return !!membersRegistry[groupId]?.[user.id];
-    },
-    [membersRegistry, user]
-  );
-
+  const isMemberOfGroup = useCallback((groupId: string) => {
+    if (!user) return false;
+    return !!membersRegistry[groupId]?.[user.id];
+  }, [membersRegistry, user]);
   const membersCountByGroup = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const g of groups) {
@@ -90,74 +82,57 @@ export function GroupList({ groups, onGroupClick }: GroupListProps) {
   // Fetch message counts
   useEffect(() => {
     const fetchMessageCounts = async () => {
-      const { data, error } = await supabase
-        .from("messages")
-        .select("group_id, id")
-        .order("created_at", { ascending: false });
-
+      const {
+        data,
+        error
+      } = await supabase.from("messages").select("group_id, id").order("created_at", {
+        ascending: false
+      });
       if (error) {
         console.error("Error fetching message counts:", error);
         return;
       }
-
       const counts: Record<string, number> = {};
-      data.forEach((message) => {
+      data.forEach(message => {
         counts[message.group_id] = (counts[message.group_id] || 0) + 1;
       });
       setMessageCounts(counts);
     };
-
     fetchMessageCounts();
-
-    const channel = supabase
-      .channel("group_message_counts")
-      .on(
-        "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "messages",
-        },
-        (payload) => {
-          if (payload.eventType === "INSERT") {
-            setMessageCounts((prev) => ({
-              ...prev,
-              [payload.new.group_id]: (prev[payload.new.group_id] || 0) + 1,
-            }));
-          } else if (payload.eventType === "DELETE") {
-            setMessageCounts((prev) => ({
-              ...prev,
-              [payload.old.group_id]: Math.max(0, (prev[payload.old.group_id] || 1) - 1),
-            }));
-          }
-        }
-      )
-      .subscribe();
-
+    const channel = supabase.channel("group_message_counts").on("postgres_changes", {
+      event: "*",
+      schema: "public",
+      table: "messages"
+    }, payload => {
+      if (payload.eventType === "INSERT") {
+        setMessageCounts(prev => ({
+          ...prev,
+          [payload.new.group_id]: (prev[payload.new.group_id] || 0) + 1
+        }));
+      } else if (payload.eventType === "DELETE") {
+        setMessageCounts(prev => ({
+          ...prev,
+          [payload.old.group_id]: Math.max(0, (prev[payload.old.group_id] || 1) - 1)
+        }));
+      }
+    }).subscribe();
     return () => {
       supabase.removeChannel(channel);
     };
   }, []);
-
   const handleEnterRoom = async (e: React.MouseEvent, groupId: string) => {
     e.stopPropagation();
-
     if (!user) return;
-
     setJoiningRoom(groupId);
-
     try {
       const registry = getMembersRegistry();
-
       if (!registry[groupId]) {
         registry[groupId] = {};
       }
-
       registry[groupId][user.id] = {
         oderId: user.id,
-        joinedAt: new Date().toISOString(),
+        joinedAt: new Date().toISOString()
       };
-
       saveMembersRegistry(registry);
 
       // Navegar para a sala
@@ -175,7 +150,6 @@ export function GroupList({ groups, onGroupClick }: GroupListProps) {
       onGroupClick(groupId);
     }
   };
-
   const getGroupImage = (groupName: string) => {
     const imageMap: Record<string, string> = {
       "VERIFICADOS ✅": "https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=800&q=80",
@@ -191,29 +165,14 @@ export function GroupList({ groups, onGroupClick }: GroupListProps) {
     };
     return imageMap[groupName] || "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&q=80";
   };
-
   const isUserInRoom = (groupId: string) => isMemberOfGroup(groupId);
-
-  return (
-    <div className="space-y-4">
-      {groups.map((group) => {
-        const isMember = isUserInRoom(group.id);
-        
-        return (
-          <div 
-            key={group.id} 
-            onClick={() => handleRoomClick(group.id)}
-            className={`relative overflow-hidden rounded-xl bg-gray-900/50 transition-all hover:bg-gray-800/50 ${
-              isMember ? 'cursor-pointer' : 'cursor-default'
-            }`}
-          >
+  return <div className="space-y-4">
+      {groups.map(group => {
+      const isMember = isUserInRoom(group.id);
+      return <div key={group.id} onClick={() => handleRoomClick(group.id)} className={`relative overflow-hidden rounded-xl bg-gray-900/50 transition-all hover:bg-gray-800/50 ${isMember ? 'cursor-pointer' : 'cursor-default'}`}>
             <div className="relative h-[140px] w-full max-w-4xl mx-auto">
               <div className="absolute inset-0">
-                <img 
-                  src={getGroupImage(group.name)} 
-                  alt={group.name} 
-                  className="w-full h-full object-cover opacity-50" 
-                />
+                <img src={getGroupImage(group.name)} alt={group.name} className="w-full h-full object-cover opacity-50" />
                 <div className="absolute inset-0 bg-gradient-to-b from-black/30 to-black/80" />
               </div>
               
@@ -223,11 +182,9 @@ export function GroupList({ groups, onGroupClick }: GroupListProps) {
                     <h3 className="text-lg font-semibold text-white">
                       {group.name}
                     </h3>
-                    {group.isHot && (
-                      <Badge variant="secondary" className="text-dark bg-amber-400">
+                    {group.isHot && <Badge variant="secondary" className="text-dark bg-amber-400">
                         PREMIUM
-                      </Badge>
-                    )}
+                      </Badge>}
                   </div>
                   
                   <div className="flex items-center gap-4">
@@ -242,34 +199,23 @@ export function GroupList({ groups, onGroupClick }: GroupListProps) {
                 </div>
 
                 {/* Botão Entrar - só aparece se usuário NÃO está na sala */}
-                {!isMember && (
-                  <div className="flex justify-center">
-                    <Button
-                      size="sm"
-                      onClick={(e) => handleEnterRoom(e, group.id)}
-                      disabled={joiningRoom === group.id}
-                      className="bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white border border-white/30 gap-2 px-6"
-                    >
+                {!isMember && <div className="flex justify-center">
+                    <Button size="sm" onClick={e => handleEnterRoom(e, group.id)} disabled={joiningRoom === group.id} className="bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white border border-white/30 gap-2 text-center rounded-sm opacity-65 px-[10px]">
                       <LogIn className="h-4 w-4" />
                       {joiningRoom === group.id ? "Entrando..." : "Entrar"}
                     </Button>
-                  </div>
-                )}
+                  </div>}
 
                 {/* Indicador de membro quando já está na sala */}
-                {isMember && (
-                  <div className="flex justify-center">
+                {isMember && <div className="flex justify-center">
                     <div className="flex items-center gap-2 text-sm text-emerald-400">
                       <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                       <span>Você está nesta sala</span>
                     </div>
-                  </div>
-                )}
+                  </div>}
               </div>
             </div>
-          </div>
-        );
-      })}
-    </div>
-  );
+          </div>;
+    })}
+    </div>;
 }
