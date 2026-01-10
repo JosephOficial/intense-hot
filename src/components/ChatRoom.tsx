@@ -104,20 +104,7 @@ export const ChatRoom = memo(function ChatRoom({ groupId, groupName }: ChatRoomP
     };
     
     checkCreatorAndJoinRoom();
-
-    // Remover usuário da sala quando sair
-    return () => {
-      if (user?.id) {
-        const registry = getMembersRegistry();
-        
-        if (registry[groupId] && registry[groupId][user.id]) {
-          delete registry[groupId][user.id];
-          saveMembersRegistry(registry);
-        }
-        
-        console.log('[ChatRoom] User left room');
-      }
-    };
+    // NÃO remover usuário automaticamente - só sai via "SAIR DA SALA"
   }, [user?.id, groupId, getMembersRegistry, saveMembersRegistry]);
 
   // Memoize clear messages handler
