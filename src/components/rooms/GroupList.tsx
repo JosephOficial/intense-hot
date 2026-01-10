@@ -286,7 +286,7 @@ export function GroupList({
                 {/* Área inferior: avatares à esquerda, botão à direita */}
                 <div className="flex items-center justify-between">
                   {/* Avatares dos últimos 7 usuários online */}
-                  <div className="flex items-center -space-x-2">
+                  <div className="flex items-center -space-x-2 min-h-[28px]">
                     {onlineMembers.map((member, index) => (
                       <Avatar
                         key={member.userId}
@@ -299,9 +299,6 @@ export function GroupList({
                         </AvatarFallback>
                       </Avatar>
                     ))}
-                    {onlineMembers.length === 0 && isMember && (
-                      <span className="text-xs text-gray-400">Nenhum online agora</span>
-                    )}
                   </div>
 
                   {/* Botão Entrar - menor e mais fino */}
