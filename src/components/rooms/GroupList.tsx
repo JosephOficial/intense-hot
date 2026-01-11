@@ -1,10 +1,11 @@
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@supabase/auth-helpers-react";
 import { LogIn, Users } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { RealtimeChannel } from "@supabase/supabase-js";
 
 interface GroupListProps {
   groups: Array<{
@@ -23,7 +24,7 @@ interface GroupListProps {
 const ROOM_MEMBERS_KEY = "room_members_registry";
 
 interface RoomMemberData {
-visitorId: string;
+  visitorId: string;
   joinedAt: string;
   avatarUrl?: string;
   fullName?: string;
@@ -35,6 +36,13 @@ interface RoomMembersRegistry {
   };
 }
 
+interface OnlineUserInRoom {
+  oderId: string;
+  avatarUrl?: string;
+  fullName?: string;
+  joinedAt: string;
+}
+
 export function GroupList({
   groups,
   onGroupClick
@@ -42,8 +50,8 @@ export function GroupList({
   const user = useUser();
   const [messageCounts, setMessageCounts] = useState<Record<string, number>>({});
   const [joiningRoom, setJoiningRoom] = useState<string | null>(null);
-  const [onlineUsers, setOnlineUsers] = useState<Set<string>>(new Set());
-  const [userProfiles, setUserProfiles] = useState<Record<string, { avatar_url: string | null; full_name: string }>>({});
+  const [onlineUsersPerRoom, setOnlineUsersPerRoom] = useState<Record<string, OnlineUserInRoom[]>>({});
+  const presenceChannelsRef = useRef<Map<string, RealtimeChannel>>(new Map());
 
   // Função para obter o registro de membros
   const getMembersRegistry = (): RoomMembersRegistry => {
@@ -62,32 +70,57 @@ export function GroupList({
     setMembersRegistry(registry);
   };
 
-  // Buscar usuários online
+  // Configurar Presence em tempo real para cada sala
   useEffect(() => {
-    const fetchOnlineUsers = async () => {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("id, availability_status, avatar_url, full_name")
-        .eq("availability_status", "online");
-      
-      if (!error && data) {
-        const onlineSet = new Set(data.map(p => p.id));
-        setOnlineUsers(onlineSet);
-        
-        const profiles: Record<string, { avatar_url: string | null; full_name: string }> = {};
-        data.forEach(p => {
-          profiles[p.id] = { avatar_url: p.avatar_url, full_name: p.full_name };
-        });
-        setUserProfiles(prev => ({ ...prev, ...profiles }));
-      }
-    };
-
-    fetchOnlineUsers();
+    const channels = presenceChannelsRef.current;
     
-    // Atualizar a cada 30 segundos
-    const interval = setInterval(fetchOnlineUsers, 30000);
-    return () => clearInterval(interval);
-  }, []);
+    groups.forEach(group => {
+      if (channels.has(group.id)) return;
+      
+      const channel = supabase.channel(`presence_room_${group.id}`, {
+        config: { presence: { key: user?.id || 'anonymous' } }
+      });
+      
+      channel
+        .on('presence', { event: 'sync' }, () => {
+          const state = channel.presenceState();
+          const usersInRoom: OnlineUserInRoom[] = [];
+          
+          Object.values(state).forEach((presences: any[]) => {
+            presences.forEach((presence: any) => {
+              if (presence.user_id && presence.room_id === group.id) {
+                usersInRoom.push({
+                  oderId: presence.user_id,
+                  avatarUrl: presence.avatar_url,
+                  fullName: presence.full_name || 'User',
+                  joinedAt: presence.joined_at || new Date().toISOString()
+                });
+              }
+            });
+          });
+          
+          // Ordenar por joinedAt (mais recentes primeiro) e pegar os últimos 7
+          const sorted = usersInRoom
+            .sort((a, b) => new Date(b.joinedAt).getTime() - new Date(a.joinedAt).getTime())
+            .slice(0, 7);
+          
+          setOnlineUsersPerRoom(prev => ({
+            ...prev,
+            [group.id]: sorted
+          }));
+        })
+        .subscribe();
+      
+      channels.set(group.id, channel);
+    });
+    
+    return () => {
+      channels.forEach(channel => {
+        supabase.removeChannel(channel);
+      });
+      channels.clear();
+    };
+  }, [groups, user?.id]);
 
   // Sincronizar mudanças do localStorage (outras abas/janelas)
   useEffect(() => {
@@ -112,29 +145,15 @@ export function GroupList({
   const membersCountByGroup = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const g of groups) {
-      counts[g.id] = Object.keys(membersRegistry[g.id] || {}).length;
+      // Contar usuários online via presence OU do registry local
+      const onlineCount = onlineUsersPerRoom[g.id]?.length || 0;
+      const registryCount = Object.keys(membersRegistry[g.id] || {}).length;
+      counts[g.id] = Math.max(onlineCount, registryCount);
     }
     return counts;
-  }, [groups, membersRegistry]);
+  }, [groups, membersRegistry, onlineUsersPerRoom]);
 
-  // Obter os últimos 7 usuários online de cada sala
-  const getOnlineMembersForRoom = useCallback((groupId: string) => {
-    const roomMembers = membersRegistry[groupId] || {};
-    
-    // Filtrar apenas usuários online e ordenar por joinedAt (mais recentes primeiro)
-    const onlineMembers = Object.entries(roomMembers)
-      .filter(([userId]) => onlineUsers.has(userId))
-      .sort((a, b) => new Date(b[1].joinedAt).getTime() - new Date(a[1].joinedAt).getTime())
-      .slice(0, 7);
-    
-    return onlineMembers.map(([userId, data]) => ({
-      userId,
-      avatarUrl: userProfiles[userId]?.avatar_url || data.avatarUrl,
-      fullName: userProfiles[userId]?.full_name || data.fullName || "User"
-    }));
-  }, [membersRegistry, onlineUsers, userProfiles]);
-
-  // Fetch message counts
+  // Fetch message counts com real-time
   useEffect(() => {
     const fetchMessageCounts = async () => {
       const { data, error } = await supabase
@@ -155,7 +174,7 @@ export function GroupList({
     
     fetchMessageCounts();
     
-    const channel = supabase.channel("group_message_counts").on("postgres_changes", {
+    const channel = supabase.channel("group_message_counts_realtime").on("postgres_changes", {
       event: "*",
       schema: "public",
       table: "messages"
@@ -203,6 +222,18 @@ export function GroupList({
       };
       saveMembersRegistry(registry);
 
+      // Trackear presença em tempo real
+      const channel = presenceChannelsRef.current.get(groupId);
+      if (channel) {
+        await channel.track({
+          user_id: user.id,
+          room_id: groupId,
+          avatar_url: profile?.avatar_url,
+          full_name: profile?.full_name,
+          joined_at: new Date().toISOString()
+        });
+      }
+
       // Navegar para a sala
       onGroupClick(groupId);
     } catch (error) {
@@ -241,7 +272,7 @@ export function GroupList({
     <div className="space-y-4">
       {groups.map(group => {
         const isMember = isUserInRoom(group.id);
-        const onlineMembers = getOnlineMembersForRoom(group.id);
+        const onlineMembers = onlineUsersPerRoom[group.id] || [];
         
         return (
           <div
@@ -287,18 +318,20 @@ export function GroupList({
                 <div className="flex items-center justify-between">
                   {/* Avatares dos últimos 7 usuários online */}
                   <div className="flex items-center -space-x-2 min-h-[28px]">
-                    {onlineMembers.map((member, index) => (
-                      <Avatar
-                        key={member.userId}
-                        className="h-7 w-7 border-2 border-background ring-2 ring-emerald-500/50"
-                        style={{ zIndex: 7 - index }}
-                      >
-                        <AvatarImage src={member.avatarUrl || undefined} alt={member.fullName} />
-                        <AvatarFallback className="text-[10px] bg-muted">
-                          {member.fullName.slice(0, 2).toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
-                    ))}
+                    {onlineMembers.length > 0 ? (
+                      onlineMembers.map((member, index) => (
+                        <Avatar
+                          key={member.oderId}
+                          className="h-7 w-7 border-2 border-background ring-2 ring-emerald-500"
+                          style={{ zIndex: 7 - index }}
+                        >
+                          <AvatarImage src={member.avatarUrl || undefined} alt={member.fullName} />
+                          <AvatarFallback className="text-[10px] bg-muted">
+                            {member.fullName?.slice(0, 2).toUpperCase() || 'U'}
+                          </AvatarFallback>
+                        </Avatar>
+                      ))
+                    ) : null}
                   </div>
 
                   {/* Botão Entrar - menor e mais fino */}

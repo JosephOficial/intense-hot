@@ -75,8 +75,10 @@ export const ChatRoom = memo(function ChatRoom({ groupId, groupName }: ChatRoomP
     }));
   }, []);
 
-  // Verificar se o usuário é o criador da sala e adicionar como membro
+  // Verificar se o usuário é o criador da sala e adicionar como membro + trackear presença
   useEffect(() => {
+    let presenceChannel: ReturnType<typeof supabase.channel> | null = null;
+    
     const checkCreatorAndJoinRoom = async () => {
       if (!user?.id) return;
       
@@ -87,6 +89,13 @@ export const ChatRoom = memo(function ChatRoom({ groupId, groupName }: ChatRoomP
         .single();
       
       setIsCreator(data?.creator_id === user.id);
+
+      // Buscar dados do perfil
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('avatar_url, full_name')
+        .eq('id', user.id)
+        .single();
 
       // Adicionar usuário ao registro de membros local
       const registry = getMembersRegistry();
@@ -101,10 +110,37 @@ export const ChatRoom = memo(function ChatRoom({ groupId, groupName }: ChatRoomP
       };
       
       saveMembersRegistry(registry);
+
+      // Trackear presença em tempo real para aparecer na lista de salas
+      presenceChannel = supabase.channel(`presence_room_${groupId}`, {
+        config: { presence: { key: user.id } }
+      });
+      
+      presenceChannel
+        .on('presence', { event: 'sync' }, () => {
+          // Presença sincronizada
+        })
+        .subscribe(async (status) => {
+          if (status === 'SUBSCRIBED') {
+            await presenceChannel?.track({
+              user_id: user.id,
+              room_id: groupId,
+              avatar_url: profile?.avatar_url,
+              full_name: profile?.full_name,
+              joined_at: new Date().toISOString()
+            });
+          }
+        });
     };
     
     checkCreatorAndJoinRoom();
-    // NÃO remover usuário automaticamente - só sai via "SAIR DA SALA"
+    
+    return () => {
+      if (presenceChannel) {
+        presenceChannel.untrack();
+        supabase.removeChannel(presenceChannel);
+      }
+    };
   }, [user?.id, groupId, getMembersRegistry, saveMembersRegistry]);
 
   // Memoize clear messages handler
