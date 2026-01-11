@@ -254,7 +254,7 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate, canUpload = fa
             delay: 3000,
             stopOnInteraction: true,
             stopOnMouseEnter: deleteMode,
-          }),
+          }) as any,
         ]}
         className="w-full"
       >
