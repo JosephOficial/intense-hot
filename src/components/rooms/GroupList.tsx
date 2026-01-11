@@ -37,7 +37,7 @@ interface RoomMembersRegistry {
 }
 
 interface OnlineUserInRoom {
-  oderId: string;
+  userId: string;
   avatarUrl?: string;
   fullName?: string;
   joinedAt: string;
@@ -88,9 +88,9 @@ export function GroupList({
           
           Object.values(state).forEach((presences: any[]) => {
             presences.forEach((presence: any) => {
-              if (presence.user_id && presence.room_id === group.id) {
+              if (presence.user_id) {
                 usersInRoom.push({
-                  oderId: presence.user_id,
+                  userId: presence.user_id,
                   avatarUrl: presence.avatar_url,
                   fullName: presence.full_name || 'User',
                   joinedAt: presence.joined_at || new Date().toISOString()
@@ -321,7 +321,7 @@ export function GroupList({
                     {onlineMembers.length > 0 ? (
                       onlineMembers.map((member, index) => (
                         <Avatar
-                          key={member.oderId}
+                          key={member.userId}
                           className="h-7 w-7 border-2 border-background ring-2 ring-emerald-500"
                           style={{ zIndex: 7 - index }}
                         >

@@ -105,7 +105,7 @@ export const ChatRoom = memo(function ChatRoom({ groupId, groupName }: ChatRoomP
       }
       
       registry[groupId][user.id] = {
-        oderId: user.id,
+        userId: user.id,
         joinedAt: new Date().toISOString()
       };
       
