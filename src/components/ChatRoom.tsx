@@ -11,6 +11,7 @@ import { useSharedCountdown } from "@/hooks/useSharedCountdown";
 import { RoomSettings } from "./chat/RoomSettings";
 
 interface ChatRoomProps {
+  roomId?: string;
   groupId: string;
   groupName: string;
 }
@@ -28,7 +29,7 @@ interface PresenceState {
   isRecording: boolean;
 }
 
-export const ChatRoom = memo(function ChatRoom({ groupId, groupName }: ChatRoomProps) {
+export const ChatRoom = memo(function ChatRoom({ roomId, groupId, groupName }: ChatRoomProps) {
 
   const {
     messages,
@@ -85,7 +86,7 @@ export const ChatRoom = memo(function ChatRoom({ groupId, groupName }: ChatRoomP
       const { data } = await supabase
         .from('user_rooms')
         .select('creator_id')
-        .eq('id', groupId)
+        .eq('id', roomId || groupId)
         .single();
       
       setIsCreator(data?.creator_id === user.id);
@@ -111,8 +112,9 @@ export const ChatRoom = memo(function ChatRoom({ groupId, groupName }: ChatRoomP
       
       saveMembersRegistry(registry);
 
-      // Trackear presença em tempo real para aparecer na lista de salas
-      presenceChannel = supabase.channel(`presence_room_${groupId}`, {
+      // Trackear presença em tempo real para aparecer na CAPA da sala (ChatRoomCard)
+      const coverPresenceRoomId = roomId || groupId;
+      presenceChannel = supabase.channel(`presence_room_${coverPresenceRoomId}`, {
         config: { presence: { key: user.id } }
       });
       
@@ -124,7 +126,7 @@ export const ChatRoom = memo(function ChatRoom({ groupId, groupName }: ChatRoomP
           if (status === 'SUBSCRIBED') {
             await presenceChannel?.track({
               user_id: user.id,
-              room_id: groupId,
+              room_id: coverPresenceRoomId,
               avatar_url: profile?.avatar_url,
               full_name: profile?.full_name,
               joined_at: new Date().toISOString()

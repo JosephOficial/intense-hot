@@ -8,6 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { RealtimeChannel } from "@supabase/supabase-js";
 
 interface GroupListProps {
+  roomId: string;
   groups: Array<{
     id: string;
     name: string;
@@ -44,6 +45,7 @@ interface OnlineUserInRoom {
 }
 
 export function GroupList({
+  roomId,
   groups,
   onGroupClick
 }: GroupListProps) {
@@ -222,7 +224,23 @@ export function GroupList({
       };
       saveMembersRegistry(registry);
 
-      // Trackear presença em tempo real
+      // Trackear presença em tempo real (para capa da SALA / ChatRoomCard)
+      const roomPresenceChannel = supabase.channel(`presence_room_${roomId}`, {
+        config: { presence: { key: user.id } }
+      });
+
+      roomPresenceChannel.subscribe(async (status) => {
+        if (status !== 'SUBSCRIBED') return;
+        await roomPresenceChannel.track({
+          user_id: user.id,
+          room_id: roomId,
+          avatar_url: profile?.avatar_url,
+          full_name: profile?.full_name,
+          joined_at: new Date().toISOString()
+        });
+      });
+
+      // Trackear presença em tempo real (para lista de GRUPOS)
       const channel = presenceChannelsRef.current.get(groupId);
       if (channel) {
         await channel.track({
