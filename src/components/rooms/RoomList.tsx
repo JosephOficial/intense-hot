@@ -61,6 +61,7 @@ export function RoomList({ rooms, onGroupClick, groupMessageCounts }: RoomListPr
           {selectedRoom === room.id && (
             <div className="animate-fade-in px-4">
               <GroupList
+                roomId={room.id}
                 groups={room.groups}
                 messageCount={groupMessageCounts[room.id] || 0}
                 onGroupClick={(groupId) => 

@@ -23,9 +23,9 @@ function Chat() {
   // O nome do grupo DEVE vir da API, mas como placeholder manteremos
   const groupName = "Chat Group";
   
-  console.log("[Chat] Rendering ChatRoom with groupId:", groupId);
+  console.log("[Chat] Rendering ChatRoom with params:", { roomId, groupId });
 
-  return <ChatRoom groupId={groupId} groupName={groupName} />;
+  return <ChatRoom roomId={roomId} groupId={groupId} groupName={groupName} />;
 }
 
 export default Chat;

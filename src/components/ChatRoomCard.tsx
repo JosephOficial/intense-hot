@@ -17,8 +17,11 @@ interface ChatRoomCardProps {
 
 interface PresenceState {
   presence_ref: string;
-  user_id: string;
-  online_at: string;
+  user_id?: string;
+  online_at?: string;
+  joined_at?: string;
+  avatar_url?: string;
+  full_name?: string;
   profile_data?: {
     avatar_url?: string;
     full_name?: string;
@@ -38,11 +41,23 @@ export function ChatRoomCard({
   const [activeUsers, setActiveUsers] = useState<PresenceState[]>([]);
 
   useEffect(() => {
-    const channel = supabase.channel(`room:${roomId}`)
+    // IMPORTANT: this must match the channel used when tracking presence
+    // in GroupList/ChatRoom when a user enters a room.
+    const channel = supabase.channel(`presence_room_${roomId}`)
       .on('presence', { event: 'sync' }, () => {
         const state = channel.presenceState();
         const presences = Object.values(state).flat() as PresenceState[];
-        setActiveUsers(presences);
+
+        // Order by joined_at/online_at desc and keep last 7
+        const sorted = [...presences]
+          .sort((a, b) => {
+            const aT = new Date(a.joined_at || a.online_at || 0).getTime();
+            const bT = new Date(b.joined_at || b.online_at || 0).getTime();
+            return bT - aT;
+          })
+          .slice(0, 7);
+
+        setActiveUsers(sorted);
         setOnlineUsers(presences.length);
       })
       .subscribe();
@@ -80,16 +95,21 @@ export function ChatRoomCard({
         </div>
 
         <div className="flex -space-x-2">
-          {activeUsers.map((presence) => (
+          {activeUsers.map((presence) => {
+            const avatar = presence.avatar_url || presence.profile_data?.avatar_url;
+            const fullName = presence.full_name || presence.profile_data?.full_name || 'User';
+
+            return (
               <OptimizedAvatar
                 key={presence.presence_ref}
-                src={presence.profile_data?.avatar_url}
-                alt={presence.profile_data?.full_name || 'User'}
-                fallback={presence.profile_data?.full_name?.[0] || 'U'}
+                src={avatar}
+                alt={fullName}
+                fallback={fullName?.[0] || 'U'}
                 className="border-2 border-dark h-8 w-8"
                 size={32}
               />
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>
