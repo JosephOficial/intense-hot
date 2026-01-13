@@ -41,15 +41,22 @@ export function ChatRoomCard({
   const [activeUsers, setActiveUsers] = useState<PresenceState[]>([]);
 
   useEffect(() => {
+    if (!roomId) return;
+
     // IMPORTANT: this must match the channel used when tracking presence
     // in GroupList/ChatRoom when a user enters a room.
-    const channel = supabase.channel(`presence_room_${roomId}`)
+    const channel = supabase.channel(`presence_room_${roomId}`, {
+      config: { presence: { key: 'anonymous' } }
+    });
+    
+    channel
       .on('presence', { event: 'sync' }, () => {
         const state = channel.presenceState();
         const presences = Object.values(state).flat() as PresenceState[];
 
         // Order by joined_at/online_at desc and keep last 7
         const sorted = [...presences]
+          .filter(p => p.user_id) // Only users with valid user_id
           .sort((a, b) => {
             const aT = new Date(a.joined_at || a.online_at || 0).getTime();
             const bT = new Date(b.joined_at || b.online_at || 0).getTime();
@@ -58,7 +65,7 @@ export function ChatRoomCard({
           .slice(0, 7);
 
         setActiveUsers(sorted);
-        setOnlineUsers(presences.length);
+        setOnlineUsers(presences.filter(p => p.user_id).length);
       })
       .subscribe();
 

@@ -375,18 +375,7 @@
   justify-content: center;
 }
 
-.admin-neon-line::before {
-  content: '⚠️ ATENÇÃO ⚠️';
-  position: absolute;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 2px;
-  color: var(--admin-line-color, #ff0000);
-  text-shadow: 0 0 5px var(--admin-line-color, #ff0000), 0 0 10px var(--admin-line-color, #ff0000);
-  background: hsl(var(--background));
-  padding: 0 12px;
-  animation: admin-text-pulse 1.5s ease-in-out infinite;
-}
+/* Removed ATENÇÃO text - keeping only the neon line */
 
 .admin-text-glow {
   color: var(--admin-text-color, #ffffff) !important;

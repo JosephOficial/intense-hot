@@ -79,71 +79,80 @@ export const ChatRoom = memo(function ChatRoom({ roomId, groupId, groupName }: C
   // Verificar se o usuário é o criador da sala e adicionar como membro + trackear presença
   useEffect(() => {
     let presenceChannel: ReturnType<typeof supabase.channel> | null = null;
+    let isMounted = true;
     
     const checkCreatorAndJoinRoom = async () => {
       if (!user?.id) return;
       
-      const { data } = await supabase
-        .from('user_rooms')
-        .select('creator_id')
-        .eq('id', roomId || groupId)
-        .single();
-      
-      setIsCreator(data?.creator_id === user.id);
+      try {
+        const { data } = await supabase
+          .from('user_rooms')
+          .select('creator_id')
+          .eq('id', roomId || groupId)
+          .single();
+        
+        if (!isMounted) return;
+        setIsCreator(data?.creator_id === user.id);
 
-      // Buscar dados do perfil
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('avatar_url, full_name')
-        .eq('id', user.id)
-        .single();
+        // Buscar dados do perfil
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('avatar_url, full_name')
+          .eq('id', user.id)
+          .single();
 
-      // Adicionar usuário ao registro de membros local
-      const registry = getMembersRegistry();
-      
-      if (!registry[groupId]) {
-        registry[groupId] = {};
-      }
-      
-      registry[groupId][user.id] = {
-        userId: user.id,
-        joinedAt: new Date().toISOString()
-      };
-      
-      saveMembersRegistry(registry);
+        if (!isMounted) return;
 
-      // Trackear presença em tempo real para aparecer na CAPA da sala (ChatRoomCard)
-      const coverPresenceRoomId = roomId || groupId;
-      presenceChannel = supabase.channel(`presence_room_${coverPresenceRoomId}`, {
-        config: { presence: { key: user.id } }
-      });
-      
-      presenceChannel
-        .on('presence', { event: 'sync' }, () => {
-          // Presença sincronizada
-        })
-        .subscribe(async (status) => {
-          if (status === 'SUBSCRIBED') {
-            await presenceChannel?.track({
-              user_id: user.id,
-              room_id: coverPresenceRoomId,
-              avatar_url: profile?.avatar_url,
-              full_name: profile?.full_name,
-              joined_at: new Date().toISOString()
-            });
-          }
+        // Adicionar usuário ao registro de membros local
+        const registry = getMembersRegistry();
+        
+        if (!registry[groupId]) {
+          registry[groupId] = {};
+        }
+        
+        registry[groupId][user.id] = {
+          userId: user.id,
+          joinedAt: new Date().toISOString()
+        };
+        
+        saveMembersRegistry(registry);
+
+        // Trackear presença em tempo real para aparecer na CAPA da sala (ChatRoomCard)
+        const coverPresenceRoomId = roomId || groupId;
+        presenceChannel = supabase.channel(`presence_room_${coverPresenceRoomId}`, {
+          config: { presence: { key: user.id } }
         });
+        
+        presenceChannel
+          .on('presence', { event: 'sync' }, () => {
+            // Presença sincronizada
+          })
+          .subscribe(async (status) => {
+            if (status === 'SUBSCRIBED' && isMounted) {
+              await presenceChannel?.track({
+                user_id: user.id,
+                room_id: coverPresenceRoomId,
+                avatar_url: profile?.avatar_url,
+                full_name: profile?.full_name,
+                joined_at: new Date().toISOString()
+              });
+            }
+          });
+      } catch (error) {
+        console.error('[ChatRoom] Error setting up presence:', error);
+      }
     };
     
     checkCreatorAndJoinRoom();
     
     return () => {
+      isMounted = false;
       if (presenceChannel) {
         presenceChannel.untrack();
         supabase.removeChannel(presenceChannel);
       }
     };
-  }, [user?.id, groupId, getMembersRegistry, saveMembersRegistry]);
+  }, [user?.id, groupId, roomId, getMembersRegistry, saveMembersRegistry]);
 
   // Memoize clear messages handler
   const handleClearMessages = useCallback(async () => {
