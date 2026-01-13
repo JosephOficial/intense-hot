@@ -76,9 +76,13 @@ export function GroupList({
   useEffect(() => {
     const channels = presenceChannelsRef.current;
     
+    // Limpar canais anteriores antes de criar novos
+    channels.forEach(channel => {
+      supabase.removeChannel(channel);
+    });
+    channels.clear();
+    
     groups.forEach(group => {
-      if (channels.has(group.id)) return;
-      
       const channel = supabase.channel(`presence_room_${group.id}`, {
         config: { presence: { key: user?.id || 'anonymous' } }
       });
