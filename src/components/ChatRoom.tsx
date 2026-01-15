@@ -78,7 +78,8 @@ export const ChatRoom = memo(function ChatRoom({ roomId, groupId, groupName }: C
 
   // Verificar se o usuário é o criador da sala e adicionar como membro + trackear presença
   useEffect(() => {
-    let presenceChannel: ReturnType<typeof supabase.channel> | null = null;
+    let presenceChannelCover: ReturnType<typeof supabase.channel> | null = null;
+    let presenceChannelGroup: ReturnType<typeof supabase.channel> | null = null;
     let isMounted = true;
     
     const checkCreatorAndJoinRoom = async () => {
@@ -117,27 +118,48 @@ export const ChatRoom = memo(function ChatRoom({ roomId, groupId, groupName }: C
         
         saveMembersRegistry(registry);
 
-        // Trackear presença em tempo real para aparecer na CAPA da sala (ChatRoomCard)
+        const presencePayload = {
+          user_id: user.id,
+          avatar_url: profile?.avatar_url,
+          full_name: profile?.full_name,
+          joined_at: new Date().toISOString()
+        };
+
+        // Canal 1: Presença para a CAPA da sala (ChatRoomCard usa roomId)
         const coverPresenceRoomId = roomId || groupId;
-        presenceChannel = supabase.channel(`presence_room_${coverPresenceRoomId}`, {
+        presenceChannelCover = supabase.channel(`presence_room_${coverPresenceRoomId}`, {
           config: { presence: { key: user.id } }
         });
         
-        presenceChannel
-          .on('presence', { event: 'sync' }, () => {
-            // Presença sincronizada
-          })
+        presenceChannelCover
+          .on('presence', { event: 'sync' }, () => {})
           .subscribe(async (status) => {
             if (status === 'SUBSCRIBED' && isMounted) {
-              await presenceChannel?.track({
-                user_id: user.id,
-                room_id: coverPresenceRoomId,
-                avatar_url: profile?.avatar_url,
-                full_name: profile?.full_name,
-                joined_at: new Date().toISOString()
+              await presenceChannelCover?.track({
+                ...presencePayload,
+                room_id: coverPresenceRoomId
               });
             }
           });
+
+        // Canal 2: Presença para a LISTA de grupos (GroupList usa groupId)
+        // Só criar se groupId for diferente de roomId
+        if (groupId !== coverPresenceRoomId) {
+          presenceChannelGroup = supabase.channel(`presence_room_${groupId}`, {
+            config: { presence: { key: user.id } }
+          });
+          
+          presenceChannelGroup
+            .on('presence', { event: 'sync' }, () => {})
+            .subscribe(async (status) => {
+              if (status === 'SUBSCRIBED' && isMounted) {
+                await presenceChannelGroup?.track({
+                  ...presencePayload,
+                  room_id: groupId
+                });
+              }
+            });
+        }
       } catch (error) {
         console.error('[ChatRoom] Error setting up presence:', error);
       }
@@ -147,9 +169,13 @@ export const ChatRoom = memo(function ChatRoom({ roomId, groupId, groupName }: C
     
     return () => {
       isMounted = false;
-      if (presenceChannel) {
-        presenceChannel.untrack();
-        supabase.removeChannel(presenceChannel);
+      if (presenceChannelCover) {
+        presenceChannelCover.untrack();
+        supabase.removeChannel(presenceChannelCover);
+      }
+      if (presenceChannelGroup) {
+        presenceChannelGroup.untrack();
+        supabase.removeChannel(presenceChannelGroup);
       }
     };
   }, [user?.id, groupId, roomId, getMembersRegistry, saveMembersRegistry]);

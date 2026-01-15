@@ -266,10 +266,33 @@ export function GroupList({
   };
 
   // Handler para clicar na sala (só entra se já é membro)
-  const handleRoomClick = (groupId: string) => {
-    if (isMemberOfGroup(groupId)) {
-      onGroupClick(groupId);
+  const handleRoomClick = async (groupId: string) => {
+    if (!isMemberOfGroup(groupId) || !user) return;
+    
+    // Buscar perfil e trackear presença ANTES de navegar
+    try {
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("avatar_url, full_name")
+        .eq("user_id", user.id)
+        .single();
+
+      // Trackear presença no canal do grupo
+      const channel = presenceChannelsRef.current.get(groupId);
+      if (channel) {
+        await channel.track({
+          user_id: user.id,
+          room_id: groupId,
+          avatar_url: profile?.avatar_url,
+          full_name: profile?.full_name,
+          joined_at: new Date().toISOString()
+        });
+      }
+    } catch (error) {
+      console.error("Error tracking presence:", error);
     }
+    
+    onGroupClick(groupId);
   };
 
   const getGroupImage = (groupName: string) => {
