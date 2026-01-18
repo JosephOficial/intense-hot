@@ -72,17 +72,26 @@ export function GroupList({
     setMembersRegistry(registry);
   };
 
+  // Chave estável baseada apenas nos IDs dos grupos (evita recriação desnecessária de canais)
+  const groupIdsKey = useMemo(() => groups.map(g => g.id).join('|'), [groups]);
+
   // Configurar Presence em tempo real para cada sala
   useEffect(() => {
     const channels = presenceChannelsRef.current;
+    const currentGroupIds = new Set(groups.map(g => g.id));
     
-    // Limpar canais anteriores antes de criar novos
-    channels.forEach(channel => {
-      supabase.removeChannel(channel);
+    // Remover canais de grupos que não existem mais
+    channels.forEach((channel, groupId) => {
+      if (!currentGroupIds.has(groupId)) {
+        supabase.removeChannel(channel);
+        channels.delete(groupId);
+      }
     });
-    channels.clear();
     
+    // Criar canais apenas para grupos novos
     groups.forEach(group => {
+      if (channels.has(group.id)) return; // Já existe, não recriar
+      
       const channel = supabase.channel(`presence_room_${group.id}`, {
         config: { presence: { key: user?.id || 'anonymous' } }
       });
@@ -126,7 +135,7 @@ export function GroupList({
       });
       channels.clear();
     };
-  }, [groups, user?.id]);
+  }, [groupIdsKey, user?.id, groups]);
 
   // Sincronizar mudanças do localStorage (outras abas/janelas)
   useEffect(() => {
@@ -228,23 +237,7 @@ export function GroupList({
       };
       saveMembersRegistry(registry);
 
-      // Trackear presença em tempo real (para capa da SALA / ChatRoomCard)
-      const roomPresenceChannel = supabase.channel(`presence_room_${roomId}`, {
-        config: { presence: { key: user.id } }
-      });
-
-      roomPresenceChannel.subscribe(async (status) => {
-        if (status !== 'SUBSCRIBED') return;
-        await roomPresenceChannel.track({
-          user_id: user.id,
-          room_id: roomId,
-          avatar_url: profile?.avatar_url,
-          full_name: profile?.full_name,
-          joined_at: new Date().toISOString()
-        });
-      });
-
-      // Trackear presença em tempo real (para lista de GRUPOS)
+      // Trackear presença no canal do GRUPO (ChatRoom cuidará do canal da capa/roomId)
       const channel = presenceChannelsRef.current.get(groupId);
       if (channel) {
         await channel.track({
