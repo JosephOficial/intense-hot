@@ -10,6 +10,7 @@ import { FloatingPlayButton } from "./components/chat/FloatingPlayButton";
 import { ErrorBoundary } from "./components/common/ErrorBoundary";
 import { InstallAppPromo } from "./components/common/InstallAppPromo";
 import { NetworkStatus } from "./components/common/NetworkStatus";
+import { UserProfileProvider } from "./contexts/UserProfileContext";
 import { memo, useMemo, lazy, Suspense } from "react";
 import { CACHE_CONFIG, API_CONFIG } from "./lib/constants";
 
@@ -48,16 +49,18 @@ const App = memo(function App() {
       <QueryClientProvider client={queryClient}>
         <ThemeProvider defaultTheme="dark" enableSystem>
           <AuthProvider>
-            <TooltipProvider delayDuration={300}>
-              <Toaster />
-              <Sonner />
-              <BrowserRouter>
-                <NetworkStatus />
-                <ProtectedRoutes />
-                <FloatingPlayButton />
-                <InstallAppPromo />
-              </BrowserRouter>
-            </TooltipProvider>
+            <UserProfileProvider>
+              <TooltipProvider delayDuration={300}>
+                <Toaster />
+                <Sonner />
+                <BrowserRouter>
+                  <NetworkStatus />
+                  <ProtectedRoutes />
+                  <FloatingPlayButton />
+                  <InstallAppPromo />
+                </BrowserRouter>
+              </TooltipProvider>
+            </UserProfileProvider>
           </AuthProvider>
         </ThemeProvider>
         {/* DevTools only in development - lazy loaded */}
