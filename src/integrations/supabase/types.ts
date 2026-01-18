@@ -822,6 +822,36 @@ export type Database = {
           },
         ]
       }
+      room_visitors: {
+        Row: {
+          avatar_url: string | null
+          full_name: string | null
+          group_id: string
+          id: string
+          joined_at: string | null
+          last_seen_at: string | null
+          user_id: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          full_name?: string | null
+          group_id: string
+          id?: string
+          joined_at?: string | null
+          last_seen_at?: string | null
+          user_id: string
+        }
+        Update: {
+          avatar_url?: string | null
+          full_name?: string | null
+          group_id?: string
+          id?: string
+          joined_at?: string | null
+          last_seen_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       security_audit_log: {
         Row: {
           action: string

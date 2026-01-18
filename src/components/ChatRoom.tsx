@@ -1,5 +1,5 @@
 
-import { memo, useEffect, useState, useCallback, useMemo } from "react";
+import { memo, useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { useChatRoom } from "@/hooks/useChatRoom";
 import { ChatHeader } from "./chat/ChatHeader";
 import { ChatRoomContent } from "./chat/ChatRoomContent";
@@ -9,6 +9,7 @@ import { FloatingPlayButton } from "./chat/FloatingPlayButton";
 import { CountdownOverlay } from "./chat/CountdownOverlay";
 import { useSharedCountdown } from "@/hooks/useSharedCountdown";
 import { RoomSettings } from "./chat/RoomSettings";
+import { useUserProfile } from "@/contexts/UserProfileContext";
 
 interface ChatRoomProps {
   roomId?: string;
@@ -30,6 +31,8 @@ interface PresenceState {
 }
 
 export const ChatRoom = memo(function ChatRoom({ roomId, groupId, groupName }: ChatRoomProps) {
+  const { profile } = useUserProfile();
+  const lastSeenIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   const {
     messages,
@@ -54,6 +57,37 @@ export const ChatRoom = memo(function ChatRoom({ roomId, groupId, groupName }: C
   // Usar o hook de countdown compartilhado
   const { showCountdown, remainingTime, hideCountdown, startCountdown } = useSharedCountdown(groupId);
 
+  // UPSERT room_visitors ao entrar e atualizar last_seen_at periodicamente
+  useEffect(() => {
+    if (!user?.id || !profile) return;
+
+    const upsertVisitor = async () => {
+      try {
+        await supabase.from("room_visitors").upsert({
+          group_id: groupId,
+          user_id: user.id,
+          avatar_url: profile.avatar_url,
+          full_name: profile.full_name,
+          last_seen_at: new Date().toISOString()
+        }, { onConflict: 'group_id,user_id' });
+      } catch (error) {
+        console.error("[ChatRoom] Error upserting room_visitors:", error);
+      }
+    };
+
+    // Upsert imediatamente ao entrar
+    upsertVisitor();
+
+    // Atualizar last_seen_at a cada 30 segundos
+    lastSeenIntervalRef.current = setInterval(upsertVisitor, 30000);
+
+    return () => {
+      if (lastSeenIntervalRef.current) {
+        clearInterval(lastSeenIntervalRef.current);
+      }
+    };
+  }, [user?.id, groupId, profile]);
+
   // Chave para armazenar membros das salas no storage
   const ROOM_MEMBERS_KEY = 'room_members_registry';
 
@@ -76,14 +110,14 @@ export const ChatRoom = memo(function ChatRoom({ roomId, groupId, groupName }: C
     }));
   }, []);
 
-  // Verificar se o usuário é o criador da sala e adicionar como membro + trackear presença
+  // Verificar se o usuário é o criador da sala
   useEffect(() => {
     let presenceChannelCover: ReturnType<typeof supabase.channel> | null = null;
     let presenceChannelGroup: ReturnType<typeof supabase.channel> | null = null;
     let isMounted = true;
     
     const checkCreatorAndJoinRoom = async () => {
-      if (!user?.id) return;
+      if (!user?.id || !profile) return;
       
       try {
         const { data } = await supabase
@@ -95,15 +129,6 @@ export const ChatRoom = memo(function ChatRoom({ roomId, groupId, groupName }: C
         if (!isMounted) return;
         setIsCreator(data?.creator_id === user.id);
 
-        // Buscar dados do perfil
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('avatar_url, full_name')
-          .eq('user_id', user.id)
-          .single();
-
-        if (!isMounted) return;
-
         // Adicionar usuário ao registro de membros local
         const registry = getMembersRegistry();
         
@@ -112,7 +137,7 @@ export const ChatRoom = memo(function ChatRoom({ roomId, groupId, groupName }: C
         }
         
         registry[groupId][user.id] = {
-          userId: user.id,
+          oderId: user.id,
           joinedAt: new Date().toISOString()
         };
         
@@ -120,8 +145,8 @@ export const ChatRoom = memo(function ChatRoom({ roomId, groupId, groupName }: C
 
         const presencePayload = {
           user_id: user.id,
-          avatar_url: profile?.avatar_url,
-          full_name: profile?.full_name,
+          avatar_url: profile.avatar_url,
+          full_name: profile.full_name,
           joined_at: new Date().toISOString()
         };
 
@@ -178,7 +203,7 @@ export const ChatRoom = memo(function ChatRoom({ roomId, groupId, groupName }: C
         supabase.removeChannel(presenceChannelGroup);
       }
     };
-  }, [user?.id, groupId, roomId, getMembersRegistry, saveMembersRegistry]);
+  }, [user?.id, groupId, roomId, getMembersRegistry, saveMembersRegistry, profile]);
 
   // Memoize clear messages handler
   const handleClearMessages = useCallback(async () => {

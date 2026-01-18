@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@supabase/auth-helpers-react";
 import { LogIn, Users } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { RealtimeChannel } from "@supabase/supabase-js";
+import { useUserProfile } from "@/contexts/UserProfileContext";
 
 interface GroupListProps {
   roomId: string;
@@ -37,11 +37,11 @@ interface RoomMembersRegistry {
   };
 }
 
-interface OnlineUserInRoom {
-  userId: string;
-  avatarUrl?: string;
-  fullName?: string;
-  joinedAt: string;
+interface RoomVisitor {
+  user_id: string;
+  avatar_url: string | null;
+  full_name: string | null;
+  last_seen_at: string;
 }
 
 export function GroupList({
@@ -50,10 +50,10 @@ export function GroupList({
   onGroupClick
 }: GroupListProps) {
   const user = useUser();
+  const { profile } = useUserProfile();
   const [messageCounts, setMessageCounts] = useState<Record<string, number>>({});
   const [joiningRoom, setJoiningRoom] = useState<string | null>(null);
-  const [onlineUsersPerRoom, setOnlineUsersPerRoom] = useState<Record<string, OnlineUserInRoom[]>>({});
-  const presenceChannelsRef = useRef<Map<string, RealtimeChannel>>(new Map());
+  const [visitorsPerRoom, setVisitorsPerRoom] = useState<Record<string, RoomVisitor[]>>({});
 
   // Função para obter o registro de membros
   const getMembersRegistry = (): RoomMembersRegistry => {
@@ -72,70 +72,57 @@ export function GroupList({
     setMembersRegistry(registry);
   };
 
-  // Chave estável baseada apenas nos IDs dos grupos (evita recriação desnecessária de canais)
+  // Chave estável baseada apenas nos IDs dos grupos
   const groupIdsKey = useMemo(() => groups.map(g => g.id).join('|'), [groups]);
 
-  // Configurar Presence em tempo real para cada sala
+  // Buscar visitantes da tabela room_visitors (persistido) + real-time
   useEffect(() => {
-    const channels = presenceChannelsRef.current;
-    const currentGroupIds = new Set(groups.map(g => g.id));
-    
-    // Remover canais de grupos que não existem mais
-    channels.forEach((channel, groupId) => {
-      if (!currentGroupIds.has(groupId)) {
-        supabase.removeChannel(channel);
-        channels.delete(groupId);
+    const fetchVisitors = async () => {
+      const groupIds = groups.map(g => g.id);
+      
+      const { data, error } = await supabase
+        .from("room_visitors")
+        .select("group_id, user_id, avatar_url, full_name, last_seen_at")
+        .in("group_id", groupIds)
+        .order("last_seen_at", { ascending: false });
+      
+      if (error) {
+        console.error("[GroupList] Error fetching visitors:", error);
+        return;
       }
-    });
-    
-    // Criar canais apenas para grupos novos
-    groups.forEach(group => {
-      if (channels.has(group.id)) return; // Já existe, não recriar
-      
-      const channel = supabase.channel(`presence_room_${group.id}`, {
-        config: { presence: { key: user?.id || 'anonymous' } }
+
+      // Agrupar por group_id e pegar os últimos 7 de cada
+      const grouped: Record<string, RoomVisitor[]> = {};
+      data.forEach(visitor => {
+        if (!grouped[visitor.group_id]) {
+          grouped[visitor.group_id] = [];
+        }
+        if (grouped[visitor.group_id].length < 7) {
+          grouped[visitor.group_id].push(visitor);
+        }
       });
       
-      channel
-        .on('presence', { event: 'sync' }, () => {
-          const state = channel.presenceState();
-          const usersInRoom: OnlineUserInRoom[] = [];
-          
-          Object.values(state).forEach((presences: any[]) => {
-            presences.forEach((presence: any) => {
-              if (presence.user_id) {
-                usersInRoom.push({
-                  userId: presence.user_id,
-                  avatarUrl: presence.avatar_url,
-                  fullName: presence.full_name || 'User',
-                  joinedAt: presence.joined_at || new Date().toISOString()
-                });
-              }
-            });
-          });
-          
-          // Ordenar por joinedAt (mais recentes primeiro) e pegar os últimos 7
-          const sorted = usersInRoom
-            .sort((a, b) => new Date(b.joinedAt).getTime() - new Date(a.joinedAt).getTime())
-            .slice(0, 7);
-          
-          setOnlineUsersPerRoom(prev => ({
-            ...prev,
-            [group.id]: sorted
-          }));
-        })
-        .subscribe();
-      
-      channels.set(group.id, channel);
-    });
-    
-    return () => {
-      channels.forEach(channel => {
-        supabase.removeChannel(channel);
-      });
-      channels.clear();
+      setVisitorsPerRoom(grouped);
     };
-  }, [groupIdsKey, user?.id, groups]);
+
+    fetchVisitors();
+
+    // Real-time subscription para room_visitors
+    const channel = supabase.channel("room_visitors_realtime")
+      .on("postgres_changes", {
+        event: "*",
+        schema: "public",
+        table: "room_visitors"
+      }, () => {
+        // Refetch quando houver mudanças
+        fetchVisitors();
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [groupIdsKey, groups]);
 
   // Sincronizar mudanças do localStorage (outras abas/janelas)
   useEffect(() => {
@@ -160,13 +147,13 @@ export function GroupList({
   const membersCountByGroup = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const g of groups) {
-      // Contar usuários online via presence OU do registry local
-      const onlineCount = onlineUsersPerRoom[g.id]?.length || 0;
+      // Contar usuários da tabela room_visitors OU do registry local
+      const visitorsCount = visitorsPerRoom[g.id]?.length || 0;
       const registryCount = Object.keys(membersRegistry[g.id] || {}).length;
-      counts[g.id] = Math.max(onlineCount, registryCount);
+      counts[g.id] = Math.max(visitorsCount, registryCount);
     }
     return counts;
-  }, [groups, membersRegistry, onlineUsersPerRoom]);
+  }, [groups, membersRegistry, visitorsPerRoom]);
 
   // Fetch message counts com real-time
   useEffect(() => {
@@ -212,79 +199,33 @@ export function GroupList({
     };
   }, []);
 
-  const handleEnterRoom = async (e: React.MouseEvent, groupId: string) => {
+  const handleEnterRoom = (e: React.MouseEvent, groupId: string) => {
     e.stopPropagation();
-    if (!user) return;
+    if (!user || !profile) return;
     setJoiningRoom(groupId);
     
-    try {
-      // Buscar dados do perfil do usuário
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("avatar_url, full_name")
-        .eq("user_id", user.id)
-        .single();
-
-      const registry = getMembersRegistry();
-      if (!registry[groupId]) {
-        registry[groupId] = {};
-      }
-      registry[groupId][user.id] = {
-        visitorId: user.id,
-        joinedAt: new Date().toISOString(),
-        avatarUrl: profile?.avatar_url || undefined,
-        fullName: profile?.full_name || undefined
-      };
-      saveMembersRegistry(registry);
-
-      // Trackear presença no canal do GRUPO (ChatRoom cuidará do canal da capa/roomId)
-      const channel = presenceChannelsRef.current.get(groupId);
-      if (channel) {
-        await channel.track({
-          user_id: user.id,
-          room_id: groupId,
-          avatar_url: profile?.avatar_url,
-          full_name: profile?.full_name,
-          joined_at: new Date().toISOString()
-        });
-      }
-
-      // Navegar para a sala
-      onGroupClick(groupId);
-    } catch (error) {
-      console.error("Error joining room:", error);
-    } finally {
-      setJoiningRoom(null);
+    // Salvar no registry local imediatamente
+    const registry = getMembersRegistry();
+    if (!registry[groupId]) {
+      registry[groupId] = {};
     }
+    registry[groupId][user.id] = {
+      visitorId: user.id,
+      joinedAt: new Date().toISOString(),
+      avatarUrl: profile.avatar_url || undefined,
+      fullName: profile.full_name || undefined
+    };
+    saveMembersRegistry(registry);
+
+    // Navegar IMEDIATAMENTE (ChatRoom fará o upsert em room_visitors)
+    onGroupClick(groupId);
+    setJoiningRoom(null);
   };
 
-  // Handler para clicar na sala (só entra se já é membro)
-  const handleRoomClick = async (groupId: string) => {
+  // Handler para clicar na sala (só entra se já é membro) - navegação imediata
+  const handleRoomClick = (groupId: string) => {
     if (!isMemberOfGroup(groupId) || !user) return;
-    
-    // Buscar perfil e trackear presença ANTES de navegar
-    try {
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("avatar_url, full_name")
-        .eq("user_id", user.id)
-        .single();
-
-      // Trackear presença no canal do grupo
-      const channel = presenceChannelsRef.current.get(groupId);
-      if (channel) {
-        await channel.track({
-          user_id: user.id,
-          room_id: groupId,
-          avatar_url: profile?.avatar_url,
-          full_name: profile?.full_name,
-          joined_at: new Date().toISOString()
-        });
-      }
-    } catch (error) {
-      console.error("Error tracking presence:", error);
-    }
-    
+    // Navegar imediatamente - ChatRoom cuidará do tracking
     onGroupClick(groupId);
   };
 
@@ -310,7 +251,7 @@ export function GroupList({
     <div className="space-y-4">
       {groups.map(group => {
         const isMember = isUserInRoom(group.id);
-        const onlineMembers = onlineUsersPerRoom[group.id] || [];
+        const visitors = visitorsPerRoom[group.id] || [];
         
         return (
           <div
@@ -354,18 +295,18 @@ export function GroupList({
 
                 {/* Área inferior: avatares à esquerda, botão à direita */}
                 <div className="flex items-center justify-between">
-                  {/* Avatares dos últimos 7 usuários online */}
+                  {/* Avatares dos últimos 7 visitantes */}
                   <div className="flex items-center -space-x-2 min-h-[28px]">
-                    {onlineMembers.length > 0 ? (
-                      onlineMembers.map((member, index) => (
+                    {visitors.length > 0 ? (
+                      visitors.map((visitor, index) => (
                         <Avatar
-                          key={member.userId}
+                          key={visitor.user_id}
                           className="h-7 w-7 border-2 border-background ring-2 ring-emerald-500"
                           style={{ zIndex: 7 - index }}
                         >
-                          <AvatarImage src={member.avatarUrl || undefined} alt={member.fullName} />
+                          <AvatarImage src={visitor.avatar_url || undefined} alt={visitor.full_name || 'User'} />
                           <AvatarFallback className="text-[10px] bg-muted">
-                            {member.fullName?.slice(0, 2).toUpperCase() || 'U'}
+                            {visitor.full_name?.slice(0, 2).toUpperCase() || 'U'}
                           </AvatarFallback>
                         </Avatar>
                       ))
