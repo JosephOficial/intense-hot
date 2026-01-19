@@ -296,16 +296,16 @@ export function GroupList({
                 {/* Área inferior: avatares à esquerda, botão à direita */}
                 <div className="flex items-center justify-between">
                   {/* Avatares dos últimos 7 visitantes */}
-                  <div className="flex items-center -space-x-3 min-h-[40px]">
+                  <div className="flex items-center -space-x-4 min-h-[48px]">
                     {visitors.length > 0 ? (
                       visitors.map((visitor, index) => (
                         <Avatar
                           key={visitor.user_id}
-                          className="h-10 w-10 border-2 border-background"
+                          className="h-12 w-12 border-2 border-background"
                           style={{ zIndex: 7 - index }}
                         >
                           <AvatarImage src={visitor.avatar_url || undefined} alt={visitor.full_name || 'User'} />
-                          <AvatarFallback className="text-xs bg-muted">
+                          <AvatarFallback className="text-sm bg-muted">
                             {visitor.full_name?.slice(0, 2).toUpperCase() || 'U'}
                           </AvatarFallback>
                         </Avatar>

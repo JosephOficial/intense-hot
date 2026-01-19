@@ -10,6 +10,7 @@ import { AccountSwitcher } from "./AccountSwitcher";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAdminCheck } from "@/hooks/useAdminCheck";
+import { useSavedAccounts } from "@/hooks/useSavedAccounts";
 interface ProfileHeaderProps {
   profile: {
     avatar_url?: string | null;
@@ -37,6 +38,10 @@ export function ProfileHeader({
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { data: adminInfo } = useAdminCheck(profile.user_id);
+  const { accounts } = useSavedAccounts();
+  
+  // Mostrar botão de troca se: é admin OU tem contas salvas (significa que já foi admin em algum momento)
+  const showAccountSwitcher = adminInfo?.isAdmin || accounts.length > 0;
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [accountSettingsOpen, setAccountSettingsOpen] = useState(false);
   const [editType, setEditType] = useState<'name' | 'location'>('name');
@@ -195,7 +200,7 @@ export function ProfileHeader({
                 partnerName={profile.partner_name}
               />
               {isOwnProfile && <div className="absolute top-4 right-4 flex items-center gap-2 z-30">
-                  {adminInfo?.isAdmin && <AccountSwitcher />}
+                  {showAccountSwitcher && <AccountSwitcher />}
                   <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <button className="cursor-pointer bg-black/50 p-2 rounded-full hover:bg-black/70 transition-colors">
@@ -249,7 +254,7 @@ export function ProfileHeader({
             />
             <div className="absolute inset-0 bg-gradient-to-b from-transparent via-black/40 to-black/80" />
             {isOwnProfile && <div className="absolute top-4 right-4 flex items-center gap-2 z-30">
-                {adminInfo?.isAdmin && <AccountSwitcher />}
+                {showAccountSwitcher && <AccountSwitcher />}
                 <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button className="cursor-pointer bg-black/50 p-2 rounded-full hover:bg-black/70 transition-colors">
@@ -279,7 +284,7 @@ export function ProfileHeader({
               </div>}
           </> : <div className="absolute inset-0 bg-gradient-to-b from-dark-lighter to-dark">
             {isOwnProfile && <div className="absolute top-4 right-4 flex items-center gap-2 z-30">
-                {adminInfo?.isAdmin && <AccountSwitcher />}
+                {showAccountSwitcher && <AccountSwitcher />}
                 <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button className="cursor-pointer bg-black/50 p-2 rounded-full hover:bg-black/70 transition-colors">
