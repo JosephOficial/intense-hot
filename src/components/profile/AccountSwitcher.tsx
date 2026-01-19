@@ -1,0 +1,263 @@
+import { useState } from "react";
+import { Users, Plus, X, Loader2, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
+import { useNavigate } from "react-router-dom";
+import { useSavedAccounts, SavedAccount } from "@/hooks/useSavedAccounts";
+
+export function AccountSwitcher() {
+  const { toast } = useToast();
+  const navigate = useNavigate();
+  const { accounts, saveAccount, removeAccount } = useSavedAccounts();
+  
+  const [open, setOpen] = useState(false);
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [switching, setSwitching] = useState<string | null>(null);
+  
+  // Form para adicionar nova conta
+  const [newEmail, setNewEmail] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [addingAccount, setAddingAccount] = useState(false);
+
+  const handleSwitchAccount = async (account: SavedAccount) => {
+    setSwitching(account.email);
+    
+    try {
+      // Fazer logout da conta atual
+      await supabase.auth.signOut();
+      
+      // Fazer login com a conta selecionada
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: account.email,
+        password: account.password,
+      });
+
+      if (error) {
+        toast({
+          title: "Erro ao trocar conta",
+          description: "Credenciais inválidas. A conta pode ter sido alterada.",
+          variant: "destructive",
+        });
+        // Remover conta com credenciais inválidas
+        removeAccount(account.email);
+        return;
+      }
+
+      if (data.session) {
+        toast({
+          title: "Conta trocada!",
+          description: `Logado como ${account.full_name || account.email}`,
+        });
+        setOpen(false);
+        navigate('/');
+        window.location.reload(); // Forçar refresh para limpar estado
+      }
+    } catch (error: any) {
+      toast({
+        title: "Erro",
+        description: error.message || "Falha ao trocar conta",
+        variant: "destructive",
+      });
+    } finally {
+      setSwitching(null);
+    }
+  };
+
+  const handleAddAccount = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAddingAccount(true);
+
+    try {
+      // Fazer logout temporário
+      await supabase.auth.signOut();
+      
+      // Tentar login com as novas credenciais
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: newEmail,
+        password: newPassword,
+      });
+
+      if (error) {
+        toast({
+          title: "Erro ao adicionar conta",
+          description: error.message,
+          variant: "destructive",
+        });
+        return;
+      }
+
+      if (data.user) {
+        // Buscar perfil do usuário
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('avatar_url, full_name')
+          .eq('user_id', data.user.id)
+          .single();
+
+        // Salvar conta
+        saveAccount({
+          email: newEmail,
+          password: newPassword,
+          user_id: data.user.id,
+          avatar_url: profile?.avatar_url || undefined,
+          full_name: profile?.full_name || undefined,
+          savedAt: new Date().toISOString(),
+        });
+
+        toast({
+          title: "Conta adicionada!",
+          description: `${profile?.full_name || newEmail} foi salva para troca rápida`,
+        });
+
+        // Limpar form
+        setNewEmail('');
+        setNewPassword('');
+        setShowAddForm(false);
+        
+        // Continuar logado na nova conta
+        navigate('/');
+        window.location.reload();
+      }
+    } catch (error: any) {
+      toast({
+        title: "Erro",
+        description: error.message || "Falha ao adicionar conta",
+        variant: "destructive",
+      });
+    } finally {
+      setAddingAccount(false);
+    }
+  };
+
+  const handleRemoveAccount = (email: string) => {
+    removeAccount(email);
+    toast({
+      title: "Conta removida",
+      description: "A conta foi removida da lista de troca rápida",
+    });
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <button className="bg-black/50 p-2 rounded-full hover:bg-black/70 transition-colors">
+          <Users className="h-6 w-6 text-white" />
+        </button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Users className="h-5 w-5" />
+            Trocar Conta
+          </DialogTitle>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          {/* Lista de contas salvas */}
+          {accounts.length > 0 && (
+            <div className="space-y-2">
+              <Label className="text-sm text-muted-foreground">Contas salvas</Label>
+              {accounts.map((account) => (
+                <div
+                  key={account.email}
+                  className="flex items-center justify-between p-3 bg-muted/50 rounded-lg hover:bg-muted transition-colors"
+                >
+                  <button
+                    onClick={() => handleSwitchAccount(account)}
+                    disabled={switching !== null}
+                    className="flex items-center gap-3 flex-1"
+                  >
+                    <Avatar className="h-10 w-10">
+                      <AvatarImage src={account.avatar_url} />
+                      <AvatarFallback>
+                        {account.full_name?.slice(0, 2).toUpperCase() || account.email.slice(0, 2).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="text-left">
+                      <p className="font-medium">{account.full_name || 'Usuário'}</p>
+                      <p className="text-xs text-muted-foreground">{account.email}</p>
+                    </div>
+                    {switching === account.email && (
+                      <Loader2 className="h-4 w-4 animate-spin ml-auto" />
+                    )}
+                  </button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => handleRemoveAccount(account.email)}
+                    className="h-8 w-8 text-destructive hover:text-destructive"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Formulário para adicionar nova conta */}
+          {showAddForm ? (
+            <form onSubmit={handleAddAccount} className="space-y-4 border-t pt-4">
+              <div className="flex items-center justify-between">
+                <Label>Adicionar nova conta</Label>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setShowAddForm(false)}
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
+              
+              <div className="space-y-2">
+                <Input
+                  type="email"
+                  placeholder="Email"
+                  value={newEmail}
+                  onChange={(e) => setNewEmail(e.target.value)}
+                  required
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <Input
+                  type="password"
+                  placeholder="Senha"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  required
+                />
+              </div>
+              
+              <Button type="submit" className="w-full" disabled={addingAccount}>
+                {addingAccount ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  'Adicionar e Entrar'
+                )}
+              </Button>
+            </form>
+          ) : (
+            <Button
+              variant="outline"
+              className="w-full"
+              onClick={() => setShowAddForm(true)}
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              Adicionar Conta
+            </Button>
+          )}
+
+          <p className="text-xs text-muted-foreground text-center">
+            As credenciais são salvas apenas neste dispositivo
+          </p>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

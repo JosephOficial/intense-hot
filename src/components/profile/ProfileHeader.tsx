@@ -6,8 +6,10 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { EditProfileDialog } from "./EditProfileDialog";
 import { AccountSettingsDialog } from "./AccountSettingsDialog";
 import { CoupleAvatarDisplay } from "./CoupleAvatarDisplay";
+import { AccountSwitcher } from "./AccountSwitcher";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
+import { useAdminCheck } from "@/hooks/useAdminCheck";
 interface ProfileHeaderProps {
   profile: {
     avatar_url?: string | null;
@@ -34,6 +36,7 @@ export function ProfileHeader({
   } = useToast();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { data: adminInfo } = useAdminCheck(profile.user_id);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [accountSettingsOpen, setAccountSettingsOpen] = useState(false);
   const [editType, setEditType] = useState<'name' | 'location'>('name');
@@ -191,9 +194,11 @@ export function ProfileHeader({
                 primaryName={profile.full_name}
                 partnerName={profile.partner_name}
               />
-              {isOwnProfile && <DropdownMenu>
+              {isOwnProfile && <div className="absolute top-4 right-4 flex items-center gap-2 z-30">
+                  {adminInfo?.isAdmin && <AccountSwitcher />}
+                  <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <button className="absolute top-4 right-4 cursor-pointer bg-black/50 p-2 rounded-full hover:bg-black/70 transition-colors z-30">
+                    <button className="cursor-pointer bg-black/50 p-2 rounded-full hover:bg-black/70 transition-colors">
                       <Settings className="h-6 w-6 text-white" />
                     </button>
                   </DropdownMenuTrigger>
@@ -211,9 +216,10 @@ export function ProfileHeader({
                     <DropdownMenuItem onSelect={() => navigate('/edit-divulgacao')}>
                       Editar divulgação
                     </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                  </DropdownMenuContent>
-                </DropdownMenu>}
+                  <DropdownMenuSeparator />
+                </DropdownMenuContent>
+              </DropdownMenu>
+              </div>}
             </>;
           }
           
@@ -242,9 +248,11 @@ export function ProfileHeader({
               }}
             />
             <div className="absolute inset-0 bg-gradient-to-b from-transparent via-black/40 to-black/80" />
-            {isOwnProfile && <DropdownMenu>
+            {isOwnProfile && <div className="absolute top-4 right-4 flex items-center gap-2 z-30">
+                {adminInfo?.isAdmin && <AccountSwitcher />}
+                <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button className="absolute top-4 right-4 cursor-pointer bg-black/50 p-2 rounded-full hover:bg-black/70 transition-colors">
+                  <button className="cursor-pointer bg-black/50 p-2 rounded-full hover:bg-black/70 transition-colors">
                     <Settings className="h-6 w-6 text-white" />
                   </button>
                 </DropdownMenuTrigger>
@@ -267,11 +275,14 @@ export function ProfileHeader({
                   <DropdownMenuSeparator />
                   
                 </DropdownMenuContent>
-              </DropdownMenu>}
+              </DropdownMenu>
+              </div>}
           </> : <div className="absolute inset-0 bg-gradient-to-b from-dark-lighter to-dark">
-            {isOwnProfile && <DropdownMenu>
+            {isOwnProfile && <div className="absolute top-4 right-4 flex items-center gap-2 z-30">
+                {adminInfo?.isAdmin && <AccountSwitcher />}
+                <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button className="absolute top-4 right-4 cursor-pointer bg-black/50 p-2 rounded-full hover:bg-black/70 transition-colors">
+                  <button className="cursor-pointer bg-black/50 p-2 rounded-full hover:bg-black/70 transition-colors">
                     <Settings className="h-6 w-6 text-white" />
                   </button>
                 </DropdownMenuTrigger>
@@ -301,7 +312,8 @@ export function ProfileHeader({
                     Sair
                   </DropdownMenuItem>
                 </DropdownMenuContent>
-              </DropdownMenu>}
+              </DropdownMenu>
+              </div>}
           </div>;
         })()}
       </div>
