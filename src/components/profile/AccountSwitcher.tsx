@@ -145,8 +145,8 @@ export function AccountSwitcher() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <button className="bg-black/50 p-2 rounded-full hover:bg-black/70 transition-colors">
-          <Users className="h-6 w-6 text-white" />
+        <button className="flex items-center justify-center bg-gradient-to-r from-primary/80 to-primary p-2.5 rounded-full hover:from-primary hover:to-primary/90 transition-all shadow-lg border border-white/20">
+          <Users className="h-5 w-5 text-white" />
         </button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
@@ -172,9 +172,9 @@ export function AccountSwitcher() {
                     disabled={switching !== null}
                     className="flex items-center gap-3 flex-1"
                   >
-                    <Avatar className="h-10 w-10">
+                    <Avatar className="h-12 w-12">
                       <AvatarImage src={account.avatar_url} />
-                      <AvatarFallback>
+                      <AvatarFallback className="text-lg">
                         {account.full_name?.slice(0, 2).toUpperCase() || account.email.slice(0, 2).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
