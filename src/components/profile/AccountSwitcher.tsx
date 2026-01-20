@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Users, Plus, X, Loader2, Trash2 } from "lucide-react";
+import { Plus, X, Loader2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -142,17 +142,52 @@ export function AccountSwitcher() {
     });
   };
 
+  // Renderizar avatares sobrepostos + botão de adicionar
+  const renderTriggerButton = () => {
+    // Mostrar até 2 avatares das contas salvas
+    const displayAccounts = accounts.slice(0, 2);
+    
+    return (
+      <button className="flex items-center">
+        {/* Avatares sobrepostos */}
+        <div className="flex items-center">
+          {displayAccounts.map((account, index) => (
+            <Avatar
+              key={account.email}
+              className={`h-11 w-11 border-2 border-background ring-2 ring-primary/50 ${
+                index > 0 ? '-ml-4' : ''
+              }`}
+              style={{ zIndex: displayAccounts.length - index }}
+            >
+              <AvatarImage src={account.avatar_url} />
+              <AvatarFallback className="bg-primary text-primary-foreground text-sm font-semibold">
+                {account.full_name?.slice(0, 1).toUpperCase() || account.email.slice(0, 1).toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+          ))}
+          
+          {/* Botão de adicionar (+) */}
+          <div
+            className={`h-11 w-11 rounded-full bg-muted/80 flex items-center justify-center border-2 border-background hover:bg-muted transition-colors ${
+              displayAccounts.length > 0 ? '-ml-4' : ''
+            }`}
+            style={{ zIndex: 0 }}
+          >
+            <Plus className="h-5 w-5 text-muted-foreground" />
+          </div>
+        </div>
+      </button>
+    );
+  };
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <button className="flex items-center justify-center bg-gradient-to-r from-primary/80 to-primary p-2.5 rounded-full hover:from-primary hover:to-primary/90 transition-all shadow-lg border border-white/20">
-          <Users className="h-5 w-5 text-white" />
-        </button>
+        {renderTriggerButton()}
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Users className="h-5 w-5" />
             Trocar Conta
           </DialogTitle>
         </DialogHeader>
@@ -172,9 +207,9 @@ export function AccountSwitcher() {
                     disabled={switching !== null}
                     className="flex items-center gap-3 flex-1"
                   >
-                    <Avatar className="h-12 w-12">
+                    <Avatar className="h-12 w-12 ring-2 ring-primary/30">
                       <AvatarImage src={account.avatar_url} />
-                      <AvatarFallback className="text-lg">
+                      <AvatarFallback className="bg-primary text-primary-foreground text-lg font-semibold">
                         {account.full_name?.slice(0, 2).toUpperCase() || account.email.slice(0, 2).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
