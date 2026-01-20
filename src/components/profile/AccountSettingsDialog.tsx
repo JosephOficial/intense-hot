@@ -14,8 +14,11 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { AdminColorSettings } from "@/components/admin/AdminColorSettings";
+import { usePinTimeout, PIN_TIMEOUT_OPTIONS, PinTimeoutOption } from "@/hooks/usePinTimeout";
+import { Shield } from "lucide-react";
 
 interface AccountSettingsDialogProps {
   isOpen: boolean;
@@ -45,6 +48,8 @@ export function AccountSettingsDialog({
     const saved = localStorage.getItem('radioVisible');
     return saved === null ? true : saved === 'true';
   });
+  
+  const { timeoutSetting, setTimeoutPreference } = usePinTimeout();
   
   const [formData, setFormData] = useState({
     full_name: profile.full_name || '',
@@ -266,6 +271,45 @@ export function AccountSettingsDialog({
 
             {/* Admin Color Settings - only visible for admins */}
             <AdminColorSettings userId={profile.user_id} />
+
+            <Separator />
+
+            {/* Configurações de Segurança - Tempo do PIN */}
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <Shield className="h-4 w-4 text-primary" />
+                <Label className="font-medium">Configurações de Segurança</Label>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="pin-timeout" className="text-sm text-muted-foreground">
+                  Tempo para pedir senha novamente
+                </Label>
+                <Select
+                  value={timeoutSetting}
+                  onValueChange={(value) => {
+                    setTimeoutPreference(value as PinTimeoutOption);
+                    toast({
+                      title: "Configuração salva",
+                      description: `A senha será pedida novamente após ${PIN_TIMEOUT_OPTIONS[value as PinTimeoutOption].label}`,
+                    });
+                  }}
+                >
+                  <SelectTrigger id="pin-timeout">
+                    <SelectValue placeholder="Selecione o tempo" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.entries(PIN_TIMEOUT_OPTIONS).map(([key, { label }]) => (
+                      <SelectItem key={key} value={key}>
+                        {label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">
+                  Escolha quanto tempo o app mantém você logado sem pedir a senha
+                </p>
+              </div>
+            </div>
 
             <Separator />
 

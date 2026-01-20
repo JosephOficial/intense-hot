@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo } from "react";
+import { memo, useCallback, useMemo, useRef, useEffect } from "react";
 import { Message } from "./types";
 import { OptimizedMessageBubble } from "./OptimizedMessageBubble";
 import { useUserStickers } from "@/hooks/useUserStickers";
@@ -16,6 +16,15 @@ export const OptimizedMessageList = memo(function OptimizedMessageList({
   onReply 
 }: OptimizedMessageListProps) {
   const { stickers, uploadSticker, deleteSticker } = useUserStickers();
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Auto-scroll para o final quando mensagens mudam
+  useEffect(() => {
+    if (messagesEndRef.current) {
+      messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [messages.length]);
 
   const handleToggleSticker = useCallback(async (message: Message, isSaved: boolean) => {
     if (!message.content) return;
@@ -44,6 +53,7 @@ export const OptimizedMessageList = memo(function OptimizedMessageList({
 
   return (
     <div 
+      ref={containerRef}
       className="flex-1 overflow-y-auto p-4 space-y-1 mt-16 mb-20"
       style={{
         background: "linear-gradient(to bottom, hsl(217, 33%, 12%), hsl(217, 33%, 8%))"
@@ -76,6 +86,8 @@ export const OptimizedMessageList = memo(function OptimizedMessageList({
           />
         );
       })}
+      {/* Elemento para scroll automático */}
+      <div ref={messagesEndRef} />
     </div>
   );
 });

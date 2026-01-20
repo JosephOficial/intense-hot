@@ -2,15 +2,18 @@ import { useState, useEffect } from "react";
 import { SessionContextProvider } from '@supabase/auth-helpers-react';
 import { supabase } from "@/integrations/supabase/client";
 import { PinLock } from "../PinLock";
+import { usePinTimeout } from "@/hooks/usePinTimeout";
 
 interface AuthProviderProps {
   children: React.ReactNode;
 }
 
 export function AuthProvider({ children }: AuthProviderProps) {
+  const { isPinUnlocked, markPinUnlocked, clearPinUnlock } = usePinTimeout();
+  
   const [isLocked, setIsLocked] = useState(() => {
-    // Verificar se já está desbloqueado no sessionStorage
-    return sessionStorage.getItem('pinUnlocked') !== 'true';
+    // Verificar se ainda está no período de tempo válido
+    return !isPinUnlocked();
   });
   const [session, setSession] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -33,9 +36,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setSession(session);
       setIsLoading(false);
       
-      // Limpar sessionStorage ao fazer logout
+      // Limpar timestamp ao fazer logout (mas NÃO limpar contas salvas!)
       if (event === 'SIGNED_OUT') {
-        sessionStorage.removeItem('pinUnlocked');
+        clearPinUnlock();
         setIsLocked(true);
       }
     });
@@ -43,13 +46,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return () => {
       subscription.unsubscribe();
     };
-  }, []);
+  }, [clearPinUnlock]);
 
   const handleUnlock = () => {
-    // Salvar estado desbloqueado no sessionStorage
-    sessionStorage.setItem('pinUnlocked', 'true');
+    // Salvar timestamp de desbloqueio no localStorage
+    markPinUnlocked();
     setIsLocked(false);
-    // O usuário permanecerá na página atual naturalmente
   };
 
   if (isLoading) {
