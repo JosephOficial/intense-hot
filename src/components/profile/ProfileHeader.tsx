@@ -108,37 +108,47 @@ export function ProfileHeader({
       const fileExt = file.name.split('.').pop()?.toLowerCase() || 'jpg';
       const filePath = `${user.id}/${crypto.randomUUID()}.${fileExt}`;
       
-      const { error: uploadError } = await supabase.storage
+      console.log('[Avatar] Iniciando upload para:', filePath);
+      
+      const { error: uploadError, data: uploadData } = await supabase.storage
         .from('user-content')
         .upload(filePath, file, {
-          upsert: false,
+          upsert: true, // Permitir sobrescrever
           contentType: file.type,
-          cacheControl: '3600'
+          cacheControl: '0' // Sem cache
         });
+      
+      console.log('[Avatar] Upload resultado:', { uploadError, uploadData });
 
       if (uploadError) {
         console.error('Upload error:', uploadError);
         throw new Error(`Erro no upload: ${uploadError.message}`);
       }
 
-      // Obter URL pública
+      // Obter URL pública com cache-busting
       const { data: { publicUrl } } = supabase.storage
         .from('user-content')
         .getPublicUrl(filePath);
+      
+      // Adicionar timestamp para evitar cache
+      const urlWithCacheBust = `${publicUrl}?t=${Date.now()}`;
+      console.log('[Avatar] URL pública:', urlWithCacheBust);
 
-      // Atualizar banco de dados
+      // Atualizar banco de dados com URL sem cache-bust para consistência
       const { error: updateError } = await supabase
         .from('profiles')
         .update({ avatar_url: publicUrl })
         .eq('user_id', user.id);
 
       if (updateError) {
-        console.error('Update error:', updateError);
+        console.error('[Avatar] Erro ao salvar no banco:', updateError);
         throw new Error(`Erro ao salvar: ${updateError.message}`);
       }
 
-      // Atualizar estado local
-      setLocalAvatarUrl(`${publicUrl}?v=${Date.now()}`);
+      console.log('[Avatar] Banco atualizado com sucesso');
+
+      // Atualizar estado local COM cache-bust para forçar refresh visual
+      setLocalAvatarUrl(urlWithCacheBust);
       
       // Invalidar cache
       await queryClient.invalidateQueries({ queryKey: ['profile'] });

@@ -1,6 +1,6 @@
 import { useState, useRef, memo, useCallback } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Sparkles, Mic, Send, X, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -35,19 +35,25 @@ export const ChatInput = memo(function ChatInput({ groupId, onSendMessage, reply
   const typingTimeoutRef = useRef<NodeJS.Timeout>();
   const audioFileInputRef = useRef<HTMLInputElement>(null);
   const audioChunksRef = useRef<BlobPart[]>([]);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const { updateTypingStatus, updateRecordingStatus } = usePresence(groupId);
   
   const session = useSession();
   const userId = session?.user?.id || "";
   const { data: adminInfo } = useAdminCheck(userId);
-  const handleMessageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleMessageChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setMessage(e.target.value);
     if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
     updateTypingStatus(true);
     typingTimeoutRef.current = setTimeout(() => {
       updateTypingStatus(false);
     }, 1500);
+    
+    // Auto-resize textarea
+    if (inputRef.current) {
+      inputRef.current.style.height = 'auto';
+      inputRef.current.style.height = Math.min(inputRef.current.scrollHeight, 120) + 'px';
+    }
   };
 
   const handleSendMessage = async () => {
@@ -339,16 +345,19 @@ export const ChatInput = memo(function ChatInput({ groupId, onSendMessage, reply
           </AdminColorSettings>
         )}
         
-        <Input
+        <Textarea
           ref={inputRef}
           value={message}
           onChange={handleMessageChange}
           placeholder="Digitar mensagem..."
-          className="flex-1 bg-white/5 border-0 text-white placeholder-gray-400 rounded-full focus:ring-0"
-          onKeyPress={(e) => {
-            if (e.key === "Enter") {
+          rows={1}
+          className="flex-1 bg-white/5 border-0 text-white placeholder-gray-400 rounded-2xl focus:ring-0 resize-none min-h-[40px] max-h-[120px] py-2 px-4"
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
               handleSendMessage();
             }
+            // Shift+Enter = nova linha (comportamento padrão do textarea)
           }}
         />
 
