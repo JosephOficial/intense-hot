@@ -196,7 +196,7 @@ const Rooms = () => {
   const handleReportBug = () => {
     // ID do admin para iniciar conversa
     const adminUserId = 'faae6637-7214-4055-8862-aef7dc89c37b';
-    navigate(`/direct-messages/${adminUserId}`);
+    navigate(`/direct/${adminUserId}`);
   };
 
   return (
