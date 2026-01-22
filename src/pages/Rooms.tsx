@@ -200,24 +200,51 @@ const Rooms = () => {
   };
 
   return (
-    <div className="min-h-screen bg-dark pb-16">
+    <div className="min-h-screen bg-dark flex flex-col">
       <Header title="Salas de Bate-Papo" />
-      <div className="mt-16 p-4">
+      
+      {/* Conteúdo principal das salas */}
+      <div className="mt-16 p-4 flex-1">
         <RoomList
           rooms={chatRooms}
           onGroupClick={handleGroupClick}
           groupMessageCounts={groupMessageCounts}
         />
-        
-        {/* Botão de Reportar Erros - acima do BottomNav */}
-        <div className="mt-6 mb-4">
-          <button
-            onClick={handleReportBug}
-            className="w-full py-3 px-4 bg-destructive/10 hover:bg-destructive/20 border border-destructive/30 rounded-lg text-destructive font-semibold text-sm transition-colors flex items-center justify-center gap-2"
-          >
-            🐛 REPORTAR ERRO E BUGS
-          </button>
-        </div>
+      </div>
+
+      {/* Botão de Reportar Erros - fixo acima do BottomNav */}
+      <div className="px-4 pb-20">
+        <button
+          onClick={handleReportBug}
+          className="w-full group relative overflow-hidden rounded-xl bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-red-500/10 p-[1px] transition-all hover:from-amber-500/20 hover:via-orange-500/20 hover:to-red-500/20"
+        >
+          <div className="relative flex items-center justify-center gap-3 rounded-xl bg-dark px-6 py-4 transition-all group-hover:bg-dark/80">
+            {/* Ícone animado */}
+            <div className="flex items-center justify-center w-10 h-10 rounded-full bg-gradient-to-br from-amber-500/20 to-red-500/20 group-hover:from-amber-500/30 group-hover:to-red-500/30 transition-all">
+              <span className="text-xl group-hover:animate-bounce">🐛</span>
+            </div>
+            
+            {/* Texto */}
+            <div className="flex flex-col items-start">
+              <span className="text-sm font-bold bg-gradient-to-r from-amber-400 via-orange-400 to-red-400 bg-clip-text text-transparent">
+                REPORTAR ERRO E BUGS
+              </span>
+              <span className="text-xs text-muted-foreground">
+                Nos ajude a melhorar o app
+              </span>
+            </div>
+            
+            {/* Seta */}
+            <svg 
+              className="w-5 h-5 text-orange-400/70 ml-auto transition-transform group-hover:translate-x-1" 
+              fill="none" 
+              viewBox="0 0 24 24" 
+              stroke="currentColor"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+            </svg>
+          </div>
+        </button>
       </div>
 
       <PremiumDialog 
