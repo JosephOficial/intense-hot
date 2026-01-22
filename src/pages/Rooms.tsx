@@ -193,6 +193,12 @@ const Rooms = () => {
     }
   };
 
+  const handleReportBug = () => {
+    // ID do admin para iniciar conversa
+    const adminUserId = 'faae6637-7214-4055-8862-aef7dc89c37b';
+    navigate(`/direct-messages/${adminUserId}`);
+  };
+
   return (
     <div className="min-h-screen bg-dark pb-16">
       <Header title="Salas de Bate-Papo" />
@@ -202,6 +208,16 @@ const Rooms = () => {
           onGroupClick={handleGroupClick}
           groupMessageCounts={groupMessageCounts}
         />
+        
+        {/* Botão de Reportar Erros - acima do BottomNav */}
+        <div className="mt-6 mb-4">
+          <button
+            onClick={handleReportBug}
+            className="w-full py-3 px-4 bg-destructive/10 hover:bg-destructive/20 border border-destructive/30 rounded-lg text-destructive font-semibold text-sm transition-colors flex items-center justify-center gap-2"
+          >
+            🐛 REPORTAR ERRO E BUGS
+          </button>
+        </div>
       </div>
 
       <PremiumDialog 

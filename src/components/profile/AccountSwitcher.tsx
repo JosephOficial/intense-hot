@@ -9,10 +9,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
 import { useSavedAccounts, SavedAccount } from "@/hooks/useSavedAccounts";
+import { useUser } from "@supabase/auth-helpers-react";
 
 export function AccountSwitcher() {
   const { toast } = useToast();
   const navigate = useNavigate();
+  const user = useUser();
   const { accounts, saveAccount, removeAccount } = useSavedAccounts();
   
   const [open, setOpen] = useState(false);
@@ -23,6 +25,35 @@ export function AccountSwitcher() {
   const [newEmail, setNewEmail] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [addingAccount, setAddingAccount] = useState(false);
+
+  // Encontrar a outra conta (não a atual)
+  const getOtherAccount = (): SavedAccount | null => {
+    if (!user || accounts.length === 0) return null;
+    return accounts.find(acc => acc.user_id !== user.id) || null;
+  };
+
+  // Troca automática ao clicar no avatar - NÃO abre dialog
+  const handleQuickSwitch = async (e: React.MouseEvent) => {
+    // Se clicou no botão de adicionar (+), abrir dialog
+    const target = e.target as HTMLElement;
+    if (target.closest('[data-add-button]')) {
+      return; // Deixa o dialog abrir
+    }
+
+    const otherAccount = getOtherAccount();
+    
+    if (!otherAccount) {
+      // Não tem outra conta, abre o dialog normalmente
+      return;
+    }
+
+    // Prevenir abertura do dialog
+    e.preventDefault();
+    e.stopPropagation();
+    
+    // Fazer a troca automática
+    await handleSwitchAccount(otherAccount);
+  };
 
   const handleSwitchAccount = async (account: SavedAccount) => {
     setSwitching(account.email);
@@ -146,18 +177,23 @@ export function AccountSwitcher() {
   const renderTriggerButton = () => {
     // Mostrar até 2 avatares das contas salvas
     const displayAccounts = accounts.slice(0, 2);
+    const otherAccount = getOtherAccount();
     
     return (
-      <button className="flex items-center">
-        {/* Avatares sobrepostos */}
+      <button 
+        className="flex items-center"
+        onClick={handleQuickSwitch}
+      >
+        {/* Avatares sobrepostos - clicável para troca rápida */}
         <div className="flex items-center">
           {displayAccounts.map((account, index) => (
             <Avatar
               key={account.email}
-              className={`h-11 w-11 border-2 border-background ring-2 ring-primary/50 ${
+              className={`h-11 w-11 border-2 border-background ring-2 ring-primary/50 cursor-pointer hover:ring-primary transition-all ${
                 index > 0 ? '-ml-4' : ''
-              }`}
+              } ${switching === account.email ? 'opacity-50' : ''}`}
               style={{ zIndex: displayAccounts.length - index }}
+              title={`Clique para trocar para ${account.full_name || account.email}`}
             >
               <AvatarImage src={account.avatar_url} />
               <AvatarFallback className="bg-primary text-primary-foreground text-sm font-semibold">
@@ -166,16 +202,23 @@ export function AccountSwitcher() {
             </Avatar>
           ))}
           
-          {/* Botão de adicionar (+) */}
+          {/* Botão de adicionar (+) - abre o dialog */}
           <div
-            className={`h-11 w-11 rounded-full bg-muted/80 flex items-center justify-center border-2 border-background hover:bg-muted transition-colors ${
+            data-add-button
+            className={`h-11 w-11 rounded-full bg-muted/80 flex items-center justify-center border-2 border-background hover:bg-muted transition-colors cursor-pointer ${
               displayAccounts.length > 0 ? '-ml-4' : ''
             }`}
             style={{ zIndex: 0 }}
+            title="Adicionar conta"
           >
             <Plus className="h-5 w-5 text-muted-foreground" />
           </div>
         </div>
+        
+        {/* Loading indicator */}
+        {switching && (
+          <Loader2 className="h-4 w-4 animate-spin ml-2 text-primary" />
+        )}
       </button>
     );
   };
@@ -200,11 +243,15 @@ export function AccountSwitcher() {
               {accounts.map((account) => (
                 <div
                   key={account.email}
-                  className="flex items-center justify-between p-3 bg-muted/50 rounded-lg hover:bg-muted transition-colors"
+                  className={`flex items-center justify-between p-3 rounded-lg hover:bg-muted transition-colors ${
+                    account.user_id === user?.id 
+                      ? 'bg-primary/10 border border-primary/30' 
+                      : 'bg-muted/50'
+                  }`}
                 >
                   <button
                     onClick={() => handleSwitchAccount(account)}
-                    disabled={switching !== null}
+                    disabled={switching !== null || account.user_id === user?.id}
                     className="flex items-center gap-3 flex-1"
                   >
                     <Avatar className="h-12 w-12 ring-2 ring-primary/30">
@@ -214,7 +261,12 @@ export function AccountSwitcher() {
                       </AvatarFallback>
                     </Avatar>
                     <div className="text-left">
-                      <p className="font-medium">{account.full_name || 'Usuário'}</p>
+                      <p className="font-medium">
+                        {account.full_name || 'Usuário'}
+                        {account.user_id === user?.id && (
+                          <span className="ml-2 text-xs text-primary">(atual)</span>
+                        )}
+                      </p>
                       <p className="text-xs text-muted-foreground">{account.email}</p>
                     </div>
                     {switching === account.email && (
