@@ -73,6 +73,8 @@ export function ProfileHeader({
       const file = event.target.files?.[0];
       if (!file || uploading) return;
 
+      console.log('[Avatar] Arquivo selecionado:', file.name, file.type, file.size);
+
       // Validar tipo e tamanho
       if (!file.type.startsWith('image/')) {
         toast({
@@ -98,51 +100,70 @@ export function ProfileHeader({
         description: "Fazendo upload da nova foto"
       });
 
-      // Obter o auth.uid() atual - IMPORTANTE: usar auth.uid() e não profile.user_id
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) {
-        throw new Error('Usuário não autenticado');
+      // Obter o auth.uid() atual
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      
+      console.log('[Avatar] Usuário autenticado:', user?.id, userError);
+      
+      if (!user || userError) {
+        throw new Error('Usuário não autenticado. Faça login novamente.');
       }
 
-      // Upload para o storage usando auth.uid() no path (exigido pela política RLS)
+      // Gerar nome único para o arquivo - usar timestamp para evitar conflitos
       const fileExt = file.name.split('.').pop()?.toLowerCase() || 'jpg';
-      const filePath = `${user.id}/${crypto.randomUUID()}.${fileExt}`;
+      const timestamp = Date.now();
+      const uniqueId = crypto.randomUUID();
+      const filePath = `${user.id}/avatar_${timestamp}_${uniqueId}.${fileExt}`;
       
       console.log('[Avatar] Iniciando upload para:', filePath);
+      console.log('[Avatar] User ID:', user.id);
       
+      // IMPORTANTE: Não usar upsert para evitar conflitos de política
+      // Sempre criar novo arquivo com nome único
       const { error: uploadError, data: uploadData } = await supabase.storage
         .from('user-content')
         .upload(filePath, file, {
-          upsert: true, // Permitir sobrescrever
+          cacheControl: '0',
           contentType: file.type,
-          cacheControl: '0' // Sem cache
         });
       
       console.log('[Avatar] Upload resultado:', { uploadError, uploadData });
 
       if (uploadError) {
-        console.error('Upload error:', uploadError);
+        console.error('[Avatar] Erro detalhado no upload:', {
+          message: uploadError.message,
+          name: (uploadError as any).name,
+          cause: (uploadError as any).cause,
+        });
         throw new Error(`Erro no upload: ${uploadError.message}`);
       }
 
-      // Obter URL pública com cache-busting
+      // Obter URL pública
       const { data: { publicUrl } } = supabase.storage
         .from('user-content')
         .getPublicUrl(filePath);
       
-      // Adicionar timestamp para evitar cache
-      const urlWithCacheBust = `${publicUrl}?t=${Date.now()}`;
+      // Adicionar timestamp para evitar cache do navegador
+      const urlWithCacheBust = `${publicUrl}?t=${timestamp}`;
       console.log('[Avatar] URL pública:', urlWithCacheBust);
 
-      // Atualizar banco de dados com URL sem cache-bust para consistência
-      const { error: updateError } = await supabase
+      // Atualizar banco de dados - usar a URL sem cache-bust
+      const { error: updateError, data: updateData } = await supabase
         .from('profiles')
         .update({ avatar_url: publicUrl })
-        .eq('user_id', user.id);
+        .eq('user_id', user.id)
+        .select();
+
+      console.log('[Avatar] Resultado da atualização no banco:', { updateError, updateData });
 
       if (updateError) {
         console.error('[Avatar] Erro ao salvar no banco:', updateError);
         throw new Error(`Erro ao salvar: ${updateError.message}`);
+      }
+
+      if (!updateData || updateData.length === 0) {
+        console.error('[Avatar] Nenhum registro atualizado');
+        throw new Error('Perfil não encontrado para atualização');
       }
 
       console.log('[Avatar] Banco atualizado com sucesso');
@@ -150,24 +171,28 @@ export function ProfileHeader({
       // Atualizar estado local COM cache-bust para forçar refresh visual
       setLocalAvatarUrl(urlWithCacheBust);
       
-      // Invalidar cache
+      // Invalidar todas as queries relacionadas ao perfil
       await queryClient.invalidateQueries({ queryKey: ['profile'] });
       await queryClient.invalidateQueries({ queryKey: ['optimized-profile'] });
+      await queryClient.invalidateQueries({ queryKey: ['profiles'] });
       
       toast({
         title: "Sucesso",
         description: "Foto de perfil atualizada!"
       });
 
+      // Limpar input
       event.target.value = "";
+      
+      // Notificar componentes pai
       onAvatarUpdate?.(publicUrl);
       onProfileUpdate?.();
       
     } catch (error: any) {
-      console.error('Erro ao mudar avatar:', error);
+      console.error('[Avatar] Erro completo:', error);
       toast({
-        title: "Erro",
-        description: error.message || 'Falha ao atualizar foto de perfil',
+        title: "Erro ao atualizar foto",
+        description: error.message || 'Falha ao atualizar foto de perfil. Tente novamente.',
         variant: "destructive"
       });
       if (event.target) event.target.value = "";
