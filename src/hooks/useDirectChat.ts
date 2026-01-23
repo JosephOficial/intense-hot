@@ -23,15 +23,19 @@ export function useDirectChat(userId: string | undefined) {
   const debouncedFetchMessages = useMemo(
     () => debounce(async (targetUserId: string, currentUserId: string) => {
       try {
+        // FIXED: Filter only messages between these two specific users
         const { data: messagesData, error: messagesError } = await supabase
           .from('direct_messages')
           .select('*')
-          .or(`sender_id.eq.${currentUserId},receiver_id.eq.${currentUserId}`)
+          .or(
+            `and(sender_id.eq.${currentUserId},receiver_id.eq.${targetUserId}),` +
+            `and(sender_id.eq.${targetUserId},receiver_id.eq.${currentUserId})`
+          )
           .order('created_at', { ascending: true });
 
         if (messagesError) throw messagesError;
 
-        const formattedMessages: Message[] = messagesData.map(msg => ({
+        const formattedMessages: Message[] = (messagesData || []).map(msg => ({
           id: msg.id,
           content: msg.content || msg.file_url || '',
           sender: msg.sender_id,
@@ -110,7 +114,26 @@ export function useDirectChat(userId: string | undefined) {
   useEffect(() => {
     if (!memoizedUserId || !memoizedCurrentUserId) return;
 
-    // Setup real-time subscription with single channel
+    // Helper function to add a new message
+    const addNewMessage = (payload: any) => {
+      const newMessage: Message = {
+        id: payload.new.id,
+        content: payload.new.content || payload.new.file_url || '',
+        sender: payload.new.sender_id,
+        timestamp: new Date(payload.new.created_at).toISOString(),
+        type: payload.new.type as Message["type"],
+        profile: payload.new.profile_data as Message["profile"],
+        replyTo: null,
+        is_temporary: payload.new.is_temporary || false
+      };
+      setMessages(prev => {
+        if (prev.some(m => m.id === newMessage.id)) return prev;
+        return [...prev, newMessage];
+      });
+      setMessageCount(prev => prev + 1);
+    };
+
+    // Setup real-time subscription - listen for messages FROM the other user TO me
     const channel = supabase
       .channel(`direct_chat:${memoizedUserId}:${memoizedCurrentUserId}`)
       .on(
@@ -122,22 +145,25 @@ export function useDirectChat(userId: string | undefined) {
           filter: `sender_id=eq.${memoizedUserId}`
         },
         async (payload) => {
+          // Only add if this message is specifically for the current user
           if (payload.new.receiver_id === memoizedCurrentUserId) {
-            const newMessage: Message = {
-              id: payload.new.id,
-              content: payload.new.content || payload.new.file_url || '',
-              sender: payload.new.sender_id,
-              timestamp: new Date(payload.new.created_at).toISOString(),
-              type: payload.new.type as Message["type"],
-              profile: payload.new.profile_data as Message["profile"],
-              replyTo: null,
-              is_temporary: payload.new.is_temporary || false
-            };
-            setMessages(prev => {
-              if (prev.some(m => m.id === newMessage.id)) return prev;
-              return [...prev, newMessage];
-            });
-            setMessageCount(prev => prev + 1);
+            addNewMessage(payload);
+          }
+        }
+      )
+      // Also listen for messages I send to this specific user (for real-time update)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'direct_messages',
+          filter: `sender_id=eq.${memoizedCurrentUserId}`
+        },
+        async (payload) => {
+          // Only add if this message is specifically for the target user
+          if (payload.new.receiver_id === memoizedUserId) {
+            addNewMessage(payload);
           }
         }
       )
@@ -149,8 +175,8 @@ export function useDirectChat(userId: string | undefined) {
           table: 'direct_messages'
         },
         () => {
-          setMessages([]);
-          setMessageCount(0);
+          // Refetch messages on delete to get accurate state
+          fetchMessages();
         }
       )
       .subscribe();
@@ -158,7 +184,7 @@ export function useDirectChat(userId: string | undefined) {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [memoizedUserId, memoizedCurrentUserId]);
+  }, [memoizedUserId, memoizedCurrentUserId, fetchMessages]);
 
   // Optimized sendMessage function with memoized dependencies
   const sendMessage = useCallback(async (content: string, type: string, fileUrl?: string, isTemporary?: boolean) => {

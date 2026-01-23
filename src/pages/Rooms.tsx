@@ -193,7 +193,9 @@ const Rooms = () => {
     }
   };
 
-  const handleReportBug = () => {
+  const handleReportBug = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
     // ID do admin para iniciar conversa
     const adminUserId = 'faae6637-7214-4055-8862-aef7dc89c37b';
     navigate(`/direct/${adminUserId}`);
@@ -215,7 +217,8 @@ const Rooms = () => {
       {/* Botão de Reportar Erros - fixo acima do BottomNav */}
       <div className="px-4 pb-20">
         <button
-          onClick={handleReportBug}
+          onClick={(e) => handleReportBug(e)}
+          type="button"
           className="w-full group relative overflow-hidden rounded-xl bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-red-500/10 p-[1px] transition-all hover:from-amber-500/20 hover:via-orange-500/20 hover:to-red-500/20"
         >
           <div className="relative flex items-center justify-center gap-3 rounded-xl bg-dark px-6 py-4 transition-all group-hover:bg-dark/80">
