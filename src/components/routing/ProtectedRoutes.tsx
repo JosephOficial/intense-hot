@@ -25,6 +25,7 @@ const Perfil = lazy(() => import("@/components/profile/UserProfile").then(module
 const Payment = lazy(() => import("@/pages/Payment"));
 const Balance = lazy(() => import("@/pages/Balance"));
 const Sorte = lazy(() => import("@/pages/Sorte"));
+const TV = lazy(() => import("@/pages/TV"));
 
 
 export function ProtectedRoutes() {
@@ -99,6 +100,7 @@ export function ProtectedRoutes() {
         <Route path="/loja" element={<Store />} />
         <Route path="/balance" element={<Balance />} />
         <Route path="/sorte" element={<Sorte />} />
+        <Route path="/tv" element={<TV />} />
         <Route path="/login" element={<Navigate to="/" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
