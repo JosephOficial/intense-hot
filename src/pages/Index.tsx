@@ -122,8 +122,6 @@ const Index = memo(() => {
       </div>
 
       <div className="px-6 py-6">
-        <h2 className="mb-4 text-xl font-semibold text-white">
-      </h2>
         
         <div className="categories-border w-full">
           <div className="categories-content">
