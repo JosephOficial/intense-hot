@@ -56,7 +56,7 @@ export const BottomNav = memo(function BottomNav() {
       <div className="mx-auto flex max-w-md justify-around rounded-3xl bg-dark-lighter/95 backdrop-blur-xl py-1.5 px-1 shadow-[0_-4px_30px_rgba(0,0,0,0.3)] border border-white/5">
         <Link to="/" className={`bottom-nav-item ${location.pathname === "/" ? "active" : ""}`}>
           <Home size={20} />
-          <span className="text-[9px]">Início</span>
+          <span className="text-[9px] leading-none truncate">Início</span>
         </Link>
         <Link to="/rooms" className={`bottom-nav-item ${location.pathname.startsWith("/rooms") ? "active" : ""}`}>
           <MessageSquare size={20} />
