@@ -149,15 +149,15 @@
 }
 
 .bottom-nav-item {
-  @apply flex flex-col items-center justify-center space-y-1 text-gray-400;
+  @apply flex flex-col items-center justify-center gap-0.5 text-gray-400 px-3 py-1.5 rounded-xl;
   @apply transition-all duration-200;
-  @apply hover:text-primary hover:scale-105;
+  @apply hover:text-primary;
   @apply active:scale-95;
 }
 
 .bottom-nav-item.active {
   @apply text-primary;
-  @apply scale-105;
+  background: hsl(var(--primary) / 0.15);
 }
 
 .chat-input {
