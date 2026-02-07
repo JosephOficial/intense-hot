@@ -1,6 +1,6 @@
 import { BottomNav } from "@/components/BottomNav";
 import { useNavigate } from "react-router-dom";
-import { Flame, Crown, Music, Heart, ShoppingBag, Dices } from "lucide-react";
+import { Flame, Crown, Music, Heart, ShoppingBag } from "lucide-react";
 import { useState, useEffect, useMemo, useCallback, memo, Suspense } from "react";
 import { CategoryCard } from "@/components/common/CategoryCard";
 import { UserCounter } from "@/components/common/UserCounter";
@@ -85,13 +85,6 @@ const Index = memo(() => {
     icon: <Heart className="h-6 w-6 text-pink-500" />,
     image: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2",
     path: "/casas-de-swing"
-  }, {
-    id: 6,
-    title: "Roleta da Sorte",
-    users: "Girar agora",
-    icon: <Dices className="h-6 w-6 text-yellow-500" />,
-    image: "https://images.unsplash.com/photo-1606167668584-78701c57f13d",
-    path: "/sorte"
   }], []);
 
   // Sound effect for clicks
@@ -142,7 +135,7 @@ const Index = memo(() => {
               {categories.slice(2, 4).map(category => <CategoryCard key={category.id} {...category} onClick={() => handleCategoryClick(category.path)} />)}
             </div>
 
-            <div className="grid grid-cols-2 gap-4 px-4 mt-4">
+            <div className="grid grid-cols-1 gap-4 px-4 mt-4">
               {categories.slice(4).map(category => <CategoryCard key={category.id} {...category} onClick={() => handleCategoryClick(category.path)} />)}
             </div>
           </div>
