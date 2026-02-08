@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import Hls from "hls.js";
-import { X, Maximize2 } from "lucide-react";
+import { X, Maximize2, Tv } from "lucide-react";
 import { motion } from "framer-motion";
 import type { TVChannel } from "@/data/tvChannels";
 
 interface TVMiniPlayerProps {
-  channel: TVChannel;
+  channel: TVChannel | null;
   onExpand: () => void;
   onClose: () => void;
 }
@@ -17,7 +17,7 @@ export function TVMiniPlayer({ channel, onExpand, onClose }: TVMiniPlayerProps) 
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
+    if (!video || !channel) return;
 
     setError(false);
     const isHls = channel.streamUrl.includes(".m3u8");
@@ -29,7 +29,7 @@ export function TVMiniPlayer({ channel, onExpand, onClose }: TVMiniPlayerProps) 
       hls.attachMedia(video);
       hls.on(Hls.Events.MANIFEST_PARSED, () => { video.play().catch(() => {}); });
       hls.on(Hls.Events.ERROR, (_, data) => { if (data.fatal) setError(true); });
-    } else {
+    } else if (channel) {
       video.src = channel.streamUrl;
       video.addEventListener("loadeddata", () => { video.play().catch(() => {}); });
       video.addEventListener("error", () => setError(true));
@@ -38,7 +38,17 @@ export function TVMiniPlayer({ channel, onExpand, onClose }: TVMiniPlayerProps) 
     return () => {
       if (hlsRef.current) { hlsRef.current.destroy(); hlsRef.current = null; }
     };
-  }, [channel.streamUrl]);
+  }, [channel?.streamUrl]);
+
+  // Placeholder when no channel selected
+  if (!channel) {
+    return (
+      <div className="relative w-full aspect-video bg-black/90 flex flex-col items-center justify-center gap-2">
+        <Tv className="h-10 w-10 text-muted-foreground/40" />
+        <p className="text-sm text-muted-foreground/60">Selecione um canal para assistir</p>
+      </div>
+    );
+  }
 
   return (
     <motion.div

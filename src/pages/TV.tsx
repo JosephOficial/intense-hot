@@ -8,7 +8,7 @@ import { TVPlayer } from "@/components/tv/TVPlayer";
 import { TVMiniPlayer } from "@/components/tv/TVMiniPlayer";
 import { tvChannels, type TVChannel } from "@/data/tvChannels";
 import { useTVFavorites } from "@/hooks/useTVFavorites";
-import { Tv2, Heart, Clock } from "lucide-react";
+import { Tv2, Heart, Clock, Trash2 } from "lucide-react";
 
 type TVTab = "guide" | "favorites" | "history";
 
@@ -17,7 +17,7 @@ export default function TV() {
   const [fullscreen, setFullscreen] = useState(false);
   const [activeCategory, setActiveCategory] = useState("Todos");
   const [activeTab, setActiveTab] = useState<TVTab>("guide");
-  const { favorites, history, toggleFavorite, isFavorite, addToHistory } = useTVFavorites();
+  const { favorites, history, toggleFavorite, isFavorite, addToHistory, clearHistory, clearFavorites } = useTVFavorites();
 
   const channelCounts = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -67,21 +67,19 @@ export default function TV() {
   ];
 
   return (
-    <div className="min-h-screen bg-background pb-20">
+    <div className="min-h-screen bg-background pb-16">
       <Header title="TV ao Vivo" />
 
       <div className="pt-16">
-        {/* Mini player when channel selected but not fullscreen */}
-        {selectedChannel && !fullscreen && (
-          <TVMiniPlayer
-            channel={selectedChannel}
-            onExpand={handleExpandMini}
-            onClose={handleCloseMini}
-          />
-        )}
+        {/* Mini player - always visible at top */}
+        <TVMiniPlayer
+          channel={selectedChannel}
+          onExpand={handleExpandMini}
+          onClose={handleCloseMini}
+        />
 
         {/* Tabs */}
-        <div className="flex gap-1 px-4 py-3">
+        <div className="flex items-center gap-1 px-4 py-3">
           {tabs.map(tab => (
             <button
               key={tab.key}
@@ -96,9 +94,29 @@ export default function TV() {
               {tab.label}
             </button>
           ))}
+
+          {/* Clear buttons */}
+          {activeTab === "history" && history.length > 0 && (
+            <button
+              onClick={clearHistory}
+              className="ml-auto flex items-center gap-1 rounded-full bg-destructive/10 px-3 py-2 text-xs text-destructive hover:bg-destructive/20 transition-colors"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Limpar
+            </button>
+          )}
+          {activeTab === "favorites" && favorites.length > 0 && (
+            <button
+              onClick={clearFavorites}
+              className="ml-auto flex items-center gap-1 rounded-full bg-destructive/10 px-3 py-2 text-xs text-destructive hover:bg-destructive/20 transition-colors"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Limpar
+            </button>
+          )}
         </div>
 
-        {/* Categories (only in guide tab) */}
+        {/* Categories (only in guide tab) - vertical list */}
         {activeTab === "guide" && (
           <div className="px-4 pb-2">
             <TVCategoryList

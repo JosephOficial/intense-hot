@@ -44,5 +44,13 @@ export function useTVFavorites() {
     });
   }, []);
 
-  return { favorites, history, toggleFavorite, isFavorite, addToHistory };
+  const clearHistory = useCallback(() => {
+    setHistory([]);
+  }, []);
+
+  const clearFavorites = useCallback(() => {
+    setFavorites([]);
+  }, []);
+
+  return { favorites, history, toggleFavorite, isFavorite, addToHistory, clearHistory, clearFavorites };
 }
