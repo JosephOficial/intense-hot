@@ -5,12 +5,19 @@ import { AnimatePresence } from "framer-motion";
 import { TVCategoryList } from "@/components/tv/TVCategoryList";
 import { TVChannelGrid } from "@/components/tv/TVChannelGrid";
 import { TVPlayer } from "@/components/tv/TVPlayer";
+import { TVMiniPlayer } from "@/components/tv/TVMiniPlayer";
 import { tvChannels, type TVChannel } from "@/data/tvChannels";
-import { Tv2 } from "lucide-react";
+import { useTVFavorites } from "@/hooks/useTVFavorites";
+import { Tv2, Heart, Clock } from "lucide-react";
+
+type TVTab = "guide" | "favorites" | "history";
 
 export default function TV() {
   const [selectedChannel, setSelectedChannel] = useState<TVChannel | null>(null);
+  const [fullscreen, setFullscreen] = useState(false);
   const [activeCategory, setActiveCategory] = useState("Todos");
+  const [activeTab, setActiveTab] = useState<TVTab>("guide");
+  const { favorites, history, toggleFavorite, isFavorite, addToHistory } = useTVFavorites();
 
   const channelCounts = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -20,69 +27,112 @@ export default function TV() {
     return counts;
   }, []);
 
-  const filteredChannels = useMemo(
-    () =>
-      activeCategory === "Todos"
-        ? tvChannels
-        : tvChannels.filter((c) => c.category === activeCategory),
-    [activeCategory]
-  );
+  const filteredChannels = useMemo(() => {
+    if (activeTab === "favorites") {
+      return tvChannels.filter(c => favorites.includes(c.id));
+    }
+    if (activeTab === "history") {
+      return history
+        .map(id => tvChannels.find(c => c.id === id))
+        .filter(Boolean) as TVChannel[];
+    }
+    return activeCategory === "Todos"
+      ? tvChannels
+      : tvChannels.filter((c) => c.category === activeCategory);
+  }, [activeCategory, activeTab, favorites, history]);
 
   const handleChannelSelect = useCallback((channel: TVChannel) => {
     setSelectedChannel(channel);
-  }, []);
+    setFullscreen(true);
+    addToHistory(channel.id);
+  }, [addToHistory]);
 
   const handleClose = useCallback(() => {
-    setSelectedChannel(null);
+    setFullscreen(false);
   }, []);
 
+  const handleCloseMini = useCallback(() => {
+    setSelectedChannel(null);
+    setFullscreen(false);
+  }, []);
+
+  const handleExpandMini = useCallback(() => {
+    setFullscreen(true);
+  }, []);
+
+  const tabs: { key: TVTab; label: string; icon: React.ReactNode }[] = [
+    { key: "guide", label: "Guia", icon: <Tv2 className="h-4 w-4" /> },
+    { key: "favorites", label: "Favoritos", icon: <Heart className="h-4 w-4" /> },
+    { key: "history", label: "Histórico", icon: <Clock className="h-4 w-4" /> },
+  ];
+
   return (
-    <div className="min-h-screen bg-dark pb-20">
+    <div className="min-h-screen bg-background pb-20">
       <Header title="TV ao Vivo" />
 
-      <div className="px-4 pt-20 pb-6">
-        {/* Title */}
-        <div className="mb-4 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary/60">
-            <Tv2 className="h-5 w-5 text-white" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-white">TV ao Vivo</h1>
-            <p className="text-xs text-muted-foreground">
-              {tvChannels.length} canais disponíveis
-            </p>
-          </div>
+      <div className="pt-16">
+        {/* Mini player when channel selected but not fullscreen */}
+        {selectedChannel && !fullscreen && (
+          <TVMiniPlayer
+            channel={selectedChannel}
+            onExpand={handleExpandMini}
+            onClose={handleCloseMini}
+          />
+        )}
+
+        {/* Tabs */}
+        <div className="flex gap-1 px-4 py-3">
+          {tabs.map(tab => (
+            <button
+              key={tab.key}
+              onClick={() => { setActiveTab(tab.key); if (tab.key !== "guide") setActiveCategory("Todos"); }}
+              className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium transition-all ${
+                activeTab === tab.key
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-card/60 text-muted-foreground hover:bg-card"
+              }`}
+            >
+              {tab.icon}
+              {tab.label}
+            </button>
+          ))}
         </div>
 
-        {/* Layout: categories + grid */}
-        <div className="flex flex-col gap-4 md:flex-row">
-          {/* Categories */}
-          <div className="md:w-48 md:flex-shrink-0">
+        {/* Categories (only in guide tab) */}
+        {activeTab === "guide" && (
+          <div className="px-4 pb-2">
             <TVCategoryList
               activeCategory={activeCategory}
               onCategoryChange={setActiveCategory}
               channelCounts={channelCounts}
             />
           </div>
+        )}
 
-          {/* Channel Grid */}
-          <div className="flex-1">
-            <TVChannelGrid
-              channels={filteredChannels}
-              onChannelSelect={handleChannelSelect}
-            />
-          </div>
+        {/* Channel Grid */}
+        <div className="px-4 pb-6">
+          <TVChannelGrid
+            channels={filteredChannels}
+            onChannelSelect={handleChannelSelect}
+            onToggleFavorite={toggleFavorite}
+            isFavorite={isFavorite}
+          />
         </div>
       </div>
 
-      {/* Video Player */}
+      {/* Fullscreen Player */}
       <AnimatePresence>
-        {selectedChannel && (
-          <TVPlayer channel={selectedChannel} onClose={handleClose} />
+        {selectedChannel && fullscreen && (
+          <TVPlayer
+            channel={selectedChannel}
+            onClose={handleClose}
+            isFavorite={isFavorite(selectedChannel.id)}
+            onToggleFavorite={() => toggleFavorite(selectedChannel.id)}
+          />
         )}
       </AnimatePresence>
 
-      <BottomNav />
+      {!fullscreen && <BottomNav />}
     </div>
   );
 }
