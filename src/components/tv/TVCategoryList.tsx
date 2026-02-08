@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { tvCategories, type TVCategory } from "@/data/tvChannels";
+import { tvCategories } from "@/data/tvChannels";
 
 interface TVCategoryListProps {
   activeCategory: string;
@@ -13,7 +13,7 @@ export const TVCategoryList = memo(function TVCategoryList({
   channelCounts,
 }: TVCategoryListProps) {
   return (
-    <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide md:flex-col md:overflow-x-visible md:pb-0 md:gap-1">
+    <div className="flex flex-wrap gap-1.5">
       {tvCategories.map((category) => {
         const count = category === "Todos"
           ? Object.values(channelCounts).reduce((a, b) => a + b, 0)
@@ -23,15 +23,15 @@ export const TVCategoryList = memo(function TVCategoryList({
           <button
             key={category}
             onClick={() => onCategoryChange(category)}
-            className={`flex items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-medium transition-all md:w-full md:justify-between ${
+            className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-all ${
               activeCategory === category
-                ? "bg-primary text-white shadow-lg shadow-primary/20"
-                : "bg-card/60 text-muted-foreground hover:bg-card hover:text-white"
+                ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20"
+                : "bg-card/60 text-muted-foreground hover:bg-card hover:text-foreground"
             }`}
           >
-            <span className="truncate">{category}</span>
+            <span>{category}</span>
             <span
-              className={`text-xs rounded-full px-1.5 py-0.5 min-w-[20px] text-center ${
+              className={`text-[10px] rounded-full px-1 min-w-[16px] text-center ${
                 activeCategory === category
                   ? "bg-white/20"
                   : "bg-white/5"

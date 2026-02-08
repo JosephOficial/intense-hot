@@ -52,34 +52,34 @@ export const BottomNav = memo(function BottomNav() {
   }, []);
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 px-5 pb-5">
-      <div className="mx-auto flex max-w-md justify-around rounded-3xl bg-dark-lighter/95 backdrop-blur-xl py-1.5 px-1 shadow-[0_-4px_30px_rgba(0,0,0,0.3)] border border-white/5">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 px-4 pb-3">
+      <div className="mx-auto flex max-w-md justify-around rounded-2xl bg-dark-lighter/95 backdrop-blur-xl py-1 px-1 shadow-[0_-4px_30px_rgba(0,0,0,0.3)] border border-white/5">
         <Link to="/" className={`bottom-nav-item ${location.pathname === "/" ? "active" : ""}`}>
-          <Home size={20} />
-          <span className="text-[9px] leading-none truncate">Início</span>
+          <Home size={18} />
+          <span className="text-[8px] leading-none truncate">Início</span>
         </Link>
         <Link to="/rooms" className={`bottom-nav-item ${location.pathname.startsWith("/rooms") ? "active" : ""}`}>
-          <MessageSquare size={20} />
-          <span className="text-[9px]">Salas</span>
+          <MessageSquare size={18} />
+          <span className="text-[8px]">Salas</span>
         </Link>
         <Link to="/chat" className={`bottom-nav-item ${location.pathname === "/chat" ? "active" : ""}`}>
           <div className="relative">
-            <MessageCircle size={20} />
+            <MessageCircle size={18} />
             {unreadCount > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-primary text-[8px] text-white">
+              <span className="absolute -right-1 -top-1 flex h-3 w-3 items-center justify-center rounded-full bg-primary text-[7px] text-white">
                 {unreadCount > 99 ? '99+' : unreadCount}
               </span>
             )}
           </div>
-          <span className="text-[9px]">Chat</span>
+          <span className="text-[8px]">Chat</span>
         </Link>
         <Link to={tvSorteTarget} className={`bottom-nav-item ${isTvOrSorte ? "active" : ""}`}>
           <TvRoletaIcon isActive={isTvOrSorte} />
-          <span className="text-[9px]">{tvSorteTarget === "/tv" ? "TV" : "Giro"}</span>
+          <span className="text-[8px]">{tvSorteTarget === "/tv" ? "TV" : "Giro"}</span>
         </Link>
         <Link to="/profile" className={`bottom-nav-item ${location.pathname === "/profile" ? "active" : ""}`}>
-          <User size={20} />
-          <span className="text-[9px]">Perfil</span>
+          <User size={18} />
+          <span className="text-[8px]">Perfil</span>
         </Link>
       </div>
     </nav>
