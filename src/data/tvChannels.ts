@@ -20,6 +20,7 @@ export const tvCategories = [
   "Agro",
   "Música",
   "Regional",
+  "Adulto",
 ] as const;
 
 export type TVCategory = typeof tvCategories[number];
@@ -502,5 +503,28 @@ export const tvChannels: TVChannel[] = [
     logo: "https://i.imgur.com/4fJBLKL.png",
     streamUrl: "http://tv.minhalista.me:80/hermanobessa/hfz2c6hfz/52283",
     category: "Regional",
+  },
+
+  // === ADULTO ===
+  {
+    id: 120,
+    name: "Playboy TV",
+    logo: "https://i.imgur.com/8kQfXwS.png",
+    streamUrl: "https://stream.ads.ottera.tv/playlist.m3u8?network_id=2706",
+    category: "Adulto",
+  },
+  {
+    id: 121,
+    name: "Venus TV",
+    logo: "https://i.imgur.com/YKz6hFo.png",
+    streamUrl: "https://stmv1.srvif.com/venustv/venustv/playlist.m3u8",
+    category: "Adulto",
+  },
+  {
+    id: 122,
+    name: "Sexy Hot",
+    logo: "https://i.imgur.com/JlQq0YJ.png",
+    streamUrl: "https://stream.ads.ottera.tv/playlist.m3u8?network_id=4498",
+    category: "Adulto",
   },
 ];
