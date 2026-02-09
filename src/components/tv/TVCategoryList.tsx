@@ -13,28 +13,27 @@ export const TVCategoryList = memo(function TVCategoryList({
   channelCounts,
 }: TVCategoryListProps) {
   return (
-    <div className="flex flex-wrap gap-1.5">
+    <div className="w-[120px] flex-shrink-0 overflow-y-auto border-r border-white/5 py-1">
       {tvCategories.map((category) => {
         const count = category === "Todos"
           ? Object.values(channelCounts).reduce((a, b) => a + b, 0)
           : channelCounts[category] || 0;
+        const isActive = activeCategory === category;
 
         return (
           <button
             key={category}
             onClick={() => onCategoryChange(category)}
-            className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-all ${
-              activeCategory === category
-                ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20"
-                : "bg-card/60 text-muted-foreground hover:bg-card hover:text-foreground"
+            className={`flex w-full items-center justify-between px-3 py-2.5 text-left transition-all ${
+              isActive
+                ? "bg-primary/15 text-primary border-r-2 border-primary"
+                : "text-muted-foreground hover:bg-card/60 hover:text-foreground"
             }`}
           >
-            <span>{category}</span>
+            <span className="text-[11px] font-medium truncate">{category}</span>
             <span
-              className={`text-[10px] rounded-full px-1 min-w-[16px] text-center ${
-                activeCategory === category
-                  ? "bg-white/20"
-                  : "bg-white/5"
+              className={`text-[10px] ml-1 rounded-full px-1.5 min-w-[18px] text-center ${
+                isActive ? "bg-primary text-primary-foreground" : "bg-white/5 text-muted-foreground"
               }`}
             >
               {count}

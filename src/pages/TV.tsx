@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { Header } from "@/components/Header";
 import { BottomNav } from "@/components/BottomNav";
 import { AnimatePresence } from "framer-motion";
@@ -18,6 +18,14 @@ export default function TV() {
   const [activeCategory, setActiveCategory] = useState("Todos");
   const [activeTab, setActiveTab] = useState<TVTab>("guide");
   const { favorites, history, toggleFavorite, isFavorite, addToHistory, clearHistory, clearFavorites } = useTVFavorites();
+
+  // Auto-load last watched channel on mount
+  useEffect(() => {
+    if (!selectedChannel && history.length > 0) {
+      const lastChannel = tvChannels.find(c => c.id === history[0]);
+      if (lastChannel) setSelectedChannel(lastChannel);
+    }
+  }, []); // only on mount
 
   const channelCounts = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -61,30 +69,23 @@ export default function TV() {
   }, []);
 
   const tabs: { key: TVTab; label: string; icon: React.ReactNode }[] = [
-    { key: "guide", label: "Guia", icon: <Tv2 className="h-4 w-4" /> },
-    { key: "favorites", label: "Favoritos", icon: <Heart className="h-4 w-4" /> },
-    { key: "history", label: "Histórico", icon: <Clock className="h-4 w-4" /> },
+    { key: "guide", label: "Guia", icon: <Tv2 className="h-3.5 w-3.5" /> },
+    { key: "favorites", label: "Favoritos", icon: <Heart className="h-3.5 w-3.5" /> },
+    { key: "history", label: "Histórico", icon: <Clock className="h-3.5 w-3.5" /> },
   ];
 
   return (
-    <div className="min-h-screen bg-background pb-16">
+    <div className="flex flex-col h-screen bg-background">
       <Header title="TV ao Vivo" />
 
-      <div className="pt-16">
-        {/* Mini player - always visible at top */}
-        <TVMiniPlayer
-          channel={selectedChannel}
-          onExpand={handleExpandMini}
-          onClose={handleCloseMini}
-        />
-
+      <div className="flex flex-col flex-1 pt-16 overflow-hidden">
         {/* Tabs */}
-        <div className="flex items-center gap-1 px-4 py-3">
+        <div className="flex items-center gap-1 px-3 py-2 flex-shrink-0">
           {tabs.map(tab => (
             <button
               key={tab.key}
               onClick={() => { setActiveTab(tab.key); if (tab.key !== "guide") setActiveCategory("Todos"); }}
-              className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium transition-all ${
+              className={`flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-medium transition-all ${
                 activeTab === tab.key
                   ? "bg-primary text-primary-foreground"
                   : "bg-card/60 text-muted-foreground hover:bg-card"
@@ -95,46 +96,55 @@ export default function TV() {
             </button>
           ))}
 
-          {/* Clear buttons */}
           {activeTab === "history" && history.length > 0 && (
             <button
               onClick={clearHistory}
-              className="ml-auto flex items-center gap-1 rounded-full bg-destructive/10 px-3 py-2 text-xs text-destructive hover:bg-destructive/20 transition-colors"
+              className="ml-auto flex items-center gap-1 rounded-full bg-destructive/10 px-2.5 py-1.5 text-[10px] text-destructive hover:bg-destructive/20 transition-colors"
             >
-              <Trash2 className="h-3.5 w-3.5" />
+              <Trash2 className="h-3 w-3" />
               Limpar
             </button>
           )}
           {activeTab === "favorites" && favorites.length > 0 && (
             <button
               onClick={clearFavorites}
-              className="ml-auto flex items-center gap-1 rounded-full bg-destructive/10 px-3 py-2 text-xs text-destructive hover:bg-destructive/20 transition-colors"
+              className="ml-auto flex items-center gap-1 rounded-full bg-destructive/10 px-2.5 py-1.5 text-[10px] text-destructive hover:bg-destructive/20 transition-colors"
             >
-              <Trash2 className="h-3.5 w-3.5" />
+              <Trash2 className="h-3 w-3" />
               Limpar
             </button>
           )}
         </div>
 
-        {/* Categories (only in guide tab) - vertical list */}
-        {activeTab === "guide" && (
-          <div className="px-4 pb-2">
+        {/* Mini Player */}
+        <div className="flex-shrink-0">
+          <TVMiniPlayer
+            channel={selectedChannel}
+            onExpand={handleExpandMini}
+            onClose={handleCloseMini}
+          />
+        </div>
+
+        {/* Split layout: categories sidebar + channel grid */}
+        <div className="flex flex-1 overflow-hidden">
+          {/* Categories sidebar (only in guide tab) */}
+          {activeTab === "guide" && (
             <TVCategoryList
               activeCategory={activeCategory}
               onCategoryChange={setActiveCategory}
               channelCounts={channelCounts}
             />
-          </div>
-        )}
+          )}
 
-        {/* Channel Grid */}
-        <div className="px-4 pb-6">
-          <TVChannelGrid
-            channels={filteredChannels}
-            onChannelSelect={handleChannelSelect}
-            onToggleFavorite={toggleFavorite}
-            isFavorite={isFavorite}
-          />
+          {/* Channel grid */}
+          <div className="flex-1 overflow-y-auto px-2 pb-20">
+            <TVChannelGrid
+              channels={filteredChannels}
+              onChannelSelect={handleChannelSelect}
+              onToggleFavorite={toggleFavorite}
+              isFavorite={isFavorite}
+            />
+          </div>
         </div>
       </div>
 

@@ -76,6 +76,20 @@ export const tvChannels: TVChannel[] = [
     streamUrl: "http://168.205.87.198:8555/live/1368/123456/150.m3u8",
     category: "Abertos",
   },
+  {
+    id: 8,
+    name: "TV Gazeta",
+    logo: "https://i.imgur.com/4fJBLKL.png",
+    streamUrl: "https://cdn.jmvstream.com/w/LVW-8845/LVW8845_6qGMy5DYQB/playlist.m3u8",
+    category: "Abertos",
+  },
+  {
+    id: 9,
+    name: "Grover",
+    logo: "https://i.imgur.com/4fJBLKL.png",
+    streamUrl: "https://stmv1.srvif.com/grovertv/grovertv/playlist.m3u8",
+    category: "Abertos",
+  },
 
   // === NOTÍCIAS ===
   {
@@ -127,6 +141,20 @@ export const tvChannels: TVChannel[] = [
     streamUrl: "https://live.tcm10.com.br/tcm10hd/stream.m3u8",
     category: "Notícias",
   },
+  {
+    id: 17,
+    name: "Notícias de Registro",
+    logo: "https://i.imgur.com/4fJBLKL.png",
+    streamUrl: "https://cdn.jmvstream.com/w/LVW-9045/LVW9045_5x7qN2KMRZ/playlist.m3u8",
+    category: "Notícias",
+  },
+  {
+    id: 18,
+    name: "BandNews TV",
+    logo: "https://i.imgur.com/w1MZpvS.png",
+    streamUrl: "https://evpp.mm.uol.com.br/geob_band/bandnews/playlist.m3u8",
+    category: "Notícias",
+  },
 
   // === ESPORTES ===
   {
@@ -152,9 +180,16 @@ export const tvChannels: TVChannel[] = [
   },
   {
     id: 23,
-    name: "TVMatic Fight",
+    name: "Luta TVMatic",
     logo: "https://i.imgur.com/l5PBcKN.png",
     streamUrl: "http://cdn.tvmatic.net/fight.m3u8",
+    category: "Esportes",
+  },
+  {
+    id: 24,
+    name: "Woohoo Esportes",
+    logo: "https://i.imgur.com/4fJBLKL.png",
+    streamUrl: "https://stream.ads.ottera.tv/playlist.m3u8?network_id=4602",
     category: "Esportes",
   },
 
@@ -206,6 +241,13 @@ export const tvChannels: TVChannel[] = [
     name: "AWTV",
     logo: "https://i.imgur.com/2tdMyef.png",
     streamUrl: "https://awtv.nuvemplay.live/hls/stream.m3u8",
+    category: "Filmes",
+  },
+  {
+    id: 37,
+    name: "Cine Brasil TV",
+    logo: "https://i.imgur.com/4fJBLKL.png",
+    streamUrl: "https://stream.ads.ottera.tv/playlist.m3u8?network_id=2550",
     category: "Filmes",
   },
 
@@ -264,6 +306,13 @@ export const tvChannels: TVChannel[] = [
     name: "Pluto TV Investigação",
     logo: "https://i.imgur.com/JlQq0YJ.png",
     streamUrl: "https://service-stitcher.clusters.pluto.tv/v1/stitch/embed/hls/channel/5f32cf37c9ff2b00082adbc8/master.m3u8?advertisingId=channel&appName=rokuchannel&appVersion=1.0&deviceDNT=1&deviceId=channel&deviceMake=rokuChannel&deviceModel=web&deviceType=rokuChannel&deviceVersion=1.0&embedPartner=rokuChannel",
+    category: "Entretenimento",
+  },
+  {
+    id: 48,
+    name: "Woohoo",
+    logo: "https://i.imgur.com/4fJBLKL.png",
+    streamUrl: "https://stream.ads.ottera.tv/playlist.m3u8?network_id=4601",
     category: "Entretenimento",
   },
 
@@ -460,6 +509,13 @@ export const tvChannels: TVChannel[] = [
     streamUrl: "https://mastershowtv.videovox.pw/master6123/master6123/playlist.m3u8",
     category: "Música",
   },
+  {
+    id: 102,
+    name: "Music Box Brasil",
+    logo: "https://i.imgur.com/4fJBLKL.png",
+    streamUrl: "https://stream.ads.ottera.tv/playlist.m3u8?network_id=2654",
+    category: "Música",
+  },
 
   // === REGIONAL ===
   {
@@ -504,6 +560,13 @@ export const tvChannels: TVChannel[] = [
     streamUrl: "http://tv.minhalista.me:80/hermanobessa/hfz2c6hfz/52283",
     category: "Regional",
   },
+  {
+    id: 116,
+    name: "Rede Massa",
+    logo: "https://i.imgur.com/4fJBLKL.png",
+    streamUrl: "https://cdn.jmvstream.com/w/LVW-8844/LVW8844_VfPZMbMRjY/playlist.m3u8",
+    category: "Regional",
+  },
 
   // === ADULTO ===
   {
@@ -525,6 +588,20 @@ export const tvChannels: TVChannel[] = [
     name: "Sexy Hot",
     logo: "https://i.imgur.com/JlQq0YJ.png",
     streamUrl: "https://stream.ads.ottera.tv/playlist.m3u8?network_id=4498",
+    category: "Adulto",
+  },
+  {
+    id: 123,
+    name: "Hot Channel",
+    logo: "https://i.imgur.com/4fJBLKL.png",
+    streamUrl: "https://stream.ads.ottera.tv/playlist.m3u8?network_id=4499",
+    category: "Adulto",
+  },
+  {
+    id: 124,
+    name: "Penthouse",
+    logo: "https://i.imgur.com/4fJBLKL.png",
+    streamUrl: "https://stream.ads.ottera.tv/playlist.m3u8?network_id=2707",
     category: "Adulto",
   },
 ];
