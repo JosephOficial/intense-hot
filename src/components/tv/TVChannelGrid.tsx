@@ -27,44 +27,44 @@ const ChannelCard = memo(function ChannelCard({
 
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.9 }}
+      initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
-      transition={{ delay: Math.min(index * 0.02, 0.4) }}
-      className="group relative flex items-center gap-3 rounded-xl bg-card/80 border border-white/5 p-3 transition-all hover:bg-card hover:border-primary/30 active:scale-[0.98]"
+      transition={{ delay: Math.min(index * 0.015, 0.3) }}
+      className="group relative flex flex-col items-center gap-1.5 rounded-xl bg-card/60 border border-white/5 p-2.5 transition-all hover:bg-card hover:border-primary/30 active:scale-[0.97]"
     >
       <button
         onClick={() => onSelect(channel)}
-        className="flex flex-1 items-center gap-3 text-left"
+        className="flex flex-col items-center gap-1.5 w-full"
       >
-        <div className="relative flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg bg-black/40 overflow-hidden">
+        <div className="relative flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-black/40 overflow-hidden">
           {!imgError ? (
             <img
               src={channel.logo}
               alt={channel.name}
-              className="h-9 w-9 object-contain"
+              className="h-8 w-8 object-contain"
               loading="lazy"
               onError={() => setImgError(true)}
             />
           ) : (
-            <span className="text-xl">📺</span>
+            <span className="text-lg">📺</span>
           )}
           <div className="absolute -bottom-0.5 -right-0.5">
-            <Radio className="h-2 w-2 text-green-400 animate-pulse" />
+            <Radio className="h-1.5 w-1.5 text-green-400 animate-pulse" />
           </div>
         </div>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium text-foreground truncate">{channel.name}</p>
-          <p className="text-[10px] text-muted-foreground">{channel.category}</p>
+        <div className="w-full text-center min-w-0">
+          <p className="text-[10px] font-medium text-foreground truncate leading-tight">{channel.name}</p>
+          <p className="text-[8px] text-muted-foreground truncate">{channel.category}</p>
         </div>
       </button>
 
       {onToggleFavorite && (
         <button
           onClick={(e) => { e.stopPropagation(); onToggleFavorite(channel.id); }}
-          className="flex-shrink-0 p-1.5 rounded-full transition-colors hover:bg-white/10"
+          className="absolute top-1 right-1 p-1 rounded-full transition-colors hover:bg-white/10"
         >
           <Heart
-            className={`h-4 w-4 transition-colors ${isFav ? "fill-red-500 text-red-500" : "text-muted-foreground"}`}
+            className={`h-3 w-3 transition-colors ${isFav ? "fill-red-500 text-red-500" : "text-muted-foreground/50"}`}
           />
         </button>
       )}
@@ -88,7 +88,7 @@ export const TVChannelGrid = memo(function TVChannelGrid({
   }
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="grid grid-cols-2 gap-1.5 py-2">
       {channels.map((channel, index) => (
         <ChannelCard
           key={channel.id}
