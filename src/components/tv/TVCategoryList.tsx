@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { memo, useMemo } from "react";
 import { tvCategories } from "@/data/tvChannels";
 
 interface TVCategoryListProps {
@@ -12,9 +12,17 @@ export const TVCategoryList = memo(function TVCategoryList({
   onCategoryChange,
   channelCounts,
 }: TVCategoryListProps) {
+  // Dynamically add categories from imported channels
+  const allCategories = useMemo(() => {
+    const extra = Object.keys(channelCounts).filter(
+      cat => !tvCategories.includes(cat as any) && cat !== "Todos"
+    );
+    return [...tvCategories, ...extra];
+  }, [channelCounts]);
+
   return (
     <div className="w-[120px] flex-shrink-0 overflow-y-auto border-r border-white/5 py-1">
-      {tvCategories.map((category) => {
+      {allCategories.map((category) => {
         const count = category === "Todos"
           ? Object.values(channelCounts).reduce((a, b) => a + b, 0)
           : channelCounts[category] || 0;
