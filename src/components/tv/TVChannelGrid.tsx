@@ -1,5 +1,5 @@
 import { memo, useState } from "react";
-import { Heart, Radio } from "lucide-react";
+import { Heart, Radio, AlertTriangle } from "lucide-react";
 import { motion } from "framer-motion";
 import type { TVChannel } from "@/data/tvChannels";
 
@@ -8,6 +8,7 @@ interface TVChannelGridProps {
   onChannelSelect: (channel: TVChannel) => void;
   onToggleFavorite?: (channelId: number) => void;
   isFavorite?: (channelId: number) => boolean;
+  isOutdated?: (channelId: number) => boolean;
 }
 
 const ChannelCard = memo(function ChannelCard({
@@ -16,12 +17,14 @@ const ChannelCard = memo(function ChannelCard({
   onSelect,
   onToggleFavorite,
   isFav,
+  outdated,
 }: {
   channel: TVChannel;
   index: number;
   onSelect: (channel: TVChannel) => void;
   onToggleFavorite?: (channelId: number) => void;
   isFav: boolean;
+  outdated: boolean;
 }) {
   const [imgError, setImgError] = useState(false);
 
@@ -30,7 +33,9 @@ const ChannelCard = memo(function ChannelCard({
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ delay: Math.min(index * 0.015, 0.3) }}
-      className="group relative flex flex-col items-center gap-1.5 rounded-xl bg-card/60 border border-white/5 p-2.5 transition-all hover:bg-card hover:border-primary/30 active:scale-[0.97]"
+      className={`group relative flex flex-col items-center gap-1.5 rounded-xl bg-card/60 border p-2.5 transition-all hover:bg-card active:scale-[0.97] ${
+        outdated ? "border-destructive/40 opacity-60" : "border-white/5 hover:border-primary/30"
+      }`}
     >
       <button
         onClick={() => onSelect(channel)}
@@ -48,9 +53,15 @@ const ChannelCard = memo(function ChannelCard({
           ) : (
             <span className="text-lg">📺</span>
           )}
-          <div className="absolute -bottom-0.5 -right-0.5">
-            <Radio className="h-1.5 w-1.5 text-green-400 animate-pulse" />
-          </div>
+          {outdated ? (
+            <div className="absolute -bottom-0.5 -right-0.5">
+              <AlertTriangle className="h-2.5 w-2.5 text-destructive" />
+            </div>
+          ) : (
+            <div className="absolute -bottom-0.5 -right-0.5">
+              <Radio className="h-1.5 w-1.5 text-green-400 animate-pulse" />
+            </div>
+          )}
         </div>
         <div className="w-full text-center min-w-0">
           <p className="text-[10px] font-medium text-foreground truncate leading-tight">{channel.name}</p>
@@ -77,6 +88,7 @@ export const TVChannelGrid = memo(function TVChannelGrid({
   onChannelSelect,
   onToggleFavorite,
   isFavorite,
+  isOutdated,
 }: TVChannelGridProps) {
   if (channels.length === 0) {
     return (
@@ -97,6 +109,7 @@ export const TVChannelGrid = memo(function TVChannelGrid({
           onSelect={onChannelSelect}
           onToggleFavorite={onToggleFavorite}
           isFav={isFavorite?.(channel.id) ?? false}
+          outdated={isOutdated?.(channel.id) ?? false}
         />
       ))}
     </div>

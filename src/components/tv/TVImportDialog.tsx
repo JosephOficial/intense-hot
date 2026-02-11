@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Download, Link, FileText, Loader2, Trash2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
@@ -28,7 +27,7 @@ export function TVImportDialog({ onImportM3U, onImportUrl, onClearCustom, custom
       toast({ title: "Importado!", description: `${count} canais encontrados.` });
       setUrl("");
     } catch {
-      toast({ title: "Erro", description: "Não foi possível importar a lista. Verifique o link.", variant: "destructive" });
+      toast({ title: "Erro", description: "Não foi possível importar. Tente colar o conteúdo M3U diretamente na aba 'Colar Lista'.", variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -54,7 +53,6 @@ export function TVImportDialog({ onImportM3U, onImportUrl, onClearCustom, custom
           <DialogTitle className="text-base">Importar Canais IPTV</DialogTitle>
         </DialogHeader>
 
-        {/* Mode toggle */}
         <div className="flex gap-1 rounded-lg bg-muted p-1">
           <button
             onClick={() => setMode("url")}
@@ -63,7 +61,7 @@ export function TVImportDialog({ onImportM3U, onImportUrl, onClearCustom, custom
             }`}
           >
             <Link className="h-3.5 w-3.5" />
-            Link M3U
+            Link(s) M3U
           </button>
           <button
             onClick={() => setMode("paste")}
@@ -78,12 +76,15 @@ export function TVImportDialog({ onImportM3U, onImportUrl, onClearCustom, custom
 
         {mode === "url" ? (
           <div className="space-y-3">
-            <Input
-              placeholder="https://exemplo.com/lista.m3u"
+            <Textarea
+              placeholder={"Cole um ou mais links M3U (um por linha):\nhttps://exemplo.com/lista.m3u\nhttps://outro.com/canais.m3u8"}
               value={url}
               onChange={(e) => setUrl(e.target.value)}
-              className="text-sm"
+              className="text-xs min-h-[80px] font-mono"
             />
+            <p className="text-[10px] text-muted-foreground">
+              Suporta múltiplos links. Um por linha. Usa proxy CORS automaticamente.
+            </p>
             <Button
               onClick={handleImportUrl}
               disabled={!url.trim() || loading}
@@ -91,17 +92,20 @@ export function TVImportDialog({ onImportM3U, onImportUrl, onClearCustom, custom
               size="sm"
             >
               {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Download className="h-4 w-4 mr-2" />}
-              {loading ? "Importando..." : "Importar da URL"}
+              {loading ? "Importando..." : "Importar da(s) URL(s)"}
             </Button>
           </div>
         ) : (
           <div className="space-y-3">
             <Textarea
-              placeholder={"#EXTM3U\n#EXTINF:-1 tvg-logo=\"...\" group-title=\"Filmes\",Nome do Canal\nhttps://stream.exemplo.com/canal.m3u8"}
+              placeholder={"#EXTM3U\n#EXTINF:-1 tvg-logo=\"...\" group-title=\"Filmes\",Nome do Canal\nhttps://stream.exemplo.com/canal.m3u8\n\nOu apenas URLs:\nhttps://stream1.com/live.m3u8\nhttps://stream2.com/canal.ts"}
               value={m3uContent}
               onChange={(e) => setM3uContent(e.target.value)}
               className="text-xs min-h-[120px] font-mono"
             />
+            <p className="text-[10px] text-muted-foreground">
+              Suporta #EXTINF, #EXTVLCOPT, URLs simples (m3u8, ts, mpd, rtmp).
+            </p>
             <Button
               onClick={handleImportPaste}
               disabled={!m3uContent.trim()}
