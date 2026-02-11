@@ -80,6 +80,22 @@ export default function TV() {
     addToHistory(channel.id);
   }, [addToHistory]);
 
+  // Long-press or double-tap to add to quad view
+  const handleAddToQuad = useCallback((channel: TVChannel) => {
+    const addToQuad = (window as any).__tvAddToQuad;
+    if (addToQuad) {
+      addToQuad(channel);
+      addToHistory(channel.id);
+    } else {
+      // If quad not initialized, select the channel first then add
+      setSelectedChannel(channel);
+      setTimeout(() => {
+        const fn = (window as any).__tvAddToQuad;
+        if (fn) fn(channel);
+      }, 100);
+    }
+  }, [addToHistory]);
+
   const handleClose = useCallback(() => setFullscreen(false), []);
   const handleCloseMini = useCallback(() => { setSelectedChannel(null); setFullscreen(false); }, []);
   const handleExpandMini = useCallback(() => setFullscreen(true), []);
@@ -89,7 +105,7 @@ export default function TV() {
     if (result) {
       toast({
         title: "Verificação concluída",
-        description: `${result.totalChecked} canais verificados. ${result.outdatedIds.length} desatualizados.`,
+        description: `${result.totalChecked} canais verificados. ${result.outdatedIds.length} desatualizados. ${result.newChannelsFound || 0} novos canais encontrados.`,
       });
       if (result.outdatedIds.length > 0) {
         setActiveTab("outdated");
@@ -251,6 +267,7 @@ export default function TV() {
             <TVChannelGrid
               channels={filteredChannels}
               onChannelSelect={handleChannelSelect}
+              onAddToQuad={handleAddToQuad}
               onToggleFavorite={toggleFavorite}
               isFavorite={isFavorite}
               isOutdated={isOutdated}

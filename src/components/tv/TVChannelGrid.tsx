@@ -1,11 +1,12 @@
 import { memo, useState } from "react";
-import { Heart, Radio, AlertTriangle } from "lucide-react";
+import { Heart, Radio, AlertTriangle, Grid2X2 } from "lucide-react";
 import { motion } from "framer-motion";
 import type { TVChannel } from "@/data/tvChannels";
 
 interface TVChannelGridProps {
   channels: TVChannel[];
   onChannelSelect: (channel: TVChannel) => void;
+  onAddToQuad?: (channel: TVChannel) => void;
   onToggleFavorite?: (channelId: number) => void;
   isFavorite?: (channelId: number) => boolean;
   isOutdated?: (channelId: number) => boolean;
@@ -15,6 +16,7 @@ const ChannelCard = memo(function ChannelCard({
   channel,
   index,
   onSelect,
+  onAddToQuad,
   onToggleFavorite,
   isFav,
   outdated,
@@ -22,6 +24,7 @@ const ChannelCard = memo(function ChannelCard({
   channel: TVChannel;
   index: number;
   onSelect: (channel: TVChannel) => void;
+  onAddToQuad?: (channel: TVChannel) => void;
   onToggleFavorite?: (channelId: number) => void;
   isFav: boolean;
   outdated: boolean;
@@ -79,6 +82,16 @@ const ChannelCard = memo(function ChannelCard({
           />
         </button>
       )}
+
+      {onAddToQuad && (
+        <button
+          onClick={(e) => { e.stopPropagation(); onAddToQuad(channel); }}
+          className="absolute top-1 left-1 p-1 rounded-full transition-colors hover:bg-white/10"
+          title="Adicionar ao Quad View"
+        >
+          <Grid2X2 className="h-3 w-3 text-muted-foreground/50 hover:text-foreground" />
+        </button>
+      )}
     </motion.div>
   );
 });
@@ -86,6 +99,7 @@ const ChannelCard = memo(function ChannelCard({
 export const TVChannelGrid = memo(function TVChannelGrid({
   channels,
   onChannelSelect,
+  onAddToQuad,
   onToggleFavorite,
   isFavorite,
   isOutdated,
@@ -107,6 +121,7 @@ export const TVChannelGrid = memo(function TVChannelGrid({
           channel={channel}
           index={index}
           onSelect={onChannelSelect}
+          onAddToQuad={onAddToQuad}
           onToggleFavorite={onToggleFavorite}
           isFav={isFavorite?.(channel.id) ?? false}
           outdated={isOutdated?.(channel.id) ?? false}
