@@ -401,6 +401,39 @@ export type Database = {
           },
         ]
       }
+      iptv_sources: {
+        Row: {
+          channels_found: number | null
+          created_at: string
+          id: string
+          label: string | null
+          last_synced_at: string | null
+          source_type: string
+          updated_at: string
+          url: string
+        }
+        Insert: {
+          channels_found?: number | null
+          created_at?: string
+          id?: string
+          label?: string | null
+          last_synced_at?: string | null
+          source_type?: string
+          updated_at?: string
+          url: string
+        }
+        Update: {
+          channels_found?: number | null
+          created_at?: string
+          id?: string
+          label?: string | null
+          last_synced_at?: string | null
+          source_type?: string
+          updated_at?: string
+          url?: string
+        }
+        Relationships: []
+      }
       message_views: {
         Row: {
           id: string

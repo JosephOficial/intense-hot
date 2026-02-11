@@ -1,5 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import type { TVChannel } from "@/data/tvChannels";
+import { supabase } from "@/integrations/supabase/client";
 
 const CUSTOM_CHANNELS_KEY = "tv_custom_channels";
 const OUTDATED_KEY = "tv_outdated_channels";
@@ -29,13 +30,11 @@ const CORS_PROXIES = [
 ];
 
 async function fetchWithCorsProxy(url: string): Promise<string> {
-  // Try direct first
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(10000) });
     if (res.ok) return await res.text();
-  } catch { /* CORS or network error, try proxies */ }
+  } catch { /* try proxies */ }
 
-  // Try each proxy
   for (const proxy of CORS_PROXIES) {
     try {
       const res = await fetch(proxy(url), { signal: AbortSignal.timeout(15000) });
@@ -50,6 +49,38 @@ export interface ScanResult {
   timestamp: number;
   outdatedIds: number[];
   totalChecked: number;
+  newChannelsFound: number;
+}
+
+// Save IPTV source URL to Supabase
+async function saveSourceUrl(url: string, label?: string) {
+  try {
+    await supabase.from("iptv_sources" as any).upsert(
+      { url, label: label || url, source_type: "M3U", updated_at: new Date().toISOString() } as any,
+      { onConflict: "url" }
+    );
+  } catch (e) {
+    console.warn("Could not save source URL to DB:", e);
+  }
+}
+
+// Get all stored IPTV source URLs from Supabase
+async function getSourceUrls(): Promise<string[]> {
+  try {
+    const { data } = await supabase.from("iptv_sources" as any).select("url").order("created_at" as any);
+    return (data as any[] || []).map((r: any) => r.url);
+  } catch {
+    return [];
+  }
+}
+
+// Update source sync info
+async function updateSourceSync(url: string, channelsFound: number) {
+  try {
+    await supabase.from("iptv_sources" as any).update(
+      { last_synced_at: new Date().toISOString(), channels_found: channelsFound, updated_at: new Date().toISOString() } as any
+    ).eq("url", url);
+  } catch { /* ignore */ }
 }
 
 export function useCustomChannels() {
@@ -62,9 +93,6 @@ export function useCustomChannels() {
   const [scanning, setScanning] = useState(false);
   const [scanProgress, setScanProgress] = useState({ current: 0, total: 0 });
 
-  const isInitialized = useRef(false);
-
-  // Wrapper that saves immediately
   const setCustomChannels = useCallback((updater: TVChannel[] | ((prev: TVChannel[]) => TVChannel[])) => {
     setCustomChannelsState(prev => {
       const next = typeof updater === "function" ? updater(prev) : updater;
@@ -81,14 +109,10 @@ export function useCustomChannels() {
     });
   }, []);
 
-  // Mark as initialized after mount
-  useEffect(() => { isInitialized.current = true; }, []);
-
   const getNextId = useCallback(() => {
     const maxBuiltIn = 10000;
     const stored = loadFromStorage<TVChannel[]>(CUSTOM_CHANNELS_KEY, []);
-    const all = [...stored];
-    const maxCustom = all.reduce((max, c) => Math.max(max, c.id), maxBuiltIn);
+    const maxCustom = stored.reduce((max, c) => Math.max(max, c.id), maxBuiltIn);
     return maxCustom + 1;
   }, []);
 
@@ -104,11 +128,8 @@ export function useCustomChannels() {
 
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
-
-      // Skip empty lines and header
       if (!line || line === "#EXTM3U" || line.startsWith("#EXTM3U ")) continue;
 
-      // Parse #EXTINF
       if (line.startsWith("#EXTINF")) {
         const nameMatch = line.match(/,(.+)$/);
         const logoMatch = line.match(/tvg-logo="([^"]*)"/) || line.match(/tvg-logo=([^\s,]*)/);
@@ -121,10 +142,8 @@ export function useCustomChannels() {
         continue;
       }
 
-      // Skip other comments/metadata (#EXTVLCOPT, #KODIPROP, etc.)
       if (line.startsWith("#")) continue;
 
-      // This is a URL line
       const isUrl = line.startsWith("http") || line.startsWith("rtmp") || line.startsWith("rtsp") ||
                     line.startsWith("mms") || line.startsWith("udp") || line.startsWith("rtp") ||
                     line.includes("://");
@@ -137,7 +156,6 @@ export function useCustomChannels() {
           streamUrl: line,
           category: hasExtInf ? currentCategory : "Importado",
         });
-        // Reset
         hasExtInf = false;
         currentName = "";
         currentLogo = "";
@@ -162,15 +180,20 @@ export function useCustomChannels() {
   }, [parseM3U, setCustomChannels]);
 
   const importFromUrl = useCallback(async (url: string): Promise<number> => {
-    // Support multiple URLs separated by newlines
     const urls = url.split(/\r?\n/).map(u => u.trim()).filter(u => u && u.startsWith("http"));
     
     let totalImported = 0;
     for (const singleUrl of urls) {
       try {
+        // Save the source URL to database
+        await saveSourceUrl(singleUrl);
+        
         const content = await fetchWithCorsProxy(singleUrl);
         const count = importFromM3U(content);
         totalImported += count;
+        
+        // Update sync info in DB
+        await updateSourceSync(singleUrl, count);
       } catch (error) {
         console.error(`Error importing from ${singleUrl}:`, error);
         if (urls.length === 1) throw error;
@@ -180,42 +203,86 @@ export function useCustomChannels() {
     return totalImported;
   }, [importFromM3U]);
 
-  const removeCustomChannel = useCallback((channelId: number) => {
-    setCustomChannels(prev => prev.filter(c => c.id !== channelId));
-  }, [setCustomChannels]);
-
   const clearCustomChannels = useCallback(() => {
     setCustomChannels([]);
   }, [setCustomChannels]);
 
-  // Channel verification - check if streams are alive
+  // Re-scan all stored IPTV source URLs to discover new channels + check alive
   const scanChannels = useCallback(async (allChannels: TVChannel[]) => {
     if (scanning) return;
     setScanning(true);
-    setScanProgress({ current: 0, total: allChannels.length });
+    
+    // Phase 1: Re-fetch all stored source URLs for new channels
+    let newChannelsFound = 0;
+    try {
+      const sourceUrls = await getSourceUrls();
+      if (sourceUrls.length > 0) {
+        setScanProgress({ current: 0, total: sourceUrls.length + allChannels.length });
+        
+        for (let i = 0; i < sourceUrls.length; i++) {
+          try {
+            const content = await fetchWithCorsProxy(sourceUrls[i]);
+            const parsed = parseM3U(content);
+            
+            setCustomChannelsState(prev => {
+              const existingUrls = new Set(prev.map(c => c.streamUrl));
+              const genuinelyNew = parsed.filter(c => !existingUrls.has(c.streamUrl));
+              // Also check built-in channels
+              const builtInUrls = new Set(allChannels.map(c => c.streamUrl));
+              const filtered = genuinelyNew.filter(c => !builtInUrls.has(c.streamUrl));
+              
+              if (filtered.length > 0) {
+                newChannelsFound += filtered.length;
+                const updated = [...prev, ...filtered];
+                saveToStorage(CUSTOM_CHANNELS_KEY, updated);
+                return updated;
+              }
+              return prev;
+            });
+            
+            await updateSourceSync(sourceUrls[i], parsed.length);
+          } catch (e) {
+            console.warn(`Failed to re-scan: ${sourceUrls[i]}`, e);
+          }
+          
+          setScanProgress(p => ({ ...p, current: i + 1 }));
+        }
+      }
+    } catch (e) {
+      console.warn("Could not fetch source URLs from DB:", e);
+    }
 
+    // Phase 2: Check channel health
+    const allForCheck = [...allChannels];
+    // Re-read custom channels to include newly found ones
+    const currentCustom = loadFromStorage<TVChannel[]>(CUSTOM_CHANNELS_KEY, []);
+    const existingIds = new Set(allForCheck.map(c => c.id));
+    currentCustom.forEach(c => { if (!existingIds.has(c.id)) allForCheck.push(c); });
+    
+    const totalSteps = (await getSourceUrls()).length + allForCheck.length;
+    const sourceCount = totalSteps - allForCheck.length;
+    
+    setScanProgress(p => ({ ...p, total: sourceCount + allForCheck.length }));
+    
     const newOutdated: number[] = [];
     const batchSize = 5;
 
-    for (let i = 0; i < allChannels.length; i += batchSize) {
-      const batch = allChannels.slice(i, i + batchSize);
+    for (let i = 0; i < allForCheck.length; i += batchSize) {
+      const batch = allForCheck.slice(i, i + batchSize);
       const results = await Promise.allSettled(
         batch.map(async (channel) => {
           try {
             const controller = new AbortController();
             const timeout = setTimeout(() => controller.abort(), 6000);
-            
-            // Try HEAD first, then GET with range
             let ok = false;
             try {
-              const res = await fetch(channel.streamUrl, {
+              await fetch(channel.streamUrl, {
                 method: "HEAD",
                 signal: controller.signal,
-                mode: "no-cors", // many streams block CORS
+                mode: "no-cors",
               });
-              ok = true; // no-cors always returns opaque, so if no error it's likely alive
+              ok = true;
             } catch {
-              // If HEAD fails, try through proxy
               try {
                 const proxyUrl = CORS_PROXIES[0](channel.streamUrl);
                 const res = await fetch(proxyUrl, {
@@ -227,7 +294,6 @@ export function useCustomChannels() {
                 ok = false;
               }
             }
-            
             clearTimeout(timeout);
             return { id: channel.id, ok };
           } catch {
@@ -242,7 +308,7 @@ export function useCustomChannels() {
         }
       });
 
-      setScanProgress({ current: Math.min(i + batchSize, allChannels.length), total: allChannels.length });
+      setScanProgress(p => ({ ...p, current: sourceCount + Math.min(i + batchSize, allForCheck.length) }));
     }
 
     setOutdatedIds(newOutdated);
@@ -250,13 +316,14 @@ export function useCustomChannels() {
     const result: ScanResult = {
       timestamp: Date.now(),
       outdatedIds: newOutdated,
-      totalChecked: allChannels.length,
+      totalChecked: allForCheck.length,
+      newChannelsFound,
     };
     saveToStorage(SCAN_RESULT_KEY, result);
     
     setScanning(false);
     return result;
-  }, [scanning, setOutdatedIds]);
+  }, [scanning, setOutdatedIds, parseM3U]);
 
   const isOutdated = useCallback((channelId: number) => {
     return outdatedIds.includes(channelId);
@@ -266,13 +333,10 @@ export function useCustomChannels() {
     setOutdatedIds([]);
   }, [setOutdatedIds]);
 
-  const lastScanResult = loadFromStorage<ScanResult | null>(SCAN_RESULT_KEY, null);
-
   return {
     customChannels,
     importFromM3U,
     importFromUrl,
-    removeCustomChannel,
     clearCustomChannels,
     scanChannels,
     scanning,
@@ -280,6 +344,5 @@ export function useCustomChannels() {
     outdatedIds,
     isOutdated,
     clearOutdated,
-    lastScanResult,
   };
 }

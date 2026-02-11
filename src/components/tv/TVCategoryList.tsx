@@ -21,7 +21,7 @@ export const TVCategoryList = memo(function TVCategoryList({
   }, [channelCounts]);
 
   return (
-    <div className="w-[120px] flex-shrink-0 overflow-y-auto border-r border-white/5 py-1">
+    <div className="w-[120px] flex-shrink-0 overflow-y-auto border-r border-white/5 py-1 pb-24">
       {allCategories.map((category) => {
         const count = category === "Todos"
           ? Object.values(channelCounts).reduce((a, b) => a + b, 0)
