@@ -918,6 +918,72 @@ export type Database = {
         }
         Relationships: []
       }
+      tv_user_data: {
+        Row: {
+          created_at: string
+          custom_channels: Json | null
+          favorites: Json | null
+          history: Json | null
+          id: string
+          outdated_ids: Json | null
+          quad_slots: Json | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          custom_channels?: Json | null
+          favorites?: Json | null
+          history?: Json | null
+          id?: string
+          outdated_ids?: Json | null
+          quad_slots?: Json | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          custom_channels?: Json | null
+          favorites?: Json | null
+          history?: Json | null
+          id?: string
+          outdated_ids?: Json | null
+          quad_slots?: Json | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      tv_viewers: {
+        Row: {
+          avatar_url: string | null
+          channel_id: number | null
+          created_at: string
+          full_name: string | null
+          id: string
+          last_seen_at: string
+          user_id: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          channel_id?: number | null
+          created_at?: string
+          full_name?: string | null
+          id?: string
+          last_seen_at?: string
+          user_id: string
+        }
+        Update: {
+          avatar_url?: string | null
+          channel_id?: number | null
+          created_at?: string
+          full_name?: string | null
+          id?: string
+          last_seen_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_biometric_settings: {
         Row: {
           biometric_enabled: boolean
