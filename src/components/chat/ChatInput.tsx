@@ -94,6 +94,11 @@ export const ChatInput = memo(function ChatInput({ groupId, onSendMessage, reply
     setShowEmojiPicker(false);
   };
 
+  const handleMSNEmoticonSelect = async (emoticon: MSNEmoticon) => {
+    await onSendMessage(emoticon.id, "msn_emoticon");
+    setShowEmojiPicker(false);
+  };
+
   // Lida com upload de imagem/vídeo via MediaUploadHandler
   const handleMediaUpload = async (url: string, type: string, fileUrl?: string, isTemporary?: boolean) => {
     await onSendMessage(url, type, fileUrl, isTemporary);
