@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
-import { Loader2, Sparkles, Image as ImageIcon, Smile, Sticker } from "lucide-react";
+import { Loader2, Sparkles, Image as ImageIcon, Smile, Sticker, Zap } from "lucide-react";
 import data from '@emoji-mart/data';
 import Picker from '@emoji-mart/react';
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { MSNEmoticonPicker, MSNEmoticon } from "./MSNEmoticons";
 import {
   Dialog,
   DialogContent,
