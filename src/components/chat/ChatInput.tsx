@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Message } from "./types";
 import { MediaUploadHandler } from "./MediaUploadHandler";
 import { EmojiGifPremiumPicker, PremiumEmoticon } from "./EmojiGifPremiumPicker";
+import { MSNEmoticon } from "./MSNEmoticons";
 import { AudioRecorder } from "./AudioRecorder";
 import {
   Drawer,
