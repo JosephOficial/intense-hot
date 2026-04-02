@@ -30,6 +30,7 @@ interface EmojiGifPremiumPickerProps {
   onGifSelect: (url: string) => void;
   onPremiumEmoticonSelect: (emoticon: PremiumEmoticon) => void;
   onCustomStickerSelect: (url: string) => void;
+  onMSNEmoticonSelect?: (emoticon: MSNEmoticon) => void;
   onClose: () => void;
   hasPremiumAccess?: boolean;
 }
