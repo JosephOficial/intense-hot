@@ -107,6 +107,7 @@ export function EmojiGifPremiumPicker({
   onGifSelect, 
   onPremiumEmoticonSelect,
   onCustomStickerSelect,
+  onMSNEmoticonSelect,
   onClose,
   hasPremiumAccess = false 
 }: EmojiGifPremiumPickerProps) {
