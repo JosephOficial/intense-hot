@@ -338,9 +338,9 @@ export const MSNEmoticonDisplay = memo(function MSNEmoticonDisplay({
   const containerRef = useRef<HTMLDivElement>(null);
 
   const emoticon = MSN_EMOTICONS.find(e => e.id === emoticonId);
-  if (!emoticon) return null;
 
   useEffect(() => {
+    if (!emoticon) return;
     if (autoPlay && !hasPlayed) {
       setHasPlayed(true);
       setIsAnimating(true);
