@@ -4,6 +4,7 @@ import { Message } from "./types";
 import { ImageMessage } from "./ImageMessage";
 import { AudioMessage } from "./AudioMessage";
 import { TextMessage } from "./TextMessage";
+import { MSNEmoticonDisplay } from "./MSNEmoticons";
 import { TemporaryMediaMessage } from "./TemporaryMediaMessage";
 import { MessageStatus } from "./MessageStatus";
 import { Reply, Sparkles, Plus, Check, Shield } from "lucide-react";
