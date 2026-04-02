@@ -35,7 +35,7 @@ export function useCurrentUserReferral() {
             .single();
             
           if (error) {
-            if (process.env.NODE_ENV === 'development') {
+            if (import.meta.env.DEV) {
               console.error('Error fetching current user profile:', error);
             }
             return;
