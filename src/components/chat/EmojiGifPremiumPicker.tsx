@@ -148,10 +148,14 @@ export function EmojiGifPremiumPicker({
   return (
     <>
       <Tabs defaultValue="emoji" className="w-full">
-        <TabsList className="grid w-full grid-cols-4 mb-2">
+        <TabsList className="grid w-full grid-cols-5 mb-2">
           <TabsTrigger value="emoji" className="text-xs sm:text-sm">
             <Smile className="h-4 w-4 mr-1" />
             Emojis
+          </TabsTrigger>
+          <TabsTrigger value="msn" className="text-xs sm:text-sm">
+            <Zap className="h-4 w-4 mr-1" />
+            MSN
           </TabsTrigger>
           <TabsTrigger value="gif" className="text-xs sm:text-sm">
             <ImageIcon className="h-4 w-4 mr-1" />
