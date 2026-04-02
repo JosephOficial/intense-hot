@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
+import './styles/msn-emoticons.css';
 
 // Cache busting - clear localStorage on version change
 const APP_VERSION = '1.0.2';

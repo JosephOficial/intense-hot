@@ -36,8 +36,8 @@ export function useUserPresence() {
     throttledUpdate('online');
 
     // Set user as offline when they become inactive
-    let inactivityTimer: NodeJS.Timeout;
-    let activityThrottleTimer: NodeJS.Timeout | null = null;
+    let inactivityTimer: ReturnType<typeof setTimeout>;
+    let activityThrottleTimer: ReturnType<typeof setTimeout> | null = null;
 
     const resetInactivityTimer = () => {
       clearTimeout(inactivityTimer);

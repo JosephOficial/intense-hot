@@ -32,7 +32,7 @@ interface PresenceState {
 
 export const ChatRoom = memo(function ChatRoom({ roomId, groupId, groupName }: ChatRoomProps) {
   const { profile } = useUserProfile();
-  const lastSeenIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const lastSeenIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const {
     messages,
