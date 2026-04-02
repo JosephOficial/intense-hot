@@ -124,6 +124,11 @@ export const MessageContent = memo(function MessageContent({
     );
   }
 
+  // MSN emoticon
+  if (message.type === "msn_emoticon") {
+    return <MSNEmoticonDisplay emoticonId={message.content} />;
+  }
+
   // Text or emoji
   if (message.type === "text" || message.type === "emoji") {
     return <TextMessage message={message} />;

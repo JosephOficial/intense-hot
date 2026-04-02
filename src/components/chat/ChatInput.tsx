@@ -407,6 +407,7 @@ export const ChatInput = memo(function ChatInput({ groupId, onSendMessage, reply
                 onGifSelect={handleGifSelect}
                 onPremiumEmoticonSelect={handlePremiumEmoticonSelect}
                 onCustomStickerSelect={handleCustomStickerSelect}
+                onMSNEmoticonSelect={handleMSNEmoticonSelect}
                 onClose={() => setShowEmojiPicker(false)}
                 hasPremiumAccess={hasPremiumAccess}
               />
