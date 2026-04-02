@@ -190,6 +190,17 @@ export function EmojiGifPremiumPicker({
           </div>
         </TabsContent>
 
+        <TabsContent value="msn" className="mt-0">
+          <MSNEmoticonPicker
+            onSelect={(emoticon) => {
+              if (onMSNEmoticonSelect) {
+                onMSNEmoticonSelect(emoticon);
+              }
+              onClose();
+            }}
+          />
+        </TabsContent>
+
         <TabsContent value="gif" className="mt-0">
           <div className="w-full p-2 bg-white/95 rounded-xl">
             <form onSubmit={handleSearch} className="flex gap-2 mb-3">
