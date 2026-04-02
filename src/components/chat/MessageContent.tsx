@@ -4,6 +4,7 @@ import { ImageMessage } from "./ImageMessage";
 import { AudioMessage } from "./AudioMessage";
 import { TextMessage } from "./TextMessage";
 import { TemporaryMediaMessage } from "./TemporaryMediaMessage";
+import { MSNEmoticonDisplay } from "./MSNEmoticons";
 import { Sparkles, Plus, Check } from "lucide-react";
 import { Button } from "../ui/button";
 import { cn } from "@/lib/utils";
