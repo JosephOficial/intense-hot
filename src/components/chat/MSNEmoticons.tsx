@@ -354,6 +354,8 @@ export const MSNEmoticonDisplay = memo(function MSNEmoticonDisplay({
     }
   }, [autoPlay, hasPlayed, emoticon]);
 
+  if (!emoticon) return null;
+
   const handleClick = () => {
     setIsAnimating(true);
     playMSNSound(emoticon);
