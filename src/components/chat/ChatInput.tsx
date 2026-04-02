@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Message } from "./types";
 import { MediaUploadHandler } from "./MediaUploadHandler";
 import { EmojiGifPremiumPicker, PremiumEmoticon } from "./EmojiGifPremiumPicker";
+import { MSNEmoticon } from "./MSNEmoticons";
 import { AudioRecorder } from "./AudioRecorder";
 import {
   Drawer,
@@ -32,7 +33,7 @@ export const ChatInput = memo(function ChatInput({ groupId, onSendMessage, reply
   const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [hasPremiumAccess, setHasPremiumAccess] = useState(false); // TODO: Conectar com sistema de pagamento
-  const typingTimeoutRef = useRef<NodeJS.Timeout>();
+  const typingTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const audioFileInputRef = useRef<HTMLInputElement>(null);
   const audioChunksRef = useRef<BlobPart[]>([]);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -90,6 +91,11 @@ export const ChatInput = memo(function ChatInput({ groupId, onSendMessage, reply
   // Lida com seleção de figurinha personalizada
   const handleCustomStickerSelect = async (stickerUrl: string) => {
     await onSendMessage(stickerUrl, "custom_sticker");
+    setShowEmojiPicker(false);
+  };
+
+  const handleMSNEmoticonSelect = async (emoticon: MSNEmoticon) => {
+    await onSendMessage(emoticon.id, "msn_emoticon");
     setShowEmojiPicker(false);
   };
 
@@ -401,6 +407,7 @@ export const ChatInput = memo(function ChatInput({ groupId, onSendMessage, reply
                 onGifSelect={handleGifSelect}
                 onPremiumEmoticonSelect={handlePremiumEmoticonSelect}
                 onCustomStickerSelect={handleCustomStickerSelect}
+                onMSNEmoticonSelect={handleMSNEmoticonSelect}
                 onClose={() => setShowEmojiPicker(false)}
                 hasPremiumAccess={hasPremiumAccess}
               />

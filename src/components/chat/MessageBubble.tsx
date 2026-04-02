@@ -4,6 +4,7 @@ import { Message } from "./types";
 import { ImageMessage } from "./ImageMessage";
 import { AudioMessage } from "./AudioMessage";
 import { TextMessage } from "./TextMessage";
+import { MSNEmoticonDisplay } from "./MSNEmoticons";
 import { TemporaryMediaMessage } from "./TemporaryMediaMessage";
 import { MessageStatus } from "./MessageStatus";
 import { Reply, Sparkles, Plus, Check, Shield } from "lucide-react";
@@ -236,6 +237,9 @@ export const MessageBubble = memo(function MessageBubble({
               {(message.type === "text" || message.type === "emoji") && (
                 <TextMessage message={message} />
               )}
+              {message.type === "msn_emoticon" && (
+                <MSNEmoticonDisplay emoticonId={message.content} />
+              )}
             </div>
             
             {/* Timestamp centralizado */}
@@ -386,6 +390,9 @@ export const MessageBubble = memo(function MessageBubble({
             )}
             {(message.type === "text" || message.type === "emoji") && (
               <TextMessage message={message} />
+            )}
+            {message.type === "msn_emoticon" && (
+              <MSNEmoticonDisplay emoticonId={message.content} />
             )}
           </div>
           

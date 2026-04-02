@@ -1,0 +1,236 @@
+/* MSN Emoticon Animations - Pop out of screen with movement */
+
+.msn-emoticon-container {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 80px;
+  min-height: 80px;
+}
+
+/* Particles flying out */
+.msn-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.msn-particle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  font-size: 1.2rem;
+  opacity: 0;
+  animation: msn-particle-fly var(--duration, 1.5s) ease-out var(--delay, 0s) forwards;
+}
+
+@keyframes msn-particle-fly {
+  0% {
+    transform: translate(-50%, -50%) scale(0.5);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(
+      calc(-50% + cos(var(--angle, 0deg)) * 80px),
+      calc(-50% + sin(var(--angle, 0deg)) * 80px)
+    ) scale(0);
+    opacity: 0;
+  }
+}
+
+/* 1. Bounce + Spin (Laugh) */
+.msn-bounce-spin {
+  animation: msn-bounce-spin-kf var(--duration, 2s) ease-in-out !important;
+}
+@keyframes msn-bounce-spin-kf {
+  0% { transform: scale(0.3) rotate(0deg); opacity: 0; }
+  15% { transform: scale(1.8) rotate(180deg); opacity: 1; }
+  30% { transform: scale(0.8) rotate(360deg) translateY(-30px); }
+  45% { transform: scale(1.4) rotate(540deg) translateY(0); }
+  60% { transform: scale(0.9) rotate(720deg) translateY(-15px); }
+  75% { transform: scale(1.2) rotate(900deg) translateY(0); }
+  100% { transform: scale(1) rotate(1080deg); }
+}
+
+/* 2. Pulse + Grow (Heart) */
+.msn-pulse-grow {
+  animation: msn-pulse-grow-kf var(--duration, 1.8s) ease-in-out !important;
+}
+@keyframes msn-pulse-grow-kf {
+  0% { transform: scale(0); opacity: 0; }
+  10% { transform: scale(2.5); opacity: 1; }
+  20% { transform: scale(1); }
+  30% { transform: scale(2); }
+  40% { transform: scale(0.8); }
+  50% { transform: scale(1.8); }
+  60% { transform: scale(1); }
+  70% { transform: scale(1.5); }
+  80% { transform: scale(1); }
+  90% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+/* 3. Intense Shake (Fire) */
+.msn-shake-intense {
+  animation: msn-shake-intense-kf var(--duration, 1.5s) ease-in-out !important;
+}
+@keyframes msn-shake-intense-kf {
+  0% { transform: scale(0.3) translateX(0); opacity: 0; }
+  10% { transform: scale(2) translateX(0); opacity: 1; }
+  15% { transform: scale(1.5) translateX(-20px) rotate(-10deg); }
+  20% { transform: scale(1.5) translateX(20px) rotate(10deg); }
+  25% { transform: scale(1.5) translateX(-15px) rotate(-8deg); }
+  30% { transform: scale(1.5) translateX(15px) rotate(8deg); }
+  35% { transform: scale(1.5) translateX(-12px) rotate(-5deg); }
+  40% { transform: scale(1.5) translateX(12px) rotate(5deg); }
+  50% { transform: scale(1.8) translateX(0) rotate(0); }
+  60% { transform: scale(1.5) translateX(-10px); }
+  70% { transform: scale(1.5) translateX(10px); }
+  80% { transform: scale(1.3) translateX(-5px); }
+  90% { transform: scale(1.1) translateX(5px); }
+  100% { transform: scale(1) translateX(0); }
+}
+
+/* 4. Flying Kiss */
+.msn-fly-kiss {
+  animation: msn-fly-kiss-kf var(--duration, 1.6s) ease-out !important;
+}
+@keyframes msn-fly-kiss-kf {
+  0% { transform: scale(0) translateX(0) translateY(0); opacity: 0; }
+  15% { transform: scale(2) translateX(0) translateY(0); opacity: 1; }
+  40% { transform: scale(1.5) translateX(40px) translateY(-40px) rotate(20deg); }
+  60% { transform: scale(1.2) translateX(-30px) translateY(-20px) rotate(-15deg); }
+  80% { transform: scale(1.3) translateX(15px) translateY(-10px) rotate(10deg); }
+  100% { transform: scale(1) translateX(0) translateY(0) rotate(0); }
+}
+
+/* 5. Angry Shake */
+.msn-shake-angry {
+  animation: msn-shake-angry-kf var(--duration, 2s) linear !important;
+}
+@keyframes msn-shake-angry-kf {
+  0% { transform: scale(0.5); opacity: 0; }
+  10% { transform: scale(2.5) rotate(0); opacity: 1; filter: hue-rotate(0deg); }
+  15% { transform: scale(2) translateX(-25px) rotate(-15deg); filter: hue-rotate(30deg); }
+  20% { transform: scale(2) translateX(25px) rotate(15deg); filter: hue-rotate(-30deg); }
+  25% { transform: scale(2.2) translateX(-20px) rotate(-12deg); }
+  30% { transform: scale(2.2) translateX(20px) rotate(12deg); }
+  40% { transform: scale(1.8) translateX(-15px) rotate(-8deg); }
+  50% { transform: scale(1.8) translateX(15px) rotate(8deg); }
+  60% { transform: scale(1.5) translateX(-10px) rotate(-5deg); }
+  70% { transform: scale(1.5) translateX(10px) rotate(5deg); }
+  80% { transform: scale(1.2) translateX(-5px); }
+  90% { transform: scale(1.1) translateX(5px); }
+  100% { transform: scale(1) translateX(0) rotate(0); }
+}
+
+/* 6. Drip Down (Cry) */
+.msn-drip-down {
+  animation: msn-drip-down-kf var(--duration, 2.2s) ease-in-out !important;
+}
+@keyframes msn-drip-down-kf {
+  0% { transform: scale(0) translateY(-60px); opacity: 0; }
+  15% { transform: scale(2) translateY(0); opacity: 1; }
+  25% { transform: scale(1.5) translateY(10px) rotate(-5deg); }
+  35% { transform: scale(1.5) translateY(-5px) rotate(5deg); }
+  50% { transform: scale(1.8) translateY(15px) rotate(-3deg); }
+  65% { transform: scale(1.3) translateY(-3px) rotate(3deg); }
+  80% { transform: scale(1.1) translateY(8px); }
+  100% { transform: scale(1) translateY(0) rotate(0); }
+}
+
+/* 7. Explode (Party) */
+.msn-explode {
+  animation: msn-explode-kf var(--duration, 2s) ease-out !important;
+}
+@keyframes msn-explode-kf {
+  0% { transform: scale(0) rotate(0); opacity: 0; }
+  10% { transform: scale(3) rotate(0); opacity: 1; }
+  20% { transform: scale(0.5) rotate(180deg); }
+  35% { transform: scale(2.5) rotate(360deg); }
+  50% { transform: scale(0.8) rotate(540deg); }
+  65% { transform: scale(2) rotate(720deg); }
+  80% { transform: scale(1.2) rotate(900deg); }
+  100% { transform: scale(1) rotate(1080deg); }
+}
+
+/* 8. Wobble Evil (Devil) */
+.msn-wobble-evil {
+  animation: msn-wobble-evil-kf var(--duration, 1.8s) ease-in-out !important;
+}
+@keyframes msn-wobble-evil-kf {
+  0% { transform: scale(0.3) rotate(0); opacity: 0; }
+  10% { transform: scale(2) rotate(-20deg); opacity: 1; }
+  20% { transform: scale(1.8) rotate(20deg); }
+  30% { transform: scale(2.2) rotate(-15deg) translateY(-20px); }
+  40% { transform: scale(1.5) rotate(15deg) translateY(0); }
+  55% { transform: scale(1.8) rotate(-10deg) translateY(-10px); }
+  70% { transform: scale(1.3) rotate(10deg) translateY(0); }
+  85% { transform: scale(1.1) rotate(-5deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+/* 9. Star Spin */
+.msn-star-spin {
+  animation: msn-star-spin-kf var(--duration, 1.5s) ease-out !important;
+}
+@keyframes msn-star-spin-kf {
+  0% { transform: scale(0) rotate(0); opacity: 0; filter: brightness(3); }
+  15% { transform: scale(2.5) rotate(180deg); opacity: 1; filter: brightness(2); }
+  30% { transform: scale(1) rotate(360deg); filter: brightness(1.5); }
+  45% { transform: scale(2) rotate(540deg); }
+  60% { transform: scale(0.8) rotate(720deg); }
+  80% { transform: scale(1.3) rotate(900deg); }
+  100% { transform: scale(1) rotate(1080deg); filter: brightness(1); }
+}
+
+/* 10. Clap Bounce */
+.msn-clap-bounce {
+  animation: msn-clap-bounce-kf var(--duration, 1.8s) ease-in-out !important;
+}
+@keyframes msn-clap-bounce-kf {
+  0% { transform: scale(0) translateY(30px); opacity: 0; }
+  10% { transform: scale(2) translateY(0); opacity: 1; }
+  20% { transform: scale(1.5) translateY(-25px) scaleX(0.8); }
+  30% { transform: scale(1.8) translateY(0) scaleX(1.2); }
+  40% { transform: scale(1.3) translateY(-18px) scaleX(0.85); }
+  50% { transform: scale(1.6) translateY(0) scaleX(1.15); }
+  60% { transform: scale(1.2) translateY(-12px) scaleX(0.9); }
+  70% { transform: scale(1.4) translateY(0) scaleX(1.1); }
+  85% { transform: scale(1.1) translateY(-5px); }
+  100% { transform: scale(1) translateY(0) scaleX(1); }
+}
+
+/* 11. Wink Jump */
+.msn-wink-jump {
+  animation: msn-wink-jump-kf var(--duration, 1.4s) ease-out !important;
+}
+@keyframes msn-wink-jump-kf {
+  0% { transform: scale(0) translateY(0); opacity: 0; }
+  12% { transform: scale(2.5) translateY(-50px); opacity: 1; }
+  25% { transform: scale(1) translateY(0) rotate(15deg); }
+  37% { transform: scale(1.8) translateY(-30px) rotate(-15deg); }
+  50% { transform: scale(1) translateY(0) rotate(10deg); }
+  62% { transform: scale(1.4) translateY(-15px) rotate(-10deg); }
+  75% { transform: scale(1) translateY(0) rotate(5deg); }
+  100% { transform: scale(1) translateY(0) rotate(0); }
+}
+
+/* 12. Ghost Fade (Skull) */
+.msn-ghost-fade {
+  animation: msn-ghost-fade-kf var(--duration, 2.5s) ease-in-out !important;
+}
+@keyframes msn-ghost-fade-kf {
+  0% { transform: scale(3) translateY(0); opacity: 0; }
+  10% { transform: scale(2) translateY(0); opacity: 1; }
+  20% { transform: scale(1.5) translateY(-10px); opacity: 0.6; }
+  30% { transform: scale(2) translateY(0); opacity: 1; }
+  40% { transform: scale(1.3) translateY(-15px); opacity: 0.4; }
+  50% { transform: scale(1.8) translateY(0); opacity: 1; }
+  60% { transform: scale(1.5) translateY(-8px); opacity: 0.5; }
+  70% { transform: scale(1.3) translateY(0); opacity: 0.8; }
+  80% { transform: scale(1.1) translateY(-5px); opacity: 0.6; }
+  90% { transform: scale(1.05) translateY(0); opacity: 0.9; }
+  100% { transform: scale(1); opacity: 1; }
+}

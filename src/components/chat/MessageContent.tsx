@@ -4,6 +4,7 @@ import { ImageMessage } from "./ImageMessage";
 import { AudioMessage } from "./AudioMessage";
 import { TextMessage } from "./TextMessage";
 import { TemporaryMediaMessage } from "./TemporaryMediaMessage";
+import { MSNEmoticonDisplay } from "./MSNEmoticons";
 import { Sparkles, Plus, Check } from "lucide-react";
 import { Button } from "../ui/button";
 import { cn } from "@/lib/utils";
@@ -121,6 +122,11 @@ export const MessageContent = memo(function MessageContent({
         )}
       </div>
     );
+  }
+
+  // MSN emoticon
+  if (message.type === "msn_emoticon") {
+    return <MSNEmoticonDisplay emoticonId={message.content} />;
   }
 
   // Text or emoji

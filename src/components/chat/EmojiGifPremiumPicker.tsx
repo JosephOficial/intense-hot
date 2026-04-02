@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
-import { Loader2, Sparkles, Image as ImageIcon, Smile, Sticker } from "lucide-react";
+import { Loader2, Sparkles, Image as ImageIcon, Smile, Sticker, Zap } from "lucide-react";
 import data from '@emoji-mart/data';
 import Picker from '@emoji-mart/react';
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { MSNEmoticonPicker, MSNEmoticon } from "./MSNEmoticons";
 import {
   Dialog,
   DialogContent,
@@ -29,6 +30,7 @@ interface EmojiGifPremiumPickerProps {
   onGifSelect: (url: string) => void;
   onPremiumEmoticonSelect: (emoticon: PremiumEmoticon) => void;
   onCustomStickerSelect: (url: string) => void;
+  onMSNEmoticonSelect?: (emoticon: MSNEmoticon) => void;
   onClose: () => void;
   hasPremiumAccess?: boolean;
 }
@@ -105,6 +107,7 @@ export function EmojiGifPremiumPicker({
   onGifSelect, 
   onPremiumEmoticonSelect,
   onCustomStickerSelect,
+  onMSNEmoticonSelect,
   onClose,
   hasPremiumAccess = false 
 }: EmojiGifPremiumPickerProps) {
@@ -145,10 +148,14 @@ export function EmojiGifPremiumPicker({
   return (
     <>
       <Tabs defaultValue="emoji" className="w-full">
-        <TabsList className="grid w-full grid-cols-4 mb-2">
+        <TabsList className="grid w-full grid-cols-5 mb-2">
           <TabsTrigger value="emoji" className="text-xs sm:text-sm">
             <Smile className="h-4 w-4 mr-1" />
             Emojis
+          </TabsTrigger>
+          <TabsTrigger value="msn" className="text-xs sm:text-sm">
+            <Zap className="h-4 w-4 mr-1" />
+            MSN
           </TabsTrigger>
           <TabsTrigger value="gif" className="text-xs sm:text-sm">
             <ImageIcon className="h-4 w-4 mr-1" />
@@ -181,6 +188,17 @@ export function EmojiGifPremiumPicker({
               />
             )}
           </div>
+        </TabsContent>
+
+        <TabsContent value="msn" className="mt-0">
+          <MSNEmoticonPicker
+            onSelect={(emoticon) => {
+              if (onMSNEmoticonSelect) {
+                onMSNEmoticonSelect(emoticon);
+              }
+              onClose();
+            }}
+          />
         </TabsContent>
 
         <TabsContent value="gif" className="mt-0">

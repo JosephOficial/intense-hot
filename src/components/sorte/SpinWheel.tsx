@@ -34,7 +34,7 @@ export function SpinWheel({ isSpinning, onSpinEnd, onSpinStart, hasFreeSpin }: S
   const wheelRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
-  const tickIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const tickIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   
   // Drag tracking
   const dragStartAngle = useRef(0);

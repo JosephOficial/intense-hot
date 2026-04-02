@@ -64,7 +64,7 @@ export function useMessageHandling(
       }
 
       // Tipos que são apenas texto
-      const isTextType = type === 'text' || type === 'emoji';
+      const isTextType = type === 'text' || type === 'emoji' || type === 'msn_emoticon';
       
       // Tipos que são arquivos de mídia (incluindo figurinhas)
       const isMediaType = ['image', 'video', 'audio', 'gif', 'temporary_image', 'temporary_video', 'premium_emoticon', 'custom_sticker'].includes(type);
