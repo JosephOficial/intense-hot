@@ -237,6 +237,9 @@ export const MessageBubble = memo(function MessageBubble({
               {(message.type === "text" || message.type === "emoji") && (
                 <TextMessage message={message} />
               )}
+              {message.type === "msn_emoticon" && (
+                <MSNEmoticonDisplay emoticonId={message.content} />
+              )}
             </div>
             
             {/* Timestamp centralizado */}
