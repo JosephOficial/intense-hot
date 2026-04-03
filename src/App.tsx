@@ -7,6 +7,7 @@ import { AuthProvider } from "./components/auth/AuthProvider";
 import { ProtectedRoutes } from "./components/routing/ProtectedRoutes";
 import { ThemeProvider } from "./components/theme/theme-provider";
 import { FloatingPlayButton } from "./components/chat/FloatingPlayButton";
+import { MSNOverlayProvider } from "./components/chat/MSNEmoticons";
 import { ErrorBoundary } from "./components/common/ErrorBoundary";
 import { InstallAppPromo } from "./components/common/InstallAppPromo";
 import { NetworkStatus } from "./components/common/NetworkStatus";
@@ -51,14 +52,16 @@ const App = memo(function App() {
           <AuthProvider>
             <UserProfileProvider>
               <TooltipProvider delayDuration={300}>
-                <Toaster />
-                <Sonner />
-                <BrowserRouter>
-                  <NetworkStatus />
-                  <ProtectedRoutes />
-                  <FloatingPlayButton />
-                  <InstallAppPromo />
-                </BrowserRouter>
+                <MSNOverlayProvider>
+                  <Toaster />
+                  <Sonner />
+                  <BrowserRouter>
+                    <NetworkStatus />
+                    <ProtectedRoutes />
+                    <FloatingPlayButton />
+                    <InstallAppPromo />
+                  </BrowserRouter>
+                </MSNOverlayProvider>
               </TooltipProvider>
             </UserProfileProvider>
           </AuthProvider>
