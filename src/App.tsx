@@ -52,14 +52,16 @@ const App = memo(function App() {
           <AuthProvider>
             <UserProfileProvider>
               <TooltipProvider delayDuration={300}>
-                <Toaster />
-                <Sonner />
-                <BrowserRouter>
-                  <NetworkStatus />
-                  <ProtectedRoutes />
-                  <FloatingPlayButton />
-                  <InstallAppPromo />
-                </BrowserRouter>
+                <MSNOverlayProvider>
+                  <Toaster />
+                  <Sonner />
+                  <BrowserRouter>
+                    <NetworkStatus />
+                    <ProtectedRoutes />
+                    <FloatingPlayButton />
+                    <InstallAppPromo />
+                  </BrowserRouter>
+                </MSNOverlayProvider>
               </TooltipProvider>
             </UserProfileProvider>
           </AuthProvider>
