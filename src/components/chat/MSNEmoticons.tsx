@@ -1,311 +1,197 @@
-import { useEffect, useRef, useState, memo } from "react";
+import { useEffect, useRef, useState, memo, createContext, useContext, useCallback } from "react";
+import { createPortal } from "react-dom";
 
-// MSN-style emoticon definitions with animations and sounds
+// MSN-style emoticon definitions
 export interface MSNEmoticon {
   id: string;
   emoji: string;
   name: string;
-  animation: string; // CSS animation class
-  sound: string; // base64 audio or oscillator config
+  sound: string;
   soundType: 'oscillator' | 'noise';
   frequency?: number;
-  duration: number; // ms
+  duration: number;
 }
 
 export const MSN_EMOTICONS: MSNEmoticon[] = [
-  {
-    id: "msn-laugh",
-    emoji: "😂",
-    name: "Gargalhada",
-    animation: "msn-bounce-spin",
-    sound: "laugh",
-    soundType: "oscillator",
-    frequency: 800,
-    duration: 2000,
-  },
-  {
-    id: "msn-heart",
-    emoji: "❤️",
-    name: "Coração",
-    animation: "msn-pulse-grow",
-    sound: "heart",
-    soundType: "oscillator",
-    frequency: 440,
-    duration: 1800,
-  },
-  {
-    id: "msn-fire",
-    emoji: "🔥",
-    name: "Fogo",
-    animation: "msn-shake-intense",
-    sound: "fire",
-    soundType: "noise",
-    duration: 1500,
-  },
-  {
-    id: "msn-kiss",
-    emoji: "😘",
-    name: "Beijo",
-    animation: "msn-fly-kiss",
-    sound: "kiss",
-    soundType: "oscillator",
-    frequency: 1200,
-    duration: 1600,
-  },
-  {
-    id: "msn-angry",
-    emoji: "😡",
-    name: "Raiva",
-    animation: "msn-shake-angry",
-    sound: "angry",
-    soundType: "noise",
-    duration: 2000,
-  },
-  {
-    id: "msn-cry",
-    emoji: "😭",
-    name: "Chorando",
-    animation: "msn-drip-down",
-    sound: "cry",
-    soundType: "oscillator",
-    frequency: 300,
-    duration: 2200,
-  },
-  {
-    id: "msn-party",
-    emoji: "🎉",
-    name: "Festa",
-    animation: "msn-explode",
-    sound: "party",
-    soundType: "oscillator",
-    frequency: 600,
-    duration: 2000,
-  },
-  {
-    id: "msn-devil",
-    emoji: "😈",
-    name: "Diabinho",
-    animation: "msn-wobble-evil",
-    sound: "devil",
-    soundType: "oscillator",
-    frequency: 200,
-    duration: 1800,
-  },
-  {
-    id: "msn-star",
-    emoji: "⭐",
-    name: "Estrela",
-    animation: "msn-star-spin",
-    sound: "star",
-    soundType: "oscillator",
-    frequency: 1000,
-    duration: 1500,
-  },
-  {
-    id: "msn-clap",
-    emoji: "👏",
-    name: "Palmas",
-    animation: "msn-clap-bounce",
-    sound: "clap",
-    soundType: "noise",
-    duration: 1800,
-  },
-  {
-    id: "msn-wink",
-    emoji: "😜",
-    name: "Piscadinha",
-    animation: "msn-wink-jump",
-    sound: "wink",
-    soundType: "oscillator",
-    frequency: 900,
-    duration: 1400,
-  },
-  {
-    id: "msn-skull",
-    emoji: "💀",
-    name: "Caveira",
-    animation: "msn-ghost-fade",
-    sound: "skull",
-    soundType: "oscillator",
-    frequency: 150,
-    duration: 2500,
-  },
+  { id: "msn-laugh", emoji: "😂", name: "Gargalhada", sound: "laugh", soundType: "oscillator", frequency: 800, duration: 3000 },
+  { id: "msn-heart", emoji: "❤️", name: "Coração", sound: "heart", soundType: "oscillator", frequency: 440, duration: 3000 },
+  { id: "msn-fire", emoji: "🔥", name: "Fogo", sound: "fire", soundType: "noise", duration: 3000 },
+  { id: "msn-kiss", emoji: "😘", name: "Beijo", sound: "kiss", soundType: "oscillator", frequency: 1200, duration: 3000 },
+  { id: "msn-angry", emoji: "😡", name: "Raiva", sound: "angry", soundType: "noise", duration: 3000 },
+  { id: "msn-cry", emoji: "😭", name: "Chorando", sound: "cry", soundType: "oscillator", frequency: 300, duration: 3000 },
+  { id: "msn-party", emoji: "🎉", name: "Festa", sound: "party", soundType: "oscillator", frequency: 600, duration: 3000 },
+  { id: "msn-devil", emoji: "😈", name: "Diabinho", sound: "devil", soundType: "oscillator", frequency: 200, duration: 3000 },
+  { id: "msn-star", emoji: "⭐", name: "Estrela", sound: "star", soundType: "oscillator", frequency: 1000, duration: 3000 },
+  { id: "msn-clap", emoji: "👏", name: "Palmas", sound: "clap", soundType: "noise", duration: 3000 },
+  { id: "msn-wink", emoji: "😜", name: "Piscadinha", sound: "wink", soundType: "oscillator", frequency: 900, duration: 3000 },
+  { id: "msn-skull", emoji: "💀", name: "Caveira", sound: "skull", soundType: "oscillator", frequency: 150, duration: 3000 },
 ];
 
-// Sound generator using Web Audio API
+// ========== Sound Generator ==========
 function playMSNSound(emoticon: MSNEmoticon) {
   try {
     const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
     const gainNode = ctx.createGain();
     gainNode.connect(ctx.destination);
-    gainNode.gain.setValueAtTime(0.3, ctx.currentTime);
-
-    const dur = emoticon.duration / 1000;
+    gainNode.gain.setValueAtTime(0.35, ctx.currentTime);
 
     switch (emoticon.id) {
       case "msn-laugh": {
-        // Rapid ascending notes
-        for (let i = 0; i < 6; i++) {
+        for (let i = 0; i < 8; i++) {
           const osc = ctx.createOscillator();
           osc.type = "square";
-          osc.frequency.setValueAtTime(400 + i * 100, ctx.currentTime + i * 0.15);
+          osc.frequency.setValueAtTime(300 + i * 80, ctx.currentTime + i * 0.12);
           osc.connect(gainNode);
-          osc.start(ctx.currentTime + i * 0.15);
-          osc.stop(ctx.currentTime + i * 0.15 + 0.12);
+          osc.start(ctx.currentTime + i * 0.12);
+          osc.stop(ctx.currentTime + i * 0.12 + 0.1);
         }
-        gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + dur);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 1.5);
         break;
       }
       case "msn-heart": {
-        // Heartbeat double thump
-        const freqs = [220, 330, 220, 330];
-        freqs.forEach((f, i) => {
+        const beats = [220, 330, 220, 330, 440, 330];
+        beats.forEach((f, i) => {
           const osc = ctx.createOscillator();
           osc.type = "sine";
-          osc.frequency.setValueAtTime(f, ctx.currentTime + i * 0.3);
+          osc.frequency.setValueAtTime(f, ctx.currentTime + i * 0.25);
           osc.connect(gainNode);
-          osc.start(ctx.currentTime + i * 0.3);
-          osc.stop(ctx.currentTime + i * 0.3 + 0.2);
+          osc.start(ctx.currentTime + i * 0.25);
+          osc.stop(ctx.currentTime + i * 0.25 + 0.2);
         });
         break;
       }
       case "msn-fire": {
-        // Crackling noise
-        const bufferSize = ctx.sampleRate * dur;
+        const bufferSize = ctx.sampleRate * 2;
         const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
         const data = buffer.getChannelData(0);
         for (let i = 0; i < bufferSize; i++) {
-          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.3));
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.4));
         }
         const source = ctx.createBufferSource();
         source.buffer = buffer;
         const filter = ctx.createBiquadFilter();
         filter.type = "bandpass";
-        filter.frequency.setValueAtTime(1000, ctx.currentTime);
+        filter.frequency.setValueAtTime(800, ctx.currentTime);
+        filter.frequency.linearRampToValueAtTime(1500, ctx.currentTime + 1);
         source.connect(filter);
         filter.connect(gainNode);
         source.start();
         break;
       }
       case "msn-kiss": {
-        // Pop/smooch sound
         const osc = ctx.createOscillator();
         osc.type = "sine";
         osc.frequency.setValueAtTime(1200, ctx.currentTime);
         osc.frequency.exponentialRampToValueAtTime(400, ctx.currentTime + 0.15);
+        osc.frequency.setValueAtTime(1000, ctx.currentTime + 0.5);
+        osc.frequency.exponentialRampToValueAtTime(350, ctx.currentTime + 0.65);
         osc.connect(gainNode);
         gainNode.gain.setValueAtTime(0.4, ctx.currentTime);
-        gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 1);
         osc.start();
-        osc.stop(ctx.currentTime + 0.3);
+        osc.stop(ctx.currentTime + 1);
         break;
       }
       case "msn-angry": {
-        // Low rumble
         const osc = ctx.createOscillator();
         osc.type = "sawtooth";
         osc.frequency.setValueAtTime(80, ctx.currentTime);
-        osc.frequency.linearRampToValueAtTime(150, ctx.currentTime + dur);
+        osc.frequency.linearRampToValueAtTime(200, ctx.currentTime + 0.5);
+        osc.frequency.linearRampToValueAtTime(60, ctx.currentTime + 1.5);
         osc.connect(gainNode);
-        gainNode.gain.setValueAtTime(0.3, ctx.currentTime);
-        gainNode.gain.linearRampToValueAtTime(0.01, ctx.currentTime + dur);
+        gainNode.gain.linearRampToValueAtTime(0.01, ctx.currentTime + 2);
         osc.start();
-        osc.stop(ctx.currentTime + dur);
+        osc.stop(ctx.currentTime + 2);
         break;
       }
       case "msn-cry": {
-        // Descending sad notes
-        for (let i = 0; i < 4; i++) {
+        for (let i = 0; i < 5; i++) {
           const osc = ctx.createOscillator();
           osc.type = "sine";
-          osc.frequency.setValueAtTime(500 - i * 80, ctx.currentTime + i * 0.4);
+          osc.frequency.setValueAtTime(500 - i * 60, ctx.currentTime + i * 0.35);
           osc.connect(gainNode);
-          osc.start(ctx.currentTime + i * 0.4);
-          osc.stop(ctx.currentTime + i * 0.4 + 0.35);
+          osc.start(ctx.currentTime + i * 0.35);
+          osc.stop(ctx.currentTime + i * 0.35 + 0.3);
         }
         break;
       }
       case "msn-party": {
-        // Celebration fanfare
-        const notes = [523, 659, 784, 1047, 784, 1047];
+        const notes = [523, 659, 784, 1047, 784, 1047, 1318];
         notes.forEach((f, i) => {
           const osc = ctx.createOscillator();
           osc.type = "triangle";
-          osc.frequency.setValueAtTime(f, ctx.currentTime + i * 0.2);
+          osc.frequency.setValueAtTime(f, ctx.currentTime + i * 0.18);
           osc.connect(gainNode);
-          osc.start(ctx.currentTime + i * 0.2);
-          osc.stop(ctx.currentTime + i * 0.2 + 0.18);
+          osc.start(ctx.currentTime + i * 0.18);
+          osc.stop(ctx.currentTime + i * 0.18 + 0.15);
         });
         break;
       }
       case "msn-devil": {
-        // Evil low tone
         const osc = ctx.createOscillator();
         osc.type = "sawtooth";
         osc.frequency.setValueAtTime(100, ctx.currentTime);
-        osc.frequency.linearRampToValueAtTime(80, ctx.currentTime + 0.5);
-        osc.frequency.linearRampToValueAtTime(120, ctx.currentTime + 1);
+        osc.frequency.linearRampToValueAtTime(70, ctx.currentTime + 0.5);
+        osc.frequency.linearRampToValueAtTime(130, ctx.currentTime + 1);
+        osc.frequency.linearRampToValueAtTime(80, ctx.currentTime + 2);
         osc.connect(gainNode);
         osc.start();
-        osc.stop(ctx.currentTime + dur);
+        osc.stop(ctx.currentTime + 2.5);
         break;
       }
       case "msn-star": {
-        // Sparkle ascending
-        for (let i = 0; i < 5; i++) {
+        for (let i = 0; i < 7; i++) {
           const osc = ctx.createOscillator();
           osc.type = "sine";
-          osc.frequency.setValueAtTime(800 + i * 200, ctx.currentTime + i * 0.12);
+          osc.frequency.setValueAtTime(600 + i * 200, ctx.currentTime + i * 0.1);
           const g = ctx.createGain();
-          g.gain.setValueAtTime(0.2, ctx.currentTime + i * 0.12);
-          g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + i * 0.12 + 0.15);
+          g.gain.setValueAtTime(0.25, ctx.currentTime + i * 0.1);
+          g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + i * 0.1 + 0.2);
           osc.connect(g);
           g.connect(ctx.destination);
-          osc.start(ctx.currentTime + i * 0.12);
-          osc.stop(ctx.currentTime + i * 0.12 + 0.15);
+          osc.start(ctx.currentTime + i * 0.1);
+          osc.stop(ctx.currentTime + i * 0.1 + 0.2);
         }
         break;
       }
       case "msn-clap": {
-        // Clap bursts
-        for (let i = 0; i < 4; i++) {
-          const buf = ctx.createBuffer(1, ctx.sampleRate * 0.05, ctx.sampleRate);
+        for (let i = 0; i < 6; i++) {
+          const buf = ctx.createBuffer(1, ctx.sampleRate * 0.04, ctx.sampleRate);
           const d = buf.getChannelData(0);
           for (let j = 0; j < d.length; j++) {
-            d[j] = (Math.random() * 2 - 1) * Math.exp(-j / (d.length * 0.2));
+            d[j] = (Math.random() * 2 - 1) * Math.exp(-j / (d.length * 0.15));
           }
           const src = ctx.createBufferSource();
           src.buffer = buf;
           const g = ctx.createGain();
-          g.gain.setValueAtTime(0.5, ctx.currentTime + i * 0.25);
+          g.gain.setValueAtTime(0.5, ctx.currentTime + i * 0.2);
           src.connect(g);
           g.connect(ctx.destination);
-          src.start(ctx.currentTime + i * 0.25);
+          src.start(ctx.currentTime + i * 0.2);
         }
         break;
       }
       case "msn-wink": {
-        // Playful boing
         const osc = ctx.createOscillator();
         osc.type = "sine";
         osc.frequency.setValueAtTime(300, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(900, ctx.currentTime + 0.1);
-        osc.frequency.exponentialRampToValueAtTime(500, ctx.currentTime + 0.3);
+        osc.frequency.exponentialRampToValueAtTime(1200, ctx.currentTime + 0.08);
+        osc.frequency.exponentialRampToValueAtTime(500, ctx.currentTime + 0.25);
+        osc.frequency.exponentialRampToValueAtTime(900, ctx.currentTime + 0.35);
         osc.connect(gainNode);
         osc.start();
-        osc.stop(ctx.currentTime + 0.4);
+        osc.stop(ctx.currentTime + 0.5);
         break;
       }
       case "msn-skull": {
-        // Spooky descending
         const osc = ctx.createOscillator();
         osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(400, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(50, ctx.currentTime + dur);
+        osc.frequency.setValueAtTime(500, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(40, ctx.currentTime + 2.5);
         osc.connect(gainNode);
-        gainNode.gain.linearRampToValueAtTime(0.01, ctx.currentTime + dur);
+        gainNode.gain.linearRampToValueAtTime(0.01, ctx.currentTime + 2.5);
         osc.start();
-        osc.stop(ctx.currentTime + dur);
+        osc.stop(ctx.currentTime + 2.5);
         break;
       }
       default: {
@@ -316,97 +202,169 @@ function playMSNSound(emoticon: MSNEmoticon) {
         osc.stop(ctx.currentTime + 0.3);
       }
     }
-
-    setTimeout(() => ctx.close(), (emoticon.duration || 2000) + 500);
+    setTimeout(() => ctx.close(), 4000);
   } catch (e) {
     console.warn("MSN sound failed:", e);
   }
 }
 
-// Animated MSN emoticon display component
+// ========== Fullscreen Overlay (portal) ==========
+interface MSNFullscreenOverlayProps {
+  emoticon: MSNEmoticon;
+  onDone: () => void;
+}
+
+function MSNFullscreenOverlay({ emoticon, onDone }: MSNFullscreenOverlayProps) {
+  useEffect(() => {
+    playMSNSound(emoticon);
+    const timer = setTimeout(onDone, 3200);
+    return () => clearTimeout(timer);
+  }, [emoticon, onDone]);
+
+  // Generate random particle positions
+  const particles = Array.from({ length: 10 }).map((_, i) => {
+    const angle = (i / 10) * Math.PI * 2;
+    const dist = 150 + Math.random() * 200;
+    return {
+      px: Math.cos(angle) * dist,
+      py: Math.sin(angle) * dist,
+      pr: (Math.random() - 0.5) * 720,
+      delay: 0.1 + Math.random() * 0.3,
+    };
+  });
+
+  const sparkles = Array.from({ length: 16 }).map((_, i) => {
+    const angle = (i / 16) * Math.PI * 2;
+    const dist = 100 + Math.random() * 250;
+    return {
+      sx: Math.cos(angle) * dist,
+      sy: Math.sin(angle) * dist,
+      delay: Math.random() * 0.5,
+    };
+  });
+
+  return createPortal(
+    <div className="msn-fullscreen-overlay" onClick={onDone}>
+      {/* Shockwave rings */}
+      <div className="msn-shockwave" />
+      <div className="msn-shockwave msn-shockwave-2" />
+      <div className="msn-shockwave msn-shockwave-3" />
+
+      {/* Sparkles */}
+      {sparkles.map((s, i) => (
+        <div
+          key={`sparkle-${i}`}
+          className="msn-sparkle"
+          style={{
+            '--sx': `${s.sx}px`,
+            '--sy': `${s.sy}px`,
+            '--sdelay': `${s.delay}s`,
+            '--sduration': '2s',
+          } as React.CSSProperties}
+        />
+      ))}
+
+      {/* Flying particles (smaller copies of the emoji) */}
+      <div className="msn-3d-particles">
+        {particles.map((p, i) => (
+          <span
+            key={`particle-${i}`}
+            className="msn-3d-particle"
+            style={{
+              '--px': `${p.px}px`,
+              '--py': `${p.py}px`,
+              '--pr': `${p.pr}deg`,
+              '--pdelay': `${p.delay}s`,
+              '--pduration': '2.5s',
+            } as React.CSSProperties}
+          >
+            {emoticon.emoji}
+          </span>
+        ))}
+      </div>
+
+      {/* Main emoji - pops out in 3D */}
+      <span className="msn-fullscreen-emoji">{emoticon.emoji}</span>
+    </div>,
+    document.body
+  );
+}
+
+// ========== Global overlay manager (context) ==========
+type ShowOverlay = (emoticon: MSNEmoticon) => void;
+const MSNOverlayContext = createContext<ShowOverlay | null>(null);
+
+export function useMSNOverlay() {
+  return useContext(MSNOverlayContext);
+}
+
+export function MSNOverlayProvider({ children }: { children: React.ReactNode }) {
+  const [active, setActive] = useState<MSNEmoticon | null>(null);
+  const show = useCallback((emoticon: MSNEmoticon) => {
+    setActive(emoticon);
+  }, []);
+
+  return (
+    <MSNOverlayContext.Provider value={show}>
+      {children}
+      {active && (
+        <MSNFullscreenOverlay emoticon={active} onDone={() => setActive(null)} />
+      )}
+    </MSNOverlayContext.Provider>
+  );
+}
+
+// ========== Inline Display (in message bubble) ==========
 interface MSNEmoticonDisplayProps {
   emoticonId: string;
   autoPlay?: boolean;
 }
 
-export const MSNEmoticonDisplay = memo(function MSNEmoticonDisplay({ 
-  emoticonId, 
-  autoPlay = true 
+export const MSNEmoticonDisplay = memo(function MSNEmoticonDisplay({
+  emoticonId,
+  autoPlay = true,
 }: MSNEmoticonDisplayProps) {
-  const [isAnimating, setIsAnimating] = useState(autoPlay);
   const [hasPlayed, setHasPlayed] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  const emoticon = MSN_EMOTICONS.find(e => e.id === emoticonId);
+  const showOverlay = useMSNOverlay();
+  const emoticon = MSN_EMOTICONS.find((e) => e.id === emoticonId);
 
   useEffect(() => {
-    if (!emoticon) return;
-    if (autoPlay && !hasPlayed) {
-      setHasPlayed(true);
-      setIsAnimating(true);
-      playMSNSound(emoticon);
-      
-      const timer = setTimeout(() => {
-        setIsAnimating(false);
-      }, emoticon.duration + 500);
-
-      return () => clearTimeout(timer);
+    if (!emoticon || !autoPlay || hasPlayed) return;
+    setHasPlayed(true);
+    if (showOverlay) {
+      showOverlay(emoticon);
     }
-  }, [autoPlay, hasPlayed, emoticon]);
+  }, [autoPlay, hasPlayed, emoticon, showOverlay]);
 
   if (!emoticon) return null;
 
   const handleClick = () => {
-    setIsAnimating(true);
-    playMSNSound(emoticon);
-    setTimeout(() => setIsAnimating(false), emoticon.duration + 500);
+    if (showOverlay) {
+      showOverlay(emoticon);
+    }
   };
 
   return (
-    <div 
-      ref={containerRef}
+    <div
       className="msn-emoticon-container cursor-pointer select-none"
       onClick={handleClick}
       title={`${emoticon.name} (clique para repetir)`}
     >
-      <span 
-        className={`msn-emoticon inline-block text-6xl ${isAnimating ? emoticon.animation : ''}`}
-        style={{ 
-          animationDuration: `${emoticon.duration}ms`,
-          filter: isAnimating ? 'drop-shadow(0 0 12px rgba(255,255,255,0.6))' : 'none',
-        }}
-      >
-        {emoticon.emoji}
-      </span>
-      {isAnimating && (
-        <div className="msn-particles">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <span 
-              key={i} 
-              className="msn-particle"
-              style={{
-                '--angle': `${i * 60}deg`,
-                '--delay': `${i * 0.1}s`,
-                animationDuration: `${emoticon.duration}ms`,
-              } as React.CSSProperties}
-            >
-              {emoticon.emoji}
-            </span>
-          ))}
-        </div>
-      )}
+      <span className="text-6xl msn-inline-bounce">{emoticon.emoji}</span>
     </div>
   );
 });
 
-// Picker grid for MSN emoticons
+// ========== Picker ==========
 interface MSNEmoticonPickerProps {
   onSelect: (emoticon: MSNEmoticon) => void;
 }
 
 export function MSNEmoticonPicker({ onSelect }: MSNEmoticonPickerProps) {
+  const showOverlay = useMSNOverlay();
+
   const handlePreview = (emoticon: MSNEmoticon) => {
-    playMSNSound(emoticon);
+    if (showOverlay) showOverlay(emoticon);
   };
 
   return (
@@ -415,7 +373,7 @@ export function MSNEmoticonPicker({ onSelect }: MSNEmoticonPickerProps) {
         <span className="text-lg">💥</span>
         <h3 className="font-semibold text-white text-sm">Emoticons MSN</h3>
         <span className="text-[10px] px-2 py-0.5 bg-blue-500/30 text-blue-300 rounded-full">
-          Com som e efeito!
+          Efeito 3D + Som!
         </span>
       </div>
       <div className="grid grid-cols-4 gap-2 max-h-[250px] overflow-y-auto">
@@ -436,7 +394,7 @@ export function MSNEmoticonPicker({ onSelect }: MSNEmoticonPickerProps) {
         ))}
       </div>
       <p className="text-[10px] text-center text-gray-500 mt-2">
-        Passe o mouse para ouvir • Clique para enviar
+        Passe o mouse para ver o efeito • Clique para enviar
       </p>
     </div>
   );
