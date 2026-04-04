@@ -1,7 +1,8 @@
-import { Home, MessageSquare, User, MessageCircle, Tv, Dices } from "lucide-react";
+import { Home, MessageSquare, User, MessageCircle, Tv, Dices, ImageIcon } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
-import { memo, useState, useEffect, useCallback } from "react";
+import { memo, useState, useEffect } from "react";
 import { useUnreadMessages } from "@/hooks/useUnreadMessages";
+import { useGalleryRequestCount } from "@/hooks/useGalleryRequestCount";
 
 const TvRoletaIcon = memo(function TvRoletaIcon({ isActive }: { isActive: boolean }) {
   const [showRoleta, setShowRoleta] = useState(false);
@@ -40,6 +41,7 @@ const TvRoletaIcon = memo(function TvRoletaIcon({ isActive }: { isActive: boolea
 export const BottomNav = memo(function BottomNav() {
   const location = useLocation();
   const unreadCount = useUnreadMessages();
+  const { data: galleryRequestCount } = useGalleryRequestCount();
   const isTvOrSorte = location.pathname === "/tv" || location.pathname === "/sorte";
 
   const [tvSorteTarget, setTvSorteTarget] = useState("/tv");
@@ -72,6 +74,17 @@ export const BottomNav = memo(function BottomNav() {
             )}
           </div>
           <span className="text-[8px]">Chat</span>
+        </Link>
+        <Link to="/galeria-privada" className={`bottom-nav-item ${location.pathname === "/galeria-privada" ? "active" : ""}`}>
+          <div className="relative">
+            <ImageIcon size={17} />
+            {(galleryRequestCount || 0) > 0 && (
+              <span className="absolute -right-1 -top-1 flex h-3 w-3 items-center justify-center rounded-full bg-primary text-[7px] text-white">
+                {galleryRequestCount}
+              </span>
+            )}
+          </div>
+          <span className="text-[8px]">Galeria</span>
         </Link>
         <Link to={tvSorteTarget} className={`bottom-nav-item ${isTvOrSorte ? "active" : ""}`}>
           <TvRoletaIcon isActive={isTvOrSorte} />
