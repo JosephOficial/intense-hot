@@ -16,6 +16,29 @@ import { useSavedAccounts } from "@/hooks/useSavedAccounts";
 import { useRegisterVisit } from "@/hooks/useProfileInteractions";
 import { useUser } from "@supabase/auth-helpers-react";
 
+function AvatarToggle({ avatarSrc, fullName }: { avatarSrc?: string; fullName: string }) {
+  const [expanded, setExpanded] = useState(false);
+  
+  return (
+    <div className="relative flex-shrink-0 ml-2">
+      <button 
+        onClick={() => setExpanded(!expanded)}
+        className={`rounded-full overflow-hidden border-2 border-primary shadow-lg shadow-primary/30 transition-all duration-300 ${
+          expanded ? 'w-28 h-28' : 'w-20 h-20'
+        }`}
+      >
+        {avatarSrc ? (
+          <img src={avatarSrc} alt="" className="w-full h-full object-cover" />
+        ) : (
+          <div className="w-full h-full bg-muted flex items-center justify-center text-foreground text-lg font-bold">
+            {fullName?.[0]?.toUpperCase() || '?'}
+          </div>
+        )}
+      </button>
+    </div>
+  );
+}
+
 interface ProfileHeaderProps {
   profile: {
     id: string;

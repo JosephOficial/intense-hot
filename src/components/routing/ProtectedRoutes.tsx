@@ -26,7 +26,7 @@ const Payment = lazy(() => import("@/pages/Payment"));
 const Balance = lazy(() => import("@/pages/Balance"));
 const Sorte = lazy(() => import("@/pages/Sorte"));
 const TV = lazy(() => import("@/pages/TV"));
-
+const PrivateGalleryManage = lazy(() => import("@/pages/PrivateGalleryManage"));
 
 export function ProtectedRoutes() {
   const user = useUser();
