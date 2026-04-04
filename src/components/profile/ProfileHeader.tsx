@@ -246,18 +246,11 @@ export function ProfileHeader({
               <PrivateGalleryPreview profileId={profile.id} isOwnProfile={isOwnProfile} />
             </div>
 
-            {/* Round avatar in the corner */}
-            <div className="relative flex-shrink-0 ml-2">
-              <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-primary shadow-lg shadow-primary/30">
-                {finalAvatarSrc ? (
-                  <img src={finalAvatarSrc} alt="" className="w-full h-full object-cover" />
-                ) : (
-                  <div className="w-full h-full bg-gray-700 flex items-center justify-center text-white text-lg font-bold">
-                    {profile.full_name?.[0]?.toUpperCase() || '?'}
-                  </div>
-                )}
-              </div>
-            </div>
+            {/* Round avatar in the corner - clickable toggle */}
+            <AvatarToggle 
+              avatarSrc={finalAvatarSrc} 
+              fullName={profile.full_name} 
+            />
           </div>
         </div>
       </div>
