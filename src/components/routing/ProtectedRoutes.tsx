@@ -101,6 +101,7 @@ export function ProtectedRoutes() {
         <Route path="/balance" element={<Balance />} />
         <Route path="/sorte" element={<Sorte />} />
         <Route path="/tv" element={<TV />} />
+        <Route path="/galeria-privada" element={<PrivateGalleryManage />} />
         <Route path="/login" element={<Navigate to="/" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
