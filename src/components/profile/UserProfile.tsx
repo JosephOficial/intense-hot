@@ -150,14 +150,11 @@ export function UserProfile() {
       />
 
       {!isOwnProfile && (
-        <div className="px-4 -mt-4 relative z-10">
+        <div className="px-4 relative z-10">
           <ProfileActions 
             onStartChat={startChat}
             profileId={profile.id}
             profileUserId={profile.user_id}
-            rating={profile.average_rating}
-            userRating={userRating}
-            onRatingUpdate={handleRatingUpdate}
           />
           <ProfileStats />
         </div>
