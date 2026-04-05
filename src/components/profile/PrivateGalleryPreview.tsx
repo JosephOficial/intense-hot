@@ -128,20 +128,22 @@ export function PrivateGalleryPreview({ profileId, isOwnProfile }: PrivateGaller
             <button
               key={i}
               onClick={handlePhotoClick}
-              className="relative w-10 h-10 rounded-md overflow-hidden border border-white/20 flex-shrink-0"
+              type="button"
+              className={`relative h-12 w-12 sm:h-14 sm:w-14 rounded-lg overflow-hidden border border-border/50 bg-card/40 backdrop-blur-sm flex-shrink-0 transition-transform duration-300 hover:scale-[1.03] ${!hasAccess && !isOwnProfile ? 'ring-1 ring-primary/20' : ''}`}
             >
               {photo ? (
                 <img
                   src={photo.file_url}
-                  alt=""
-                  className={`w-full h-full object-cover ${!hasAccess && !isOwnProfile ? 'blur-md scale-110' : ''}`}
+                  alt={`Prévia ${i + 1} da galeria privada`}
+                  loading="lazy"
+                  className={`w-full h-full object-cover transition-transform duration-300 ${!hasAccess && !isOwnProfile ? 'blur-[4px] scale-110' : 'blur-[2px] scale-105'}`}
                 />
               ) : (
-                <div className="w-full h-full bg-gray-700/50 flex items-center justify-center">
+                <div className="w-full h-full bg-muted/40 flex items-center justify-center">
                   {isOwnProfile ? (
-                    <Camera className="h-3 w-3 text-gray-500" />
+                    <Camera className="h-3.5 w-3.5 text-muted-foreground" />
                   ) : (
-                    <div className="w-full h-full bg-gray-600/30 blur-sm" />
+                    <div className="w-full h-full bg-muted/30 blur-sm" />
                   )}
                 </div>
               )}
