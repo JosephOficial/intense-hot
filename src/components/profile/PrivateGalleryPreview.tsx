@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Lock, Camera } from "lucide-react";
 import { useUser } from "@supabase/auth-helpers-react";
+import { useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
@@ -15,6 +16,7 @@ interface PrivateGalleryPreviewProps {
 export function PrivateGalleryPreview({ profileId, isOwnProfile }: PrivateGalleryPreviewProps) {
   const user = useUser();
   const { toast } = useToast();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [showRequestDialog, setShowRequestDialog] = useState(false);
 
@@ -55,6 +57,20 @@ export function PrivateGalleryPreview({ profileId, isOwnProfile }: PrivateGaller
     enabled: !!profileId && !!user?.id,
   });
 
+  // Get the user_id of the profile owner for navigation
+  const { data: profileOwner } = useQuery({
+    queryKey: ['profile-owner-userid', profileId],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('profiles')
+        .select('user_id')
+        .eq('id', profileId)
+        .single();
+      return data;
+    },
+    enabled: !!profileId,
+  });
+
   const requestAccess = useMutation({
     mutationFn: async () => {
       if (!user?.id) throw new Error('Not authenticated');
@@ -79,13 +95,19 @@ export function PrivateGalleryPreview({ profileId, isOwnProfile }: PrivateGaller
   });
 
   const photos = privatePhotos || [];
-  const placeholders = Math.max(0, 5 - photos.length);
   const hasAccess = accessStatus?.hasAccess || false;
   const requestStatus = accessStatus?.status;
 
   const handlePhotoClick = () => {
-    if (isOwnProfile) return;
-    if (hasAccess) return; // Already has access
+    if (isOwnProfile) {
+      navigate('/galeria-privada');
+      return;
+    }
+    if (hasAccess && profileOwner?.user_id) {
+      // Navigate to the profile's private gallery view
+      navigate(`/perfil/${profileOwner.user_id}?galeria=privada`);
+      return;
+    }
     if (requestStatus === 'pending') {
       toast({ title: "Pedido pendente", description: "Aguarde a aprovação do dono do perfil" });
       return;
