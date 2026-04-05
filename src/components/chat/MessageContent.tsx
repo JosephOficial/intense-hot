@@ -1,11 +1,12 @@
 import { memo, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import { Message } from "./types";
 import { ImageMessage } from "./ImageMessage";
 import { AudioMessage } from "./AudioMessage";
 import { TextMessage } from "./TextMessage";
 import { TemporaryMediaMessage } from "./TemporaryMediaMessage";
 import { MSNEmoticonDisplay } from "./MSNEmoticons";
-import { Sparkles, Plus, Check } from "lucide-react";
+import { Sparkles, Plus, Check, Unlock } from "lucide-react";
 import { Button } from "../ui/button";
 import { cn } from "@/lib/utils";
 
@@ -26,6 +27,7 @@ export const MessageContent = memo(function MessageContent({
   onToggleSticker,
   isPending = false
 }: MessageContentProps) {
+  const navigate = useNavigate();
   const mediaContent = useMemo(() => {
     const contentUrl = message.content || message.file_url || '';
     const isTemporaryByUrl = contentUrl.includes('/temporary/');
@@ -39,6 +41,24 @@ export const MessageContent = memo(function MessageContent({
   }, [message.content, message.file_url, message.type]);
 
   const { contentUrl, isTemporaryMedia, isImageType, isVideoType } = mediaContent;
+
+  // Gallery access notification
+  if (message.type === 'gallery_access') {
+    const senderId = (message as any).sender_id;
+    return (
+      <button
+        onClick={() => {
+          if (senderId && !isOwnMessage) {
+            navigate(`/perfil/${senderId}?galeria=privada`);
+          }
+        }}
+        className="flex items-center gap-2 bg-green-500/10 border border-green-500/20 rounded-lg p-3 text-left hover:bg-green-500/20 transition-colors"
+      >
+        <Unlock className="h-5 w-5 text-green-400 flex-shrink-0" />
+        <p className="text-sm text-green-300">{message.content}</p>
+      </button>
+    );
+  }
 
   // Temporary media
   if (isTemporaryMedia && currentUserId && (isImageType || isVideoType)) {
