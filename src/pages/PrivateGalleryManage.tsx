@@ -159,12 +159,22 @@ export default function PrivateGalleryManage() {
   });
 
   const updateRequest = useMutation({
-    mutationFn: async ({ id, status }: { id: string; status: string }) => {
+    mutationFn: async ({ id, status, requesterId }: { id: string; status: string; requesterId: string }) => {
       const { error } = await supabase
         .from('private_gallery_requests')
         .update({ status })
         .eq('id', id);
       if (error) throw error;
+
+      // Send DM when request is accepted
+      if (status === 'accepted' && user?.id) {
+        await supabase.from('direct_messages').insert({
+          sender_id: user.id,
+          receiver_id: requesterId,
+          content: `🔓 Seu pedido foi aceito! Agora você pode ver minha galeria privada.`,
+          type: 'gallery_access',
+        });
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['private-gallery-requests-manage'] });
