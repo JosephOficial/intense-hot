@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { MapPin, Settings, LogOut, Wallet } from "lucide-react";
+import { MapPin, Settings, Wallet } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
@@ -15,20 +15,25 @@ import { useAdminCheck } from "@/hooks/useAdminCheck";
 import { useSavedAccounts } from "@/hooks/useSavedAccounts";
 import { useRegisterVisit } from "@/hooks/useProfileInteractions";
 import { useUser } from "@supabase/auth-helpers-react";
+import { cn } from "@/lib/utils";
 
 function AvatarToggle({ avatarSrc, fullName }: { avatarSrc?: string; fullName: string }) {
   const [expanded, setExpanded] = useState(false);
   
   return (
-    <div className="relative flex-shrink-0 ml-2">
+    <div className="relative flex-shrink-0 ml-3">
       <button 
-        onClick={() => setExpanded(!expanded)}
-        className={`rounded-full overflow-hidden border-2 border-primary shadow-lg shadow-primary/30 transition-all duration-300 ${
-          expanded ? 'w-28 h-28' : 'w-20 h-20'
-        }`}
+        type="button"
+        onClick={() => setExpanded((current) => !current)}
+        title={expanded ? "Clique para reduzir a foto" : "Clique para ampliar a foto"}
+        aria-label={expanded ? "Reduzir foto do perfil" : "Ampliar foto do perfil"}
+        className={cn(
+          "overflow-hidden rounded-full border-2 border-primary bg-background/80 text-foreground shadow-[0_18px_40px_-18px_hsl(var(--primary)/0.75)] backdrop-blur-md transition-all duration-300 ease-out",
+          expanded ? "h-32 w-32" : "h-20 w-20"
+        )}
       >
         {avatarSrc ? (
-          <img src={avatarSrc} alt="" className="w-full h-full object-cover" />
+          <img src={avatarSrc} alt={fullName} className="w-full h-full object-cover" />
         ) : (
           <div className="w-full h-full bg-muted flex items-center justify-center text-foreground text-lg font-bold">
             {fullName?.[0]?.toUpperCase() || '?'}
@@ -160,7 +165,7 @@ export function ProfileHeader({
   };
 
   const finalAvatarSrc = localAvatarUrl || profile.avatar_url || undefined;
-  const isCouple = profile.is_couple && finalAvatarSrc;
+  const isCouple = Boolean(profile.is_couple && (finalAvatarSrc || profile.partner_avatar_url));
 
   const SettingsMenu = () => (
     <div className="absolute top-4 right-4 flex items-center gap-2 z-30">
@@ -271,8 +276,8 @@ export function ProfileHeader({
 
             {/* Round avatar in the corner - clickable toggle */}
             <AvatarToggle 
-              avatarSrc={finalAvatarSrc} 
-              fullName={profile.full_name} 
+              avatarSrc={profile.is_couple ? profile.partner_avatar_url || finalAvatarSrc : finalAvatarSrc} 
+              fullName={profile.is_couple ? profile.partner_name || profile.full_name : profile.full_name} 
             />
           </div>
         </div>
