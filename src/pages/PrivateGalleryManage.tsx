@@ -159,12 +159,22 @@ export default function PrivateGalleryManage() {
   });
 
   const updateRequest = useMutation({
-    mutationFn: async ({ id, status }: { id: string; status: string }) => {
+    mutationFn: async ({ id, status, requesterId }: { id: string; status: string; requesterId: string }) => {
       const { error } = await supabase
         .from('private_gallery_requests')
         .update({ status })
         .eq('id', id);
       if (error) throw error;
+
+      // Send DM when request is accepted
+      if (status === 'accepted' && user?.id) {
+        await supabase.from('direct_messages').insert({
+          sender_id: user.id,
+          receiver_id: requesterId,
+          content: `🔓 Seu pedido foi aceito! Agora você pode ver minha galeria privada.`,
+          type: 'gallery_access',
+        });
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['private-gallery-requests-manage'] });
@@ -278,13 +288,13 @@ export default function PrivateGalleryManage() {
         </TabsContent>
 
         <TabsContent value="requests" className="space-y-3 mt-4">
-          {(!requests || requests.length === 0) ? (
+          {pendingRequests.length === 0 ? (
             <div className="text-center text-gray-400 py-12">
               <Clock className="h-10 w-10 mx-auto mb-3 text-gray-600" />
-              <p>Nenhum pedido de acesso</p>
+              <p>Nenhum pedido de acesso pendente</p>
             </div>
           ) : (
-            requests.map(req => {
+            pendingRequests.map(req => {
               const requester = requesterProfiles?.[req.requester_id];
               return (
                 <Card key={req.id} className="bg-dark-lighter border-gray-800">
@@ -302,26 +312,22 @@ export default function PrivateGalleryManage() {
                       <p className="text-white text-sm font-medium truncate">
                         {requester?.full_name || 'Usuário'}
                       </p>
-                      <p className="text-gray-400 text-xs">
-                        {req.status === 'pending' ? 'Pendente' : req.status === 'accepted' ? 'Aceito' : 'Recusado'}
-                      </p>
+                      <p className="text-gray-400 text-xs">Pendente</p>
                     </div>
-                    {req.status === 'pending' && (
-                      <div className="flex gap-2">
-                        <button
-                          onClick={() => updateRequest.mutate({ id: req.id, status: 'accepted' })}
-                          className="bg-green-500/20 text-green-400 p-2 rounded-full hover:bg-green-500/30"
-                        >
-                          <Check className="h-4 w-4" />
-                        </button>
-                        <button
-                          onClick={() => updateRequest.mutate({ id: req.id, status: 'rejected' })}
-                          className="bg-red-500/20 text-red-400 p-2 rounded-full hover:bg-red-500/30"
-                        >
-                          <X className="h-4 w-4" />
-                        </button>
-                      </div>
-                    )}
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => updateRequest.mutate({ id: req.id, status: 'accepted', requesterId: req.requester_id })}
+                        className="bg-green-500/20 text-green-400 p-2 rounded-full hover:bg-green-500/30"
+                      >
+                        <Check className="h-4 w-4" />
+                      </button>
+                      <button
+                        onClick={() => updateRequest.mutate({ id: req.id, status: 'rejected', requesterId: req.requester_id })}
+                        className="bg-red-500/20 text-red-400 p-2 rounded-full hover:bg-red-500/30"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
                   </CardContent>
                 </Card>
               );
