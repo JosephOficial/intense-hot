@@ -15,7 +15,7 @@ import { useAdminCheck } from "@/hooks/useAdminCheck";
 import { useSavedAccounts } from "@/hooks/useSavedAccounts";
 import { useRegisterVisit } from "@/hooks/useProfileInteractions";
 import { useUser } from "@supabase/auth-helpers-react";
-import { cn } from "@/lib/utils";
+
 
 function AvatarToggle({ avatarSrc, fullName }: { avatarSrc?: string; fullName: string }) {
   const [expanded, setExpanded] = useState(false);
