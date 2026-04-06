@@ -48,7 +48,16 @@ export function RoomList({ rooms, onGroupClick, groupMessageCounts }: RoomListPr
   };
 
   const handleRoomClick = (roomId: string, roomName: string) => {
-    setSelectedRoom(roomId === selectedRoom ? null : roomId);
+    const newSelected = roomId === selectedRoom ? null : roomId;
+    setSelectedRoom(newSelected);
+    try {
+      if (newSelected) {
+        localStorage.setItem('rooms:selected-room', newSelected);
+      } else {
+        localStorage.removeItem('rooms:selected-room');
+      }
+    } catch {}
+
     
     if (shouldShowVideo(roomId)) {
       setSelectedRoomData({ id: roomId, name: roomName });
