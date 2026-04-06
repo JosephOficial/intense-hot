@@ -26,7 +26,13 @@ interface RoomListProps {
 }
 
 export function RoomList({ rooms, onGroupClick, groupMessageCounts }: RoomListProps) {
-  const [selectedRoom, setSelectedRoom] = useState<string | null>(null);
+  const [selectedRoom, setSelectedRoom] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem('rooms:selected-room');
+    } catch {
+      return null;
+    }
+  });
   const [showVideoModal, setShowVideoModal] = useState(false);
   const [selectedRoomData, setSelectedRoomData] = useState<{ id: string; name: string } | null>(null);
 
