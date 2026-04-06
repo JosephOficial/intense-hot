@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@supabase/auth-helpers-react";
-import { LogIn, Users } from "lucide-react";
+import { Lock, LogIn, Users } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useUserProfile } from "@/contexts/UserProfileContext";
 
@@ -252,6 +252,9 @@ export function GroupList({
       {groups.map(group => {
         const isMember = isUserInRoom(group.id);
         const visitors = visitorsPerRoom[group.id] || [];
+        const isPremium = group.isHot;
+        const isLocked = isPremium && !isMember;
+        const msgCount = messageCounts[group.id] || 0;
         
         return (
           <div
@@ -259,75 +262,114 @@ export function GroupList({
             onClick={() => handleRoomClick(group.id)}
             className={`relative overflow-hidden rounded-xl bg-gray-900/50 transition-all hover:bg-gray-800/50 ${isMember ? 'cursor-pointer' : 'cursor-default'}`}
           >
-            <div className="relative h-[140px] w-full max-w-4xl mx-auto">
-              <div className="absolute inset-0">
-                <img
-                  src={getGroupImage(group.name)}
-                  alt={group.name}
-                  className="w-full h-full object-cover opacity-50"
-                />
-                <div className="absolute inset-0 bg-gradient-to-b from-black/30 to-black/80" />
-              </div>
-              
-              <div className="relative z-10 h-full p-4 flex flex-col justify-between">
-                <div className="space-y-1">
+            <div className="relative w-full max-w-4xl mx-auto">
+              {/* Room image header */}
+              <div className="relative h-[140px]">
+                <div className="absolute inset-0">
+                  <img
+                    src={getGroupImage(group.name)}
+                    alt={group.name}
+                    className="w-full h-full object-cover opacity-50"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-b from-black/30 to-black/80" />
+                </div>
+                
+                <div className="relative z-10 h-full p-4 flex flex-col justify-between">
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-lg font-semibold text-white">
+                        {group.name}
+                      </h3>
+                      {isPremium && (
+                        <Badge variant="secondary" className="text-dark bg-amber-400">
+                          PREMIUM
+                        </Badge>
+                      )}
+                    </div>
+                    
+                    <div className="flex items-center gap-4">
+                      <div className="flex items-center gap-1 text-sm text-gray-300">
+                        <Users className="h-4 w-4" />
+                        <span>{membersCountByGroup[group.id] || 0} na sala</span>
+                      </div>
+                      <p className="text-sm text-gray-300">
+                        {msgCount} mensagens
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Bottom: avatars left, button right */}
                   <div className="flex items-center justify-between">
-                    <h3 className="text-lg font-semibold text-white">
-                      {group.name}
-                    </h3>
-                    {group.isHot && (
-                      <Badge variant="secondary" className="text-dark bg-amber-400">
-                        PREMIUM
-                      </Badge>
+                    <div className="flex items-center -space-x-4 min-h-[48px]">
+                      {visitors.length > 0 ? (
+                        visitors.map((visitor, index) => (
+                          <Avatar
+                            key={visitor.user_id}
+                            className="h-12 w-12 border-2 border-background"
+                            style={{ zIndex: 7 - index }}
+                          >
+                            <AvatarImage src={visitor.avatar_url || undefined} alt={visitor.full_name || 'User'} />
+                            <AvatarFallback className="text-sm bg-muted">
+                              {visitor.full_name?.slice(0, 2).toUpperCase() || 'U'}
+                            </AvatarFallback>
+                          </Avatar>
+                        ))
+                      ) : null}
+                    </div>
+
+                    {!isMember && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={e => handleEnterRoom(e, group.id)}
+                        disabled={joiningRoom === group.id}
+                        className="h-7 px-3 text-xs bg-white/15 hover:bg-white/25 backdrop-blur-sm text-white border border-white/20 gap-1.5 rounded"
+                      >
+                        <LogIn className="h-3 w-3" />
+                        {joiningRoom === group.id ? "..." : "ENTRAR"}
+                      </Button>
                     )}
                   </div>
-                  
-                  <div className="flex items-center gap-4">
-                    <div className="flex items-center gap-1 text-sm text-gray-300">
-                      <Users className="h-4 w-4" />
-                      <span>{membersCountByGroup[group.id] || 0} na sala</span>
-                    </div>
-                    <p className="text-sm text-gray-300">
-                      {messageCounts[group.id] || 0} mensagens
-                    </p>
-                  </div>
-                </div>
-
-                {/* Área inferior: avatares à esquerda, botão à direita */}
-                <div className="flex items-center justify-between">
-                  {/* Avatares dos últimos 7 visitantes */}
-                  <div className="flex items-center -space-x-4 min-h-[48px]">
-                    {visitors.length > 0 ? (
-                      visitors.map((visitor, index) => (
-                        <Avatar
-                          key={visitor.user_id}
-                          className="h-12 w-12 border-2 border-background"
-                          style={{ zIndex: 7 - index }}
-                        >
-                          <AvatarImage src={visitor.avatar_url || undefined} alt={visitor.full_name || 'User'} />
-                          <AvatarFallback className="text-sm bg-muted">
-                            {visitor.full_name?.slice(0, 2).toUpperCase() || 'U'}
-                          </AvatarFallback>
-                        </Avatar>
-                      ))
-                    ) : null}
-                  </div>
-
-                  {/* Botão Entrar - menor e mais fino */}
-                  {!isMember && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={e => handleEnterRoom(e, group.id)}
-                      disabled={joiningRoom === group.id}
-                      className="h-7 px-3 text-xs bg-white/15 hover:bg-white/25 backdrop-blur-sm text-white border border-white/20 gap-1.5 rounded"
-                    >
-                      <LogIn className="h-3 w-3" />
-                      {joiningRoom === group.id ? "..." : "ENTRAR"}
-                    </Button>
-                  )}
                 </div>
               </div>
+
+              {/* Acrylic blurred preview for locked/premium rooms */}
+              {isLocked && (
+                <div className="relative">
+                  {/* Small warning banner at top */}
+                  <div className="bg-amber-500/20 backdrop-blur-sm px-3 py-1.5 flex items-center gap-2 border-b border-amber-500/30">
+                    <Lock className="h-3 w-3 text-amber-400" />
+                    <span className="text-[11px] text-amber-300 font-medium">
+                      Sala Premium — Assine para participar
+                    </span>
+                  </div>
+                  
+                  {/* Blurred fake messages preview */}
+                  <div className="relative overflow-hidden" style={{ height: '120px' }}>
+                    <div className="absolute inset-0 backdrop-blur-xl bg-black/40" style={{ zIndex: 2 }} />
+                    <div className="p-3 space-y-2" style={{ filter: 'blur(3px)' }}>
+                      <div className="flex items-start gap-2">
+                        <div className="w-7 h-7 rounded-full bg-gray-600 flex-shrink-0" />
+                        <div className="bg-gray-700/60 rounded-lg px-3 py-1.5 max-w-[70%]">
+                          <p className="text-xs text-gray-400">Alguém mandou uma mensagem aqui...</p>
+                        </div>
+                      </div>
+                      <div className="flex items-start gap-2 justify-end">
+                        <div className="bg-primary/30 rounded-lg px-3 py-1.5 max-w-[70%]">
+                          <p className="text-xs text-gray-400">Resposta de outro membro do grupo</p>
+                        </div>
+                        <div className="w-7 h-7 rounded-full bg-gray-500 flex-shrink-0" />
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <div className="w-7 h-7 rounded-full bg-gray-600 flex-shrink-0" />
+                        <div className="bg-gray-700/60 rounded-lg px-3 py-1.5 max-w-[60%]">
+                          <p className="text-xs text-gray-400">Mais conversas rolando agora...</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         );

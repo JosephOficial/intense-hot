@@ -26,6 +26,7 @@ const Payment = lazy(() => import("@/pages/Payment"));
 const Balance = lazy(() => import("@/pages/Balance"));
 const Sorte = lazy(() => import("@/pages/Sorte"));
 const TV = lazy(() => import("@/pages/TV"));
+const Match = lazy(() => import("@/pages/Match"));
 const PrivateGalleryManage = lazy(() => import("@/pages/PrivateGalleryManage"));
 
 export function ProtectedRoutes() {
@@ -101,6 +102,7 @@ export function ProtectedRoutes() {
         <Route path="/balance" element={<Balance />} />
         <Route path="/sorte" element={<Sorte />} />
         <Route path="/tv" element={<TV />} />
+        <Route path="/match" element={<Match />} />
         <Route path="/galeria-privada" element={<PrivateGalleryManage />} />
         <Route path="/login" element={<Navigate to="/" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
