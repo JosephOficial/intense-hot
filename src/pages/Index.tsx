@@ -1,6 +1,6 @@
 import { BottomNav } from "@/components/BottomNav";
 import { useNavigate } from "react-router-dom";
-import { Flame, Crown, Music, Heart, ShoppingBag } from "lucide-react";
+import { Flame, Crown, Music, Heart, ShoppingBag, Sparkles } from "lucide-react";
 import { useState, useEffect, useMemo, useCallback, memo, Suspense } from "react";
 import { CategoryCard } from "@/components/common/CategoryCard";
 import { UserCounter } from "@/components/common/UserCounter";
@@ -85,6 +85,13 @@ const Index = memo(() => {
     icon: <Heart className="h-6 w-6 text-pink-500" />,
     image: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2",
     path: "/casas-de-swing"
+  }, {
+    id: 6,
+    title: "Match",
+    users: "Encontrar pares",
+    icon: <Sparkles className="h-6 w-6 text-rose-500" />,
+    image: "https://images.unsplash.com/photo-1529333166437-7750a6dd5a70",
+    path: "/match"
   }], []);
 
   // Sound effect for clicks
