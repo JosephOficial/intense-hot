@@ -21,26 +21,43 @@ function AvatarToggle({ avatarSrc, fullName }: { avatarSrc?: string; fullName: s
   const [expanded, setExpanded] = useState(false);
   
   return (
-    <div className="relative flex-shrink-0 ml-3">
-      <button 
-        type="button"
-        onClick={() => setExpanded((current) => !current)}
-        title={expanded ? "Clique para reduzir a foto" : "Clique para ampliar a foto"}
-        aria-label={expanded ? "Reduzir foto do perfil" : "Ampliar foto do perfil"}
-        className={cn(
-          "overflow-hidden rounded-full border-2 border-primary bg-background/80 text-foreground shadow-[0_18px_40px_-18px_hsl(var(--primary)/0.75)] backdrop-blur-md transition-all duration-300 ease-out",
-          expanded ? "h-32 w-32" : "h-20 w-20"
-        )}
-      >
-        {avatarSrc ? (
-          <img src={avatarSrc} alt={fullName} className="w-full h-full object-cover" />
-        ) : (
-          <div className="w-full h-full bg-muted flex items-center justify-center text-foreground text-lg font-bold">
-            {fullName?.[0]?.toUpperCase() || '?'}
+    <>
+      <div className="relative flex-shrink-0 ml-3">
+        <button 
+          type="button"
+          onClick={() => setExpanded((current) => !current)}
+          title={expanded ? "Clique para reduzir a foto" : "Clique para ampliar a foto"}
+          aria-label={expanded ? "Reduzir foto do perfil" : "Ampliar foto do perfil"}
+          className="overflow-hidden rounded-full border-2 border-primary bg-background/80 text-foreground shadow-[0_18px_40px_-18px_hsl(var(--primary)/0.75)] backdrop-blur-md transition-all duration-300 ease-out h-20 w-20"
+        >
+          {avatarSrc ? (
+            <img src={avatarSrc} alt={fullName} className="w-full h-full object-cover" />
+          ) : (
+            <div className="w-full h-full bg-muted flex items-center justify-center text-foreground text-lg font-bold">
+              {fullName?.[0]?.toUpperCase() || '?'}
+            </div>
+          )}
+        </button>
+      </div>
+
+      {/* Fullscreen expanded overlay */}
+      {expanded && (
+        <div 
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm animate-fade-in"
+          onClick={() => setExpanded(false)}
+        >
+          <div className="w-72 h-72 rounded-full overflow-hidden border-4 border-primary shadow-[0_0_60px_hsl(var(--primary)/0.5)] animate-scale-in">
+            {avatarSrc ? (
+              <img src={avatarSrc} alt={fullName} className="w-full h-full object-cover" />
+            ) : (
+              <div className="w-full h-full bg-muted flex items-center justify-center text-foreground text-4xl font-bold">
+                {fullName?.[0]?.toUpperCase() || '?'}
+              </div>
+            )}
           </div>
-        )}
-      </button>
-    </div>
+        </div>
+      )}
+    </>
   );
 }
 
