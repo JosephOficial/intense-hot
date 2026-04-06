@@ -26,7 +26,13 @@ interface RoomListProps {
 }
 
 export function RoomList({ rooms, onGroupClick, groupMessageCounts }: RoomListProps) {
-  const [selectedRoom, setSelectedRoom] = useState<string | null>(null);
+  const [selectedRoom, setSelectedRoom] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem('rooms:selected-room');
+    } catch {
+      return null;
+    }
+  });
   const [showVideoModal, setShowVideoModal] = useState(false);
   const [selectedRoomData, setSelectedRoomData] = useState<{ id: string; name: string } | null>(null);
 
@@ -42,7 +48,16 @@ export function RoomList({ rooms, onGroupClick, groupMessageCounts }: RoomListPr
   };
 
   const handleRoomClick = (roomId: string, roomName: string) => {
-    setSelectedRoom(roomId === selectedRoom ? null : roomId);
+    const newSelected = roomId === selectedRoom ? null : roomId;
+    setSelectedRoom(newSelected);
+    try {
+      if (newSelected) {
+        localStorage.setItem('rooms:selected-room', newSelected);
+      } else {
+        localStorage.removeItem('rooms:selected-room');
+      }
+    } catch {}
+
     
     if (shouldShowVideo(roomId)) {
       setSelectedRoomData({ id: roomId, name: roomName });
