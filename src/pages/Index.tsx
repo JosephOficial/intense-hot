@@ -140,7 +140,7 @@ const Index = memo(() => {
               {categories.slice(2, 4).map(category => <CategoryCard key={category.id} {...category} onClick={() => handleCategoryClick(category.path)} />)}
             </div>
 
-            <div className="grid grid-cols-1 gap-4 px-4 mt-4">
+            <div className="grid grid-cols-2 gap-4 px-4 mt-4">
               {categories.slice(4).map(category => <CategoryCard key={category.id} {...category} onClick={() => handleCategoryClick(category.path)} />)}
             </div>
           </div>
