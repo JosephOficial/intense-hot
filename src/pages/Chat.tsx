@@ -1,18 +1,46 @@
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { ChatRoom } from "@/components/ChatRoom";
+import { useUser } from "@supabase/auth-helpers-react";
+import { checkSubscriptionStatus } from "@/services/PaymentService";
 
-console.log("Chat.tsx loaded and executed!");
+// Premium group IDs from BASE_CHAT_ROOMS (HOT VIDEOS groups)
+const PREMIUM_GROUP_IDS = ["4", "9", "14"];
 
 function Chat() {
   const { roomId, groupId } = useParams();
-  
-  console.log("[Chat] Component rendered with params:", { roomId, groupId });
+  const user = useUser();
+  const [isPremiumLocked, setIsPremiumLocked] = useState(false);
+  const [checkingPremium, setCheckingPremium] = useState(true);
 
-  // Se não houver groupId, retorna um fallback simples
+  useEffect(() => {
+    const checkPremium = async () => {
+      if (!groupId || !PREMIUM_GROUP_IDS.includes(groupId)) {
+        setIsPremiumLocked(false);
+        setCheckingPremium(false);
+        return;
+      }
+
+      if (!user) {
+        setIsPremiumLocked(true);
+        setCheckingPremium(false);
+        return;
+      }
+
+      try {
+        const subscription = await checkSubscriptionStatus(user.id);
+        setIsPremiumLocked(!subscription);
+      } catch {
+        setIsPremiumLocked(true);
+      }
+      setCheckingPremium(false);
+    };
+
+    checkPremium();
+  }, [groupId, user]);
+
   if (!groupId) {
-    console.warn("[Chat] No groupId found in params");
     return (
       <div className="flex items-center justify-center h-screen text-center text-xl text-white bg-dark">
         Grupo não encontrado.
@@ -20,12 +48,17 @@ function Chat() {
     );
   }
 
-  // O nome do grupo DEVE vir da API, mas como placeholder manteremos
   const groupName = "Chat Group";
-  
-  console.log("[Chat] Rendering ChatRoom with params:", { roomId, groupId });
 
-  return <ChatRoom roomId={roomId} groupId={groupId} groupName={groupName} />;
+  return (
+    <ChatRoom
+      roomId={roomId}
+      groupId={groupId}
+      groupName={groupName}
+      isPremiumLocked={!checkingPremium && isPremiumLocked}
+      onPremiumUnlocked={() => setIsPremiumLocked(false)}
+    />
+  );
 }
 
 export default Chat;

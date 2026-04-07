@@ -10,11 +10,14 @@ import { CountdownOverlay } from "./chat/CountdownOverlay";
 import { useSharedCountdown } from "@/hooks/useSharedCountdown";
 import { RoomSettings } from "./chat/RoomSettings";
 import { useUserProfile } from "@/contexts/UserProfileContext";
+import { PremiumBlurOverlay } from "./chat/PremiumBlurOverlay";
 
 interface ChatRoomProps {
   roomId?: string;
   groupId: string;
   groupName: string;
+  isPremiumLocked?: boolean;
+  onPremiumUnlocked?: () => void;
 }
 
 interface UserStatus {
@@ -30,7 +33,7 @@ interface PresenceState {
   isRecording: boolean;
 }
 
-export const ChatRoom = memo(function ChatRoom({ roomId, groupId, groupName }: ChatRoomProps) {
+export const ChatRoom = memo(function ChatRoom({ roomId, groupId, groupName, isPremiumLocked, onPremiumUnlocked }: ChatRoomProps) {
   const { profile } = useUserProfile();
   const lastSeenIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -331,7 +334,7 @@ export const ChatRoom = memo(function ChatRoom({ roomId, groupId, groupName }: C
   }, [groupId, refetchMessages]);
 
   return (
-    <div className="flex h-screen flex-col bg-dark">
+    <div className="flex h-screen flex-col bg-dark relative">
       <FloatingPlayButton />
 
       {showCountdown && (
@@ -370,6 +373,10 @@ export const ChatRoom = memo(function ChatRoom({ roomId, groupId, groupName }: C
         groupId={groupId}
         isLoading={isLoading}
       />
+
+      {isPremiumLocked && (
+        <PremiumBlurOverlay onPaymentSuccess={() => onPremiumUnlocked?.()} />
+      )}
     </div>
   );
 });
