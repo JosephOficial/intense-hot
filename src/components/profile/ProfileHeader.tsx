@@ -26,37 +26,23 @@ function AvatarToggle({ avatarSrc, fullName }: { avatarSrc?: string; fullName: s
         <button 
           type="button"
           onClick={() => setExpanded((current) => !current)}
-          title={expanded ? "Clique para reduzir a foto" : "Clique para ampliar a foto"}
+          title={expanded ? "Clique para ver foto redonda" : "Clique para ampliar a foto"}
           aria-label={expanded ? "Reduzir foto do perfil" : "Ampliar foto do perfil"}
-          className="overflow-hidden rounded-full border-2 border-primary bg-background/80 text-foreground shadow-[0_18px_40px_-18px_hsl(var(--primary)/0.75)] backdrop-blur-md transition-all duration-300 ease-out h-20 w-20"
+          className={`overflow-hidden border-2 border-primary bg-background/80 text-foreground shadow-[0_18px_40px_-18px_hsl(var(--primary)/0.75)] backdrop-blur-md transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] ${
+            expanded 
+              ? 'rounded-xl h-40 w-40 -translate-y-4 shadow-[0_25px_60px_-15px_hsl(var(--primary)/0.6)]' 
+              : 'rounded-full h-20 w-20'
+          }`}
         >
           {avatarSrc ? (
             <img src={avatarSrc} alt={fullName} className="w-full h-full object-cover" />
           ) : (
-            <div className="w-full h-full bg-muted flex items-center justify-center text-foreground text-lg font-bold">
+            <div className={`w-full h-full bg-muted flex items-center justify-center text-foreground font-bold ${expanded ? 'text-3xl' : 'text-lg'}`}>
               {fullName?.[0]?.toUpperCase() || '?'}
             </div>
           )}
         </button>
       </div>
-
-      {/* Fullscreen expanded overlay */}
-      {expanded && (
-        <div 
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm animate-fade-in"
-          onClick={() => setExpanded(false)}
-        >
-          <div className="w-72 h-72 rounded-full overflow-hidden border-4 border-primary shadow-[0_0_60px_hsl(var(--primary)/0.5)] animate-scale-in">
-            {avatarSrc ? (
-              <img src={avatarSrc} alt={fullName} className="w-full h-full object-cover" />
-            ) : (
-              <div className="w-full h-full bg-muted flex items-center justify-center text-foreground text-4xl font-bold">
-                {fullName?.[0]?.toUpperCase() || '?'}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
     </>
   );
 }
