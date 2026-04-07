@@ -334,7 +334,7 @@ export const ChatRoom = memo(function ChatRoom({ roomId, groupId, groupName, isP
   }, [groupId, refetchMessages]);
 
   return (
-    <div className="flex h-screen flex-col bg-dark">
+    <div className="flex h-screen flex-col bg-dark relative">
       <FloatingPlayButton />
 
       {showCountdown && (
@@ -373,6 +373,10 @@ export const ChatRoom = memo(function ChatRoom({ roomId, groupId, groupName, isP
         groupId={groupId}
         isLoading={isLoading}
       />
+
+      {isPremiumLocked && (
+        <PremiumBlurOverlay onPaymentSuccess={() => onPremiumUnlocked?.()} />
+      )}
     </div>
   );
 });
