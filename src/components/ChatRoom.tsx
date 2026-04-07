@@ -10,11 +10,14 @@ import { CountdownOverlay } from "./chat/CountdownOverlay";
 import { useSharedCountdown } from "@/hooks/useSharedCountdown";
 import { RoomSettings } from "./chat/RoomSettings";
 import { useUserProfile } from "@/contexts/UserProfileContext";
+import { PremiumBlurOverlay } from "./chat/PremiumBlurOverlay";
 
 interface ChatRoomProps {
   roomId?: string;
   groupId: string;
   groupName: string;
+  isPremiumLocked?: boolean;
+  onPremiumUnlocked?: () => void;
 }
 
 interface UserStatus {
