@@ -33,7 +33,7 @@ interface PresenceState {
   isRecording: boolean;
 }
 
-export const ChatRoom = memo(function ChatRoom({ roomId, groupId, groupName }: ChatRoomProps) {
+export const ChatRoom = memo(function ChatRoom({ roomId, groupId, groupName, isPremiumLocked, onPremiumUnlocked }: ChatRoomProps) {
   const { profile } = useUserProfile();
   const lastSeenIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
