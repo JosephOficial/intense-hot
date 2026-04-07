@@ -104,8 +104,7 @@ export function PrivateGalleryPreview({ profileId, isOwnProfile }: PrivateGaller
       return;
     }
     if (hasAccess && profileOwner?.user_id) {
-      // Navigate to the profile's private gallery view
-      navigate(`/perfil/${profileOwner.user_id}?galeria=privada`);
+      navigate(`/galeria-privada/${profileOwner.user_id}`);
       return;
     }
     if (requestStatus === 'pending') {

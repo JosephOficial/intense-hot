@@ -124,7 +124,14 @@ export default function Match() {
 
     setTimeout(() => {
       setDirection(null);
-      setCurrentIndex(prev => prev + 1);
+      setCurrentIndex(prev => {
+        const next = prev + 1;
+        // Loop back to start when all profiles exhausted
+        if (next >= profiles.length) {
+          return 0;
+        }
+        return next;
+      });
     }, 300);
   };
 
@@ -134,7 +141,7 @@ export default function Match() {
     }
   };
 
-  const noMoreProfiles = !loading && currentIndex >= profiles.length;
+  const noMoreProfiles = !loading && profiles.length === 0;
 
   return (
     <div className="min-h-screen bg-dark flex flex-col">
