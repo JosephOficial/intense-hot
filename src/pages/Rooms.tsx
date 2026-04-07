@@ -154,36 +154,8 @@ const Rooms = () => {
   };
 
   const handleGroupClick = async (roomId: string, groupId: string, groupName: string) => {
-    if (isPremiumGroup(groupName)) {
-      try {
-        if (!user) {
-          toast({
-            title: "Erro",
-            description: "Você precisa estar logado para acessar grupos premium",
-            variant: "destructive",
-          });
-          return;
-        }
-
-        const subscription = await checkSubscriptionStatus(user.id);
-        
-        if (subscription) {
-          navigate(`/chat/${roomId}/${groupId}`);
-        } else {
-          setPendingNavigation({ roomId, groupId });
-          setShowPremiumDialog(true);
-        }
-      } catch (error) {
-        console.error('Error checking subscription:', error);
-        toast({
-          title: "Erro",
-          description: "Falha ao verificar acesso premium",
-          variant: "destructive",
-        });
-      }
-    } else {
-      navigate(`/chat/${roomId}/${groupId}`);
-    }
+    // Always navigate - premium check happens inside the chat room
+    navigate(`/chat/${roomId}/${groupId}`);
   };
 
   const handlePaymentSuccess = () => {
