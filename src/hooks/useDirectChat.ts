@@ -148,6 +148,8 @@ export function useDirectChat(userId: string | undefined) {
           // Only add if this message is specifically for the current user
           if (payload.new.receiver_id === memoizedCurrentUserId) {
             addNewMessage(payload);
+            // Mark as read immediately since user is viewing this chat
+            markMessagesAsRead();
           }
         }
       )
@@ -184,7 +186,7 @@ export function useDirectChat(userId: string | undefined) {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [memoizedUserId, memoizedCurrentUserId, fetchMessages]);
+  }, [memoizedUserId, memoizedCurrentUserId, fetchMessages, markMessagesAsRead]);
 
   // Optimized sendMessage function with memoized dependencies
   const sendMessage = useCallback(async (content: string, type: string, fileUrl?: string, isTemporary?: boolean) => {
