@@ -217,23 +217,23 @@ export function ProfileHeader({
               />
               {isOwnProfile && <SettingsMenu />}
             </>
-          ) : finalAvatarSrc ? (
+          ) : mainPhoto ? (
             <>
               <img
-                key={finalAvatarSrc}
-                src={finalAvatarSrc}
-                alt={profile.full_name}
-                className="w-full h-full object-cover"
+                key={mainPhoto}
+                src={mainPhoto}
+                alt={mainName}
+                className="w-full h-full object-cover transition-opacity duration-500"
                 loading="eager"
                 onError={(e) => {
                   const target = e.currentTarget;
-                  if (!finalAvatarSrc.includes('retry=1')) {
+                  if (!mainPhoto.includes('retry=1')) {
                     try {
-                      const url = new URL(finalAvatarSrc);
+                      const url = new URL(mainPhoto);
                       url.searchParams.set('retry', '1');
                       target.src = url.toString();
                     } catch {
-                      target.src = `${finalAvatarSrc}?retry=1`;
+                      target.src = `${mainPhoto}?retry=1`;
                     }
                   } else {
                     target.style.display = 'none';
@@ -284,10 +284,11 @@ export function ProfileHeader({
               <PrivateGalleryPreview profileId={profile.id} isOwnProfile={isOwnProfile} />
             </div>
 
-            {/* Round avatar in the corner - clickable toggle */}
+            {/* Round avatar in the corner - click swaps with main photo */}
             <AvatarToggle 
-              avatarSrc={profile.is_couple ? profile.partner_avatar_url || finalAvatarSrc : finalAvatarSrc} 
-              fullName={profile.is_couple ? profile.partner_name || profile.full_name : profile.full_name} 
+              avatarSrc={roundPhoto} 
+              fullName={roundName}
+              onClick={() => setPhotosSwapped((s) => !s)}
             />
           </div>
         </div>
