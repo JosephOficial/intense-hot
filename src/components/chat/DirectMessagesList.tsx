@@ -51,7 +51,7 @@ export const DirectMessagesList = memo(function DirectMessagesList() {
   const navigate = useNavigate();
   const { pendingRequests } = useFriendRequests();
   const { archived, archive, unarchive, isArchived } = useArchivedConversations();
-  const galleryRequestCount = useGalleryRequestCount();
+  const { data: galleryRequestCount = 0 } = useGalleryRequestCount();
 
   const debouncedSetSearch = useMemo(
     () => debounce((query: string) => setSearchQuery(query), 300),
