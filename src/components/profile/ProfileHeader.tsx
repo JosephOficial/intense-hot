@@ -82,6 +82,7 @@ export function ProfileHeader({
   const [uploading, setUploading] = useState(false);
   const [localAvatarUrl, setLocalAvatarUrl] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState<string>('');
+  const [photosSwapped, setPhotosSwapped] = useState(false);
 
   useEffect(() => {
     const fetchUserEmail = async () => {
@@ -161,6 +162,20 @@ export function ProfileHeader({
 
   const finalAvatarSrc = localAvatarUrl || profile.avatar_url || undefined;
   const isCouple = Boolean(profile.is_couple && (finalAvatarSrc || profile.partner_avatar_url));
+
+  // Compute which photo goes where based on swap state
+  const mainPhoto = photosSwapped
+    ? (profile.is_couple ? profile.partner_avatar_url || finalAvatarSrc : finalAvatarSrc)
+    : finalAvatarSrc;
+  const roundPhoto = photosSwapped
+    ? finalAvatarSrc
+    : (profile.is_couple ? profile.partner_avatar_url || finalAvatarSrc : finalAvatarSrc);
+  const mainName = photosSwapped && profile.is_couple
+    ? profile.full_name
+    : profile.full_name;
+  const roundName = photosSwapped
+    ? profile.full_name
+    : (profile.is_couple ? profile.partner_name || profile.full_name : profile.full_name);
 
   const SettingsMenu = () => (
     <div className="absolute top-4 right-4 flex items-center gap-2 z-30">
