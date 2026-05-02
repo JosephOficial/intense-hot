@@ -3,6 +3,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { useNavigate } from "react-router-dom";
+import { Archive, ArchiveRestore } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface ConversationItemProps {
   conversation: {
@@ -19,9 +21,11 @@ interface ConversationItemProps {
   };
   currentUserId?: string;
   onSelect: (userId: string) => void;
+  isArchived?: boolean;
+  onToggleArchive?: (userId: string) => void;
 }
 
-export function ConversationItem({ conversation, currentUserId, onSelect }: ConversationItemProps) {
+export function ConversationItem({ conversation, currentUserId, onSelect, isArchived, onToggleArchive }: ConversationItemProps) {
   const isReceiver = conversation.receiver_id === currentUserId;
   const profile = conversation.profile_data;
   const otherUserId = isReceiver ? conversation.sender_id : conversation.receiver_id;
@@ -66,6 +70,21 @@ export function ConversationItem({ conversation, currentUserId, onSelect }: Conv
         <div className="ml-2 bg-primary rounded-full h-5 w-5 flex items-center justify-center">
           <span className="text-xs text-white font-medium">{conversation.unread_count}</span>
         </div>
+      )}
+
+      {onToggleArchive && (
+        <Button
+          variant="ghost"
+          size="icon"
+          className="ml-2 h-8 w-8 text-gray-400 hover:text-white hover:bg-white/10"
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleArchive(otherUserId);
+          }}
+          title={isArchived ? "Desarquivar conversa" : "Arquivar conversa"}
+        >
+          {isArchived ? <ArchiveRestore className="h-4 w-4" /> : <Archive className="h-4 w-4" />}
+        </Button>
       )}
     </div>
   );

@@ -4,6 +4,7 @@ import { useParams } from "react-router-dom";
 import { ChatRoom } from "@/components/ChatRoom";
 import { useUser } from "@supabase/auth-helpers-react";
 import { checkSubscriptionStatus } from "@/services/PaymentService";
+import { useAdminCheck } from "@/hooks/useAdminCheck";
 
 // Premium group IDs from BASE_CHAT_ROOMS (HOT VIDEOS groups)
 const PREMIUM_GROUP_IDS = ["4", "9", "14"];
@@ -11,6 +12,7 @@ const PREMIUM_GROUP_IDS = ["4", "9", "14"];
 function Chat() {
   const { roomId, groupId } = useParams();
   const user = useUser();
+  const { data: adminInfo } = useAdminCheck(user?.id);
   const [isPremiumLocked, setIsPremiumLocked] = useState(false);
   const [checkingPremium, setCheckingPremium] = useState(true);
 
@@ -28,6 +30,13 @@ function Chat() {
         return;
       }
 
+      // Admins always have access
+      if (adminInfo?.isAdmin) {
+        setIsPremiumLocked(false);
+        setCheckingPremium(false);
+        return;
+      }
+
       try {
         const subscription = await checkSubscriptionStatus(user.id);
         setIsPremiumLocked(!subscription);
@@ -38,7 +47,7 @@ function Chat() {
     };
 
     checkPremium();
-  }, [groupId, user]);
+  }, [groupId, user, adminInfo?.isAdmin]);
 
   if (!groupId) {
     return (

@@ -17,33 +17,25 @@ import { useRegisterVisit } from "@/hooks/useProfileInteractions";
 import { useUser } from "@supabase/auth-helpers-react";
 
 
-function AvatarToggle({ avatarSrc, fullName }: { avatarSrc?: string; fullName: string }) {
-  const [expanded, setExpanded] = useState(false);
-  
+function AvatarToggle({ avatarSrc, fullName, onClick }: { avatarSrc?: string; fullName: string; onClick?: () => void }) {
   return (
-    <>
-      <div className="relative flex-shrink-0 ml-3">
-        <button 
-          type="button"
-          onClick={() => setExpanded((current) => !current)}
-          title={expanded ? "Clique para ver foto redonda" : "Clique para ampliar a foto"}
-          aria-label={expanded ? "Reduzir foto do perfil" : "Ampliar foto do perfil"}
-          className={`overflow-hidden border-2 border-primary bg-background/80 text-foreground shadow-[0_18px_40px_-18px_hsl(var(--primary)/0.75)] backdrop-blur-md transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] ${
-            expanded 
-              ? 'rounded-xl h-40 w-40 -translate-y-4 shadow-[0_25px_60px_-15px_hsl(var(--primary)/0.6)]' 
-              : 'rounded-full h-20 w-20'
-          }`}
-        >
-          {avatarSrc ? (
-            <img src={avatarSrc} alt={fullName} className="w-full h-full object-cover" />
-          ) : (
-            <div className={`w-full h-full bg-muted flex items-center justify-center text-foreground font-bold ${expanded ? 'text-3xl' : 'text-lg'}`}>
-              {fullName?.[0]?.toUpperCase() || '?'}
-            </div>
-          )}
-        </button>
-      </div>
-    </>
+    <div className="relative flex-shrink-0 ml-3">
+      <button
+        type="button"
+        onClick={onClick}
+        title="Trocar foto principal com a redonda"
+        aria-label="Trocar foto principal com a foto redonda"
+        className="overflow-hidden border-2 border-primary bg-background/80 text-foreground shadow-[0_18px_40px_-18px_hsl(var(--primary)/0.75)] backdrop-blur-md transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] rounded-full h-20 w-20 hover:scale-105 active:scale-95"
+      >
+        {avatarSrc ? (
+          <img src={avatarSrc} alt={fullName} className="w-full h-full object-cover" />
+        ) : (
+          <div className="w-full h-full bg-muted flex items-center justify-center text-foreground font-bold text-lg">
+            {fullName?.[0]?.toUpperCase() || '?'}
+          </div>
+        )}
+      </button>
+    </div>
   );
 }
 
@@ -90,6 +82,7 @@ export function ProfileHeader({
   const [uploading, setUploading] = useState(false);
   const [localAvatarUrl, setLocalAvatarUrl] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState<string>('');
+  const [photosSwapped, setPhotosSwapped] = useState(false);
 
   useEffect(() => {
     const fetchUserEmail = async () => {
@@ -170,6 +163,20 @@ export function ProfileHeader({
   const finalAvatarSrc = localAvatarUrl || profile.avatar_url || undefined;
   const isCouple = Boolean(profile.is_couple && (finalAvatarSrc || profile.partner_avatar_url));
 
+  // Compute which photo goes where based on swap state
+  const mainPhoto = photosSwapped
+    ? (profile.is_couple ? profile.partner_avatar_url || finalAvatarSrc : finalAvatarSrc)
+    : finalAvatarSrc;
+  const roundPhoto = photosSwapped
+    ? finalAvatarSrc
+    : (profile.is_couple ? profile.partner_avatar_url || finalAvatarSrc : finalAvatarSrc);
+  const mainName = photosSwapped && profile.is_couple
+    ? profile.full_name
+    : profile.full_name;
+  const roundName = photosSwapped
+    ? profile.full_name
+    : (profile.is_couple ? profile.partner_name || profile.full_name : profile.full_name);
+
   const SettingsMenu = () => (
     <div className="absolute top-4 right-4 flex items-center gap-2 z-30">
       {showAccountSwitcher && <AccountSwitcher />}
@@ -210,23 +217,23 @@ export function ProfileHeader({
               />
               {isOwnProfile && <SettingsMenu />}
             </>
-          ) : finalAvatarSrc ? (
+          ) : mainPhoto ? (
             <>
               <img
-                key={finalAvatarSrc}
-                src={finalAvatarSrc}
-                alt={profile.full_name}
-                className="w-full h-full object-cover"
+                key={mainPhoto}
+                src={mainPhoto}
+                alt={mainName}
+                className="w-full h-full object-cover transition-opacity duration-500"
                 loading="eager"
                 onError={(e) => {
                   const target = e.currentTarget;
-                  if (!finalAvatarSrc.includes('retry=1')) {
+                  if (!mainPhoto.includes('retry=1')) {
                     try {
-                      const url = new URL(finalAvatarSrc);
+                      const url = new URL(mainPhoto);
                       url.searchParams.set('retry', '1');
                       target.src = url.toString();
                     } catch {
-                      target.src = `${finalAvatarSrc}?retry=1`;
+                      target.src = `${mainPhoto}?retry=1`;
                     }
                   } else {
                     target.style.display = 'none';
@@ -277,10 +284,11 @@ export function ProfileHeader({
               <PrivateGalleryPreview profileId={profile.id} isOwnProfile={isOwnProfile} />
             </div>
 
-            {/* Round avatar in the corner - clickable toggle */}
+            {/* Round avatar in the corner - click swaps with main photo */}
             <AvatarToggle 
-              avatarSrc={profile.is_couple ? profile.partner_avatar_url || finalAvatarSrc : finalAvatarSrc} 
-              fullName={profile.is_couple ? profile.partner_name || profile.full_name : profile.full_name} 
+              avatarSrc={roundPhoto} 
+              fullName={roundName}
+              onClick={() => setPhotosSwapped((s) => !s)}
             />
           </div>
         </div>

@@ -20,8 +20,15 @@ export default function Radar() {
   const navigate = useNavigate();
   const user = useUser();
   const [users, setUsers] = useState<RadarUser[]>([]);
-  const [statusText, setStatusText] = useState("ESTOU NA ACADEMIA 🏋️\nAlguem aqui ?");
+  const [statusText, setStatusText] = useState(() => {
+    return localStorage.getItem("radar_status_text") || "ESTOU NA ACADEMIA 🏋️\nAlguem aqui ?";
+  });
   const [editing, setEditing] = useState(false);
+
+  // Persist status text whenever it changes
+  useEffect(() => {
+    localStorage.setItem("radar_status_text", statusText);
+  }, [statusText]);
 
   useEffect(() => {
     const fetchUsers = async () => {
@@ -64,7 +71,7 @@ export default function Radar() {
     <div className="min-h-screen bg-[hsl(260,40%,15%)] flex flex-col">
       <Header title="Radar" />
 
-      <div className="flex-1 flex flex-col items-center pt-16 pb-20 px-4">
+      <div className="flex-1 flex flex-col items-center pt-24 pb-20 px-4">
         {/* Status text */}
         <div className="text-center mb-6 relative">
           {editing ? (
