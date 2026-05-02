@@ -17,33 +17,25 @@ import { useRegisterVisit } from "@/hooks/useProfileInteractions";
 import { useUser } from "@supabase/auth-helpers-react";
 
 
-function AvatarToggle({ avatarSrc, fullName }: { avatarSrc?: string; fullName: string }) {
-  const [expanded, setExpanded] = useState(false);
-  
+function AvatarToggle({ avatarSrc, fullName, onClick }: { avatarSrc?: string; fullName: string; onClick?: () => void }) {
   return (
-    <>
-      <div className="relative flex-shrink-0 ml-3">
-        <button 
-          type="button"
-          onClick={() => setExpanded((current) => !current)}
-          title={expanded ? "Clique para ver foto redonda" : "Clique para ampliar a foto"}
-          aria-label={expanded ? "Reduzir foto do perfil" : "Ampliar foto do perfil"}
-          className={`overflow-hidden border-2 border-primary bg-background/80 text-foreground shadow-[0_18px_40px_-18px_hsl(var(--primary)/0.75)] backdrop-blur-md transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] ${
-            expanded 
-              ? 'rounded-xl h-40 w-40 -translate-y-4 shadow-[0_25px_60px_-15px_hsl(var(--primary)/0.6)]' 
-              : 'rounded-full h-20 w-20'
-          }`}
-        >
-          {avatarSrc ? (
-            <img src={avatarSrc} alt={fullName} className="w-full h-full object-cover" />
-          ) : (
-            <div className={`w-full h-full bg-muted flex items-center justify-center text-foreground font-bold ${expanded ? 'text-3xl' : 'text-lg'}`}>
-              {fullName?.[0]?.toUpperCase() || '?'}
-            </div>
-          )}
-        </button>
-      </div>
-    </>
+    <div className="relative flex-shrink-0 ml-3">
+      <button
+        type="button"
+        onClick={onClick}
+        title="Trocar foto principal com a redonda"
+        aria-label="Trocar foto principal com a foto redonda"
+        className="overflow-hidden border-2 border-primary bg-background/80 text-foreground shadow-[0_18px_40px_-18px_hsl(var(--primary)/0.75)] backdrop-blur-md transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] rounded-full h-20 w-20 hover:scale-105 active:scale-95"
+      >
+        {avatarSrc ? (
+          <img src={avatarSrc} alt={fullName} className="w-full h-full object-cover" />
+        ) : (
+          <div className="w-full h-full bg-muted flex items-center justify-center text-foreground font-bold text-lg">
+            {fullName?.[0]?.toUpperCase() || '?'}
+          </div>
+        )}
+      </button>
+    </div>
   );
 }
 
