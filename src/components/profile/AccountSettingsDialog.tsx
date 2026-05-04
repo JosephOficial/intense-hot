@@ -54,9 +54,26 @@ export function AccountSettingsDialog({
   const [formData, setFormData] = useState({
     full_name: profile.full_name || '',
     city: profile.city || '',
-    phone: profile.phone || '',
+    phone: '',
     email: userEmail || '',
   });
+
+  // Load private phone separately (lives in profiles_private table)
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      if (!profile.user_id) return;
+      const { data } = await supabase
+        .from('profiles_private')
+        .select('phone')
+        .eq('user_id', profile.user_id)
+        .maybeSingle();
+      if (!cancelled && data?.phone) {
+        setFormData(prev => ({ ...prev, phone: data.phone || '' }));
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [profile.user_id]);
 
   const handleRadioToggle = (checked: boolean) => {
     setRadioVisible(checked);
