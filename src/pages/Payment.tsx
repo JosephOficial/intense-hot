@@ -56,12 +56,12 @@ export default function Payment() {
       dueDate.setDate(dueDate.getDate() + 45);
 
       const { error } = await supabase
-        .from('profiles')
-        .update({ 
+        .from('profiles_private')
+        .upsert({
+          user_id: user?.id,
           payment_status: 'pending',
           payment_due_date: dueDate.toISOString()
-        })
-        .eq('user_id', user?.id);
+        }, { onConflict: 'user_id' });
 
       if (error) throw error;
 
