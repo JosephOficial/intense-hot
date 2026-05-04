@@ -13,7 +13,7 @@ export function PremiumBlurOverlay({ onPaymentSuccess }: PremiumBlurOverlayProps
     <>
       {/* Blur overlay covering the chat content */}
       <div className="absolute inset-0 z-30 pointer-events-none" style={{ top: '144px' }}>
-        <div className="w-full h-full backdrop-blur-md bg-black/10" />
+        <div className="w-full h-full backdrop-blur-sm bg-black/5" />
       </div>
 
       {/* Small banner at top */}
