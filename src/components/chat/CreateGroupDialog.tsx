@@ -155,16 +155,16 @@ export function CreateGroupDialog({ open, onOpenChange, onSuccess }: CreateGroup
       // Upload da imagem se houver
       if (groupImage) {
         const fileExt = groupImage.name.split('.').pop();
-        const fileName = `${user.id}-${Date.now()}.${fileExt}`;
+        const fileName = `${user.id}/group-images/${user.id}-${Date.now()}.${fileExt}`;
         const { error: uploadError, data } = await supabase.storage
           .from('chat-media')
-          .upload(`group-images/${fileName}`, groupImage);
+          .upload(fileName, groupImage);
 
         if (uploadError) throw uploadError;
 
         const { data: { publicUrl } } = supabase.storage
           .from('chat-media')
-          .getPublicUrl(`group-images/${fileName}`);
+          .getPublicUrl(fileName);
 
         imageUrl = publicUrl;
       }
