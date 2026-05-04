@@ -244,10 +244,12 @@ export const ChatInput = memo(function ChatInput({ groupId, onSendMessage, reply
     }
 
     const file = new File([audioBlob], `audio-message.${ext}`, { type: mime });
-    const filePath = `${groupId}/${crypto.randomUUID()}.${ext}`;
+    const supabase = (await import("@/integrations/supabase/client")).supabase;
+    const { data: { user: _u } } = await supabase.auth.getUser();
+    if (!_u) { toast.error("Não autenticado"); cancelRecording(); return; }
+    const filePath = `${_u.id}/${groupId}/${crypto.randomUUID()}.${ext}`;
 
     try {
-      const supabase = (await import("@/integrations/supabase/client")).supabase;
 
       const { error: uploadError } = await supabase
         .storage
