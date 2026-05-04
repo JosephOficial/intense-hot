@@ -286,9 +286,7 @@ export function RegisterForm() {
         profileData.referrals = 0;
       }
       
-      if (hasReferredByColumn && referrerId) {
-        profileData.referred_by = referrerId;
-      }
+      // referred_by lives in profiles_private now
       
       // Use insert since unique constraint prevents duplicates
       const { error: mutationError } = await supabase
@@ -297,6 +295,13 @@ export function RegisterForm() {
 
       if (mutationError) {
         throw mutationError;
+      }
+
+      // Insert private row with referred_by if applicable
+      if (referrerId) {
+        await supabase
+          .from('profiles_private')
+          .upsert({ user_id: user.id, referred_by: referrerId }, { onConflict: 'user_id' });
       }
 
       toast({

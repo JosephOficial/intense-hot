@@ -23,7 +23,7 @@ serve(async (req) => {
     // 1. Buscar perfil do pagante
     const { data: payerProfile, error: payerError } = await supabase
       .from('profiles')
-      .select('id, referred_by')
+      .select('id')
       .eq('user_id', user_id)
       .single()
     
@@ -34,15 +34,25 @@ serve(async (req) => {
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
       )
     }
+
+    // Read referred_by from profiles_private (sensitive)
+    const { data: privateRow } = await supabase
+      .from('profiles_private')
+      .select('referred_by')
+      .eq('user_id', user_id)
+      .maybeSingle()
+
+    const referredBy = privateRow?.referred_by
     
     // 2. Verificar se foi indicado por alguém
-    if (!payerProfile.referred_by) {
+    if (!referredBy) {
       console.log('ℹ️ User was not referred by anyone')
       return new Response(
         JSON.stringify({ message: 'No commission - no referrer' }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
       )
     }
+    (payerProfile as any).referred_by = referredBy
     
     // 3. Calcular comissão (60%)
     const commissionAmount = Math.floor(amount_cents * 0.60)

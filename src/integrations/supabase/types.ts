@@ -783,7 +783,6 @@ export type Database = {
           average_rating: number | null
           bio: string | null
           city: string
-          contact_info: Json | null
           created_at: string
           full_name: string
           id: string
@@ -792,19 +791,14 @@ export type Database = {
           is_couple: boolean | null
           joined_ranking_at: string | null
           marital_status: string
-          paid_at: string | null
           partner_age: number | null
           partner_avatar_url: string | null
           partner_name: string | null
-          payment_due_date: string | null
-          payment_status: string | null
-          phone: string | null
           privacy_settings: Json
           rating_count: number | null
           rating_sum: number | null
           referral_code: string | null
           referrals: number | null
-          referred_by: string | null
           state: string
           updated_at: string
           user_id: string | null
@@ -817,7 +811,6 @@ export type Database = {
           average_rating?: number | null
           bio?: string | null
           city: string
-          contact_info?: Json | null
           created_at?: string
           full_name: string
           id?: string
@@ -826,19 +819,14 @@ export type Database = {
           is_couple?: boolean | null
           joined_ranking_at?: string | null
           marital_status: string
-          paid_at?: string | null
           partner_age?: number | null
           partner_avatar_url?: string | null
           partner_name?: string | null
-          payment_due_date?: string | null
-          payment_status?: string | null
-          phone?: string | null
           privacy_settings?: Json
           rating_count?: number | null
           rating_sum?: number | null
           referral_code?: string | null
           referrals?: number | null
-          referred_by?: string | null
           state: string
           updated_at?: string
           user_id?: string | null
@@ -851,7 +839,6 @@ export type Database = {
           average_rating?: number | null
           bio?: string | null
           city?: string
-          contact_info?: Json | null
           created_at?: string
           full_name?: string
           id?: string
@@ -860,33 +847,56 @@ export type Database = {
           is_couple?: boolean | null
           joined_ranking_at?: string | null
           marital_status?: string
-          paid_at?: string | null
           partner_age?: number | null
           partner_avatar_url?: string | null
           partner_name?: string | null
-          payment_due_date?: string | null
-          payment_status?: string | null
-          phone?: string | null
           privacy_settings?: Json
           rating_count?: number | null
           rating_sum?: number | null
           referral_code?: string | null
           referrals?: number | null
-          referred_by?: string | null
           state?: string
           updated_at?: string
           user_id?: string | null
           username?: string | null
         }
-        Relationships: [
-          {
-            foreignKeyName: "profiles_referred_by_fkey"
-            columns: ["referred_by"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
+      }
+      profiles_private: {
+        Row: {
+          contact_info: Json | null
+          created_at: string
+          paid_at: string | null
+          payment_due_date: string | null
+          payment_status: string | null
+          phone: string | null
+          referred_by: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          contact_info?: Json | null
+          created_at?: string
+          paid_at?: string | null
+          payment_due_date?: string | null
+          payment_status?: string | null
+          phone?: string | null
+          referred_by?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          contact_info?: Json | null
+          created_at?: string
+          paid_at?: string | null
+          payment_due_date?: string | null
+          payment_status?: string | null
+          phone?: string | null
+          referred_by?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       room_countdowns: {
         Row: {

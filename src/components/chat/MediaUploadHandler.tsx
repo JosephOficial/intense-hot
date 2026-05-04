@@ -18,9 +18,11 @@ export function MediaUploadHandler({ groupId, onSendMessage }: MediaUploadHandle
 
   const handleFileUpload = async (file: File, type: "image" | "video", isTemporary = false) => {
     try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Not authenticated");
       const fileExt = file.name.split('.').pop();
-      const basePath = isTemporary ? `${groupId}/temporary` : `${groupId}`;
-      const filePath = `${basePath}/${crypto.randomUUID()}.${fileExt}`;
+      const tempSegment = isTemporary ? '/temporary' : '';
+      const filePath = `${user.id}/${groupId}${tempSegment}/${crypto.randomUUID()}.${fileExt}`;
 
       const { error: uploadError } = await supabase.storage
         .from('chat-media')
