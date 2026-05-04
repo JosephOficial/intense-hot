@@ -288,10 +288,10 @@ export const ChatInput = memo(function ChatInput({ groupId, onSendMessage, reply
     const file = event.target.files?.[0];
     if (!file) return;
     const fileExt = file.name.split('.').pop();
-    const filePath = `${groupId}/${crypto.randomUUID()}.${fileExt}`;
-
-    // Import dinamicamente o supabase (igual MediaUploadHandler)
     const supabase = (await import("@/integrations/supabase/client")).supabase;
+    const { data: { user: _u } } = await supabase.auth.getUser();
+    if (!_u) return;
+    const filePath = `${_u.id}/${groupId}/${crypto.randomUUID()}.${fileExt}`;
     const { error: uploadError } = await supabase
       .storage
       .from('chat-media')
