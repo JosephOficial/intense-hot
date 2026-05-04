@@ -86,11 +86,16 @@ export function AccountSettingsDialog({
         .update({
           full_name: formData.full_name,
           city: formData.city,
-          phone: formData.phone,
         })
         .eq('user_id', profile.user_id);
 
       if (profileError) throw profileError;
+
+      const { error: privateError } = await supabase
+        .from('profiles_private')
+        .upsert({ user_id: profile.user_id, phone: formData.phone }, { onConflict: 'user_id' });
+
+      if (privateError) throw privateError;
 
       // Se o email mudou, atualizar no auth
       if (formData.email !== userEmail) {
