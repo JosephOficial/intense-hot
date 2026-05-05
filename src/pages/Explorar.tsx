@@ -214,45 +214,59 @@ const Explorar = () => {
       </ScrollArea>
 
       {selectedVideoIndex !== null && (
-        <div className="fixed inset-0 bg-black z-50 flex items-center justify-center">
+        <div className="fixed inset-0 bg-black z-[100] flex flex-col">
+          {/* Vídeo TikTok-style fullscreen */}
           <video
+            ref={videoRef}
             src={videos[selectedVideoIndex].video_url}
-            className="w-full h-full object-contain"
-            controls
+            className="absolute inset-0 w-full h-full object-cover"
             autoPlay
+            playsInline
+            controls={false}
+            onTimeUpdate={handleTimeUpdate}
             key={videos[selectedVideoIndex].id}
           />
-          
-          {/* Botão X - Fechar */}
-          <button
-            onClick={closeVideo}
-            className="absolute top-4 right-4 z-50 bg-black/50 hover:bg-black/70 rounded-full p-3 text-white transition-colors"
-            aria-label="Fechar vídeo"
-          >
-            <X className="w-6 h-6" />
-          </button>
-          
-          {/* Seta Esquerda - Vídeo Anterior */}
+
+          {/* Setas de navegação */}
           <button
             onClick={goToPreviousVideo}
-            className="absolute left-4 top-1/2 -translate-y-1/2 z-50 bg-black/50 hover:bg-black/70 rounded-full p-3 text-white transition-colors"
+            className="absolute left-2 top-1/2 -translate-y-1/2 z-10 bg-black/40 hover:bg-black/60 rounded-full p-2 text-white"
             aria-label="Vídeo anterior"
           >
-            <ChevronLeft className="w-8 h-8" />
+            <ChevronLeft className="w-6 h-6" />
           </button>
-          
-          {/* Seta Direita - Próximo Vídeo */}
           <button
             onClick={goToNextVideo}
-            className="absolute right-4 top-1/2 -translate-y-1/2 z-50 bg-black/50 hover:bg-black/70 rounded-full p-3 text-white transition-colors"
+            className="absolute right-2 top-1/2 -translate-y-1/2 z-10 bg-black/40 hover:bg-black/60 rounded-full p-2 text-white"
             aria-label="Próximo vídeo"
           >
-            <ChevronRight className="w-8 h-8" />
+            <ChevronRight className="w-6 h-6" />
           </button>
-          
-          {/* Indicador de posição */}
-          <div className="absolute bottom-20 left-1/2 -translate-x-1/2 bg-black/70 text-white px-4 py-2 rounded-full text-sm">
+
+          {/* Indicador */}
+          <div className="absolute top-4 left-1/2 -translate-x-1/2 bg-black/60 text-white px-3 py-1 rounded-full text-xs z-10">
             {selectedVideoIndex + 1} / {videos.length}
+          </div>
+
+          {/* Footer: opção 1 semana + botão FECHAR (últimos 3s) */}
+          <div className="absolute bottom-0 left-0 right-0 p-6 pb-10 bg-gradient-to-t from-black/80 to-transparent flex flex-col items-center gap-4 z-10">
+            <label className="flex items-center gap-2 text-white text-sm bg-black/40 px-3 py-2 rounded-full backdrop-blur-md">
+              <Checkbox
+                checked={hideForWeek}
+                onCheckedChange={(c) => setHideForWeek(c as boolean)}
+                className="border-white/60 data-[state=checked]:bg-primary"
+              />
+              Não mostrar por 1 semana
+            </label>
+
+            {showCloseButton && (
+              <button
+                onClick={closeVideo}
+                className="w-full max-w-xs animate-fade-in bg-primary hover:bg-primary/90 text-primary-foreground font-bold py-4 rounded-full text-lg shadow-2xl"
+              >
+                FECHAR
+              </button>
+            )}
           </div>
         </div>
       )}
