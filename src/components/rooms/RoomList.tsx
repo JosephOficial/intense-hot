@@ -37,14 +37,17 @@ export function RoomList({ rooms, onGroupClick, groupMessageCounts }: RoomListPr
   const [selectedRoomData, setSelectedRoomData] = useState<{ id: string; name: string } | null>(null);
 
   const shouldShowVideo = (roomId: string) => {
+    const now = Date.now();
+
+    // Bloqueio "1 semana" (timestamp futuro até quando NÃO mostrar)
+    const weekUntil = localStorage.getItem(`room-video-week-${roomId}`);
+    if (weekUntil && now < parseInt(weekUntil)) return false;
+
     const lastShown = localStorage.getItem(`room-video-${roomId}`);
     if (!lastShown) return true;
 
-    const now = new Date().getTime();
-    const lastShownTime = parseInt(lastShown);
-    const twelveHours = 12 * 60 * 60 * 1000; // 12 hours in milliseconds
-
-    return now - lastShownTime > twelveHours;
+    const twelveHours = 12 * 60 * 60 * 1000;
+    return now - parseInt(lastShown) > twelveHours;
   };
 
   const handleRoomClick = (roomId: string, roomName: string) => {

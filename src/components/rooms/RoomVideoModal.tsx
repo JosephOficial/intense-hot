@@ -1,12 +1,4 @@
-import { useState } from "react";
-import { X } from "lucide-react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+import { useEffect, useRef, useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 
 interface RoomVideoModalProps {
@@ -17,58 +9,76 @@ interface RoomVideoModalProps {
 }
 
 export function RoomVideoModal({ roomId, roomName, open, onOpenChange }: RoomVideoModalProps) {
-  const [dontShowAgain, setDontShowAgain] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [showCloseButton, setShowCloseButton] = useState(false);
+  const [hideForWeek, setHideForWeek] = useState(false);
+
+  useEffect(() => {
+    if (!open) {
+      setShowCloseButton(false);
+    }
+  }, [open]);
+
+  const handleTimeUpdate = () => {
+    const v = videoRef.current;
+    if (!v || !v.duration || isNaN(v.duration)) return;
+    const remaining = v.duration - v.currentTime;
+    setShowCloseButton(remaining <= 3);
+  };
 
   const handleClose = () => {
-    if (dontShowAgain) {
-      const now = new Date().getTime();
+    const now = Date.now();
+    if (hideForWeek) {
+      // 7 dias
+      localStorage.setItem(`room-video-${roomId}`, (now + 7 * 24 * 60 * 60 * 1000 - 12 * 60 * 60 * 1000).toString());
+      // shouldShowVideo compara now - lastShownTime > 12h, então salvamos um timestamp futuro para travar 1 semana
+      localStorage.setItem(`room-video-week-${roomId}`, (now + 7 * 24 * 60 * 60 * 1000).toString());
+    } else {
       localStorage.setItem(`room-video-${roomId}`, now.toString());
     }
     onOpenChange(false);
   };
 
+  if (!open) return null;
+
   return (
-    <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-[600px] bg-dark-lighter/60 backdrop-blur-xl border border-white/10 text-white shadow-2xl">
-        <DialogHeader>
-          <DialogTitle className="text-xl font-bold text-primary">
-            Como funciona a sala {roomName}
-          </DialogTitle>
-          <Button
-            variant="ghost"
-            className="absolute right-4 top-4 rounded-full opacity-70 ring-offset-background transition-opacity hover:opacity-100 hover:bg-primary/20"
-            onClick={handleClose}
-          >
-            <X className="h-4 w-4" />
-          </Button>
-        </DialogHeader>
+    <div className="fixed inset-0 z-[100] bg-black flex flex-col">
+      {/* Título superior */}
+      <div className="absolute top-0 left-0 right-0 z-10 p-4 bg-gradient-to-b from-black/70 to-transparent text-white text-center">
+        <p className="text-sm font-semibold truncate">Como funciona a sala {roomName}</p>
+      </div>
 
-        <div className="aspect-video w-full bg-black/40 rounded-lg overflow-hidden border border-white/5">
-          <video
-            className="w-full h-full object-cover"
-            controls
-            autoPlay
-            src={`/videos/room-${roomId}-tutorial.mp4`}
-          >
-            Seu navegador não suporta o elemento de vídeo.
-          </video>
-        </div>
+      {/* Vídeo fullscreen estilo TikTok */}
+      <video
+        ref={videoRef}
+        className="absolute inset-0 w-full h-full object-cover"
+        src={`/videos/room-${roomId}-tutorial.mp4`}
+        autoPlay
+        playsInline
+        controls={false}
+        onTimeUpdate={handleTimeUpdate}
+      />
 
-        <div className="flex items-center space-x-2 mt-4">
+      {/* Footer com botão FECHAR (somente nos últimos 3s) */}
+      <div className="absolute bottom-0 left-0 right-0 p-6 pb-10 bg-gradient-to-t from-black/80 to-transparent flex flex-col items-center gap-4 z-10">
+        <label className="flex items-center gap-2 text-white text-sm bg-black/40 px-3 py-2 rounded-full backdrop-blur-md">
           <Checkbox
-            id="dont-show"
-            checked={dontShowAgain}
-            onCheckedChange={(checked) => setDontShowAgain(checked as boolean)}
-            className="border-primary/50 data-[state=checked]:bg-primary data-[state=checked]:text-dark"
+            checked={hideForWeek}
+            onCheckedChange={(c) => setHideForWeek(c as boolean)}
+            className="border-white/60 data-[state=checked]:bg-primary"
           />
-          <label
-            htmlFor="dont-show"
-            className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-gray-300"
+          Não mostrar por 1 semana
+        </label>
+
+        {showCloseButton && (
+          <button
+            onClick={handleClose}
+            className="w-full max-w-xs animate-fade-in bg-primary hover:bg-primary/90 text-primary-foreground font-bold py-4 rounded-full text-lg shadow-2xl"
           >
-            Não mostrar novamente
-          </label>
-        </div>
-      </DialogContent>
-    </Dialog>
+            FECHAR
+          </button>
+        )}
+      </div>
+    </div>
   );
 }
