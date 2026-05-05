@@ -97,22 +97,53 @@ const Explorar = () => {
   //   }
   // };
 
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [showCloseButton, setShowCloseButton] = useState(false);
+  const [hideForWeek, setHideForWeek] = useState(false);
+
+  const shouldShowVideo = (videoId: string) => {
+    const weekUntil = localStorage.getItem(`explorar-video-week-${videoId}`);
+    if (weekUntil && Date.now() < parseInt(weekUntil)) return false;
+    return true;
+  };
+
   const handleVideoClick = (index: number) => {
+    const v = videos[index];
+    if (!shouldShowVideo(v.id)) {
+      toast({ title: "Vídeo oculto", description: "Você optou por não ver este vídeo por 1 semana." });
+      return;
+    }
+    setShowCloseButton(false);
+    setHideForWeek(false);
     setSelectedVideoIndex(index);
   };
 
   const closeVideo = () => {
+    if (selectedVideoIndex !== null && hideForWeek) {
+      const id = videos[selectedVideoIndex].id;
+      localStorage.setItem(`explorar-video-week-${id}`, (Date.now() + 7 * 24 * 60 * 60 * 1000).toString());
+    }
     setSelectedVideoIndex(null);
+  };
+
+  const handleTimeUpdate = () => {
+    const v = videoRef.current;
+    if (!v || !v.duration || isNaN(v.duration)) return;
+    setShowCloseButton(v.duration - v.currentTime <= 3);
   };
 
   const goToNextVideo = () => {
     if (selectedVideoIndex !== null) {
+      setShowCloseButton(false);
+      setHideForWeek(false);
       setSelectedVideoIndex((selectedVideoIndex + 1) % videos.length);
     }
   };
 
   const goToPreviousVideo = () => {
     if (selectedVideoIndex !== null) {
+      setShowCloseButton(false);
+      setHideForWeek(false);
       setSelectedVideoIndex((selectedVideoIndex - 1 + videos.length) % videos.length);
     }
   };
