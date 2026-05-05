@@ -52,11 +52,13 @@ export function RoomVideoModal({ roomId, roomName, open, onOpenChange }: RoomVid
       <video
         ref={videoRef}
         className="absolute inset-0 w-full h-full object-cover"
-        src={`/videos/room-${roomId}-tutorial.mp4`}
+        src={`https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4`}
         autoPlay
         playsInline
+        muted
         controls={false}
         onTimeUpdate={handleTimeUpdate}
+        onError={(e) => console.warn('Video error', e)}
       />
 
       {/* Footer com botão FECHAR (somente nos últimos 3s) */}
