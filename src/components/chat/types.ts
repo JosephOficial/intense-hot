@@ -1,4 +1,4 @@
-export type MessageType = "text" | "image" | "audio" | "emoji" | "gif" | "video" | "temporary_image" | "temporary_video" | "premium_emoticon" | "custom_sticker" | "msn_emoticon" | "gallery_access";
+export type MessageType = "text" | "image" | "audio" | "emoji" | "gif" | "video" | "temporary_image" | "temporary_video" | "premium_emoticon" | "custom_sticker" | "msn_emoticon" | "gallery_access" | "couple_presentation";
 
 export interface Message {
   id: string;

@@ -6,6 +6,7 @@ import { AudioMessage } from "./AudioMessage";
 import { TextMessage } from "./TextMessage";
 import { TemporaryMediaMessage } from "./TemporaryMediaMessage";
 import { MSNEmoticonDisplay } from "./MSNEmoticons";
+import { CouplePresentationMessage } from "./CouplePresentationMessage";
 import { Sparkles, Plus, Check, Unlock } from "lucide-react";
 import { Button } from "../ui/button";
 import { cn } from "@/lib/utils";
@@ -41,6 +42,11 @@ export const MessageContent = memo(function MessageContent({
   }, [message.content, message.file_url, message.type]);
 
   const { contentUrl, isTemporaryMedia, isImageType, isVideoType } = mediaContent;
+
+  // Couple presentation
+  if (message.type === 'couple_presentation') {
+    return <CouplePresentationMessage message={message} />;
+  }
 
   // Gallery access notification
   if (message.type === 'gallery_access') {
