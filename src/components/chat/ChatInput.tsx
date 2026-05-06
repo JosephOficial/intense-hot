@@ -18,6 +18,8 @@ import { usePresence } from "./usePresence";
 import { useSession } from "@supabase/auth-helpers-react";
 import { useAdminCheck } from "@/hooks/useAdminCheck";
 import { AdminColorSettings } from "@/components/admin/AdminColorSettings";
+import { CouplePresentationDialog } from "./CouplePresentationDialog";
+import { Heart } from "lucide-react";
 
 interface ChatInputProps {
   groupId: string;
@@ -32,6 +34,7 @@ export const ChatInput = memo(function ChatInput({ groupId, onSendMessage, reply
   const [isPaused, setIsPaused] = useState(false);
   const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const [showPresentation, setShowPresentation] = useState(false);
   const [hasPremiumAccess, setHasPremiumAccess] = useState(false); // TODO: Conectar com sistema de pagamento
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const audioFileInputRef = useRef<HTMLInputElement>(null);
@@ -339,6 +342,17 @@ export const ChatInput = memo(function ChatInput({ groupId, onSendMessage, reply
         )}
 
       <div className="flex items-center space-x-2">
+        {/* Apresentação do casal */}
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => setShowPresentation(true)}
+          className="text-pink-400 hover:text-pink-300 shrink-0"
+          aria-label="Apresentação do casal"
+        >
+          <Heart className="h-5 w-5" />
+        </Button>
+
         {/* Engrenagem de configurações de cores para ADM */}
         {adminInfo?.isAdmin && userId && (
           <AdminColorSettings userId={userId}>
@@ -458,6 +472,16 @@ export const ChatInput = memo(function ChatInput({ groupId, onSendMessage, reply
         )}
         </div>
       </div>
+
+      <CouplePresentationDialog
+        open={showPresentation}
+        onOpenChange={setShowPresentation}
+        groupId={groupId}
+        userId={userId}
+        onSend={async (content, type) => {
+          await onSendMessage(content, type);
+        }}
+      />
     </>
   );
 });

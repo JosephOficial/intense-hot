@@ -1,0 +1,2 @@
+ALTER TABLE public.messages DROP CONSTRAINT IF EXISTS messages_type_check;
+ALTER TABLE public.messages ADD CONSTRAINT messages_type_check CHECK (type IN ('text', 'image', 'audio', 'emoji', 'gif', 'video', 'temporary_image', 'temporary_video', 'premium_emoticon', 'custom_sticker', 'msn_emoticon', 'gallery_access', 'couple_presentation'));
