@@ -8,74 +8,144 @@ interface RoomVideoModalProps {
   onOpenChange: (open: boolean) => void;
 }
 
+const YT_VIDEO_ID = "2Cl5bVdD25Y";
+
+declare global {
+  interface Window {
+    YT: any;
+    onYouTubeIframeAPIReady: () => void;
+  }
+}
+
+function loadYouTubeAPI(): Promise<any> {
+  return new Promise((resolve) => {
+    if (window.YT && window.YT.Player) return resolve(window.YT);
+    const existing = document.querySelector('script[src="https://www.youtube.com/iframe_api"]');
+    if (!existing) {
+      const tag = document.createElement("script");
+      tag.src = "https://www.youtube.com/iframe_api";
+      document.body.appendChild(tag);
+    }
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => {
+      prev?.();
+      resolve(window.YT);
+    };
+  });
+}
+
 export function RoomVideoModal({ roomId, roomName, open, onOpenChange }: RoomVideoModalProps) {
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const playerRef = useRef<any>(null);
+  const intervalRef = useRef<number | null>(null);
   const [showCloseButton, setShowCloseButton] = useState(false);
-  const [hideForWeek, setHideForWeek] = useState(false);
+  const [hideForever, setHideForever] = useState(false);
 
   useEffect(() => {
     if (!open) {
       setShowCloseButton(false);
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+      if (playerRef.current?.destroy) {
+        try { playerRef.current.destroy(); } catch {}
+        playerRef.current = null;
+      }
+      return;
     }
+
+    let cancelled = false;
+    loadYouTubeAPI().then((YT) => {
+      if (cancelled || !containerRef.current) return;
+      playerRef.current = new YT.Player(containerRef.current, {
+        videoId: YT_VIDEO_ID,
+        playerVars: {
+          autoplay: 1,
+          playsinline: 1,
+          controls: 0,
+          modestbranding: 1,
+          rel: 0,
+          showinfo: 0,
+          fs: 0,
+        },
+        events: {
+          onReady: (e: any) => {
+            try { e.target.playVideo(); } catch {}
+            intervalRef.current = window.setInterval(() => {
+              try {
+                const dur = e.target.getDuration?.() || 0;
+                const cur = e.target.getCurrentTime?.() || 0;
+                if (dur > 0 && dur - cur <= 3) setShowCloseButton(true);
+              } catch {}
+            }, 300);
+          },
+          onStateChange: (e: any) => {
+            // 0 = ended
+            if (e.data === 0) setShowCloseButton(true);
+          },
+        },
+      });
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, [open]);
 
-  const handleTimeUpdate = () => {
-    const v = videoRef.current;
-    if (!v || !v.duration || isNaN(v.duration)) return;
-    const remaining = v.duration - v.currentTime;
-    setShowCloseButton(remaining <= 3);
-  };
-
   const handleClose = () => {
-    const now = Date.now();
-    if (hideForWeek) {
-      // 7 dias
-      localStorage.setItem(`room-video-${roomId}`, (now + 7 * 24 * 60 * 60 * 1000 - 12 * 60 * 60 * 1000).toString());
-      // shouldShowVideo compara now - lastShownTime > 12h, então salvamos um timestamp futuro para travar 1 semana
-      localStorage.setItem(`room-video-week-${roomId}`, (now + 7 * 24 * 60 * 60 * 1000).toString());
-    } else {
-      localStorage.setItem(`room-video-${roomId}`, now.toString());
+    if (hideForever) {
+      localStorage.setItem(`room-video-hide-${roomId}`, "1");
     }
+    localStorage.setItem(`room-video-${roomId}`, Date.now().toString());
     onOpenChange(false);
   };
 
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] bg-black flex flex-col">
-      {/* Título superior */}
-      <div className="absolute top-0 left-0 right-0 z-10 p-4 bg-gradient-to-b from-black/70 to-transparent text-white text-center">
-        <p className="text-sm font-semibold truncate">Como funciona a sala {roomName}</p>
+    <div className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-sm flex flex-col p-4 sm:p-8">
+      {/* Título elegante */}
+      <div className="text-center pt-2 pb-4">
+        <p className="text-[10px] tracking-[0.4em] text-white/50 uppercase mb-1">Bem-vindo a</p>
+        <h2
+          className="text-2xl sm:text-3xl font-light text-white tracking-wide"
+          style={{ fontFamily: "'Playfair Display', 'Cormorant Garamond', Georgia, serif", fontStyle: "italic" }}
+        >
+          Como funciona a sala
+        </h2>
+        <div className="mx-auto mt-2 h-px w-16 bg-gradient-to-r from-transparent via-white/60 to-transparent" />
+        <p
+          className="mt-2 text-lg sm:text-xl font-semibold text-white tracking-[0.2em]"
+          style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+        >
+          {roomName}
+        </p>
       </div>
 
-      {/* Vídeo fullscreen estilo TikTok */}
-      <video
-        ref={videoRef}
-        className="absolute inset-0 w-full h-full object-cover"
-        src={`https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4`}
-        autoPlay
-        playsInline
-        muted
-        controls={false}
-        onTimeUpdate={handleTimeUpdate}
-        onError={(e) => console.warn('Video error', e)}
-      />
+      {/* Vídeo com bordas */}
+      <div className="flex-1 flex items-center justify-center min-h-0">
+        <div className="relative w-full max-w-md aspect-[9/16] rounded-2xl overflow-hidden shadow-2xl ring-1 ring-white/10 bg-black">
+          <div ref={containerRef} className="absolute inset-0 w-full h-full" />
+          <div className="absolute inset-0 pointer-events-none" />
+        </div>
+      </div>
 
-      {/* Footer com botão FECHAR (somente nos últimos 3s) */}
-      <div className="absolute bottom-0 left-0 right-0 p-6 pb-10 bg-gradient-to-t from-black/80 to-transparent flex flex-col items-center gap-4 z-10">
-        <label className="flex items-center gap-2 text-white text-sm bg-black/40 px-3 py-2 rounded-full backdrop-blur-md">
+      {/* Footer */}
+      <div className="pt-4 pb-2 flex flex-col items-center gap-3">
+        <label className="flex items-center gap-2 text-white text-sm bg-white/10 px-4 py-2 rounded-full backdrop-blur-md cursor-pointer">
           <Checkbox
-            checked={hideForWeek}
-            onCheckedChange={(c) => setHideForWeek(c as boolean)}
+            checked={hideForever}
+            onCheckedChange={(c) => setHideForever(c as boolean)}
             className="border-white/60 data-[state=checked]:bg-primary"
           />
-          Não mostrar por 1 semana
+          Não mostrar mais
         </label>
 
         {showCloseButton && (
           <button
             onClick={handleClose}
-            className="w-full max-w-xs animate-fade-in bg-primary hover:bg-primary/90 text-primary-foreground font-bold py-4 rounded-full text-lg shadow-2xl"
+            className="w-full max-w-xs animate-fade-in bg-primary hover:bg-primary/90 text-primary-foreground font-bold py-4 rounded-full text-lg shadow-2xl tracking-widest"
           >
             FECHAR
           </button>
