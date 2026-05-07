@@ -123,9 +123,9 @@ export function RoomVideoModal({ roomId, roomName, open, onOpenChange }: RoomVid
         </p>
       </div>
 
-      {/* Vídeo com bordas */}
-      <div className="flex-1 flex items-center justify-center min-h-0">
-        <div className="relative w-full max-w-md aspect-[9/16] rounded-2xl overflow-hidden shadow-2xl ring-1 ring-white/10 bg-black">
+      {/* Vídeo com bordas (menor, com espaço ao redor) */}
+      <div className="flex-1 flex items-center justify-center min-h-0 px-6 py-4">
+        <div className="relative w-full max-w-[300px] sm:max-w-[340px] aspect-[9/16] rounded-2xl overflow-hidden shadow-2xl ring-1 ring-white/10 bg-black">
           <div ref={containerRef} className="absolute inset-0 w-full h-full" />
           <div className="absolute inset-0 pointer-events-none" />
         </div>

@@ -91,8 +91,9 @@ export function useChatRoom(groupId: string) {
     refetchMessages();
 
     // Setup real-time subscription for new messages with optimized handlers
+    // Unique channel id avoids cross-mount conflicts that block realtime updates
     const channel = supabase
-      .channel(`room_${memoizedGroupId}`)
+      .channel(`room_${memoizedGroupId}_${Math.random().toString(36).slice(2)}`)
       .on(
         'postgres_changes',
         {
