@@ -104,9 +104,9 @@ export function RoomVideoModal({ roomId, roomName, open, onOpenChange }: RoomVid
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-sm flex flex-col p-4 sm:p-8">
+    <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex flex-col p-2 sm:p-4">
       {/* Título elegante */}
-      <div className="text-center pt-2 pb-4">
+      <div className="text-center pt-1 pb-2 shrink-0">
         <p className="text-[10px] tracking-[0.4em] text-white/50 uppercase mb-1">Bem-vindo a</p>
         <h2
           className="text-2xl sm:text-3xl font-light text-white tracking-wide"
@@ -123,16 +123,16 @@ export function RoomVideoModal({ roomId, roomName, open, onOpenChange }: RoomVid
         </p>
       </div>
 
-      {/* Vídeo com bordas (menor, com espaço ao redor) */}
-      <div className="flex-1 flex items-center justify-center min-h-0 px-6 py-4">
-        <div className="relative w-full max-w-[300px] sm:max-w-[340px] aspect-[9/16] rounded-2xl overflow-hidden shadow-2xl ring-1 ring-white/10 bg-black">
+      {/* Vídeo (sem moldura preta extra) */}
+      <div className="flex-1 flex items-center justify-center min-h-0 px-2 py-2">
+        <div className="relative h-full max-h-full aspect-[9/16] rounded-2xl overflow-hidden shadow-2xl ring-1 ring-white/10">
           <div ref={containerRef} className="absolute inset-0 w-full h-full" />
           <div className="absolute inset-0 pointer-events-none" />
         </div>
       </div>
 
       {/* Footer */}
-      <div className="pt-4 pb-2 flex flex-col items-center gap-3">
+      <div className="pt-3 pb-2 flex flex-col items-center gap-3 shrink-0">
         <label className="flex items-center gap-2 text-white text-sm bg-white/10 px-4 py-2 rounded-full backdrop-blur-md cursor-pointer">
           <Checkbox
             checked={hideForever}
