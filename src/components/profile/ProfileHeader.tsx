@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { MapPin, Settings, Wallet } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
@@ -83,6 +83,7 @@ export function ProfileHeader({
   const [localAvatarUrl, setLocalAvatarUrl] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState<string>('');
   const [photosSwapped, setPhotosSwapped] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const fetchUserEmail = async () => {
@@ -189,11 +190,13 @@ export function ProfileHeader({
         <DropdownMenuContent className="w-48">
           <DropdownMenuItem onSelect={() => setAccountSettingsOpen(true)}>Minha Conta</DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem>
-            <label className={`cursor-pointer w-full ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>
-              {uploading ? 'Enviando...' : 'Trocar foto'}
-              <input type="file" accept="image/*" onChange={handleAvatarChange} className="hidden" disabled={uploading} />
-            </label>
+          <DropdownMenuItem
+            onSelect={(e) => {
+              e.preventDefault();
+              if (!uploading) fileInputRef.current?.click();
+            }}
+          >
+            {uploading ? 'Enviando...' : 'Trocar foto'}
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => navigate('/edit-divulgacao')}>Editar divulgação</DropdownMenuItem>
           <DropdownMenuSeparator />
@@ -204,6 +207,15 @@ export function ProfileHeader({
 
   return (
     <div className="relative">
+      {/* Hidden file input for avatar upload (kept outside the dropdown so it isn't unmounted) */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={handleAvatarChange}
+        disabled={uploading}
+      />
       {/* Hero Image */}
       <div className="relative h-[65vh]">
         <div className="absolute inset-0">
