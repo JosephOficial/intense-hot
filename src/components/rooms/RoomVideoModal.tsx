@@ -136,7 +136,15 @@ export function RoomVideoModal({ roomId, roomName, open, onOpenChange }: RoomVid
         <label className="flex items-center gap-2 text-white text-sm bg-white/10 px-4 py-2 rounded-full backdrop-blur-md cursor-pointer">
           <Checkbox
             checked={hideForever}
-            onCheckedChange={(c) => setHideForever(c as boolean)}
+            onCheckedChange={(c) => {
+              const v = c as boolean;
+              setHideForever(v);
+              if (v) {
+                localStorage.setItem(`room-video-hide-${roomId}`, "1");
+              } else {
+                localStorage.removeItem(`room-video-hide-${roomId}`);
+              }
+            }}
             className="border-white/60 data-[state=checked]:bg-primary"
           />
           Não mostrar mais
