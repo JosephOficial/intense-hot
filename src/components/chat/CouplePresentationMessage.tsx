@@ -46,9 +46,7 @@ export function CouplePresentationMessage({ message }: Props) {
       >
         <div className="text-center text-sm font-bold tracking-wider text-white">{title}</div>
         {data.photoUrl && (
-          <div className="flex justify-center">
-            <img src={data.photoUrl} alt="" className="w-32 h-32 rounded-xl object-cover" />
-          </div>
+          <img src={data.photoUrl} alt="" className="w-full aspect-[2/1] rounded-xl object-cover" />
         )}
         {isSingle ? (
           <div className="grid grid-cols-1 gap-2"><Card who={singleIsShe ? "she" : "he"} compact /></div>
@@ -65,14 +63,12 @@ export function CouplePresentationMessage({ message }: Props) {
         <DialogContent className="max-w-md bg-dark-lighter border-white/10 p-5 max-h-[90vh] overflow-y-auto">
           <div className="text-center text-xl font-bold tracking-wider text-white">{title}</div>
           {data.photoUrl && (
-            <div className="flex justify-center my-3">
-              <img
-                src={data.photoUrl}
-                alt=""
-                className="w-48 h-48 rounded-2xl object-cover cursor-zoom-in"
-                onClick={(e) => { e.stopPropagation(); setOpenPhoto(true); }}
-              />
-            </div>
+            <img
+              src={data.photoUrl}
+              alt=""
+              className="w-full aspect-[2/1] rounded-2xl object-cover cursor-zoom-in my-3"
+              onClick={(e) => { e.stopPropagation(); setOpenPhoto(true); }}
+            />
           )}
           {isSingle ? (
             <div className="grid grid-cols-1 gap-3"><Card who={singleIsShe ? "she" : "he"} /></div>
