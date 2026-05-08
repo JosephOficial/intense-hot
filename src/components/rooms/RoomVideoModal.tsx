@@ -104,7 +104,7 @@ export function RoomVideoModal({ roomId, roomName, open, onOpenChange }: RoomVid
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex flex-col p-2 sm:p-4">
+    <div className="fixed inset-0 z-[100] flex flex-col p-2 sm:p-4 pointer-events-none [&>*]:pointer-events-auto">
       {/* Título elegante */}
       <div className="text-center pt-1 pb-2 shrink-0">
         <p className="text-[10px] tracking-[0.4em] text-white/50 uppercase mb-1">Bem-vindo a</p>
