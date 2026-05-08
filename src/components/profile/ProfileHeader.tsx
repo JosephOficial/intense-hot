@@ -207,6 +207,15 @@ export function ProfileHeader({
 
   return (
     <div className="relative">
+      {/* Hidden file input for avatar upload (kept outside the dropdown so it isn't unmounted) */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={handleAvatarChange}
+        disabled={uploading}
+      />
       {/* Hero Image */}
       <div className="relative h-[65vh]">
         <div className="absolute inset-0">
