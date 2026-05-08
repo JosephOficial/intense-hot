@@ -191,12 +191,12 @@ export function CouplePresentationDialog({ open, onOpenChange, groupId, userId, 
           {isSingle ? "APRESENTAÇÃO DO SOLTEIRO" : "APRESENTAÇÃO DO CASAL"}
         </DialogTitle>
 
-        <div className="flex justify-center my-2">
+        <div className="my-2">
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={uploading}
-            className="relative w-40 h-40 rounded-2xl overflow-hidden flex items-center justify-center"
+            className="relative w-full aspect-[2/1] rounded-2xl overflow-hidden flex items-center justify-center"
             style={{
               background: "linear-gradient(135deg,#d8d8d8 0%,#f5f5f5 25%,#b8b8b8 50%,#f5f5f5 75%,#d8d8d8 100%)",
               boxShadow: "0 8px 24px rgba(0,0,0,0.4), inset 0 0 30px rgba(0,0,0,0.1)",
