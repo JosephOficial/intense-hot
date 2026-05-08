@@ -190,11 +190,13 @@ export function ProfileHeader({
         <DropdownMenuContent className="w-48">
           <DropdownMenuItem onSelect={() => setAccountSettingsOpen(true)}>Minha Conta</DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem>
-            <label className={`cursor-pointer w-full ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>
-              {uploading ? 'Enviando...' : 'Trocar foto'}
-              <input type="file" accept="image/*" onChange={handleAvatarChange} className="hidden" disabled={uploading} />
-            </label>
+          <DropdownMenuItem
+            onSelect={(e) => {
+              e.preventDefault();
+              if (!uploading) fileInputRef.current?.click();
+            }}
+          >
+            {uploading ? 'Enviando...' : 'Trocar foto'}
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => navigate('/edit-divulgacao')}>Editar divulgação</DropdownMenuItem>
           <DropdownMenuSeparator />
