@@ -83,6 +83,7 @@ export function ProfileHeader({
   const [localAvatarUrl, setLocalAvatarUrl] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState<string>('');
   const [photosSwapped, setPhotosSwapped] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const fetchUserEmail = async () => {
