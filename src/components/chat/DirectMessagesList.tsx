@@ -50,6 +50,7 @@ export const DirectMessagesList = memo(function DirectMessagesList() {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState("conversas");
+  const [showArchived, setShowArchived] = useState(false);
   const navigate = useNavigate();
   const { pendingRequests } = useFriendRequests();
   const { archived, archive, unarchive, isArchived } = useArchivedConversations();
@@ -262,23 +263,30 @@ export const DirectMessagesList = memo(function DirectMessagesList() {
                     ))}
                   </div>
                   {archivedConversations.length > 0 && (
-                    <div className="mt-4">
-                      <div className="flex items-center gap-2 px-4 py-2 text-xs text-gray-400 uppercase tracking-wide border-t border-white/5">
-                        <Archive className="h-3 w-3" />
-                        Arquivadas ({archivedConversations.length})
-                      </div>
-                      <div className="space-y-px opacity-70">
-                        {archivedConversations.map((conversation) => (
-                          <ConversationItem
-                            key={conversation.id}
-                            conversation={conversation}
-                            currentUserId={currentUserId}
-                            onSelect={handleSelectConversation}
-                            isArchived={true}
-                            onToggleArchive={handleToggleArchive}
-                          />
-                        ))}
-                      </div>
+                    <div className="mt-2">
+                      <button
+                        type="button"
+                        onClick={() => setShowArchived((v) => !v)}
+                        className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-300 hover:bg-white/5 border-t border-white/5"
+                      >
+                        <Archive className="h-5 w-5" />
+                        <span className="flex-1 text-left">Arquivadas</span>
+                        <span className="text-xs text-gray-400">{archivedConversations.length}</span>
+                      </button>
+                      {showArchived && (
+                        <div className="space-y-px opacity-90">
+                          {archivedConversations.map((conversation) => (
+                            <ConversationItem
+                              key={conversation.id}
+                              conversation={conversation}
+                              currentUserId={currentUserId}
+                              onSelect={handleSelectConversation}
+                              isArchived={true}
+                              onToggleArchive={handleToggleArchive}
+                            />
+                          ))}
+                        </div>
+                      )}
                     </div>
                   )}
                 </>
