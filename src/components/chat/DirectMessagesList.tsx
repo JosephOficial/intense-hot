@@ -16,6 +16,8 @@ import { useFriendRequests } from "@/hooks/useFriendRequests";
 import { Badge } from "@/components/ui/badge";
 import { useArchivedConversations } from "@/hooks/useArchivedConversations";
 import { useGalleryRequestCount } from "@/hooks/useGalleryRequestCount";
+import { MyBackgroundEntry } from "./MyBackgroundEntry";
+
 
 interface ProfileData {
   id: string;
@@ -241,9 +243,11 @@ export const DirectMessagesList = memo(function DirectMessagesList() {
         <div className="flex-1 overflow-y-auto pt-32 pb-20">
           <Tabs value={activeTab} className="w-full">
             <TabsContent value="conversas" className="mt-0">
+              <MyBackgroundEntry />
               {activeConversations.length === 0 && archivedConversations.length === 0 ? (
                 <EmptyConversations />
               ) : (
+
                 <>
                   <div className="space-y-px">
                     {activeConversations.map((conversation) => (
