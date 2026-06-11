@@ -95,6 +95,8 @@ export function ConversationItem({ conversation, currentUserId, onSelect, isArch
           {isArchived ? <ArchiveRestore className="h-4 w-4" /> : <Archive className="h-4 w-4" />}
         </Button>
       )}
+      </div>
     </div>
   );
 }
+
