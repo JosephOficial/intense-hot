@@ -783,6 +783,7 @@ export type Database = {
           average_rating: number | null
           bio: string | null
           city: string
+          conversation_background_url: string | null
           created_at: string
           full_name: string
           id: string
@@ -811,6 +812,7 @@ export type Database = {
           average_rating?: number | null
           bio?: string | null
           city: string
+          conversation_background_url?: string | null
           created_at?: string
           full_name: string
           id?: string
@@ -839,6 +841,7 @@ export type Database = {
           average_rating?: number | null
           bio?: string | null
           city?: string
+          conversation_background_url?: string | null
           created_at?: string
           full_name?: string
           id?: string
