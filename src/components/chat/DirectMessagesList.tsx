@@ -50,6 +50,7 @@ export const DirectMessagesList = memo(function DirectMessagesList() {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState("conversas");
+  const [showArchived, setShowArchived] = useState(false);
   const navigate = useNavigate();
   const { pendingRequests } = useFriendRequests();
   const { archived, archive, unarchive, isArchived } = useArchivedConversations();
