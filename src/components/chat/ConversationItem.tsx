@@ -30,12 +30,21 @@ export function ConversationItem({ conversation, currentUserId, onSelect, isArch
   const profile = conversation.profile_data;
   const otherUserId = isReceiver ? conversation.sender_id : conversation.receiver_id;
   const navigate = useNavigate();
+  const backgroundUrl = (profile as any)?.conversation_background_url as string | undefined;
 
   return (
     <div
       onClick={() => onSelect(otherUserId)}
-      className="flex items-center px-4 py-3 hover:bg-[#262B38] cursor-pointer transition-colors"
+      className="relative flex items-center px-4 py-3 hover:bg-[#262B38] cursor-pointer transition-colors overflow-hidden"
+      style={
+        backgroundUrl
+          ? { backgroundImage: `url(${backgroundUrl})`, backgroundSize: "cover", backgroundPosition: "center" }
+          : undefined
+      }
     >
+      {backgroundUrl && <div className="absolute inset-0 bg-black/55 pointer-events-none" />}
+      <div className="relative flex items-center w-full">
+
       <div className="relative flex-shrink-0">
         <Avatar className="h-12 w-12 border-2 border-transparent cursor-pointer" onClick={(e) => { e.stopPropagation(); navigate(`/perfil/${otherUserId}`); }}>
           <AvatarImage src={profile?.avatar_url} />
@@ -86,6 +95,8 @@ export function ConversationItem({ conversation, currentUserId, onSelect, isArch
           {isArchived ? <ArchiveRestore className="h-4 w-4" /> : <Archive className="h-4 w-4" />}
         </Button>
       )}
+      </div>
     </div>
   );
 }
+
