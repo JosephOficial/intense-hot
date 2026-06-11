@@ -111,8 +111,7 @@ export function MyBackgroundEntry() {
   return (
     <>
       <div
-        onClick={openSelfChat}
-        className="relative flex items-center px-4 py-3 border-b border-white/10 overflow-hidden cursor-pointer hover:bg-[#262B38] transition-colors"
+        className="relative flex items-center px-4 py-3 border-b border-white/10 overflow-hidden"
         style={
           bg
             ? { backgroundImage: `url(${bg})`, backgroundSize: "cover", backgroundPosition: "center" }
@@ -130,16 +129,20 @@ export function MyBackgroundEntry() {
             </Avatar>
             <button
               type="button"
-              onClick={(e) => { e.stopPropagation(); requestUpload("avatar"); }}
+              onClick={(e) => { e.stopPropagation(); e.preventDefault(); requestUpload("avatar"); }}
               disabled={uploading === "avatar"}
               title="Trocar foto de perfil"
-              className="absolute -bottom-1 -right-1 h-6 w-6 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-white flex items-center justify-center shadow-md border-2 border-[#1A1F2C]"
+              className="absolute -bottom-1 -right-1 h-6 w-6 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-white flex items-center justify-center shadow-md border-2 border-[#1A1F2C] z-10"
             >
               {uploading === "avatar" ? <Loader2 className="h-3 w-3 animate-spin" /> : <Camera className="h-3 w-3" />}
             </button>
           </div>
 
-          <div className="flex-1 min-w-0 ml-4">
+          <button
+            type="button"
+            onClick={openSelfChat}
+            className="flex-1 min-w-0 ml-4 text-left cursor-pointer hover:opacity-90"
+          >
             <h3 className="text-white font-medium truncate flex items-center gap-1">
               {profile?.full_name || "Você"}
               <span className="text-xs text-gray-300 ml-1">(Você)</span>
@@ -148,15 +151,15 @@ export function MyBackgroundEntry() {
             <p className="text-xs text-gray-300 truncate">
               Mensagens para si mesmo
             </p>
-          </div>
+          </button>
 
-          <div className="flex items-center gap-1 ml-2" onClick={(e) => e.stopPropagation()}>
+          <div className="flex items-center gap-1 ml-2">
             {bg && (
               <Button
                 variant="ghost"
                 size="icon"
                 className="h-8 w-8 text-white hover:bg-white/20"
-                onClick={handleRemoveBg}
+                onClick={(e) => { e.stopPropagation(); handleRemoveBg(e); }}
                 title="Remover fundo"
               >
                 <Trash2 className="h-4 w-4" />
@@ -164,7 +167,7 @@ export function MyBackgroundEntry() {
             )}
             <Button
               size="sm"
-              onClick={(e) => { e.stopPropagation(); requestUpload("background"); }}
+              onClick={(e) => { e.stopPropagation(); e.preventDefault(); requestUpload("background"); }}
               disabled={uploading === "background"}
               className="bg-gradient-to-r from-amber-500 to-orange-500 text-white hover:opacity-90 h-8"
               title="Trocar fundo da conversa"
@@ -174,27 +177,30 @@ export function MyBackgroundEntry() {
               ) : (
                 <>
                   <ImagePlus className="h-4 w-4 mr-1" />
-                  {bg ? "Fundo" : "Fundo"}
+                  Fundo
                 </>
               )}
             </Button>
           </div>
         </div>
-        <input
-          ref={bgInputRef}
-          type="file"
-          accept="image/png,image/jpeg,image/jpg,image/gif,image/webp"
-          className="hidden"
-          onChange={(e) => handleFile(e, "background")}
-        />
-        <input
-          ref={avatarInputRef}
-          type="file"
-          accept="image/png,image/jpeg,image/jpg,image/gif,image/webp"
-          className="hidden"
-          onChange={(e) => handleFile(e, "avatar")}
-        />
       </div>
+      <input
+        ref={bgInputRef}
+        type="file"
+        accept="image/png,image/jpeg,image/jpg,image/gif,image/webp"
+        className="hidden"
+        onClick={(e) => e.stopPropagation()}
+        onChange={(e) => handleFile(e, "background")}
+      />
+      <input
+        ref={avatarInputRef}
+        type="file"
+        accept="image/png,image/jpeg,image/jpg,image/gif,image/webp"
+        className="hidden"
+        onClick={(e) => e.stopPropagation()}
+        onChange={(e) => handleFile(e, "avatar")}
+      />
+
 
       <PremiumDialog
         open={showPremium}
