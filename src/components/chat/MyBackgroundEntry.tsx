@@ -1,21 +1,26 @@
 import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Crown, ImagePlus, Loader2, Trash2 } from "lucide-react";
+import { Crown, ImagePlus, Loader2, Trash2, Camera } from "lucide-react";
 import { useUser } from "@supabase/auth-helpers-react";
 import { useAdminCheck } from "@/hooks/useAdminCheck";
 import { checkSubscriptionStatus } from "@/services/PaymentService";
 import { PremiumDialog } from "@/components/PremiumDialog";
 import { useToast } from "@/hooks/use-toast";
 
+type UploadTarget = "background" | "avatar";
+
 export function MyBackgroundEntry() {
   const user = useUser();
+  const navigate = useNavigate();
   const { data: adminInfo } = useAdminCheck(user?.id);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const bgInputRef = useRef<HTMLInputElement>(null);
+  const avatarInputRef = useRef<HTMLInputElement>(null);
   const [profile, setProfile] = useState<any>(null);
   const [isPremium, setIsPremium] = useState(false);
-  const [uploading, setUploading] = useState(false);
+  const [uploading, setUploading] = useState<UploadTarget | null>(null);
   const [showPremium, setShowPremium] = useState(false);
   const { toast } = useToast();
 
@@ -38,15 +43,16 @@ export function MyBackgroundEntry() {
     }
   }, [user?.id]);
 
-  const handleClick = () => {
+  const requestUpload = (target: UploadTarget) => {
     if (!isAllowed) {
       setShowPremium(true);
       return;
     }
-    fileInputRef.current?.click();
+    if (target === "background") bgInputRef.current?.click();
+    else avatarInputRef.current?.click();
   };
 
-  const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFile = async (e: React.ChangeEvent<HTMLInputElement>, target: UploadTarget) => {
     const file = e.target.files?.[0];
     if (!file || !user?.id) return;
     if (!["image/png", "image/jpeg", "image/jpg", "image/gif", "image/webp"].includes(file.type)) {
@@ -54,36 +60,48 @@ export function MyBackgroundEntry() {
       return;
     }
     try {
-      setUploading(true);
+      setUploading(target);
       const ext = file.name.split(".").pop() || "png";
-      const path = `${user.id}/chat-bg/${Date.now()}-${crypto.randomUUID()}.${ext}`;
+      const folder = target === "background" ? "chat-bg" : "avatar";
+      const path = `${user.id}/${folder}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
       const { error: upErr } = await supabase.storage
         .from("user-content")
         .upload(path, file, { cacheControl: "3600", upsert: false, contentType: file.type });
       if (upErr) throw upErr;
       const { data: { publicUrl } } = supabase.storage.from("user-content").getPublicUrl(path);
       const cacheBusted = `${publicUrl}?t=${Date.now()}`;
+      const column = target === "background" ? "conversation_background_url" : "avatar_url";
       const { error: updErr } = await supabase
         .from("profiles")
-        .update({ conversation_background_url: cacheBusted })
+        .update({ [column]: cacheBusted })
         .eq("user_id", user.id);
       if (updErr) throw updErr;
-      toast({ title: "Fundo atualizado!", description: "Sua imagem já aparece nas conversas." });
+      toast({
+        title: target === "background" ? "Fundo atualizado!" : "Foto atualizada!",
+        description: target === "background" ? "Sua imagem já aparece nas conversas." : "Sua nova foto de perfil está ativa.",
+      });
       await loadProfile();
     } catch (err: any) {
       console.error(err);
       toast({ title: "Erro", description: err.message || "Falha ao enviar", variant: "destructive" });
     } finally {
-      setUploading(false);
-      if (fileInputRef.current) fileInputRef.current.value = "";
+      setUploading(null);
+      if (target === "background" && bgInputRef.current) bgInputRef.current.value = "";
+      if (target === "avatar" && avatarInputRef.current) avatarInputRef.current.value = "";
     }
   };
 
-  const handleRemove = async () => {
+  const handleRemoveBg = async (e: React.MouseEvent) => {
+    e.stopPropagation();
     if (!user?.id) return;
     await supabase.from("profiles").update({ conversation_background_url: null }).eq("user_id", user.id);
     await loadProfile();
     toast({ title: "Fundo removido" });
+  };
+
+  const openSelfChat = () => {
+    if (!user?.id) return;
+    navigate(`/chat/direct/${user.id}`);
   };
 
   if (!user) return null;
@@ -93,37 +111,52 @@ export function MyBackgroundEntry() {
   return (
     <>
       <div
-        className="relative flex items-center px-4 py-3 border-b border-white/10 overflow-hidden"
+        onClick={openSelfChat}
+        className="relative flex items-center px-4 py-3 border-b border-white/10 overflow-hidden cursor-pointer hover:bg-[#262B38] transition-colors"
         style={
           bg
             ? { backgroundImage: `url(${bg})`, backgroundSize: "cover", backgroundPosition: "center" }
             : undefined
         }
       >
-        {bg && <div className="absolute inset-0 bg-black/50" />}
+        {bg && <div className="absolute inset-0 bg-black/55 pointer-events-none" />}
         <div className="relative flex items-center w-full">
-          <Avatar className="h-12 w-12">
-            <AvatarImage src={profile?.avatar_url} />
-            <AvatarFallback className="bg-primary/10 text-primary">
-              {profile?.full_name?.[0]?.toUpperCase() || "?"}
-            </AvatarFallback>
-          </Avatar>
+          <div className="relative flex-shrink-0">
+            <Avatar className="h-12 w-12">
+              <AvatarImage src={profile?.avatar_url} />
+              <AvatarFallback className="bg-primary/10 text-primary">
+                {profile?.full_name?.[0]?.toUpperCase() || "?"}
+              </AvatarFallback>
+            </Avatar>
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); requestUpload("avatar"); }}
+              disabled={uploading === "avatar"}
+              title="Trocar foto de perfil"
+              className="absolute -bottom-1 -right-1 h-6 w-6 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-white flex items-center justify-center shadow-md border-2 border-[#1A1F2C]"
+            >
+              {uploading === "avatar" ? <Loader2 className="h-3 w-3 animate-spin" /> : <Camera className="h-3 w-3" />}
+            </button>
+          </div>
+
           <div className="flex-1 min-w-0 ml-4">
             <h3 className="text-white font-medium truncate flex items-center gap-1">
               {profile?.full_name || "Você"}
+              <span className="text-xs text-gray-300 ml-1">(Você)</span>
               {adminInfo?.isAdmin && <Crown className="h-3 w-3 text-amber-400" />}
             </h3>
             <p className="text-xs text-gray-300 truncate">
-              {bg ? "Seu fundo do chat" : "Adicione um fundo (Premium)"}
+              Mensagens para si mesmo
             </p>
           </div>
-          <div className="flex items-center gap-1 ml-2">
+
+          <div className="flex items-center gap-1 ml-2" onClick={(e) => e.stopPropagation()}>
             {bg && (
               <Button
                 variant="ghost"
                 size="icon"
                 className="h-8 w-8 text-white hover:bg-white/20"
-                onClick={handleRemove}
+                onClick={handleRemoveBg}
                 title="Remover fundo"
               >
                 <Trash2 className="h-4 w-4" />
@@ -131,27 +164,35 @@ export function MyBackgroundEntry() {
             )}
             <Button
               size="sm"
-              onClick={handleClick}
-              disabled={uploading}
+              onClick={(e) => { e.stopPropagation(); requestUpload("background"); }}
+              disabled={uploading === "background"}
               className="bg-gradient-to-r from-amber-500 to-orange-500 text-white hover:opacity-90 h-8"
+              title="Trocar fundo da conversa"
             >
-              {uploading ? (
+              {uploading === "background" ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
                 <>
                   <ImagePlus className="h-4 w-4 mr-1" />
-                  {bg ? "Trocar" : "Adicionar"}
+                  {bg ? "Fundo" : "Fundo"}
                 </>
               )}
             </Button>
           </div>
         </div>
         <input
-          ref={fileInputRef}
+          ref={bgInputRef}
           type="file"
           accept="image/png,image/jpeg,image/jpg,image/gif,image/webp"
           className="hidden"
-          onChange={handleFile}
+          onChange={(e) => handleFile(e, "background")}
+        />
+        <input
+          ref={avatarInputRef}
+          type="file"
+          accept="image/png,image/jpeg,image/jpg,image/gif,image/webp"
+          className="hidden"
+          onChange={(e) => handleFile(e, "avatar")}
         />
       </div>
 
