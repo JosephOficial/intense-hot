@@ -1,12 +1,19 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { FileUploadHandler } from "./FileUploadHandler";
 import { TemporaryMediaSelector } from "./TemporaryMediaSelector";
+import { MediaEditorDialog } from "./MediaEditorDialog";
 
 interface MediaUploadHandlerProps {
   groupId: string;
   onSendMessage: (content: string, type: string, fileUrl?: string, isTemporary?: boolean) => Promise<void>;
+}
+
+interface PendingMedia {
+  file: File;
+  type: "image" | "video";
+  isTemporary: boolean;
 }
 
 export function MediaUploadHandler({ groupId, onSendMessage }: MediaUploadHandlerProps) {
@@ -15,34 +22,43 @@ export function MediaUploadHandler({ groupId, onSendMessage }: MediaUploadHandle
   const temporaryImageInputRef = useRef<HTMLInputElement>(null);
   const temporaryVideoInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
+  const [pending, setPending] = useState<PendingMedia | null>(null);
 
-  const handleFileUpload = async (file: File, type: "image" | "video", isTemporary = false) => {
+  const onFilePicked = (file: File, type: "image" | "video", isTemporary = false) => {
+    setPending({ file, type, isTemporary });
+  };
+
+  const handleEditorConfirm = async (editedFile: File, caption: string) => {
+    if (!pending) return;
+    const { type, isTemporary } = pending;
     try {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error("Not authenticated");
-      const fileExt = file.name.split('.').pop();
-      const tempSegment = isTemporary ? '/temporary' : '';
-      const filePath = `${user.id}/${groupId}${tempSegment}/${crypto.randomUUID()}.${fileExt}`;
+      if (!user) throw new Error("Não autenticado");
+      const fileExt = (editedFile.name.split(".").pop() || (type === "image" ? "jpg" : "mp4")).toLowerCase();
+      const tempSegment = isTemporary ? "/temporary" : "";
+      const filePath = `${user.id}/${groupId}${tempSegment}/${Date.now()}-${crypto.randomUUID()}.${fileExt}`;
 
       const { error: uploadError } = await supabase.storage
-        .from('chat-media')
-        .upload(filePath, file, { contentType: file.type, upsert: false });
-
+        .from("chat-media")
+        .upload(filePath, editedFile, { contentType: editedFile.type, upsert: false });
       if (uploadError) throw uploadError;
 
-      const { data: { publicUrl } } = supabase.storage
-        .from('chat-media')
-        .getPublicUrl(filePath);
+      const { data: { publicUrl } } = supabase.storage.from("chat-media").getPublicUrl(filePath);
 
-      // Use temporary prefix for message type when isTemporary is true
       const messageType = isTemporary ? `temporary_${type}` : type;
       await onSendMessage(publicUrl, messageType, undefined, isTemporary);
+
+      if (caption) {
+        await onSendMessage(caption, "text");
+      }
     } catch (error: any) {
       toast({
         title: "Erro no upload",
-        description: error?.message || "Failed to upload file",
+        description: error?.message || "Falha ao enviar mídia",
         variant: "destructive",
       });
+    } finally {
+      setPending(null);
     }
   };
 
@@ -56,23 +72,30 @@ export function MediaUploadHandler({ groupId, onSendMessage }: MediaUploadHandle
       />
       <FileUploadHandler
         ref={imageInputRef}
-        onFileSelect={(file) => handleFileUpload(file, "image")}
+        onFileSelect={(file) => onFilePicked(file, "image")}
         accept="image/*"
       />
       <FileUploadHandler
         ref={videoInputRef}
-        onFileSelect={(file) => handleFileUpload(file, "video")}
+        onFileSelect={(file) => onFilePicked(file, "video")}
         accept="video/*"
       />
       <FileUploadHandler
         ref={temporaryImageInputRef}
-        onFileSelect={(file) => handleFileUpload(file, "image", true)}
+        onFileSelect={(file) => onFilePicked(file, "image", true)}
         accept="image/*"
       />
       <FileUploadHandler
         ref={temporaryVideoInputRef}
-        onFileSelect={(file) => handleFileUpload(file, "video", true)}
+        onFileSelect={(file) => onFilePicked(file, "video", true)}
         accept="video/*"
+      />
+
+      <MediaEditorDialog
+        file={pending?.file ?? null}
+        type={pending?.type ?? "image"}
+        onCancel={() => setPending(null)}
+        onConfirm={handleEditorConfirm}
       />
     </>
   );
