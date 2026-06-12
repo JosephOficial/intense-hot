@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { FileUploadHandler } from "./FileUploadHandler";
 import { TemporaryMediaSelector } from "./TemporaryMediaSelector";
 import { MediaEditorDialog } from "./MediaEditorDialog";
+import { encodeMediaContent } from "./mediaCaption";
 
 interface MediaUploadHandlerProps {
   groupId: string;
@@ -46,11 +47,8 @@ export function MediaUploadHandler({ groupId, onSendMessage }: MediaUploadHandle
       const { data: { publicUrl } } = supabase.storage.from("chat-media").getPublicUrl(filePath);
 
       const messageType = isTemporary ? `temporary_${type}` : type;
-      await onSendMessage(publicUrl, messageType, undefined, isTemporary);
-
-      if (caption) {
-        await onSendMessage(caption, "text");
-      }
+      const contentWithCaption = encodeMediaContent(publicUrl, caption);
+      await onSendMessage(contentWithCaption, messageType, undefined, isTemporary);
     } catch (error: any) {
       toast({
         title: "Erro no upload",
