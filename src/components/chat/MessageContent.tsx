@@ -10,6 +10,7 @@ import { CouplePresentationMessage } from "./CouplePresentationMessage";
 import { Sparkles, Plus, Check, Unlock } from "lucide-react";
 import { Button } from "../ui/button";
 import { cn } from "@/lib/utils";
+import { parseMediaContent } from "./mediaCaption";
 
 interface MessageContentProps {
   message: Message;
@@ -78,13 +79,21 @@ export const MessageContent = memo(function MessageContent({
 
   // Video
   if (isVideoType) {
+    const { url, caption } = parseMediaContent(contentUrl);
     return (
-      <video
-        src={contentUrl}
-        controls
-        className="max-w-[280px] rounded-lg"
-        preload="metadata"
-      />
+      <div className="flex flex-col gap-1">
+        <video
+          src={url}
+          controls
+          className="max-w-[280px] rounded-lg"
+          preload="metadata"
+        />
+        {caption && (
+          <p className="text-sm text-white/90 whitespace-pre-wrap break-words max-w-[280px] px-1">
+            {caption}
+          </p>
+        )}
+      </div>
     );
   }
 

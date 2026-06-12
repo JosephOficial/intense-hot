@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Message } from "./types";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { parseMediaContent } from "./mediaCaption";
 
 interface TemporaryMediaMessageProps {
   message: Message;
@@ -158,20 +159,23 @@ export function TemporaryMediaMessage({ message, currentUserId }: TemporaryMedia
           >
             <X className="h-4 w-4" />
           </Button>
-          {(message.type === "image" || message.type === "temporary_image") ? (
-            <img
-              src={message.content || message.file_url}
-              alt="Temporary media"
-              className="w-full h-auto"
-            />
-          ) : (
-            <video
-              src={message.content || message.file_url}
-              controls
-              className="w-full h-auto"
-              autoPlay
-            />
-          )}
+          {(() => {
+            const { url, caption } = parseMediaContent(message.content || message.file_url || "");
+            return (
+              <>
+                {(message.type === "image" || message.type === "temporary_image") ? (
+                  <img src={url} alt="Temporary media" className="w-full h-auto" />
+                ) : (
+                  <video src={url} controls className="w-full h-auto" autoPlay />
+                )}
+                {caption && (
+                  <p className="text-sm text-white px-4 py-2 bg-black/60 whitespace-pre-wrap break-words">
+                    {caption}
+                  </p>
+                )}
+              </>
+            );
+          })()}
         </div>
       </DialogContent>
     </Dialog>
