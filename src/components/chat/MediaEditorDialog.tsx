@@ -1,0 +1,339 @@
+import { useState, useCallback, useEffect, useRef } from "react";
+import Cropper from "react-easy-crop";
+import type { Area } from "react-easy-crop";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Slider } from "@/components/ui/slider";
+import { Input } from "@/components/ui/input";
+import { Loader2, Send, X, Volume2, VolumeX, RotateCw } from "lucide-react";
+import { toast } from "sonner";
+
+interface MediaEditorDialogProps {
+  file: File | null;
+  type: "image" | "video";
+  onCancel: () => void;
+  onConfirm: (editedFile: File, caption: string) => Promise<void> | void;
+}
+
+/**
+ * Edita mídia antes de enviar (estilo WhatsApp):
+ * - Foto: cortar + girar + legenda
+ * - Vídeo: cortar (início/fim) + mutar áudio + legenda
+ */
+export function MediaEditorDialog({ file, type, onCancel, onConfirm }: MediaEditorDialogProps) {
+  const [caption, setCaption] = useState("");
+  const [processing, setProcessing] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+
+  // Imagem
+  const [crop, setCrop] = useState({ x: 0, y: 0 });
+  const [zoom, setZoom] = useState(1);
+  const [rotation, setRotation] = useState(0);
+  const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
+
+  // Vídeo
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [duration, setDuration] = useState(0);
+  const [trimStart, setTrimStart] = useState(0);
+  const [trimEnd, setTrimEnd] = useState(0);
+  const [muted, setMuted] = useState(false);
+
+  useEffect(() => {
+    if (!file) {
+      setPreviewUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    setPreviewUrl(url);
+    setCaption("");
+    setCrop({ x: 0, y: 0 });
+    setZoom(1);
+    setRotation(0);
+    setCroppedAreaPixels(null);
+    setTrimStart(0);
+    setTrimEnd(0);
+    setMuted(false);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+
+  const onCropComplete = useCallback((_: Area, areaPixels: Area) => {
+    setCroppedAreaPixels(areaPixels);
+  }, []);
+
+  const handleVideoLoaded = () => {
+    if (videoRef.current) {
+      const d = videoRef.current.duration;
+      if (isFinite(d) && d > 0) {
+        setDuration(d);
+        setTrimEnd(d);
+      }
+    }
+  };
+
+  const handleConfirm = async () => {
+    if (!file || !previewUrl) return;
+    setProcessing(true);
+    try {
+      let edited: File = file;
+      if (type === "image" && croppedAreaPixels) {
+        edited = await cropImage(previewUrl, croppedAreaPixels, rotation, file.name);
+      } else if (type === "video") {
+        const needsEdit = muted || trimStart > 0.1 || trimEnd < duration - 0.1;
+        if (needsEdit && videoRef.current) {
+          edited = await processVideo(videoRef.current, trimStart, trimEnd, muted, file.name);
+        }
+      }
+      await onConfirm(edited, caption.trim());
+    } catch (err: any) {
+      console.error("[MediaEditor] erro:", err);
+      toast.error(err?.message || "Falha ao processar mídia");
+    } finally {
+      setProcessing(false);
+    }
+  };
+
+  return (
+    <Dialog open={!!file} onOpenChange={(o) => { if (!o && !processing) onCancel(); }}>
+      <DialogContent className="max-w-lg p-0 bg-dark border-gray-800 overflow-hidden">
+        <div className="flex items-center justify-between px-3 py-2 border-b border-gray-800">
+          <button onClick={onCancel} disabled={processing} className="text-gray-400 hover:text-white">
+            <X className="h-5 w-5" />
+          </button>
+          <span className="text-white text-sm font-medium">
+            {type === "image" ? "Editar foto" : "Editar vídeo"}
+          </span>
+          <div className="w-5" />
+        </div>
+
+        {/* Área de preview */}
+        <div className="relative bg-black w-full" style={{ height: "55vh" }}>
+          {type === "image" && previewUrl && (
+            <Cropper
+              image={previewUrl}
+              crop={crop}
+              zoom={zoom}
+              rotation={rotation}
+              aspect={undefined}
+              onCropChange={setCrop}
+              onZoomChange={setZoom}
+              onRotationChange={setRotation}
+              onCropComplete={onCropComplete}
+              objectFit="contain"
+            />
+          )}
+          {type === "video" && previewUrl && (
+            <video
+              ref={videoRef}
+              src={previewUrl}
+              className="w-full h-full object-contain"
+              controls
+              muted={muted}
+              onLoadedMetadata={handleVideoLoaded}
+            />
+          )}
+        </div>
+
+        {/* Controles */}
+        <div className="p-3 space-y-3 bg-dark">
+          {type === "image" && (
+            <div className="flex items-center gap-3">
+              <span className="text-xs text-gray-400 w-12">Zoom</span>
+              <Slider
+                value={[zoom]}
+                min={1}
+                max={3}
+                step={0.05}
+                onValueChange={(v) => setZoom(v[0])}
+                className="flex-1"
+              />
+              <Button
+                size="icon"
+                variant="ghost"
+                onClick={() => setRotation((r) => (r + 90) % 360)}
+                className="text-white"
+              >
+                <RotateCw className="h-4 w-4" />
+              </Button>
+            </div>
+          )}
+
+          {type === "video" && duration > 0 && (
+            <>
+              <div className="flex items-center gap-3">
+                <span className="text-xs text-gray-400 w-12">Início</span>
+                <Slider
+                  value={[trimStart]}
+                  min={0}
+                  max={duration}
+                  step={0.1}
+                  onValueChange={(v) => {
+                    const nv = Math.min(v[0], trimEnd - 0.5);
+                    setTrimStart(nv);
+                    if (videoRef.current) videoRef.current.currentTime = nv;
+                  }}
+                  className="flex-1"
+                />
+                <span className="text-xs text-gray-400 w-10">{trimStart.toFixed(1)}s</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="text-xs text-gray-400 w-12">Fim</span>
+                <Slider
+                  value={[trimEnd]}
+                  min={0}
+                  max={duration}
+                  step={0.1}
+                  onValueChange={(v) => {
+                    const nv = Math.max(v[0], trimStart + 0.5);
+                    setTrimEnd(nv);
+                    if (videoRef.current) videoRef.current.currentTime = nv;
+                  }}
+                  className="flex-1"
+                />
+                <span className="text-xs text-gray-400 w-10">{trimEnd.toFixed(1)}s</span>
+              </div>
+              <button
+                onClick={() => setMuted((m) => !m)}
+                className="flex items-center gap-2 text-sm text-white px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10"
+              >
+                {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+                {muted ? "Áudio removido" : "Remover áudio"}
+              </button>
+            </>
+          )}
+
+          <div className="flex items-center gap-2 pt-2 border-t border-gray-800">
+            <Input
+              value={caption}
+              onChange={(e) => setCaption(e.target.value)}
+              placeholder="Adicionar legenda..."
+              maxLength={1000}
+              className="flex-1 bg-white/5 border-0 text-white placeholder-gray-400 rounded-full"
+              disabled={processing}
+            />
+            <Button
+              onClick={handleConfirm}
+              disabled={processing}
+              size="icon"
+              className="bg-primary hover:bg-primary/90 rounded-full h-10 w-10 shrink-0"
+            >
+              {processing ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// ===== Helpers =====
+
+async function cropImage(src: string, area: Area, rotation: number, originalName: string): Promise<File> {
+  const img = await loadImage(src);
+  const rad = (rotation * Math.PI) / 180;
+  const sin = Math.abs(Math.sin(rad));
+  const cos = Math.abs(Math.cos(rad));
+  const bBoxW = img.width * cos + img.height * sin;
+  const bBoxH = img.width * sin + img.height * cos;
+
+  // Canvas rotacionado com a imagem inteira
+  const rotCanvas = document.createElement("canvas");
+  rotCanvas.width = bBoxW;
+  rotCanvas.height = bBoxH;
+  const rctx = rotCanvas.getContext("2d")!;
+  rctx.translate(bBoxW / 2, bBoxH / 2);
+  rctx.rotate(rad);
+  rctx.drawImage(img, -img.width / 2, -img.height / 2);
+
+  // Canvas final com o recorte
+  const canvas = document.createElement("canvas");
+  canvas.width = area.width;
+  canvas.height = area.height;
+  const ctx = canvas.getContext("2d")!;
+  ctx.drawImage(rotCanvas, area.x, area.y, area.width, area.height, 0, 0, area.width, area.height);
+
+  const blob: Blob = await new Promise((res, rej) =>
+    canvas.toBlob((b) => (b ? res(b) : rej(new Error("Falha ao gerar imagem"))), "image/jpeg", 0.92)
+  );
+  const ext = "jpg";
+  const baseName = originalName.replace(/\.[^/.]+$/, "");
+  return new File([blob], `${baseName}-edit.${ext}`, { type: "image/jpeg" });
+}
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => res(img);
+    img.onerror = rej;
+    img.src = src;
+  });
+}
+
+async function processVideo(
+  video: HTMLVideoElement,
+  start: number,
+  end: number,
+  mute: boolean,
+  originalName: string
+): Promise<File> {
+  // captureStream pode não existir em todos os browsers
+  const anyVid = video as any;
+  if (typeof anyVid.captureStream !== "function" && typeof anyVid.mozCaptureStream !== "function") {
+    toast.error("Edição de vídeo não suportada neste navegador — enviando original");
+    const buf = await fetch(video.src).then((r) => r.blob());
+    return new File([buf], originalName, { type: buf.type || "video/mp4" });
+  }
+
+  const stream: MediaStream =
+    typeof anyVid.captureStream === "function" ? anyVid.captureStream() : anyVid.mozCaptureStream();
+
+  // Remover trilhas de áudio se mute
+  if (mute) {
+    stream.getAudioTracks().forEach((t) => stream.removeTrack(t));
+  }
+
+  const mime = pickVideoMime();
+  const recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+  const chunks: BlobPart[] = [];
+  recorder.ondataavailable = (e) => {
+    if (e.data.size > 0) chunks.push(e.data);
+  };
+
+  const done = new Promise<Blob>((res) => {
+    recorder.onstop = () => res(new Blob(chunks, { type: mime || "video/webm" }));
+  });
+
+  // Posicionar e tocar
+  video.muted = true; // sem áudio audível durante o re-encode
+  video.currentTime = start;
+  await new Promise((r) => setTimeout(r, 100));
+
+  recorder.start(100);
+  await video.play().catch(() => {});
+
+  await new Promise<void>((res) => {
+    const tick = () => {
+      if (video.currentTime >= end || video.ended) {
+        video.pause();
+        res();
+      } else {
+        requestAnimationFrame(tick);
+      }
+    };
+    tick();
+  });
+
+  recorder.stop();
+  const blob = await done;
+  const ext = (mime || "video/webm").includes("mp4") ? "mp4" : "webm";
+  const baseName = originalName.replace(/\.[^/.]+$/, "");
+  return new File([blob], `${baseName}-edit.${ext}`, { type: blob.type });
+}
+
+function pickVideoMime(): string | undefined {
+  const cands = ["video/mp4;codecs=h264,aac", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+  if (typeof MediaRecorder === "undefined") return undefined;
+  return cands.find((c) => {
+    try { return (MediaRecorder as any).isTypeSupported(c); } catch { return false; }
+  });
+}
