@@ -537,6 +537,7 @@ export function GroupSettings({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      {mediaEditorDialog}
     </>
   );
 }
