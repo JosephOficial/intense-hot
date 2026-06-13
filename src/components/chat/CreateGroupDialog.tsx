@@ -35,18 +35,24 @@ export function CreateGroupDialog({ open, onOpenChange, onSuccess }: CreateGroup
   const [selectedMembers, setSelectedMembers] = useState<string[]>([]);
   const [showMemberSearch, setShowMemberSearch] = useState(false);
   const { toast } = useToast();
+  const { editFile, dialog: mediaEditorDialog } = useMediaEditor();
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setGroupImage(file);
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setImagePreview(reader.result as string);
-      };
-      reader.readAsDataURL(file);
+  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.files?.[0];
+    e.target.value = "";
+    if (!raw) return;
+    let file = raw;
+    if (raw.type.startsWith("image/") && raw.type !== "image/gif") {
+      const edited = await editFile(raw, "image", { title: "Imagem do grupo" });
+      if (!edited) return;
+      file = edited.file;
     }
+    setGroupImage(file);
+    const reader = new FileReader();
+    reader.onloadend = () => setImagePreview(reader.result as string);
+    reader.readAsDataURL(file);
   };
+
 
   const searchProfiles = async (query: string) => {
     if (!query.trim()) {
