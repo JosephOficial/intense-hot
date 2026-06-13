@@ -142,12 +142,10 @@ export function ProfileHeader({
       await queryClient.invalidateQueries({ queryKey: ['profile'] });
       await queryClient.invalidateQueries({ queryKey: ['optimized-profile'] });
       toast({ title: "Sucesso", description: "Foto atualizada!" });
-      event.target.value = "";
       onAvatarUpdate?.(publicUrl);
       onProfileUpdate?.();
     } catch (error: any) {
       toast({ title: "Erro", description: error.message || 'Falha ao atualizar foto', variant: "destructive" });
-      if (event.target) event.target.value = "";
     } finally {
       setUploading(false);
     }
