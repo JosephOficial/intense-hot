@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ChevronLeft, Plus, Trash2, Image, Video, Check, X, Clock } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useMediaEditor } from "@/components/chat/useMediaEditor";
 
 const MAX_PHOTOS = 10;
 const MAX_VIDEOS = 3;
