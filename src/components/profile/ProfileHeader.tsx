@@ -329,6 +329,7 @@ export function ProfileHeader({
         userEmail={userEmail} 
         onUpdate={() => onProfileUpdate?.()} 
       />
+      {mediaEditorDialog}
     </div>
   );
 }
