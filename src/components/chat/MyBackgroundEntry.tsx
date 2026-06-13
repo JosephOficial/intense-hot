@@ -9,6 +9,7 @@ import { useAdminCheck } from "@/hooks/useAdminCheck";
 import { checkSubscriptionStatus } from "@/services/PaymentService";
 import { PremiumDialog } from "@/components/PremiumDialog";
 import { useToast } from "@/hooks/use-toast";
+import { useMediaEditor } from "./useMediaEditor";
 
 type UploadTarget = "background" | "avatar";
 
