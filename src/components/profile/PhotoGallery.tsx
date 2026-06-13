@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useMediaEditor } from "@/components/chat/useMediaEditor";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
 import { Button } from "@/components/ui/button";
