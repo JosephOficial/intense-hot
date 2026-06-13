@@ -20,6 +20,7 @@ export default function PrivateGalleryManage() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [uploading, setUploading] = useState(false);
+  const { editFile, dialog: mediaEditorDialog } = useMediaEditor();
 
   // Get own profile
   const { data: profile } = useQuery({
