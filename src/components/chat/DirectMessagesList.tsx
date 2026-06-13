@@ -250,31 +250,19 @@ export const DirectMessagesList = memo(function DirectMessagesList() {
               ) : (
 
                 <>
-                  <div className="space-y-px">
-                    {activeConversations.map((conversation) => (
-                      <ConversationItem
-                        key={conversation.id}
-                        conversation={conversation}
-                        currentUserId={currentUserId}
-                        onSelect={handleSelectConversation}
-                        isArchived={false}
-                        onToggleArchive={handleToggleArchive}
-                      />
-                    ))}
-                  </div>
                   {archivedConversations.length > 0 && (
-                    <div className="mt-2">
+                    <div>
                       <button
                         type="button"
                         onClick={() => setShowArchived((v) => !v)}
-                        className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-300 hover:bg-white/5 border-t border-white/5"
+                        className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-300 hover:bg-white/5 border-b border-white/10"
                       >
-                        <Archive className="h-5 w-5" />
-                        <span className="flex-1 text-left">Arquivadas</span>
+                        <Archive className="h-5 w-5 text-primary" />
+                        <span className="flex-1 text-left font-medium">Arquivadas</span>
                         <span className="text-xs text-gray-400">{archivedConversations.length}</span>
                       </button>
                       {showArchived && (
-                        <div className="space-y-px opacity-90">
+                        <div className="space-y-px opacity-90 border-b border-white/10">
                           {archivedConversations.map((conversation) => (
                             <ConversationItem
                               key={conversation.id}
@@ -289,6 +277,18 @@ export const DirectMessagesList = memo(function DirectMessagesList() {
                       )}
                     </div>
                   )}
+                  <div className="space-y-px">
+                    {activeConversations.map((conversation) => (
+                      <ConversationItem
+                        key={conversation.id}
+                        conversation={conversation}
+                        currentUserId={currentUserId}
+                        onSelect={handleSelectConversation}
+                        isArchived={false}
+                        onToggleArchive={handleToggleArchive}
+                      />
+                    ))}
+                  </div>
                 </>
               )}
             </TabsContent>
