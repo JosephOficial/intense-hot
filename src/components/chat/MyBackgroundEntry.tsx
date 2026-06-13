@@ -223,6 +223,7 @@ export function MyBackgroundEntry() {
           setShowPremium(false);
         }}
       />
+      {mediaEditorDialog}
     </>
   );
 }
