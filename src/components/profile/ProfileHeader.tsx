@@ -97,17 +97,22 @@ export function ProfileHeader({
 
   const handleAvatarChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     try {
-      const file = event.target.files?.[0];
-      if (!file || uploading) return;
+      const rawFile = event.target.files?.[0];
+      event.target.value = "";
+      if (!rawFile || uploading) return;
 
-      if (!file.type.startsWith('image/')) {
+      if (!rawFile.type.startsWith('image/')) {
         toast({ title: "Erro", description: "Selecione apenas imagens", variant: "destructive" });
         return;
       }
-      if (file.size > 5 * 1024 * 1024) {
-        toast({ title: "Erro", description: "Máximo 5MB", variant: "destructive" });
+      if (rawFile.size > 15 * 1024 * 1024) {
+        toast({ title: "Erro", description: "Máximo 15MB", variant: "destructive" });
         return;
       }
+
+      const edited = await editFile(rawFile, "image", { title: "Foto de perfil" });
+      if (!edited) return;
+      const file = edited.file;
 
       setUploading(true);
       toast({ title: "Carregando...", description: "Fazendo upload da nova foto" });
