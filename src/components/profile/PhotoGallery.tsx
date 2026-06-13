@@ -325,6 +325,7 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate, canUpload = fa
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      {mediaEditorDialog}
     </>
   );
 }
