@@ -58,6 +58,7 @@ export function GroupSettings({
   isCreator,
   onUpdate 
 }: GroupSettingsProps) {
+  const { editFile, dialog: mediaEditorDialog } = useMediaEditor();
   const [groupName, setGroupName] = useState("");
   const [groupImage, setGroupImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
