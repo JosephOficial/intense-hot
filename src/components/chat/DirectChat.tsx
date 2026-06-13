@@ -1,5 +1,5 @@
-import { useParams } from "react-router-dom";
-import { ChatHeader } from "./ChatHeader";
+import { useNavigate, useParams } from "react-router-dom";
+import { DirectChatHeader } from "./DirectChatHeader";
 import { DirectChatContent } from "./DirectChatContent";
 import { DirectChatSettings } from "./DirectChatSettings";
 import { useDirectChat } from "@/hooks/useDirectChat";
@@ -10,6 +10,7 @@ import { useState } from "react";
 
 export function DirectChat() {
   const { userId } = useParams();
+  const navigate = useNavigate();
   const { toast } = useToast();
   const [showSettings, setShowSettings] = useState(false);
   const [temporaryMessagesEnabled, setTemporaryMessagesEnabled] = useState(false);
@@ -72,14 +73,13 @@ export function DirectChat() {
 
   return (
     <div className="flex h-screen flex-col bg-dark">
-      <ChatHeader 
-        groupName={profile.full_name || profile.username || "Chat"}
-        onlineUsers={onlineUsers}
-        messageCount={messageCount}
-        onClearMessages={handleClearMessages}
+      <DirectChatHeader
+        name={profile.full_name || profile.username || "Chat"}
         avatarUrl={profile.avatar_url}
+        backgroundUrl={(profile as any).conversation_background_url}
+        isOnline={userId ? onlineUsers.has(userId) : false}
         onOpenSettings={() => setShowSettings(true)}
-        showSettings={true}
+        onAvatarClick={() => userId && navigate(`/perfil/${userId}`)}
       />
 
       <DirectChatSettings
