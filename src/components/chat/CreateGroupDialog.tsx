@@ -240,6 +240,7 @@ export function CreateGroupDialog({ open, onOpenChange, onSuccess }: CreateGroup
   };
 
   return (
+    <>
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md bg-[#1A1F2C] text-white border-white/10">
         <DialogHeader>
