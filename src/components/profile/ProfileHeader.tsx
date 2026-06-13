@@ -85,6 +85,7 @@ export function ProfileHeader({
   const [userEmail, setUserEmail] = useState<string>('');
   const [photosSwapped, setPhotosSwapped] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { editFile, dialog: mediaEditorDialog } = useMediaEditor();
 
   useEffect(() => {
     const fetchUserEmail = async () => {
