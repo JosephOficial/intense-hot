@@ -410,5 +410,7 @@ export function CreateGroupDialog({ open, onOpenChange, onSuccess }: CreateGroup
         </div>
       </DialogContent>
     </Dialog>
+    {mediaEditorDialog}
+    </>
   );
 }
