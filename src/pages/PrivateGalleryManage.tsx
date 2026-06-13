@@ -348,6 +348,7 @@ export default function PrivateGalleryManage() {
       </Tabs>
 
       <BottomNav />
+      {mediaEditorDialog}
     </div>
   );
 }
