@@ -112,13 +112,22 @@ export default function PrivateGalleryManage() {
     input.type = 'file';
     input.accept = fileType === 'photo' ? 'image/*' : 'video/*';
     input.onchange = async (e) => {
-      const file = (e.target as HTMLInputElement).files?.[0];
-      if (!file) return;
+      const raw = (e.target as HTMLInputElement).files?.[0];
+      if (!raw) return;
 
-      const maxSize = fileType === 'video' ? 50 * 1024 * 1024 : 5 * 1024 * 1024;
-      if (file.size > maxSize) {
-        toast({ title: "Arquivo muito grande", description: `Máximo ${fileType === 'video' ? '50MB' : '5MB'}`, variant: "destructive" });
+      const maxSize = fileType === 'video' ? 100 * 1024 * 1024 : 15 * 1024 * 1024;
+      if (raw.size > maxSize) {
+        toast({ title: "Arquivo muito grande", description: `Máximo ${fileType === 'video' ? '100MB' : '15MB'}`, variant: "destructive" });
         return;
+      }
+
+      let file = raw;
+      if (raw.type !== "image/gif") {
+        const edited = await editFile(raw, fileType === 'photo' ? 'image' : 'video', {
+          title: fileType === 'photo' ? 'Foto privada' : 'Vídeo privado',
+        });
+        if (!edited) return;
+        file = edited.file;
       }
 
       setUploading(true);
