@@ -13,6 +13,8 @@ interface MediaEditorDialogProps {
   type: "image" | "video";
   onCancel: () => void;
   onConfirm: (editedFile: File, caption: string) => Promise<void> | void;
+  showCaption?: boolean;
+  title?: string;
 }
 
 /**
