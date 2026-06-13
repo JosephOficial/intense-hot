@@ -22,7 +22,7 @@ interface MediaEditorDialogProps {
  * - Foto: cortar + girar + legenda
  * - Vídeo: cortar (início/fim) + mutar áudio + legenda
  */
-export function MediaEditorDialog({ file, type, onCancel, onConfirm }: MediaEditorDialogProps) {
+export function MediaEditorDialog({ file, type, onCancel, onConfirm, showCaption = true, title }: MediaEditorDialogProps) {
   const [caption, setCaption] = useState("");
   const [processing, setProcessing] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
