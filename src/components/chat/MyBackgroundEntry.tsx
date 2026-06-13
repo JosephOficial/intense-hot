@@ -24,6 +24,7 @@ export function MyBackgroundEntry() {
   const [uploading, setUploading] = useState<UploadTarget | null>(null);
   const [showPremium, setShowPremium] = useState(false);
   const { toast } = useToast();
+  const { editFile, dialog: mediaEditorDialog } = useMediaEditor();
 
   const isAllowed = !!adminInfo?.isAdmin || isPremium;
 
