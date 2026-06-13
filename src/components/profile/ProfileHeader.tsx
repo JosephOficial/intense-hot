@@ -15,6 +15,7 @@ import { useAdminCheck } from "@/hooks/useAdminCheck";
 import { useSavedAccounts } from "@/hooks/useSavedAccounts";
 import { useRegisterVisit } from "@/hooks/useProfileInteractions";
 import { useUser } from "@supabase/auth-helpers-react";
+import { useMediaEditor } from "@/components/chat/useMediaEditor";
 
 
 function AvatarToggle({ avatarSrc, fullName, onClick }: { avatarSrc?: string; fullName: string; onClick?: () => void }) {
@@ -84,6 +85,7 @@ export function ProfileHeader({
   const [userEmail, setUserEmail] = useState<string>('');
   const [photosSwapped, setPhotosSwapped] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { editFile, dialog: mediaEditorDialog } = useMediaEditor();
 
   useEffect(() => {
     const fetchUserEmail = async () => {
@@ -95,17 +97,22 @@ export function ProfileHeader({
 
   const handleAvatarChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     try {
-      const file = event.target.files?.[0];
-      if (!file || uploading) return;
+      const rawFile = event.target.files?.[0];
+      event.target.value = "";
+      if (!rawFile || uploading) return;
 
-      if (!file.type.startsWith('image/')) {
+      if (!rawFile.type.startsWith('image/')) {
         toast({ title: "Erro", description: "Selecione apenas imagens", variant: "destructive" });
         return;
       }
-      if (file.size > 5 * 1024 * 1024) {
-        toast({ title: "Erro", description: "Máximo 5MB", variant: "destructive" });
+      if (rawFile.size > 15 * 1024 * 1024) {
+        toast({ title: "Erro", description: "Máximo 15MB", variant: "destructive" });
         return;
       }
+
+      const edited = await editFile(rawFile, "image", { title: "Foto de perfil" });
+      if (!edited) return;
+      const file = edited.file;
 
       setUploading(true);
       toast({ title: "Carregando...", description: "Fazendo upload da nova foto" });
@@ -135,12 +142,10 @@ export function ProfileHeader({
       await queryClient.invalidateQueries({ queryKey: ['profile'] });
       await queryClient.invalidateQueries({ queryKey: ['optimized-profile'] });
       toast({ title: "Sucesso", description: "Foto atualizada!" });
-      event.target.value = "";
       onAvatarUpdate?.(publicUrl);
       onProfileUpdate?.();
     } catch (error: any) {
       toast({ title: "Erro", description: error.message || 'Falha ao atualizar foto', variant: "destructive" });
-      if (event.target) event.target.value = "";
     } finally {
       setUploading(false);
     }
@@ -324,6 +329,7 @@ export function ProfileHeader({
         userEmail={userEmail} 
         onUpdate={() => onProfileUpdate?.()} 
       />
+      {mediaEditorDialog}
     </div>
   );
 }

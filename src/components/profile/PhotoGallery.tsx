@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useMediaEditor } from "@/components/chat/useMediaEditor";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
 import { Button } from "@/components/ui/button";
@@ -38,6 +39,7 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate, canUpload = fa
   const [photoToDelete, setPhotoToDelete] = useState<any>(null);
   const [deleteMode, setDeleteMode] = useState(false);
   const maxPhotos = 4;
+  const { editFile, dialog: mediaEditorDialog } = useMediaEditor();
 
   const handleImageClick = (index: number) => {
     setCurrentImageIndex(index);
@@ -53,15 +55,11 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate, canUpload = fa
   };
 
   const handlePhotoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    console.log('[PhotoGallery] Upload triggered', event.target.files);
-    const file = event.target.files?.[0];
-    if (!file) {
-      console.log('[PhotoGallery] No file selected');
-      return;
-    }
-    console.log('[PhotoGallery] File selected:', { name: file.name, type: file.type, size: file.size });
+    const raw = event.target.files?.[0];
+    event.target.value = "";
+    if (!raw) return;
 
-    if (!file.type.startsWith('image/')) {
+    if (!raw.type.startsWith('image/')) {
       toast({
         title: "Erro",
         description: "Por favor, selecione apenas arquivos de imagem",
@@ -70,20 +68,25 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate, canUpload = fa
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
+    if (raw.size > 15 * 1024 * 1024) {
       toast({
         title: "Erro",
-        description: "A imagem deve ter no máximo 5MB",
+        description: "A imagem deve ter no máximo 15MB",
         variant: "destructive",
       });
       return;
     }
 
+    let file = raw;
+    if (raw.type !== "image/gif") {
+      const edited = await editFile(raw, "image", { title: "Foto da galeria" });
+      if (!edited) return;
+      file = edited.file;
+    }
+
     try {
-      console.log('[PhotoGallery] Starting upload...');
       const fileExt = file.name.split('.').pop();
       const fileName = `${profileId}/gallery/${Date.now()}.${fileExt}`;
-      console.log('[PhotoGallery] Upload path:', fileName);
 
       const { error: uploadError } = await supabase.storage
         .from('user-content')
@@ -322,6 +325,7 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate, canUpload = fa
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      {mediaEditorDialog}
     </>
   );
 }

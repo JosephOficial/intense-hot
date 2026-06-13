@@ -8,6 +8,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { X, Upload, Users, Search } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
+import { useMediaEditor } from "./useMediaEditor";
 
 interface CreateGroupDialogProps {
   open: boolean;
@@ -34,18 +35,24 @@ export function CreateGroupDialog({ open, onOpenChange, onSuccess }: CreateGroup
   const [selectedMembers, setSelectedMembers] = useState<string[]>([]);
   const [showMemberSearch, setShowMemberSearch] = useState(false);
   const { toast } = useToast();
+  const { editFile, dialog: mediaEditorDialog } = useMediaEditor();
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setGroupImage(file);
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setImagePreview(reader.result as string);
-      };
-      reader.readAsDataURL(file);
+  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.files?.[0];
+    e.target.value = "";
+    if (!raw) return;
+    let file = raw;
+    if (raw.type.startsWith("image/") && raw.type !== "image/gif") {
+      const edited = await editFile(raw, "image", { title: "Imagem do grupo" });
+      if (!edited) return;
+      file = edited.file;
     }
+    setGroupImage(file);
+    const reader = new FileReader();
+    reader.onloadend = () => setImagePreview(reader.result as string);
+    reader.readAsDataURL(file);
   };
+
 
   const searchProfiles = async (query: string) => {
     if (!query.trim()) {
@@ -233,6 +240,7 @@ export function CreateGroupDialog({ open, onOpenChange, onSuccess }: CreateGroup
   };
 
   return (
+    <>
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md bg-[#1A1F2C] text-white border-white/10">
         <DialogHeader>
@@ -403,5 +411,7 @@ export function CreateGroupDialog({ open, onOpenChange, onSuccess }: CreateGroup
         </div>
       </DialogContent>
     </Dialog>
+    {mediaEditorDialog}
+    </>
   );
 }

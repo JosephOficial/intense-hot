@@ -13,6 +13,8 @@ interface MediaEditorDialogProps {
   type: "image" | "video";
   onCancel: () => void;
   onConfirm: (editedFile: File, caption: string) => Promise<void> | void;
+  showCaption?: boolean;
+  title?: string;
 }
 
 /**
@@ -20,7 +22,7 @@ interface MediaEditorDialogProps {
  * - Foto: cortar + girar + legenda
  * - Vídeo: cortar (início/fim) + mutar áudio + legenda
  */
-export function MediaEditorDialog({ file, type, onCancel, onConfirm }: MediaEditorDialogProps) {
+export function MediaEditorDialog({ file, type, onCancel, onConfirm, showCaption = true, title }: MediaEditorDialogProps) {
   const [caption, setCaption] = useState("");
   const [processing, setProcessing] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -100,7 +102,7 @@ export function MediaEditorDialog({ file, type, onCancel, onConfirm }: MediaEdit
             <X className="h-5 w-5" />
           </button>
           <span className="text-white text-sm font-medium">
-            {type === "image" ? "Editar foto" : "Editar vídeo"}
+            {title || (type === "image" ? "Editar foto" : "Editar vídeo")}
           </span>
           <div className="w-5" />
         </div>
@@ -202,14 +204,17 @@ export function MediaEditorDialog({ file, type, onCancel, onConfirm }: MediaEdit
           )}
 
           <div className="flex items-center gap-2 pt-2 border-t border-gray-800">
-            <Input
-              value={caption}
-              onChange={(e) => setCaption(e.target.value)}
-              placeholder="Adicionar legenda..."
-              maxLength={1000}
-              className="flex-1 bg-white/5 border-0 text-white placeholder-gray-400 rounded-full"
-              disabled={processing}
-            />
+            {showCaption && (
+              <Input
+                value={caption}
+                onChange={(e) => setCaption(e.target.value)}
+                placeholder="Adicionar legenda..."
+                maxLength={1000}
+                className="flex-1 bg-white/5 border-0 text-white placeholder-gray-400 rounded-full"
+                disabled={processing}
+              />
+            )}
+            {!showCaption && <div className="flex-1" />}
             <Button
               onClick={handleConfirm}
               disabled={processing}

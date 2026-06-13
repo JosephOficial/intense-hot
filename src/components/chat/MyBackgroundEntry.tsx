@@ -9,6 +9,7 @@ import { useAdminCheck } from "@/hooks/useAdminCheck";
 import { checkSubscriptionStatus } from "@/services/PaymentService";
 import { PremiumDialog } from "@/components/PremiumDialog";
 import { useToast } from "@/hooks/use-toast";
+import { useMediaEditor } from "./useMediaEditor";
 
 type UploadTarget = "background" | "avatar";
 
@@ -23,6 +24,7 @@ export function MyBackgroundEntry() {
   const [uploading, setUploading] = useState<UploadTarget | null>(null);
   const [showPremium, setShowPremium] = useState(false);
   const { toast } = useToast();
+  const { editFile, dialog: mediaEditorDialog } = useMediaEditor();
 
   const isAllowed = !!adminInfo?.isAdmin || isPremium;
 
@@ -53,11 +55,22 @@ export function MyBackgroundEntry() {
   };
 
   const handleFile = async (e: React.ChangeEvent<HTMLInputElement>, target: UploadTarget) => {
-    const file = e.target.files?.[0];
-    if (!file || !user?.id) return;
-    if (!["image/png", "image/jpeg", "image/jpg", "image/gif", "image/webp"].includes(file.type)) {
+    const raw = e.target.files?.[0];
+    if (target === "background" && bgInputRef.current) bgInputRef.current.value = "";
+    if (target === "avatar" && avatarInputRef.current) avatarInputRef.current.value = "";
+    if (!raw || !user?.id) return;
+    if (!["image/png", "image/jpeg", "image/jpg", "image/gif", "image/webp"].includes(raw.type)) {
       toast({ title: "Formato inválido", description: "Use PNG, JPG ou GIF.", variant: "destructive" });
       return;
+    }
+    // GIFs pulam o editor (perderiam a animação)
+    let file = raw;
+    if (raw.type !== "image/gif") {
+      const edited = await editFile(raw, "image", {
+        title: target === "background" ? "Foto de fundo" : "Foto de perfil",
+      });
+      if (!edited) return;
+      file = edited.file;
     }
     try {
       setUploading(target);
@@ -210,6 +223,7 @@ export function MyBackgroundEntry() {
           setShowPremium(false);
         }}
       />
+      {mediaEditorDialog}
     </>
   );
 }

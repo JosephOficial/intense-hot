@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { useNavigate } from "react-router-dom";
+import { useMediaEditor } from "./useMediaEditor";
 
 interface GroupSettingsProps {
   open: boolean;
@@ -57,6 +58,7 @@ export function GroupSettings({
   isCreator,
   onUpdate 
 }: GroupSettingsProps) {
+  const { editFile, dialog: mediaEditorDialog } = useMediaEditor();
   const [groupName, setGroupName] = useState("");
   const [groupImage, setGroupImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
@@ -101,17 +103,23 @@ export function GroupSettings({
     setMembers(data as any);
   };
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setGroupImage(file);
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setImagePreview(reader.result as string);
-      };
-      reader.readAsDataURL(file);
+  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.files?.[0];
+    e.target.value = "";
+    if (!raw) return;
+    const isVideo = raw.type.startsWith("video/");
+    let file = raw;
+    if (raw.type !== "image/gif") {
+      const edited = await editFile(raw, isVideo ? "video" : "image", { title: "Imagem do grupo" });
+      if (!edited) return;
+      file = edited.file;
     }
+    setGroupImage(file);
+    const reader = new FileReader();
+    reader.onloadend = () => setImagePreview(reader.result as string);
+    reader.readAsDataURL(file);
   };
+
 
   const searchProfiles = async (query: string) => {
     if (!query.trim()) {
@@ -529,6 +537,7 @@ export function GroupSettings({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      {mediaEditorDialog}
     </>
   );
 }
