@@ -8,6 +8,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { X, Upload, Users, Search } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
+import { useMediaEditor } from "./useMediaEditor";
 
 interface CreateGroupDialogProps {
   open: boolean;
