@@ -102,7 +102,7 @@ export function MediaEditorDialog({ file, type, onCancel, onConfirm, showCaption
             <X className="h-5 w-5" />
           </button>
           <span className="text-white text-sm font-medium">
-            {type === "image" ? "Editar foto" : "Editar vídeo"}
+            {title || (type === "image" ? "Editar foto" : "Editar vídeo")}
           </span>
           <div className="w-5" />
         </div>
