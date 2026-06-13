@@ -204,14 +204,17 @@ export function MediaEditorDialog({ file, type, onCancel, onConfirm, showCaption
           )}
 
           <div className="flex items-center gap-2 pt-2 border-t border-gray-800">
-            <Input
-              value={caption}
-              onChange={(e) => setCaption(e.target.value)}
-              placeholder="Adicionar legenda..."
-              maxLength={1000}
-              className="flex-1 bg-white/5 border-0 text-white placeholder-gray-400 rounded-full"
-              disabled={processing}
-            />
+            {showCaption && (
+              <Input
+                value={caption}
+                onChange={(e) => setCaption(e.target.value)}
+                placeholder="Adicionar legenda..."
+                maxLength={1000}
+                className="flex-1 bg-white/5 border-0 text-white placeholder-gray-400 rounded-full"
+                disabled={processing}
+              />
+            )}
+            {!showCaption && <div className="flex-1" />}
             <Button
               onClick={handleConfirm}
               disabled={processing}
