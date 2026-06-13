@@ -103,17 +103,23 @@ export function GroupSettings({
     setMembers(data as any);
   };
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setGroupImage(file);
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setImagePreview(reader.result as string);
-      };
-      reader.readAsDataURL(file);
+  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.files?.[0];
+    e.target.value = "";
+    if (!raw) return;
+    const isVideo = raw.type.startsWith("video/");
+    let file = raw;
+    if (raw.type !== "image/gif") {
+      const edited = await editFile(raw, isVideo ? "video" : "image", { title: "Imagem do grupo" });
+      if (!edited) return;
+      file = edited.file;
     }
+    setGroupImage(file);
+    const reader = new FileReader();
+    reader.onloadend = () => setImagePreview(reader.result as string);
+    reader.readAsDataURL(file);
   };
+
 
   const searchProfiles = async (query: string) => {
     if (!query.trim()) {
