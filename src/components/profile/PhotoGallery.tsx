@@ -39,6 +39,7 @@ export function PhotoGallery({ photos, profileId, onPhotosUpdate, canUpload = fa
   const [photoToDelete, setPhotoToDelete] = useState<any>(null);
   const [deleteMode, setDeleteMode] = useState(false);
   const maxPhotos = 4;
+  const { editFile, dialog: mediaEditorDialog } = useMediaEditor();
 
   const handleImageClick = (index: number) => {
     setCurrentImageIndex(index);
