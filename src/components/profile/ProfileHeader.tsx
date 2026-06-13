@@ -15,6 +15,7 @@ import { useAdminCheck } from "@/hooks/useAdminCheck";
 import { useSavedAccounts } from "@/hooks/useSavedAccounts";
 import { useRegisterVisit } from "@/hooks/useProfileInteractions";
 import { useUser } from "@supabase/auth-helpers-react";
+import { useMediaEditor } from "@/components/chat/useMediaEditor";
 
 
 function AvatarToggle({ avatarSrc, fullName, onClick }: { avatarSrc?: string; fullName: string; onClick?: () => void }) {
