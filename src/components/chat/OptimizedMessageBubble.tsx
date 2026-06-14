@@ -7,6 +7,8 @@ import { Reply, Shield } from "lucide-react";
 import { Button } from "../ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { useNavigate } from "react-router-dom";
+import { MessageActionsMenu } from "./MessageActionsMenu";
+import type { MessageScope } from "@/hooks/chat/useMessageActions";
 
 interface OptimizedMessageBubbleProps {
   message: Message;
@@ -19,6 +21,7 @@ interface OptimizedMessageBubbleProps {
   onToggleSticker?: () => void;
   isStickerSaved?: boolean;
   isPending?: boolean;
+  scope?: MessageScope;
 }
 
 // Componente separado para timestamp - evita re-renders
