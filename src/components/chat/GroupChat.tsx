@@ -308,6 +308,7 @@ export const GroupChat = memo(function GroupChat({ groupId }: GroupChatProps) {
         onCancelReply={handleCancelReply}
         groupId={groupId}
         isLoading={isLoading}
+        scope="group"
       />
 
       <GroupSettings
