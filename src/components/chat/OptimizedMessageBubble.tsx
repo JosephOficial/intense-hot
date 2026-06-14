@@ -7,6 +7,8 @@ import { Reply, Shield } from "lucide-react";
 import { Button } from "../ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { useNavigate } from "react-router-dom";
+import { MessageActionsMenu } from "./MessageActionsMenu";
+import type { MessageScope } from "@/hooks/chat/useMessageActions";
 
 interface OptimizedMessageBubbleProps {
   message: Message;
@@ -19,6 +21,7 @@ interface OptimizedMessageBubbleProps {
   onToggleSticker?: () => void;
   isStickerSaved?: boolean;
   isPending?: boolean;
+  scope?: MessageScope;
 }
 
 // Componente separado para timestamp - evita re-renders
@@ -84,7 +87,8 @@ export const OptimizedMessageBubble = memo(function OptimizedMessageBubble({
   adminTextColor = '#ffffff',
   onToggleSticker,
   isStickerSaved = false,
-  isPending = false
+  isPending = false,
+  scope = "room"
 }: OptimizedMessageBubbleProps) {
   const navigate = useNavigate();
 
@@ -186,15 +190,25 @@ export const OptimizedMessageBubble = memo(function OptimizedMessageBubble({
         "flex max-w-[75%] flex-col relative",
         isOwnMessage ? "items-end" : "items-start"
       )}>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="absolute -top-8 opacity-0 group-hover:opacity-100 transition-opacity z-10 h-6 w-6"
+        <div
+          className="absolute -top-8 z-10 flex items-center gap-1"
           style={{ [isOwnMessage ? 'left' : 'right']: '0' }}
-          onClick={handleReply}
         >
-          <Reply className="h-3 w-3" />
-        </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="opacity-0 group-hover:opacity-100 transition-opacity h-6 w-6"
+            onClick={handleReply}
+          >
+            <Reply className="h-3 w-3" />
+          </Button>
+          <MessageActionsMenu
+            message={message}
+            isOwnMessage={isOwnMessage}
+            scope={scope}
+            onReply={onReply}
+          />
+        </div>
 
         <span 
           className={cn(

@@ -372,6 +372,7 @@ export const ChatRoom = memo(function ChatRoom({ roomId, groupId, groupName, isP
         onCancelReply={handleCancelReply}
         groupId={groupId}
         isLoading={isLoading}
+        scope="room"
       />
 
       {isPremiumLocked && (

@@ -31,6 +31,7 @@ export function MediaEditorDialog({ file, type, onCancel, onConfirm, showCaption
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
+  const [aspect, setAspect] = useState<number | undefined>(undefined); // undefined = livre
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
 
   // Vídeo
@@ -39,6 +40,7 @@ export function MediaEditorDialog({ file, type, onCancel, onConfirm, showCaption
   const [trimStart, setTrimStart] = useState(0);
   const [trimEnd, setTrimEnd] = useState(0);
   const [muted, setMuted] = useState(false);
+  const [thumbs, setThumbs] = useState<string[]>([]);
 
   useEffect(() => {
     if (!file) {
@@ -51,10 +53,12 @@ export function MediaEditorDialog({ file, type, onCancel, onConfirm, showCaption
     setCrop({ x: 0, y: 0 });
     setZoom(1);
     setRotation(0);
+    setAspect(undefined);
     setCroppedAreaPixels(null);
     setTrimStart(0);
     setTrimEnd(0);
     setMuted(false);
+    setThumbs([]);
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
@@ -62,12 +66,18 @@ export function MediaEditorDialog({ file, type, onCancel, onConfirm, showCaption
     setCroppedAreaPixels(areaPixels);
   }, []);
 
-  const handleVideoLoaded = () => {
-    if (videoRef.current) {
-      const d = videoRef.current.duration;
-      if (isFinite(d) && d > 0) {
-        setDuration(d);
-        setTrimEnd(d);
+  const handleVideoLoaded = async () => {
+    if (!videoRef.current) return;
+    const d = videoRef.current.duration;
+    if (isFinite(d) && d > 0) {
+      setDuration(d);
+      setTrimEnd(d);
+      // Gerar 8 thumbnails para o filmstrip
+      try {
+        const t = await generateVideoThumbnails(videoRef.current, 8);
+        setThumbs(t);
+      } catch (err) {
+        console.warn("Falha ao gerar thumbnails", err);
       }
     }
   };
@@ -115,7 +125,8 @@ export function MediaEditorDialog({ file, type, onCancel, onConfirm, showCaption
               crop={crop}
               zoom={zoom}
               rotation={rotation}
-              aspect={undefined}
+              aspect={aspect}
+              showGrid={true}
               onCropChange={setCrop}
               onZoomChange={setZoom}
               onRotationChange={setRotation}
@@ -138,29 +149,82 @@ export function MediaEditorDialog({ file, type, onCancel, onConfirm, showCaption
         {/* Controles */}
         <div className="p-3 space-y-3 bg-dark">
           {type === "image" && (
-            <div className="flex items-center gap-3">
-              <span className="text-xs text-gray-400 w-12">Zoom</span>
-              <Slider
-                value={[zoom]}
-                min={1}
-                max={3}
-                step={0.05}
-                onValueChange={(v) => setZoom(v[0])}
-                className="flex-1"
-              />
-              <Button
-                size="icon"
-                variant="ghost"
-                onClick={() => setRotation((r) => (r + 90) % 360)}
-                className="text-white"
-              >
-                <RotateCw className="h-4 w-4" />
-              </Button>
-            </div>
+            <>
+              <div className="flex items-center gap-2 overflow-x-auto">
+                {[
+                  { label: "Livre", val: undefined },
+                  { label: "1:1", val: 1 },
+                  { label: "4:5", val: 4 / 5 },
+                  { label: "16:9", val: 16 / 9 },
+                  { label: "9:16", val: 9 / 16 },
+                ].map((p) => (
+                  <button
+                    key={p.label}
+                    onClick={() => setAspect(p.val)}
+                    className={`px-3 py-1 rounded-full text-xs whitespace-nowrap ${
+                      aspect === p.val ? "bg-primary text-white" : "bg-white/5 text-gray-300 hover:bg-white/10"
+                    }`}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="text-xs text-gray-400 w-12">Zoom</span>
+                <Slider
+                  value={[zoom]}
+                  min={1}
+                  max={3}
+                  step={0.05}
+                  onValueChange={(v) => setZoom(v[0])}
+                  className="flex-1"
+                />
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  onClick={() => setRotation((r) => (r + 90) % 360)}
+                  className="text-white"
+                >
+                  <RotateCw className="h-4 w-4" />
+                </Button>
+              </div>
+            </>
           )}
 
           {type === "video" && duration > 0 && (
             <>
+              {/* Filmstrip de miniaturas com região de recorte */}
+              {thumbs.length > 0 && (
+                <div className="relative h-14 rounded-md overflow-hidden bg-black/40">
+                  <div className="absolute inset-0 flex">
+                    {thumbs.map((t, i) => (
+                      <img
+                        key={i}
+                        src={t}
+                        alt=""
+                        className="h-full flex-1 object-cover opacity-70"
+                      />
+                    ))}
+                  </div>
+                  {/* Sombras das partes cortadas */}
+                  <div
+                    className="absolute top-0 bottom-0 left-0 bg-black/70 pointer-events-none"
+                    style={{ width: `${(trimStart / duration) * 100}%` }}
+                  />
+                  <div
+                    className="absolute top-0 bottom-0 right-0 bg-black/70 pointer-events-none"
+                    style={{ width: `${((duration - trimEnd) / duration) * 100}%` }}
+                  />
+                  {/* Borda da seleção */}
+                  <div
+                    className="absolute top-0 bottom-0 border-2 border-primary pointer-events-none"
+                    style={{
+                      left: `${(trimStart / duration) * 100}%`,
+                      width: `${((trimEnd - trimStart) / duration) * 100}%`,
+                    }}
+                  />
+                </div>
+              )}
               <div className="flex items-center gap-3">
                 <span className="text-xs text-gray-400 w-12">Início</span>
                 <Slider
@@ -341,4 +405,44 @@ function pickVideoMime(): string | undefined {
   return cands.find((c) => {
     try { return (MediaRecorder as any).isTypeSupported(c); } catch { return false; }
   });
+}
+
+async function generateVideoThumbnails(video: HTMLVideoElement, count: number): Promise<string[]> {
+  const duration = video.duration;
+  if (!isFinite(duration) || duration <= 0) return [];
+  // Clonar o vídeo para não interferir no preview principal
+  const v = document.createElement("video");
+  v.src = video.src;
+  v.crossOrigin = "anonymous";
+  v.muted = true;
+  v.playsInline = true;
+  await new Promise<void>((res, rej) => {
+    v.onloadedmetadata = () => res();
+    v.onerror = () => rej(new Error("Falha ao carregar vídeo"));
+  });
+  const w = 80;
+  const h = Math.round((v.videoHeight / v.videoWidth) * w) || 56;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d")!;
+  const out: string[] = [];
+  for (let i = 0; i < count; i++) {
+    const t = (duration / count) * i + duration / (count * 2);
+    v.currentTime = Math.min(t, duration - 0.05);
+    await new Promise<void>((res) => {
+      const handler = () => {
+        v.removeEventListener("seeked", handler);
+        res();
+      };
+      v.addEventListener("seeked", handler);
+    });
+    try {
+      ctx.drawImage(v, 0, 0, w, h);
+      out.push(canvas.toDataURL("image/jpeg", 0.6));
+    } catch {
+      // ignora frames que falharem
+    }
+  }
+  return out;
 }
