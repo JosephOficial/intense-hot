@@ -406,3 +406,43 @@ function pickVideoMime(): string | undefined {
     try { return (MediaRecorder as any).isTypeSupported(c); } catch { return false; }
   });
 }
+
+async function generateVideoThumbnails(video: HTMLVideoElement, count: number): Promise<string[]> {
+  const duration = video.duration;
+  if (!isFinite(duration) || duration <= 0) return [];
+  // Clonar o vídeo para não interferir no preview principal
+  const v = document.createElement("video");
+  v.src = video.src;
+  v.crossOrigin = "anonymous";
+  v.muted = true;
+  v.playsInline = true;
+  await new Promise<void>((res, rej) => {
+    v.onloadedmetadata = () => res();
+    v.onerror = () => rej(new Error("Falha ao carregar vídeo"));
+  });
+  const w = 80;
+  const h = Math.round((v.videoHeight / v.videoWidth) * w) || 56;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d")!;
+  const out: string[] = [];
+  for (let i = 0; i < count; i++) {
+    const t = (duration / count) * i + duration / (count * 2);
+    v.currentTime = Math.min(t, duration - 0.05);
+    await new Promise<void>((res) => {
+      const handler = () => {
+        v.removeEventListener("seeked", handler);
+        res();
+      };
+      v.addEventListener("seeked", handler);
+    });
+    try {
+      ctx.drawImage(v, 0, 0, w, h);
+      out.push(canvas.toDataURL("image/jpeg", 0.6));
+    } catch {
+      // ignora frames que falharem
+    }
+  }
+  return out;
+}
