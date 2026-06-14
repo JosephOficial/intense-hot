@@ -31,6 +31,7 @@ export function MediaEditorDialog({ file, type, onCancel, onConfirm, showCaption
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
+  const [aspect, setAspect] = useState<number | undefined>(undefined); // undefined = livre
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
 
   // Vídeo
@@ -39,6 +40,7 @@ export function MediaEditorDialog({ file, type, onCancel, onConfirm, showCaption
   const [trimStart, setTrimStart] = useState(0);
   const [trimEnd, setTrimEnd] = useState(0);
   const [muted, setMuted] = useState(false);
+  const [thumbs, setThumbs] = useState<string[]>([]);
 
   useEffect(() => {
     if (!file) {
@@ -51,10 +53,12 @@ export function MediaEditorDialog({ file, type, onCancel, onConfirm, showCaption
     setCrop({ x: 0, y: 0 });
     setZoom(1);
     setRotation(0);
+    setAspect(undefined);
     setCroppedAreaPixels(null);
     setTrimStart(0);
     setTrimEnd(0);
     setMuted(false);
+    setThumbs([]);
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
@@ -62,12 +66,18 @@ export function MediaEditorDialog({ file, type, onCancel, onConfirm, showCaption
     setCroppedAreaPixels(areaPixels);
   }, []);
 
-  const handleVideoLoaded = () => {
-    if (videoRef.current) {
-      const d = videoRef.current.duration;
-      if (isFinite(d) && d > 0) {
-        setDuration(d);
-        setTrimEnd(d);
+  const handleVideoLoaded = async () => {
+    if (!videoRef.current) return;
+    const d = videoRef.current.duration;
+    if (isFinite(d) && d > 0) {
+      setDuration(d);
+      setTrimEnd(d);
+      // Gerar 8 thumbnails para o filmstrip
+      try {
+        const t = await generateVideoThumbnails(videoRef.current, 8);
+        setThumbs(t);
+      } catch (err) {
+        console.warn("Falha ao gerar thumbnails", err);
       }
     }
   };
