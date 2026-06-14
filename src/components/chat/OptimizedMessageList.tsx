@@ -3,17 +3,20 @@ import { Message } from "./types";
 import { OptimizedMessageBubble } from "./OptimizedMessageBubble";
 import { useUserStickers } from "@/hooks/useUserStickers";
 import { toast } from "sonner";
+import type { MessageScope } from "@/hooks/chat/useMessageActions";
 
 interface OptimizedMessageListProps {
   messages: Message[];
   userId?: string;
   onReply: (message: Message) => void;
+  scope?: MessageScope;
 }
 
 export const OptimizedMessageList = memo(function OptimizedMessageList({ 
   messages, 
   userId, 
-  onReply 
+  onReply,
+  scope = "room"
 }: OptimizedMessageListProps) {
   const { stickers, uploadSticker, deleteSticker } = useUserStickers();
   const messagesEndRef = useRef<HTMLDivElement>(null);
