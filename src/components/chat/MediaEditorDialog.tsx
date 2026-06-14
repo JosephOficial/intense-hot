@@ -125,7 +125,8 @@ export function MediaEditorDialog({ file, type, onCancel, onConfirm, showCaption
               crop={crop}
               zoom={zoom}
               rotation={rotation}
-              aspect={undefined}
+              aspect={aspect}
+              showGrid={true}
               onCropChange={setCrop}
               onZoomChange={setZoom}
               onRotationChange={setRotation}
