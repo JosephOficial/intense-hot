@@ -87,7 +87,8 @@ export const OptimizedMessageBubble = memo(function OptimizedMessageBubble({
   adminTextColor = '#ffffff',
   onToggleSticker,
   isStickerSaved = false,
-  isPending = false
+  isPending = false,
+  scope = "room"
 }: OptimizedMessageBubbleProps) {
   const navigate = useNavigate();
 
