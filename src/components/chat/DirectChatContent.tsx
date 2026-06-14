@@ -20,6 +20,7 @@ export const DirectChatContent = memo(function DirectChatContent({
         messages={messages}
         userId={userId}
         onReply={() => {}}
+        scope="direct"
       />
 
       <div className="fixed bottom-0 left-0 right-0 bg-dark-lighter p-4">

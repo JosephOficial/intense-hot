@@ -2,6 +2,7 @@ import { memo } from "react";
 import { Message } from "./types";
 import { OptimizedMessageList } from "./OptimizedMessageList";
 import { ChatInput } from "./ChatInput";
+import type { MessageScope } from "@/hooks/chat/useMessageActions";
 
 interface ChatRoomContentProps {
   messages: Message[];
@@ -12,6 +13,7 @@ interface ChatRoomContentProps {
   onCancelReply: () => void;
   groupId: string;
   isLoading?: boolean;
+  scope?: MessageScope;
 }
 
 export const ChatRoomContent = memo(function ChatRoomContent({
@@ -22,7 +24,8 @@ export const ChatRoomContent = memo(function ChatRoomContent({
   onSendMessage,
   onCancelReply,
   groupId,
-  isLoading = false
+  isLoading = false,
+  scope = "room"
 }: ChatRoomContentProps) {
   return (
     <div className="flex flex-col h-screen pt-36">
@@ -35,6 +38,7 @@ export const ChatRoomContent = memo(function ChatRoomContent({
           messages={messages}
           userId={userId}
           onReply={onReply}
+          scope={scope}
         />
       )}
 
