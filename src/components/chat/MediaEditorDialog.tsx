@@ -193,6 +193,38 @@ export function MediaEditorDialog({ file, type, onCancel, onConfirm, showCaption
 
           {type === "video" && duration > 0 && (
             <>
+              {/* Filmstrip de miniaturas com região de recorte */}
+              {thumbs.length > 0 && (
+                <div className="relative h-14 rounded-md overflow-hidden bg-black/40">
+                  <div className="absolute inset-0 flex">
+                    {thumbs.map((t, i) => (
+                      <img
+                        key={i}
+                        src={t}
+                        alt=""
+                        className="h-full flex-1 object-cover opacity-70"
+                      />
+                    ))}
+                  </div>
+                  {/* Sombras das partes cortadas */}
+                  <div
+                    className="absolute top-0 bottom-0 left-0 bg-black/70 pointer-events-none"
+                    style={{ width: `${(trimStart / duration) * 100}%` }}
+                  />
+                  <div
+                    className="absolute top-0 bottom-0 right-0 bg-black/70 pointer-events-none"
+                    style={{ width: `${((duration - trimEnd) / duration) * 100}%` }}
+                  />
+                  {/* Borda da seleção */}
+                  <div
+                    className="absolute top-0 bottom-0 border-2 border-primary pointer-events-none"
+                    style={{
+                      left: `${(trimStart / duration) * 100}%`,
+                      width: `${((trimEnd - trimStart) / duration) * 100}%`,
+                    }}
+                  />
+                </div>
+              )}
               <div className="flex items-center gap-3">
                 <span className="text-xs text-gray-400 w-12">Início</span>
                 <Slider
