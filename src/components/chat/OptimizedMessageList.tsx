@@ -86,6 +86,7 @@ export const OptimizedMessageList = memo(function OptimizedMessageList({
               : undefined
             }
             isPending={uploadSticker.isPending || deleteSticker.isPending}
+            scope={scope}
           />
         );
       })}
