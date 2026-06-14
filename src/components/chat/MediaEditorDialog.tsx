@@ -149,25 +149,46 @@ export function MediaEditorDialog({ file, type, onCancel, onConfirm, showCaption
         {/* Controles */}
         <div className="p-3 space-y-3 bg-dark">
           {type === "image" && (
-            <div className="flex items-center gap-3">
-              <span className="text-xs text-gray-400 w-12">Zoom</span>
-              <Slider
-                value={[zoom]}
-                min={1}
-                max={3}
-                step={0.05}
-                onValueChange={(v) => setZoom(v[0])}
-                className="flex-1"
-              />
-              <Button
-                size="icon"
-                variant="ghost"
-                onClick={() => setRotation((r) => (r + 90) % 360)}
-                className="text-white"
-              >
-                <RotateCw className="h-4 w-4" />
-              </Button>
-            </div>
+            <>
+              <div className="flex items-center gap-2 overflow-x-auto">
+                {[
+                  { label: "Livre", val: undefined },
+                  { label: "1:1", val: 1 },
+                  { label: "4:5", val: 4 / 5 },
+                  { label: "16:9", val: 16 / 9 },
+                  { label: "9:16", val: 9 / 16 },
+                ].map((p) => (
+                  <button
+                    key={p.label}
+                    onClick={() => setAspect(p.val)}
+                    className={`px-3 py-1 rounded-full text-xs whitespace-nowrap ${
+                      aspect === p.val ? "bg-primary text-white" : "bg-white/5 text-gray-300 hover:bg-white/10"
+                    }`}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="text-xs text-gray-400 w-12">Zoom</span>
+                <Slider
+                  value={[zoom]}
+                  min={1}
+                  max={3}
+                  step={0.05}
+                  onValueChange={(v) => setZoom(v[0])}
+                  className="flex-1"
+                />
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  onClick={() => setRotation((r) => (r + 90) % 360)}
+                  className="text-white"
+                >
+                  <RotateCw className="h-4 w-4" />
+                </Button>
+              </div>
+            </>
           )}
 
           {type === "video" && duration > 0 && (
