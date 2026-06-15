@@ -7,6 +7,7 @@ import { Check, Search, Send, Users, MessageCircle, Hash } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Message } from "./types";
 import { useMessageActions, MessageScope } from "@/hooks/chat/useMessageActions";
+import { DEFAULT_ROOMS } from "@/data/defaultRooms";
 
 interface ForwardItem {
   scope: MessageScope;
@@ -26,7 +27,7 @@ export function ForwardMessageDialog({ message, open, onClose }: ForwardMessageD
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
-  const { forwardMessage } = useMessageActions("direct"); // scope só usado p/ delete
+  const { forwardMessage } = useMessageActions("direct");
 
   useEffect(() => {
     if (!open) return;
@@ -38,7 +39,7 @@ export function ForwardMessageDialog({ message, open, onClose }: ForwardMessageD
         const { data: { user } } = await supabase.auth.getUser();
         if (!user) return;
 
-        // 1) DMs recentes
+        // DMs recentes
         const { data: dms } = await supabase
           .from("direct_messages")
           .select("sender_id,receiver_id,profile_data,created_at")
@@ -60,7 +61,6 @@ export function ForwardMessageDialog({ message, open, onClose }: ForwardMessageD
           }
         });
 
-        // Buscar nomes faltantes
         const missing = [...dmMap.values()].filter((i) => i.name === "Conversa").map((i) => i.id);
         if (missing.length) {
           const { data: profs } = await supabase
@@ -76,17 +76,25 @@ export function ForwardMessageDialog({ message, open, onClose }: ForwardMessageD
           });
         }
 
-        // 2) Salas (membro)
+        // Salas padrão do app (Geral, Casais, Meninas, Hot)
+        const defaultRoomItems: ForwardItem[] = DEFAULT_ROOMS.map((r) => ({
+          scope: "room",
+          id: r.groupId,
+          name: r.groupName,
+          avatar: r.image,
+        }));
+
+        // Salas criadas por usuários (onde sou membro)
         const { data: roomMemberships } = await supabase
           .from("room_members")
           .select("room_id, user_rooms(id, name, image_url)")
           .eq("user_id", user.id);
-        const rooms: ForwardItem[] = (roomMemberships || [])
+        const customRooms: ForwardItem[] = (roomMemberships || [])
           .map((r: any) => r.user_rooms)
           .filter(Boolean)
           .map((r: any) => ({ scope: "room", id: r.id, name: r.name, avatar: r.image_url }));
 
-        // 3) Grupos (membro)
+        // Grupos
         const { data: groupMemberships } = await supabase
           .from("group_members")
           .select("group_id, user_groups(id, name, image_url)")
@@ -96,7 +104,7 @@ export function ForwardMessageDialog({ message, open, onClose }: ForwardMessageD
           .filter(Boolean)
           .map((g: any) => ({ scope: "group", id: g.id, name: g.name, avatar: g.image_url }));
 
-        setItems([...dmMap.values(), ...rooms, ...groups]);
+        setItems([...dmMap.values(), ...defaultRoomItems, ...customRooms, ...groups]);
       } finally {
         setLoading(false);
       }
@@ -109,13 +117,12 @@ export function ForwardMessageDialog({ message, open, onClose }: ForwardMessageD
     return items.filter((i) => i.name.toLowerCase().includes(q));
   }, [items, query]);
 
-  const toggle = (key: string) => {
+  const toggle = (key: string) =>
     setSelected((s) => {
       const ns = new Set(s);
       ns.has(key) ? ns.delete(key) : ns.add(key);
       return ns;
     });
-  };
 
   const handleSend = async () => {
     if (!message || selected.size === 0) return;

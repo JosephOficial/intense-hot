@@ -34,12 +34,15 @@ function renderWithLinks(text: string) {
 
 export function TextMessage({ message }: { message: Message }) {
   const text = message.content || "";
+  const hasUrl = URL_RE.test(text);
+  // reset regex after .test()
+  URL_RE.lastIndex = 0;
   return (
     <div>
-      <p className="text-sm whitespace-pre-wrap break-words leading-relaxed">
+      {hasUrl && <LinkPreview text={text} />}
+      <p className="text-sm whitespace-pre-wrap break-words leading-relaxed mt-1">
         {renderWithLinks(text)}
       </p>
-      <LinkPreview text={text} />
     </div>
   );
 }
