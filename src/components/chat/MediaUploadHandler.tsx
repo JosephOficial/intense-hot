@@ -32,20 +32,23 @@ export function MediaUploadHandler({ groupId, onSendMessage }: MediaUploadHandle
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Não autenticado");
-      const fileExt = (file.name.split(".").pop() || (type === "image" ? "jpg" : "mp4")).toLowerCase();
+      const gif = isGif(file);
+      // Para GIFs forçamos extensão .gif + content-type image/gif para evitar conversão para JPEG estático
+      const fileExt = gif
+        ? "gif"
+        : (file.name.split(".").pop() || (type === "image" ? "jpg" : "mp4")).toLowerCase();
+      const contentType = gif ? "image/gif" : (file.type || (type === "image" ? "image/jpeg" : "video/mp4"));
       const tempSegment = isTemporary ? "/temporary" : "";
       const filePath = `${user.id}/${groupId}${tempSegment}/${Date.now()}-${crypto.randomUUID()}.${fileExt}`;
       const { error: uploadError } = await supabase.storage
         .from("chat-media")
-        .upload(filePath, file, { contentType: file.type, upsert: false });
+        .upload(filePath, file, { contentType, upsert: false });
       if (uploadError) throw uploadError;
       const { data: { publicUrl } } = supabase.storage.from("chat-media").getPublicUrl(filePath);
-      // GIF animado: enviar como "gif" para preservar animação
-      const isGifFile = isGif(file);
-      const messageType = isGifFile
+      const messageType = gif
         ? "gif"
         : (isTemporary ? `temporary_${type}` : type);
-      await onSendMessage(publicUrl, messageType, undefined, isTemporary && !isGifFile);
+      await onSendMessage(publicUrl, messageType, undefined, isTemporary && !gif);
     } catch (error: any) {
       toast({
         title: "Erro no upload",
