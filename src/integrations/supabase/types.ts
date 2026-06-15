@@ -100,6 +100,7 @@ export type Database = {
           content: string | null
           created_at: string
           delivery_status: string | null
+          edited_at: string | null
           file_url: string | null
           group_image_url: string | null
           group_name: string | null
@@ -118,6 +119,7 @@ export type Database = {
           content?: string | null
           created_at?: string
           delivery_status?: string | null
+          edited_at?: string | null
           file_url?: string | null
           group_image_url?: string | null
           group_name?: string | null
@@ -136,6 +138,7 @@ export type Database = {
           content?: string | null
           created_at?: string
           delivery_status?: string | null
+          edited_at?: string | null
           file_url?: string | null
           group_image_url?: string | null
           group_name?: string | null
@@ -325,6 +328,7 @@ export type Database = {
           content: string | null
           created_at: string
           delivery_status: string | null
+          edited_at: string | null
           file_url: string | null
           group_id: string
           id: string
@@ -337,6 +341,7 @@ export type Database = {
           content?: string | null
           created_at?: string
           delivery_status?: string | null
+          edited_at?: string | null
           file_url?: string | null
           group_id: string
           id?: string
@@ -349,6 +354,7 @@ export type Database = {
           content?: string | null
           created_at?: string
           delivery_status?: string | null
+          edited_at?: string | null
           file_url?: string | null
           group_id?: string
           id?: string
@@ -455,6 +461,69 @@ export type Database = {
         }
         Relationships: []
       }
+      message_reactions: {
+        Row: {
+          created_at: string
+          emoji: string
+          id: string
+          message_id: string
+          scope: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          emoji: string
+          id?: string
+          message_id: string
+          scope: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          emoji?: string
+          id?: string
+          message_id?: string
+          scope?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      message_reports: {
+        Row: {
+          content_snapshot: string | null
+          created_at: string
+          id: string
+          message_id: string
+          reason: string | null
+          reported_user_id: string | null
+          reporter_id: string
+          scope: string
+          status: string
+        }
+        Insert: {
+          content_snapshot?: string | null
+          created_at?: string
+          id?: string
+          message_id: string
+          reason?: string | null
+          reported_user_id?: string | null
+          reporter_id: string
+          scope: string
+          status?: string
+        }
+        Update: {
+          content_snapshot?: string | null
+          created_at?: string
+          id?: string
+          message_id?: string
+          reason?: string | null
+          reported_user_id?: string | null
+          reporter_id?: string
+          scope?: string
+          status?: string
+        }
+        Relationships: []
+      }
       message_views: {
         Row: {
           id: string
@@ -482,6 +551,7 @@ export type Database = {
           content: string | null
           created_at: string
           delivery_status: string | null
+          edited_at: string | null
           file_url: string | null
           group_id: string
           id: string
@@ -497,6 +567,7 @@ export type Database = {
           content?: string | null
           created_at?: string
           delivery_status?: string | null
+          edited_at?: string | null
           file_url?: string | null
           group_id: string
           id?: string
@@ -512,6 +583,7 @@ export type Database = {
           content?: string | null
           created_at?: string
           delivery_status?: string | null
+          edited_at?: string | null
           file_url?: string | null
           group_id?: string
           id?: string
