@@ -53,7 +53,7 @@ const ReplyPreview = memo(function ReplyPreview({
   );
 });
 
-/** Hook simples para detectar long-press (touch+mouse). */
+/** Hook simples para detectar long-press (touch+mouse). Retorna ref para saber se foi acionado. */
 function useLongPress(onLongPress: () => void, ms = 450) {
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const triggeredRef = useRef(false);
@@ -74,17 +74,37 @@ function useLongPress(onLongPress: () => void, ms = 450) {
   }, []);
 
   return {
-    onTouchStart: start,
-    onTouchEnd: clear,
-    onTouchMove: clear,
-    onMouseDown: start,
-    onMouseUp: clear,
-    onMouseLeave: clear,
-    onContextMenu: (e: React.MouseEvent) => {
-      e.preventDefault();
-      onLongPress();
+    triggeredRef,
+    handlers: {
+      onTouchStart: start,
+      onTouchEnd: clear,
+      onTouchMove: clear,
+      onMouseDown: start,
+      onMouseUp: clear,
+      onMouseLeave: clear,
+      onContextMenu: (e: React.MouseEvent) => {
+        e.preventDefault();
+        onLongPress();
+      },
     },
   };
+}
+
+/** Hook para fechar ao clicar fora do elemento referenciado */
+function useClickOutside(ref: React.RefObject<HTMLElement>, onOutside: () => void) {
+  useEffect(() => {
+    const handle = (e: MouseEvent | TouchEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        onOutside();
+      }
+    };
+    document.addEventListener("mousedown", handle);
+    document.addEventListener("touchstart", handle);
+    return () => {
+      document.removeEventListener("mousedown", handle);
+      document.removeEventListener("touchstart", handle);
+    };
+  }, [ref, onOutside]);
 }
 
 export const OptimizedMessageBubble = memo(function OptimizedMessageBubble({
