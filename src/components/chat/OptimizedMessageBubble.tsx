@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Message } from "./types";
 import { MessageContent } from "./MessageContent";
@@ -8,6 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { useNavigate } from "react-router-dom";
 import { MessageLongPressMenu } from "./MessageLongPressMenu";
 import { MessageReactions } from "./MessageReactions";
+import { QuickReactionsBar } from "./QuickReactionsBar";
 import type { MessageScope } from "@/hooks/chat/useMessageActions";
 
 interface OptimizedMessageBubbleProps {
