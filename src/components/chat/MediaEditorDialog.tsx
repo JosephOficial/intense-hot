@@ -280,6 +280,23 @@ export function MediaEditorDialog({ file, type, onCancel, onConfirm, showCaption
             )}
             {!showCaption && <div className="flex-1" />}
             <Button
+              onClick={async () => {
+                if (!file) return;
+                setProcessing(true);
+                try {
+                  await onConfirm(file, caption.trim());
+                } finally {
+                  setProcessing(false);
+                }
+              }}
+              disabled={processing}
+              variant="ghost"
+              className="text-xs text-gray-300 hover:text-white rounded-full px-3 h-10 shrink-0"
+              title="Enviar sem editar (preserva GIF animado)"
+            >
+              Original
+            </Button>
+            <Button
               onClick={handleConfirm}
               disabled={processing}
               size="icon"

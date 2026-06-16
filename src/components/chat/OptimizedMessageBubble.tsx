@@ -118,46 +118,55 @@ export const OptimizedMessageBubble = memo(function OptimizedMessageBubble({
     } as React.CSSProperties;
 
     return (
-      <div className="admin-message-wrapper" style={adminStyle}>
-        <div className="admin-neon-line w-full mb-3" />
-        <div className="admin-message-content">
-          <div className="relative flex-shrink-0 mb-2">
-            <Avatar className="h-10 w-10 cursor-pointer hover:opacity-90 transition-opacity" onClick={handleProfileClick}>
+      <>
+        <div
+          className={cn(
+            "flex w-full items-end space-x-2 mb-3 animate-message-in",
+            isOwnMessage ? "flex-row-reverse space-x-reverse" : "flex-row"
+          )}
+          style={adminStyle}
+        >
+          <div className="relative flex-shrink-0 mb-1">
+            <Avatar className="h-8 w-8 cursor-pointer hover:opacity-90 transition-opacity" onClick={handleProfileClick}>
               <AvatarImage src={message.profile?.avatar_url || ''} loading="lazy" />
-              <AvatarFallback className="text-sm">{message.profile?.full_name?.[0]?.toUpperCase()}</AvatarFallback>
+              <AvatarFallback className="text-xs">{message.profile?.full_name?.[0]?.toUpperCase()}</AvatarFallback>
             </Avatar>
             <div className="absolute -bottom-1 -right-1 admin-badge rounded-full p-0.5">
-              <Shield className="h-3 w-3 text-white" />
+              <Shield className="h-2.5 w-2.5 text-white" />
             </div>
           </div>
-          <span
-            className="text-sm font-bold mb-2 cursor-pointer hover:underline flex items-center gap-1 admin-text-glow"
-            style={{ color: adminLineColor }}
-            onClick={handleProfileClick}
-          >
-            <Shield className="h-4 w-4" style={{ color: adminLineColor }} />
-            {message.profile?.full_name || 'Anonymous'}
-            <span className="text-[10px] font-bold ml-1 px-1.5 py-0.5 rounded" style={{ backgroundColor: adminLineColor, color: '#fff' }}>ADM</span>
-          </span>
-          <div
-            {...longPress}
-            className={cn(
-              "relative px-4 py-3 shadow-lg rounded-2xl admin-bubble select-none",
-              "bg-chat-bubble-other text-chat-bubble-text-other"
-            )}
-          >
-            <ReplyPreview replyTo={message.replyTo} borderColor={adminLineColor} />
-            <div className={cn("mb-1", (message.type === "text" || message.type === "emoji") && "admin-text-glow")}>
-              <MessageContent message={message} currentUserId={currentUserId} isOwnMessage={isOwnMessage} />
+
+          <div className={cn("flex max-w-[75%] flex-col relative", isOwnMessage ? "items-end" : "items-start")}>
+            <span
+              className="text-xs font-bold mb-1 cursor-pointer hover:underline flex items-center gap-1 px-2 admin-text-glow"
+              style={{ color: adminLineColor }}
+              onClick={handleProfileClick}
+            >
+              <Shield className="h-3 w-3" style={{ color: adminLineColor }} />
+              {message.profile?.full_name || 'Anonymous'}
+              <span className="text-[9px] font-bold ml-1 px-1 py-0.5 rounded" style={{ backgroundColor: adminLineColor, color: '#fff' }}>ADM</span>
+            </span>
+            <div
+              {...longPress}
+              className={cn(
+                "relative px-3 py-2 shadow-lg admin-bubble select-none",
+                isOwnMessage
+                  ? "bg-chat-bubble-own text-chat-bubble-text-own rounded-2xl rounded-br-md"
+                  : "bg-chat-bubble-other text-chat-bubble-text-other rounded-2xl rounded-bl-md"
+              )}
+            >
+              <ReplyPreview replyTo={message.replyTo} borderColor={adminLineColor} />
+              <div className={cn("mb-1", (message.type === "text" || message.type === "emoji") && "admin-text-glow")}>
+                <MessageContent message={message} currentUserId={currentUserId} isOwnMessage={isOwnMessage} />
+              </div>
+              <MessageTimestamp timestamp={message.timestamp} isOwnMessage={isOwnMessage} deliveryStatus={message.delivery_status} />
+              {(message as any).edited_at && <span className="text-[10px] opacity-60 ml-1">(editada)</span>}
             </div>
-            <MessageTimestamp timestamp={message.timestamp} isOwnMessage={isOwnMessage} deliveryStatus={message.delivery_status} />
-            {(message as any).edited_at && <span className="text-[10px] opacity-60 ml-1">(editada)</span>}
+            <MessageReactions messageId={message.id} scope={scope} alignEnd={isOwnMessage} />
           </div>
-          <MessageReactions messageId={message.id} scope={scope} />
         </div>
-        <div className="admin-neon-line w-full mt-3" />
         {menu}
-      </div>
+      </>
     );
   }
 
