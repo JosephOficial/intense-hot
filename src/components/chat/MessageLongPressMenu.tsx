@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Drawer, DrawerContent } from "@/components/ui/drawer";
-import { Reply, Forward, Trash2, Pencil, Flag, Smile, Plus } from "lucide-react";
+import { Drawer, DrawerContent, DrawerOverlay, DrawerPortal } from "@/components/ui/drawer";
+import { Reply, Forward, Trash2, Pencil, Flag, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Message } from "./types";
 import { MessageScope, useMessageActions } from "@/hooks/chat/useMessageActions";
@@ -52,94 +52,103 @@ export function MessageLongPressMenu({
   return (
     <>
       <Drawer open={open} onOpenChange={(o) => !o && onClose()}>
-        <DrawerContent className="bg-dark border-gray-800 p-0 max-h-[80vh]">
-          {/* Faixa de reações rápidas */}
-          <div className="px-4 pt-4 pb-3 border-b border-white/10">
-            <div className="flex items-center gap-2 overflow-x-auto">
-              {recent.map((e) => (
-                <button
-                  key={e}
-                  onClick={() => handleReact(e)}
-                  className="text-2xl shrink-0 h-11 w-11 flex items-center justify-center rounded-full hover:bg-white/10 transition-transform active:scale-125"
-                >
-                  {e}
-                </button>
-              ))}
-              <button
-                onClick={() => setPickerOpen((p) => !p)}
-                className={cn(
-                  "h-11 w-11 shrink-0 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/10 text-white/80",
-                  pickerOpen && "bg-white/10"
-                )}
-                aria-label="Mais reações"
-              >
-                <Plus className="h-5 w-5" />
-              </button>
-            </div>
-
-            {pickerOpen && (
-              <div className="mt-3 grid grid-cols-8 gap-2 max-h-40 overflow-y-auto">
-                {ALL_EMOJIS.map((e) => (
+        <DrawerPortal>
+          <DrawerOverlay className="bg-black/60" />
+          <DrawerContent
+            className="bg-transparent border-0 p-0 max-h-[85vh] focus:outline-none [&>div:first-child]:hidden"
+          >
+            <div className="flex flex-col items-stretch gap-3 px-3 pb-6">
+              {/* Card flutuante: reações rápidas (em cima, estilo WhatsApp) */}
+              <div className="mx-auto w-full max-w-md bg-dark/95 backdrop-blur-md rounded-full shadow-2xl border border-white/10 px-3 py-2">
+                <div className="flex items-center gap-1 overflow-x-auto">
+                  {recent.map((e) => (
+                    <button
+                      key={e}
+                      onClick={() => handleReact(e)}
+                      className="text-2xl shrink-0 h-11 w-11 flex items-center justify-center rounded-full hover:bg-white/10 transition-transform active:scale-125"
+                    >
+                      {e}
+                    </button>
+                  ))}
                   <button
-                    key={e}
-                    onClick={() => handleReact(e)}
-                    className="text-2xl h-10 w-10 flex items-center justify-center rounded-lg hover:bg-white/10"
+                    onClick={() => setPickerOpen((p) => !p)}
+                    className={cn(
+                      "h-11 w-11 shrink-0 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/10 text-white/80",
+                      pickerOpen && "bg-white/10"
+                    )}
+                    aria-label="Mais reações"
                   >
-                    {e}
+                    <Plus className="h-5 w-5" />
                   </button>
-                ))}
+                </div>
               </div>
-            )}
-          </div>
 
-          {/* Ações */}
-          <div className="py-2">
-            {onReply && (
-              <Action
-                icon={<Reply className="h-5 w-5" />}
-                label="Responder"
-                onClick={() => { onReply(message); onClose(); }}
-              />
-            )}
-            <Action
-              icon={<Forward className="h-5 w-5" />}
-              label="Encaminhar"
-              onClick={() => setForwardOpen(true)}
-            />
-            {canEdit && (
-              <Action
-                icon={<Pencil className="h-5 w-5" />}
-                label="Editar"
-                onClick={() => setEditOpen(true)}
-              />
-            )}
-            {isOwnMessage && (
-              <Action
-                icon={<Trash2 className="h-5 w-5" />}
-                label="Apagar"
-                danger
-                onClick={() => {
-                  if (confirm("Apagar esta mensagem para todos?")) {
-                    deleteMessage(message);
-                    onClose();
-                  }
-                }}
-              />
-            )}
-            {!isOwnMessage && (
-              <Action
-                icon={<Flag className="h-5 w-5" />}
-                label="Denunciar"
-                danger
-                onClick={async () => {
-                  const reason = prompt("Por que está denunciando esta mensagem? (opcional)") || "";
-                  await reportMessage(message, reason);
-                  onClose();
-                }}
-              />
-            )}
-          </div>
-        </DrawerContent>
+              {pickerOpen && (
+                <div className="mx-auto w-full max-w-md bg-dark/95 backdrop-blur-md rounded-2xl shadow-2xl border border-white/10 p-3">
+                  <div className="grid grid-cols-8 gap-1 max-h-48 overflow-y-auto">
+                    {ALL_EMOJIS.map((e) => (
+                      <button
+                        key={e}
+                        onClick={() => handleReact(e)}
+                        className="text-2xl h-10 w-10 flex items-center justify-center rounded-lg hover:bg-white/10"
+                      >
+                        {e}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Card flutuante: ações (responder, encaminhar, etc) — separado das reações */}
+              <div className="mx-auto w-full max-w-md bg-dark/95 backdrop-blur-md rounded-2xl shadow-2xl border border-white/10 overflow-hidden">
+                {onReply && (
+                  <Action
+                    icon={<Reply className="h-5 w-5" />}
+                    label="Responder"
+                    onClick={() => { onReply(message); onClose(); }}
+                  />
+                )}
+                <Action
+                  icon={<Forward className="h-5 w-5" />}
+                  label="Encaminhar"
+                  onClick={() => setForwardOpen(true)}
+                />
+                {canEdit && (
+                  <Action
+                    icon={<Pencil className="h-5 w-5" />}
+                    label="Editar"
+                    onClick={() => setEditOpen(true)}
+                  />
+                )}
+                {isOwnMessage && (
+                  <Action
+                    icon={<Trash2 className="h-5 w-5" />}
+                    label="Apagar"
+                    danger
+                    onClick={() => {
+                      if (confirm("Apagar esta mensagem para todos?")) {
+                        deleteMessage(message);
+                        onClose();
+                      }
+                    }}
+                  />
+                )}
+                {!isOwnMessage && (
+                  <Action
+                    icon={<Flag className="h-5 w-5" />}
+                    label="Denunciar"
+                    danger
+                    onClick={async () => {
+                      const reason = prompt("Por que está denunciando esta mensagem? (opcional)") || "";
+                      await reportMessage(message, reason);
+                      onClose();
+                    }}
+                  />
+                )}
+              </div>
+            </div>
+          </DrawerContent>
+        </DrawerPortal>
       </Drawer>
 
       <ForwardMessageDialog
@@ -163,7 +172,7 @@ function Action({
     <button
       onClick={onClick}
       className={cn(
-        "w-full flex items-center gap-3 px-5 py-3 text-left hover:bg-white/5 transition-colors",
+        "w-full flex items-center gap-3 px-5 py-3.5 text-left hover:bg-white/5 transition-colors border-b border-white/5 last:border-b-0",
         danger ? "text-red-400" : "text-white"
       )}
     >
