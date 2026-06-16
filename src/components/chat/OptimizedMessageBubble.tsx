@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Message } from "./types";
 import { MessageContent } from "./MessageContent";
@@ -8,6 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { useNavigate } from "react-router-dom";
 import { MessageLongPressMenu } from "./MessageLongPressMenu";
 import { MessageReactions } from "./MessageReactions";
+import { QuickReactionsBar } from "./QuickReactionsBar";
 import type { MessageScope } from "@/hooks/chat/useMessageActions";
 
 interface OptimizedMessageBubbleProps {
@@ -52,7 +53,7 @@ const ReplyPreview = memo(function ReplyPreview({
   );
 });
 
-/** Hook simples para detectar long-press (touch+mouse). */
+/** Hook simples para detectar long-press (touch+mouse). Retorna ref para saber se foi acionado. */
 function useLongPress(onLongPress: () => void, ms = 450) {
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const triggeredRef = useRef(false);
@@ -73,17 +74,37 @@ function useLongPress(onLongPress: () => void, ms = 450) {
   }, []);
 
   return {
-    onTouchStart: start,
-    onTouchEnd: clear,
-    onTouchMove: clear,
-    onMouseDown: start,
-    onMouseUp: clear,
-    onMouseLeave: clear,
-    onContextMenu: (e: React.MouseEvent) => {
-      e.preventDefault();
-      onLongPress();
+    triggeredRef,
+    handlers: {
+      onTouchStart: start,
+      onTouchEnd: clear,
+      onTouchMove: clear,
+      onMouseDown: start,
+      onMouseUp: clear,
+      onMouseLeave: clear,
+      onContextMenu: (e: React.MouseEvent) => {
+        e.preventDefault();
+        onLongPress();
+      },
     },
   };
+}
+
+/** Hook para fechar ao clicar fora do elemento referenciado */
+function useClickOutside(ref: React.RefObject<HTMLElement>, onOutside: () => void) {
+  useEffect(() => {
+    const handle = (e: MouseEvent | TouchEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        onOutside();
+      }
+    };
+    document.addEventListener("mousedown", handle);
+    document.addEventListener("touchstart", handle);
+    return () => {
+      document.removeEventListener("mousedown", handle);
+      document.removeEventListener("touchstart", handle);
+    };
+  }, [ref, onOutside]);
 }
 
 export const OptimizedMessageBubble = memo(function OptimizedMessageBubble({
@@ -93,12 +114,25 @@ export const OptimizedMessageBubble = memo(function OptimizedMessageBubble({
 }: OptimizedMessageBubbleProps) {
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
-  const longPress = useLongPress(() => setMenuOpen(true));
+  const [showReactions, setShowReactions] = useState(false);
+  const bubbleRef = useRef<HTMLDivElement>(null);
+  const longPress = useLongPress(() => {
+    setShowReactions(false);
+    setMenuOpen(true);
+  });
+
+  useClickOutside(bubbleRef, () => setShowReactions(false));
 
   const handleProfileClick = useCallback(() => {
     if (!message.profile?.user_id) return;
-    navigate(`/perfil/${message.profile.user_id}`);
+    navigate(`/perfil/${message.profile?.user_id}`);
   }, [message.profile?.user_id, navigate]);
+
+  const handleBubbleClick = useCallback(() => {
+    // Se foi long-press, não faz nada (menu já abriu)
+    if (longPress.triggeredRef.current) return;
+    setShowReactions((prev) => !prev);
+  }, [longPress.triggeredRef]);
 
   const menu = (
     <MessageLongPressMenu
@@ -109,6 +143,24 @@ export const OptimizedMessageBubble = memo(function OptimizedMessageBubble({
       onClose={() => setMenuOpen(false)}
       onReply={onReply}
     />
+  );
+
+  const bubbleContent = (
+    <>
+      <ReplyPreview replyTo={message.replyTo} borderColor={isAdmin ? adminLineColor : undefined} />
+      <div className="mb-1">
+        <MessageContent
+          message={message}
+          currentUserId={currentUserId}
+          isOwnMessage={isOwnMessage}
+          isStickerSaved={isStickerSaved}
+          onToggleSticker={onToggleSticker}
+          isPending={isPending}
+        />
+      </div>
+      <MessageTimestamp timestamp={message.timestamp} isOwnMessage={isOwnMessage} deliveryStatus={message.delivery_status} />
+      {(message as any).edited_at && <span className="text-[10px] opacity-60 ml-1">(editada)</span>}
+    </>
   );
 
   if (isAdmin) {
@@ -136,7 +188,7 @@ export const OptimizedMessageBubble = memo(function OptimizedMessageBubble({
             </div>
           </div>
 
-          <div className={cn("flex max-w-[75%] flex-col relative", isOwnMessage ? "items-end" : "items-start")}>
+          <div ref={bubbleRef} className={cn("flex max-w-[75%] flex-col relative", isOwnMessage ? "items-end" : "items-start")}>
             <span
               className="text-xs font-bold mb-1 cursor-pointer hover:underline flex items-center gap-1 px-2 admin-text-glow"
               style={{ color: adminLineColor }}
@@ -146,8 +198,18 @@ export const OptimizedMessageBubble = memo(function OptimizedMessageBubble({
               {message.profile?.full_name || 'Anonymous'}
               <span className="text-[9px] font-bold ml-1 px-1 py-0.5 rounded" style={{ backgroundColor: adminLineColor, color: '#fff' }}>ADM</span>
             </span>
+
+            {showReactions && (
+              <QuickReactionsBar
+                messageId={message.id}
+                scope={scope}
+                onClose={() => setShowReactions(false)}
+              />
+            )}
+
             <div
-              {...longPress}
+              {...longPress.handlers}
+              onClick={handleBubbleClick}
               className={cn(
                 "relative px-3 py-2 shadow-lg admin-bubble select-none",
                 isOwnMessage
@@ -155,12 +217,7 @@ export const OptimizedMessageBubble = memo(function OptimizedMessageBubble({
                   : "bg-chat-bubble-other text-chat-bubble-text-other rounded-2xl rounded-bl-md"
               )}
             >
-              <ReplyPreview replyTo={message.replyTo} borderColor={adminLineColor} />
-              <div className={cn("mb-1", (message.type === "text" || message.type === "emoji") && "admin-text-glow")}>
-                <MessageContent message={message} currentUserId={currentUserId} isOwnMessage={isOwnMessage} />
-              </div>
-              <MessageTimestamp timestamp={message.timestamp} isOwnMessage={isOwnMessage} deliveryStatus={message.delivery_status} />
-              {(message as any).edited_at && <span className="text-[10px] opacity-60 ml-1">(editada)</span>}
+              {bubbleContent}
             </div>
             <MessageReactions messageId={message.id} scope={scope} alignEnd={isOwnMessage} />
           </div>
@@ -177,7 +234,7 @@ export const OptimizedMessageBubble = memo(function OptimizedMessageBubble({
         <AvatarFallback className="text-xs">{message.profile?.full_name?.[0]?.toUpperCase()}</AvatarFallback>
       </Avatar>
 
-      <div className={cn("flex max-w-[75%] flex-col relative", isOwnMessage ? "items-end" : "items-start")}>
+      <div ref={bubbleRef} className={cn("flex max-w-[75%] flex-col relative", isOwnMessage ? "items-end" : "items-start")}>
         <span
           className={cn("text-xs font-medium mb-1 cursor-pointer hover:underline px-2", isOwnMessage ? "text-chat-bubble-text-own" : "text-chat-active")}
           onClick={handleProfileClick}
@@ -185,8 +242,17 @@ export const OptimizedMessageBubble = memo(function OptimizedMessageBubble({
           {message.profile?.full_name || 'Anonymous'}
         </span>
 
+        {showReactions && (
+          <QuickReactionsBar
+            messageId={message.id}
+            scope={scope}
+            onClose={() => setShowReactions(false)}
+          />
+        )}
+
         <div
-          {...longPress}
+          {...longPress.handlers}
+          onClick={handleBubbleClick}
           className={cn(
             "relative px-3 py-2 shadow-lg transition-all duration-200 hover:shadow-xl select-none cursor-pointer",
             isOwnMessage
@@ -194,19 +260,7 @@ export const OptimizedMessageBubble = memo(function OptimizedMessageBubble({
               : "bg-chat-bubble-other text-chat-bubble-text-other rounded-2xl rounded-bl-md"
           )}
         >
-          <ReplyPreview replyTo={message.replyTo} />
-          <div className="mb-1">
-            <MessageContent
-              message={message}
-              currentUserId={currentUserId}
-              isOwnMessage={isOwnMessage}
-              isStickerSaved={isStickerSaved}
-              onToggleSticker={onToggleSticker}
-              isPending={isPending}
-            />
-          </div>
-          <MessageTimestamp timestamp={message.timestamp} isOwnMessage={isOwnMessage} deliveryStatus={message.delivery_status} />
-          {(message as any).edited_at && <span className="text-[10px] opacity-60 ml-1">(editada)</span>}
+          {bubbleContent}
         </div>
 
         <MessageReactions messageId={message.id} scope={scope} alignEnd={isOwnMessage} />
