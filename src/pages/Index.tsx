@@ -1,6 +1,7 @@
 import { BottomNav } from "@/components/BottomNav";
 import { useNavigate } from "react-router-dom";
-import { Flame, Crown, Music, Heart, ShoppingBag, Sparkles, Radar } from "lucide-react";
+import { Flame, Crown, Music, Heart, ShoppingBag, Sparkles, Radar, Store } from "lucide-react";
+import { useMyShop } from "@/hooks/shops/useShops";
 import { useState, useEffect, useMemo, useCallback, memo, Suspense } from "react";
 import { CategoryCard } from "@/components/common/CategoryCard";
 import { UserCounter } from "@/components/common/UserCounter";
