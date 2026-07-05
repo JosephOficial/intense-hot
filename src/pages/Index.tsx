@@ -1,6 +1,7 @@
 import { BottomNav } from "@/components/BottomNav";
 import { useNavigate } from "react-router-dom";
-import { Flame, Crown, Music, Heart, ShoppingBag, Sparkles, Radar } from "lucide-react";
+import { Flame, Crown, Music, Heart, ShoppingBag, Sparkles, Radar, Store } from "lucide-react";
+import { useMyShop } from "@/hooks/shops/useShops";
 import { useState, useEffect, useMemo, useCallback, memo, Suspense } from "react";
 import { CategoryCard } from "@/components/common/CategoryCard";
 import { UserCounter } from "@/components/common/UserCounter";
@@ -48,6 +49,10 @@ const Index = memo(() => {
     images: imageUrls,
     priority: true
   });
+
+  // Título dinâmico para lojinhas — "SUA LOJINHA" se o usuário tem loja, senão "LOJAS DIVERSAS"
+  const { data: myShop } = useMyShop();
+  const shopsTitle = myShop ? "SUA LOJINHA" : "LOJAS DIVERSAS";
 
   // Memoize categories to prevent recreation on every render
   const categories = useMemo(() => [{
@@ -99,7 +104,14 @@ const Index = memo(() => {
     icon: <Radar className="h-6 w-6 text-violet-500" />,
     image: "https://images.unsplash.com/photo-1557683316-973673baf926",
     path: "/radar"
-  }], []);
+  }, {
+    id: 8,
+    title: shopsTitle,
+    users: "Ver lojas por região",
+    icon: <Store className="h-6 w-6 text-amber-400" />,
+    image: "https://images.unsplash.com/photo-1481437156560-3205f6a55735?auto=format&fit=crop&w=400&q=70",
+    path: "/lojinhas"
+  }], [shopsTitle]);
 
   // Sound effect for clicks
   const playClickSound = useCallback(() => {
@@ -151,8 +163,8 @@ const Index = memo(() => {
               {categories.slice(4, 6).map(category => <CategoryCard key={category.id} {...category} onClick={() => handleCategoryClick(category.path)} />)}
             </div>
 
-            <div className="grid grid-cols-1 gap-4 px-4 mt-4">
-              {categories.slice(6).map(category => <CategoryCard key={category.id} {...category} onClick={() => handleCategoryClick(category.path)} />)}
+            <div className="grid grid-cols-2 gap-4 px-4 mt-4">
+              {categories.slice(6, 8).map(category => <CategoryCard key={category.id} {...category} onClick={() => handleCategoryClick(category.path)} />)}
             </div>
           </div>
         </div>
