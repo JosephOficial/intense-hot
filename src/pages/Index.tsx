@@ -50,6 +50,10 @@ const Index = memo(() => {
     priority: true
   });
 
+  // Título dinâmico para lojinhas — "SUA LOJINHA" se o usuário tem loja, senão "LOJAS DIVERSAS"
+  const { data: myShop } = useMyShop();
+  const shopsTitle = myShop ? "SUA LOJINHA" : "LOJAS DIVERSAS";
+
   // Memoize categories to prevent recreation on every render
   const categories = useMemo(() => [{
     id: 1,
@@ -100,7 +104,14 @@ const Index = memo(() => {
     icon: <Radar className="h-6 w-6 text-violet-500" />,
     image: "https://images.unsplash.com/photo-1557683316-973673baf926",
     path: "/radar"
-  }], []);
+  }, {
+    id: 8,
+    title: shopsTitle,
+    users: "Ver lojas por região",
+    icon: <Store className="h-6 w-6 text-amber-400" />,
+    image: "https://images.unsplash.com/photo-1481437156560-3205f6a55735?auto=format&fit=crop&w=400&q=70",
+    path: "/lojinhas"
+  }], [shopsTitle]);
 
   // Sound effect for clicks
   const playClickSound = useCallback(() => {
