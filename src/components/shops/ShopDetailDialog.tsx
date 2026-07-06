@@ -1,6 +1,8 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { MapPin, Store } from "lucide-react";
+import { useMemo } from "react";
 import type { Shop } from "@/hooks/shops/useShops";
+import CircularGallery from "./CircularGallery";
 
 interface Props {
   shop: Shop | null;
@@ -13,8 +15,23 @@ function formatPrice(cents: number) {
 }
 
 export function ShopDetailDialog({ shop, open, onOpenChange }: Props) {
+  const products = useMemo(
+    () => (shop ? [...(shop.products ?? [])].sort((a, b) => a.position - b.position) : []),
+    [shop]
+  );
+
+  const galleryItems = useMemo(
+    () =>
+      products
+        .filter((p) => !!p.photo_url)
+        .map((p) => ({
+          image: p.photo_url as string,
+          text: `${p.title} · ${formatPrice(p.price_cents)}`,
+        })),
+    [products]
+  );
+
   if (!shop) return null;
-  const products = [...(shop.products ?? [])].sort((a, b) => a.position - b.position);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -48,29 +65,46 @@ export function ShopDetailDialog({ shop, open, onOpenChange }: Props) {
         {products.length > 0 && (
           <div className="space-y-3">
             <h4 className="text-sm font-semibold">Produtos</h4>
-            {products.map((p) => (
-              <div key={p.id} className="flex gap-3 rounded-lg border border-white/10 p-2 bg-card/40">
-                {p.photo_url && (
-                  <img
-                    src={p.photo_url}
-                    alt={p.title}
-                    className="h-20 w-20 rounded-md object-cover flex-shrink-0"
-                    loading="lazy"
-                  />
-                )}
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-start justify-between gap-2">
-                    <h5 className="text-sm font-medium truncate">{p.title}</h5>
-                    <span className="text-sm font-semibold text-primary whitespace-nowrap">
-                      {formatPrice(p.price_cents)}
-                    </span>
-                  </div>
-                  {p.description && (
-                    <p className="text-xs text-muted-foreground mt-1 line-clamp-3">{p.description}</p>
-                  )}
-                </div>
+
+            {galleryItems.length > 0 && (
+              <div className="w-full h-[380px] relative rounded-lg overflow-hidden bg-black/40">
+                <CircularGallery
+                  items={galleryItems}
+                  bend={1}
+                  textColor="#ffffff"
+                  borderRadius={0.05}
+                  scrollEase={0.05}
+                  font="bold 24px Figtree"
+                  scrollSpeed={2}
+                />
               </div>
-            ))}
+            )}
+
+            <div className="space-y-2">
+              {products.map((p) => (
+                <div key={p.id} className="flex gap-3 rounded-lg border border-white/10 p-2 bg-card/40">
+                  {p.photo_url && (
+                    <img
+                      src={p.photo_url}
+                      alt={p.title}
+                      className="h-16 w-16 rounded-md object-cover flex-shrink-0"
+                      loading="lazy"
+                    />
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-start justify-between gap-2">
+                      <h5 className="text-sm font-medium truncate">{p.title}</h5>
+                      <span className="text-sm font-semibold text-primary whitespace-nowrap">
+                        {formatPrice(p.price_cents)}
+                      </span>
+                    </div>
+                    {p.description && (
+                      <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{p.description}</p>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         )}
       </DialogContent>
