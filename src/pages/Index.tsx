@@ -113,6 +113,13 @@ const Index = memo(() => {
     icon: <Store className="h-6 w-6 text-amber-400" />,
     image: "https://images.unsplash.com/photo-1481437156560-3205f6a55735?auto=format&fit=crop&w=400&q=70",
     path: "/lojinhas"
+  }, {
+    id: 9,
+    title: "LOJA TESTE",
+    users: "Demo interativa",
+    icon: <ShoppingBag className="h-6 w-6 text-emerald-400" />,
+    image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=400&q=70",
+    path: "__test_shop__"
   }], [shopsTitle]);
 
   // Sound effect for clicks
