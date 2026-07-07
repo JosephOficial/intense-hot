@@ -145,6 +145,10 @@ const Index = memo(() => {
   // Optimize navigation handlers with useCallback
   const handleCategoryClick = useCallback((path: string) => {
     playClickSound();
+    if (path === "__test_shop__") {
+      setTestShopOpen(true);
+      return;
+    }
     navigate(path);
   }, [navigate, playClickSound]);
   const handleSubscribeClick = useCallback(() => {
