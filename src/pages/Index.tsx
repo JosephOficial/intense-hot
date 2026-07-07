@@ -18,6 +18,7 @@ import carrosel3 from "@/assets/carrosel_3.webp";
 import { TestShopDialog } from "@/components/shops/TestShopDialog";
 const Index = memo(() => {
   const navigate = useNavigate();
+  const [testShopOpen, setTestShopOpen] = useState(false);
 
   // Initialize user presence tracking
   useUserPresence();
