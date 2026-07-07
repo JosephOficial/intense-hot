@@ -15,8 +15,10 @@ import { debounce } from "@/utils/performanceHelpers";
 import carrosel1 from "@/assets/carrosel_1.webp";
 import carrosel2 from "@/assets/carrosel_2.webp";
 import carrosel3 from "@/assets/carrosel_3.webp";
+import { TestShopDialog } from "@/components/shops/TestShopDialog";
 const Index = memo(() => {
   const navigate = useNavigate();
+  const [testShopOpen, setTestShopOpen] = useState(false);
 
   // Initialize user presence tracking
   useUserPresence();
@@ -111,6 +113,13 @@ const Index = memo(() => {
     icon: <Store className="h-6 w-6 text-amber-400" />,
     image: "https://images.unsplash.com/photo-1481437156560-3205f6a55735?auto=format&fit=crop&w=400&q=70",
     path: "/lojinhas"
+  }, {
+    id: 9,
+    title: "LOJA TESTE",
+    users: "Demo interativa",
+    icon: <ShoppingBag className="h-6 w-6 text-emerald-400" />,
+    image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=400&q=70",
+    path: "__test_shop__"
   }], [shopsTitle]);
 
   // Sound effect for clicks
@@ -136,6 +145,10 @@ const Index = memo(() => {
   // Optimize navigation handlers with useCallback
   const handleCategoryClick = useCallback((path: string) => {
     playClickSound();
+    if (path === "__test_shop__") {
+      setTestShopOpen(true);
+      return;
+    }
     navigate(path);
   }, [navigate, playClickSound]);
   const handleSubscribeClick = useCallback(() => {
@@ -166,9 +179,15 @@ const Index = memo(() => {
             <div className="grid grid-cols-2 gap-4 px-4 mt-4">
               {categories.slice(6, 8).map(category => <CategoryCard key={category.id} {...category} onClick={() => handleCategoryClick(category.path)} />)}
             </div>
+
+            <div className="grid grid-cols-2 gap-4 px-4 mt-4">
+              {categories.slice(8, 10).map(category => <CategoryCard key={category.id} {...category} onClick={() => handleCategoryClick(category.path)} />)}
+            </div>
           </div>
         </div>
       </div>
+
+      <TestShopDialog open={testShopOpen} onOpenChange={setTestShopOpen} />
 
       {/* Premium banner */}
       <PremiumBanner onSubscribeClick={handleSubscribeClick} />
