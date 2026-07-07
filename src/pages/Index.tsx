@@ -15,6 +15,7 @@ import { debounce } from "@/utils/performanceHelpers";
 import carrosel1 from "@/assets/carrosel_1.webp";
 import carrosel2 from "@/assets/carrosel_2.webp";
 import carrosel3 from "@/assets/carrosel_3.webp";
+import { TestShopDialog } from "@/components/shops/TestShopDialog";
 const Index = memo(() => {
   const navigate = useNavigate();
 
