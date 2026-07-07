@@ -179,9 +179,15 @@ const Index = memo(() => {
             <div className="grid grid-cols-2 gap-4 px-4 mt-4">
               {categories.slice(6, 8).map(category => <CategoryCard key={category.id} {...category} onClick={() => handleCategoryClick(category.path)} />)}
             </div>
+
+            <div className="grid grid-cols-2 gap-4 px-4 mt-4">
+              {categories.slice(8, 10).map(category => <CategoryCard key={category.id} {...category} onClick={() => handleCategoryClick(category.path)} />)}
+            </div>
           </div>
         </div>
       </div>
+
+      <TestShopDialog open={testShopOpen} onOpenChange={setTestShopOpen} />
 
       {/* Premium banner */}
       <PremiumBanner onSubscribeClick={handleSubscribeClick} />
