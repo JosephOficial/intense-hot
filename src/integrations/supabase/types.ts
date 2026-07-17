@@ -604,6 +604,60 @@ export type Database = {
           },
         ]
       }
+      partners: {
+        Row: {
+          ativo: boolean
+          created_at: string
+          descricao: string | null
+          facebook: string | null
+          foto: string | null
+          id: string
+          instagram: string | null
+          kwai: string | null
+          nome: string
+          ordem: number
+          outras_redes: Json
+          tiktok: string | null
+          updated_at: string
+          x_twitter: string | null
+          youtube: string | null
+        }
+        Insert: {
+          ativo?: boolean
+          created_at?: string
+          descricao?: string | null
+          facebook?: string | null
+          foto?: string | null
+          id?: string
+          instagram?: string | null
+          kwai?: string | null
+          nome: string
+          ordem?: number
+          outras_redes?: Json
+          tiktok?: string | null
+          updated_at?: string
+          x_twitter?: string | null
+          youtube?: string | null
+        }
+        Update: {
+          ativo?: boolean
+          created_at?: string
+          descricao?: string | null
+          facebook?: string | null
+          foto?: string | null
+          id?: string
+          instagram?: string | null
+          kwai?: string | null
+          nome?: string
+          ordem?: number
+          outras_redes?: Json
+          tiktok?: string | null
+          updated_at?: string
+          x_twitter?: string | null
+          youtube?: string | null
+        }
+        Relationships: []
+      }
       posts: {
         Row: {
           content: string
