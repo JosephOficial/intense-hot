@@ -16,6 +16,7 @@ import carrosel1 from "@/assets/carrosel_1.webp";
 import carrosel2 from "@/assets/carrosel_2.webp";
 import carrosel3 from "@/assets/carrosel_3.webp";
 import { TestShopDialog } from "@/components/shops/TestShopDialog";
+import { PartnersSection } from "@/components/partners/PartnersSection";
 const Index = memo(() => {
   const navigate = useNavigate();
   const [testShopOpen, setTestShopOpen] = useState(false);
@@ -188,6 +189,8 @@ const Index = memo(() => {
       </div>
 
       <TestShopDialog open={testShopOpen} onOpenChange={setTestShopOpen} />
+
+      <PartnersSection />
 
       {/* Premium banner */}
       <PremiumBanner onSubscribeClick={handleSubscribeClick} />
