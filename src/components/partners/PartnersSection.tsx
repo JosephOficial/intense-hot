@@ -51,16 +51,12 @@ export function PartnersSection() {
       </div>
 
       {isLoading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-          {[...Array(3)].map((_, i) => (
-            <div key={i} className="aspect-[4/5] rounded-2xl bg-white/5 animate-pulse" />
-          ))}
-        </div>
+        <div className="aspect-[23/7] w-full rounded-xl bg-white/5 animate-pulse" />
       ) : partners.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-white/15 p-8 text-center text-sm text-white/60">
           Nenhum parceiro cadastrado ainda.
         </div>
-      ) : isMobile ? (
+      ) : (
         <Carousel
           opts={{ align: "start", loop: partners.length > 1 }}
           plugins={[Autoplay({ delay: 3500, stopOnInteraction: true }) as any]}
@@ -68,18 +64,12 @@ export function PartnersSection() {
         >
           <CarouselContent>
             {partners.map((p) => (
-              <CarouselItem key={p.id} className="basis-4/5 sm:basis-1/2">
+              <CarouselItem key={p.id} className="basis-full">
                 <PartnerCard partner={p} />
               </CarouselItem>
             ))}
           </CarouselContent>
         </Carousel>
-      ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-          {partners.map((p) => (
-            <PartnerCard key={p.id} partner={p} />
-          ))}
-        </div>
       )}
 
       {isAdmin && (
