@@ -34,8 +34,8 @@ export const PartnerCard = memo(function PartnerCard({ partner }: { partner: Par
   });
 
   return (
-    <div className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-card/80 to-card/40 backdrop-blur-sm border border-white/10 shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
-      <div className="aspect-[4/5] w-full overflow-hidden bg-muted">
+    <div className="group relative overflow-hidden rounded-xl bg-gradient-to-br from-card/80 to-card/40 backdrop-blur-sm border border-white/10 shadow-lg hover:shadow-2xl transition-all duration-300">
+      <div className="aspect-[23/7] w-full overflow-hidden bg-muted">
         {partner.foto ? (
           <img
             src={partner.foto}
