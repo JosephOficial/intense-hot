@@ -31,6 +31,7 @@ const PrivateGalleryManage = lazy(() => import("@/pages/PrivateGalleryManage"));
 const PrivateGalleryView = lazy(() => import("@/pages/PrivateGalleryView"));
 const Radar = lazy(() => import("@/pages/Radar"));
 const Shops = lazy(() => import("@/pages/Shops"));
+const Parceiros = lazy(() => import("@/pages/Parceiros"));
 
 export function ProtectedRoutes() {
   const user = useUser();
@@ -110,6 +111,7 @@ export function ProtectedRoutes() {
         <Route path="/galeria-privada/:userId" element={<PrivateGalleryView />} />
         <Route path="/radar" element={<Radar />} />
         <Route path="/lojinhas" element={<Shops />} />
+        <Route path="/parceiros" element={<Parceiros />} />
         <Route path="/login" element={<Navigate to="/" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
