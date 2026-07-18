@@ -24,7 +24,7 @@ export const AutoCarousel = memo(function AutoCarousel({
 
   return (
     <Carousel 
-      className="h-full w-full"
+      className="w-full"
       plugins={[Autoplay({ delay: autoplayDelay, stopOnInteraction: true }) as any]}
       opts={{
         align: "start",
