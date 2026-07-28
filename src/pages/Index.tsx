@@ -168,12 +168,20 @@ const Index = memo(() => {
             <div className="grid grid-cols-2 gap-4 px-4">
               {categories.slice(0, 2).map(category => <CategoryCard key={category.id} {...category} onClick={() => handleCategoryClick(category.path)} />)}
             </div>
-            
+
             <div className="grid grid-cols-2 gap-4 px-4 mt-4">
               {categories.slice(2, 4).map(category => <CategoryCard key={category.id} {...category} onClick={() => handleCategoryClick(category.path)} />)}
             </div>
+          </div>
+        </div>
+      </div>
 
-            <div className="grid grid-cols-2 gap-4 px-4 mt-4">
+      <PartnersSection />
+
+      <div className="px-6 py-6">
+        <div className="categories-border w-full">
+          <div className="categories-content">
+            <div className="grid grid-cols-2 gap-4 px-4">
               {categories.slice(4, 6).map(category => <CategoryCard key={category.id} {...category} onClick={() => handleCategoryClick(category.path)} />)}
             </div>
 
@@ -190,7 +198,6 @@ const Index = memo(() => {
 
       <TestShopDialog open={testShopOpen} onOpenChange={setTestShopOpen} />
 
-      <PartnersSection />
 
       {/* Premium banner */}
       <PremiumBanner onSubscribeClick={handleSubscribeClick} />
