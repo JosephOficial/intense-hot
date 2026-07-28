@@ -410,3 +410,18 @@
   border: 2px solid var(--admin-line-color, #ff0000) !important;
   box-shadow: 0 0 15px var(--admin-line-color, #ff0000);
 }
+
+@keyframes fire-pop {
+  0% { transform: scale(0.2) rotate(-15deg); opacity: 0; filter: brightness(2); }
+  40% { transform: scale(1.2) rotate(6deg); opacity: 1; }
+  70% { transform: scale(1) rotate(-3deg); opacity: 1; }
+  100% { transform: scale(1.4) rotate(0deg); opacity: 0; }
+}
+.animate-fire-pop { animation: fire-pop 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+@keyframes fire-float {
+  0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.6); opacity: 0; }
+}
+.animate-fire-float { animation: fire-float 1.3s ease-out forwards; }
