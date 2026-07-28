@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { memo, useState, useEffect } from "react";
 import { useUnreadMessages } from "@/hooks/useUnreadMessages";
 import { useGalleryRequestCount } from "@/hooks/useGalleryRequestCount";
+import logoAba from "@/assets/logo-aba.png.asset.json";
 
 const TvRoletaIcon = memo(function TvRoletaIcon({ isActive }: { isActive: boolean }) {
   const [showRoleta, setShowRoleta] = useState(false);
