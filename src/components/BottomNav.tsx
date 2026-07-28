@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { memo, useState, useEffect } from "react";
 import { useUnreadMessages } from "@/hooks/useUnreadMessages";
 import { useGalleryRequestCount } from "@/hooks/useGalleryRequestCount";
+import logoAba from "@/assets/logo-aba.png.asset.json";
 
 const TvRoletaIcon = memo(function TvRoletaIcon({ isActive }: { isActive: boolean }) {
   const [showRoleta, setShowRoleta] = useState(false);
@@ -85,6 +86,13 @@ export const BottomNav = memo(function BottomNav() {
             )}
           </div>
           <span className="text-[8px]">Galeria</span>
+        </Link>
+        <Link
+          to="/"
+          className="relative -mt-5 flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-primary/30 to-primary/10 border border-white/10 shadow-[0_4px_18px_rgba(0,0,0,0.5)] backdrop-blur-xl transition-transform active:scale-95 hover:scale-105"
+          aria-label="Início"
+        >
+          <img src={logoAba.url} alt="Logo" className="h-8 w-8 object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]" />
         </Link>
         <Link to={tvSorteTarget} className={`bottom-nav-item ${isTvOrSorte ? "active" : ""}`}>
           <TvRoletaIcon isActive={isTvOrSorte} />
