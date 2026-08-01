@@ -5,7 +5,7 @@ import { useMyShop } from "@/hooks/shops/useShops";
 import { useState, useEffect, useMemo, useCallback, memo, Suspense } from "react";
 import { CategoryCard } from "@/components/common/CategoryCard";
 import { UserCounter } from "@/components/common/UserCounter";
-import { LiveUsersPill } from "@/components/common/LiveUsersPill";
+import { LiveUsersStrip } from "@/components/common/LiveUsersStrip";
 import { PremiumBanner } from "@/components/common/PremiumBanner";
 import { AutoCarousel } from "@/components/common/AutoCarousel";
 import { OptimizedLoader } from "@/components/common/OptimizedLoader";
@@ -163,8 +163,8 @@ const Index = memo(() => {
       </div>
 
       {/* Pessoas ao vivo */}
-      <div className="px-4 pt-3">
-        <LiveUsersPill onlineUsers={onlineUsers} />
+      <div className="px-4 pt-4">
+        <LiveUsersStrip />
       </div>
 
       <div className="px-4 pt-5">
