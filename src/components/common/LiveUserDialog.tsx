@@ -80,7 +80,7 @@ export function LiveUserDialog({ user, onOpenChange }: LiveUserDialogProps) {
                   className="flex-1 gap-1.5"
                   onClick={() => {
                     onOpenChange(false);
-                    if (user.user_id) navigate(`/chat?user=${user.user_id}`);
+                    if (user.user_id) navigate(`/chat/direct/${user.user_id}`);
                   }}
                 >
                   <MessageCircle className="h-4 w-4" /> Conversar
@@ -91,7 +91,7 @@ export function LiveUserDialog({ user, onOpenChange }: LiveUserDialogProps) {
                   className="gap-1.5"
                   onClick={() => {
                     onOpenChange(false);
-                    if (user.user_id) navigate(`/profile/${user.user_id}`);
+                    if (user.user_id) navigate(`/perfil/${user.user_id}`);
                   }}
                 >
                   <User className="h-4 w-4" />
