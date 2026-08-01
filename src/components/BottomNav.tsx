@@ -97,8 +97,8 @@ export const BottomNav = memo(function BottomNav() {
   return (
     <>
       {burst && <FireBurst onDone={() => setBurst(false)} />}
-      <nav className="fixed bottom-0 left-0 right-0 z-50 flex justify-center pb-2">
-        <div className="flex items-center gap-0.5 rounded-full bg-dark-lighter/95 backdrop-blur-xl py-1 px-2 shadow-[0_-2px_20px_rgba(0,0,0,0.3)] border border-white/5">
+      <nav className="fixed bottom-0 left-0 right-0 z-50 flex justify-center pb-3">
+        <div className="flex items-center gap-1 rounded-full bg-dark-lighter/95 backdrop-blur-xl py-1.5 px-3 shadow-[0_-2px_20px_rgba(0,0,0,0.3)] border border-white/5">
           <Link to="/" className={`bottom-nav-item ${location.pathname === "/" ? "active" : ""}`}>
             <Home size={17} />
             <span className="text-[8px] leading-none">Início</span>

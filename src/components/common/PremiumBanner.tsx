@@ -9,7 +9,7 @@ export const PremiumBanner = memo(function PremiumBanner({
   onSubscribeClick 
 }: PremiumBannerProps) {
   return (
-    <div className="mx-4 my-2 overflow-hidden rounded-xl bg-gradient-to-r from-blue-600 to-purple-600">
+    <div className="mx-4 mt-5 overflow-hidden rounded-2xl bg-gradient-to-r from-blue-600 to-purple-600">
       <div className="relative">
         <img
           src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30"
