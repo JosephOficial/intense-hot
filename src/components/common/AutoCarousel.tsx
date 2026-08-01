@@ -34,7 +34,7 @@ export const AutoCarousel = memo(function AutoCarousel({
       <CarouselContent>
         {slides.map((slide) => (
           <CarouselItem key={slide.id}>
-            <div className="relative w-full aspect-[23/7] overflow-hidden rounded-xl">
+            <div className="relative w-full aspect-[23/7] overflow-hidden rounded-2xl">
               <OptimizedImage 
                 src={slide.src} 
                 alt={slide.alt}

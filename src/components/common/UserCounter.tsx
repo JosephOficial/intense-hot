@@ -10,8 +10,8 @@ export const UserCounter = memo(function UserCounter({
   onlineUsers 
 }: UserCounterProps) {
   return (
-    <div className="mx-auto w-fit my-4">
-      <div className="bg-black/30 backdrop-blur-xl rounded-2xl p-4 border border-white/10 shadow-lg transition-all duration-300 hover:border-white hover:border-opacity-70 hover:shadow-white/20">
+    <div className="mx-auto w-fit mt-5 mb-2">
+      <div className="bg-black/30 backdrop-blur-xl rounded-2xl px-5 py-3.5 border border-white/10 shadow-lg transition-all duration-300 hover:border-white hover:border-opacity-70 hover:shadow-white/20">
         <div className="space-y-2 font-mono">
           <div className="flex items-center justify-between gap-4">
             <div className="text-primary text-lg">
