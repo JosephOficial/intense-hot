@@ -155,42 +155,36 @@ const Index = memo(() => {
   const handleSubscribeClick = useCallback(() => {
     navigate("/registro");
   }, [navigate]);
-  return <div className="min-h-screen bg-dark pb-24">
+  return <div className="min-h-screen bg-dark pb-28">
       {/* Carrossel de imagens */}
-      <div className="relative w-full px-2 pt-2">
+      <div className="relative w-full px-4 pt-3">
         <AutoCarousel slides={carouselSlides} />
       </div>
 
-      <div className="px-6 py-6">
-        
+      {/* Pessoas ao vivo */}
+      <div className="px-4 pt-3">
+        <LiveUsersPill onlineUsers={onlineUsers} />
+      </div>
+
+      <div className="px-4 pt-5">
         <div className="categories-border w-full">
           <div className="categories-content">
-            <div className="grid grid-cols-2 gap-4 px-4">
-              {categories.slice(0, 2).map(category => <CategoryCard key={category.id} {...category} onClick={() => handleCategoryClick(category.path)} />)}
-            </div>
-
-            <div className="grid grid-cols-2 gap-4 px-4 mt-4">
-              {categories.slice(2, 4).map(category => <CategoryCard key={category.id} {...category} onClick={() => handleCategoryClick(category.path)} />)}
+            <div className="grid grid-cols-2 gap-3">
+              {categories.slice(0, 4).map(category => <CategoryCard key={category.id} {...category} onClick={() => handleCategoryClick(category.path)} />)}
             </div>
           </div>
         </div>
       </div>
 
-      <PartnersSection />
+      <div className="px-4 pt-5">
+        <PartnersSection />
+      </div>
 
-      <div className="px-6 py-6">
+      <div className="px-4 pt-5">
         <div className="categories-border w-full">
           <div className="categories-content">
-            <div className="grid grid-cols-2 gap-4 px-4">
-              {categories.slice(4, 6).map(category => <CategoryCard key={category.id} {...category} onClick={() => handleCategoryClick(category.path)} />)}
-            </div>
-
-            <div className="grid grid-cols-2 gap-4 px-4 mt-4">
-              {categories.slice(6, 8).map(category => <CategoryCard key={category.id} {...category} onClick={() => handleCategoryClick(category.path)} />)}
-            </div>
-
-            <div className="grid grid-cols-2 gap-4 px-4 mt-4">
-              {categories.slice(8, 10).map(category => <CategoryCard key={category.id} {...category} onClick={() => handleCategoryClick(category.path)} />)}
+            <div className="grid grid-cols-2 gap-3">
+              {categories.slice(4, 10).map(category => <CategoryCard key={category.id} {...category} onClick={() => handleCategoryClick(category.path)} />)}
             </div>
           </div>
         </div>
