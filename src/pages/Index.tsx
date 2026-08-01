@@ -5,6 +5,7 @@ import { useMyShop } from "@/hooks/shops/useShops";
 import { useState, useEffect, useMemo, useCallback, memo, Suspense } from "react";
 import { CategoryCard } from "@/components/common/CategoryCard";
 import { UserCounter } from "@/components/common/UserCounter";
+import { LiveUsersPill } from "@/components/common/LiveUsersPill";
 import { PremiumBanner } from "@/components/common/PremiumBanner";
 import { AutoCarousel } from "@/components/common/AutoCarousel";
 import { OptimizedLoader } from "@/components/common/OptimizedLoader";
