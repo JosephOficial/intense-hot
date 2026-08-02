@@ -10,7 +10,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import {
   Eye,
-  X,
   Gift,
   Share2,
   Send,
@@ -180,7 +179,6 @@ export function LiveUserDialog({ user, onOpenChange }: LiveUserDialogProps) {
     <>
       <Dialog open={!!user} onOpenChange={onOpenChange}>
         <DialogContent
-          hideCloseButton
           className="max-w-sm gap-0 overflow-hidden border-white/10 bg-[#12081c] p-0 text-white"
         >
           {user && (
@@ -225,13 +223,7 @@ export function LiveUserDialog({ user, onOpenChange }: LiveUserDialogProps) {
                 <span className="flex shrink-0 items-center gap-1 text-[11px] font-semibold text-white/80">
                   <Eye className="h-3.5 w-3.5" /> {viewers}
                 </span>
-                <button
-                  onClick={() => onOpenChange(false)}
-                  aria-label="Fechar transmissão"
-                  className="shrink-0 rounded-full p-1 text-white/80 hover:bg-white/10"
-                >
-                  <X className="h-5 w-5" />
-                </button>
+                <span className="w-5 shrink-0" />
               </div>
 
               {/* Vídeo / imagem */}
