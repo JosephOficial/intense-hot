@@ -179,18 +179,26 @@ export function LiveUserDialog({ user, onOpenChange }: LiveUserDialogProps) {
     <>
       <Dialog open={!!user} onOpenChange={onOpenChange}>
         <DialogContent
-          className="max-w-sm gap-0 overflow-hidden border-white/10 bg-[#12081c] p-0 text-white"
+          className="h-[100dvh] max-h-none w-screen max-w-none translate-x-0 translate-y-0 gap-0 overflow-hidden rounded-none border-0 bg-black p-0 text-white left-0 top-0 sm:rounded-none"
         >
           {user && (
-            <div className="flex h-[86vh] max-h-[720px] flex-col">
+            <div className="relative h-full w-full overflow-hidden">
+              {/* Fundo em tela cheia */}
+              <img
+                src={user.avatar_url || "/placeholder.svg"}
+                alt={`Transmissão ao vivo de ${user.full_name}`}
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/10 to-black/85" />
+
               {/* Topo */}
-              <div className="flex items-center gap-2 px-3 py-2.5">
+              <div className="absolute inset-x-0 top-0 flex items-center gap-2 px-3 pt-4">
                 <button
                   onClick={() => {
                     onOpenChange(false);
                     if (user.user_id) navigate(`/perfil/${user.user_id}`);
                   }}
-                  className="flex min-w-0 items-center gap-2"
+                  className="flex min-w-0 items-center gap-2 rounded-full bg-black/40 py-1 pl-1 pr-3 backdrop-blur-sm"
                 >
                   <Avatar className="h-9 w-9 ring-2 ring-primary">
                     <AvatarImage src={user.avatar_url || ""} alt={user.full_name} />
@@ -200,7 +208,7 @@ export function LiveUserDialog({ user, onOpenChange }: LiveUserDialogProps) {
                     <p className="truncate text-xs font-semibold">
                       {user.username || user.full_name}
                     </p>
-                    <p className="truncate text-[10px] text-white/60">
+                    <p className="truncate text-[10px] text-white/70">
                       {[user.city, user.state].filter(Boolean).join(" - ") || "Ao vivo agora"}
                     </p>
                   </div>
@@ -220,42 +228,86 @@ export function LiveUserDialog({ user, onOpenChange }: LiveUserDialogProps) {
                 <span className="ml-auto flex shrink-0 items-center gap-1 rounded-md bg-primary px-2 py-1 text-[10px] font-bold uppercase text-primary-foreground">
                   <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" /> live
                 </span>
-                <span className="flex shrink-0 items-center gap-1 text-[11px] font-semibold text-white/80">
+                <span className="flex shrink-0 items-center gap-1 rounded-full bg-black/40 px-2 py-1 text-[11px] font-semibold text-white/90 backdrop-blur-sm">
                   <Eye className="h-3.5 w-3.5" /> {viewers}
                 </span>
-                <span className="w-5 shrink-0" />
+                <span className="w-6 shrink-0" />
               </div>
 
-              {/* Vídeo / imagem */}
-              <div className="relative bg-black">
-                <img
-                  src={user.avatar_url || "/placeholder.svg"}
-                  alt={`Transmissão ao vivo de ${user.full_name}`}
-                  className="h-[42vh] max-h-[340px] w-full object-cover"
-                />
+              {/* Ações laterais estilo TikTok */}
+              <div className="absolute bottom-32 right-3 flex flex-col items-center gap-4">
                 <button
                   onClick={() => setLikes((l) => l + 1)}
-                  className="absolute bottom-3 right-3 flex items-center gap-1 rounded-full bg-black/60 px-3 py-1.5 text-xs font-semibold"
+                  className="flex flex-col items-center text-white"
                   aria-label="Curtir"
                 >
-                  <Heart className="h-4 w-4 text-primary" /> {likes}
+                  <span className="rounded-full bg-black/40 p-3 backdrop-blur-sm">
+                    <Heart className="h-6 w-6 text-primary" />
+                  </span>
+                  <span className="mt-1 text-[11px] font-semibold">{likes}</span>
+                </button>
+                <button
+                  onClick={() => setGiftOpen((v) => !v)}
+                  className="flex flex-col items-center text-white"
+                  aria-label="Enviar presente"
+                >
+                  <span className="rounded-full bg-black/40 p-3 backdrop-blur-sm">
+                    <Gift className="h-6 w-6 text-primary" />
+                  </span>
+                  <span className="mt-1 text-[11px]">Presente</span>
+                </button>
+                <button
+                  onClick={() => setShareOpen(true)}
+                  className="flex flex-col items-center text-white"
+                  aria-label="Compartilhar live"
+                >
+                  <span className="rounded-full bg-black/40 p-3 backdrop-blur-sm">
+                    <Share2 className="h-6 w-6" />
+                  </span>
+                  <span className="mt-1 text-[11px]">Enviar</span>
+                </button>
+                <button
+                  onClick={() => setHideComments((v) => !v)}
+                  className="flex flex-col items-center text-white"
+                  aria-label={hideComments ? "Mostrar comentários" : "Ocultar comentários"}
+                >
+                  <span className="rounded-full bg-black/40 p-3 backdrop-blur-sm">
+                    {hideComments ? (
+                      <MessageCircle className="h-6 w-6" />
+                    ) : (
+                      <MessageCircleOff className="h-6 w-6" />
+                    )}
+                  </span>
+                  <span className="mt-1 text-[11px]">{hideComments ? "Mostrar" : "Ocultar"}</span>
+                </button>
+                <button
+                  onClick={() => {
+                    onOpenChange(false);
+                    if (user.user_id) navigate(`/perfil/${user.user_id}`);
+                  }}
+                  className="flex flex-col items-center text-white"
+                  aria-label="Ver perfil"
+                >
+                  <span className="rounded-full bg-black/40 p-3 backdrop-blur-sm">
+                    <User className="h-6 w-6" />
+                  </span>
+                  <span className="mt-1 text-[11px]">Perfil</span>
                 </button>
               </div>
 
-              {/* Comentários */}
-              <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto px-3 py-3">
-                {hideComments ? (
-                  <p className="pt-6 text-center text-xs text-white/40">
-                    Comentários ocultos
-                  </p>
-                ) : (
-                  comments.map((c) => (
+              {/* Comentários sobrepostos */}
+              {!hideComments && (
+                <div
+                  ref={listRef}
+                  className="absolute bottom-16 left-0 max-h-[38vh] w-[68%] space-y-2 overflow-y-auto px-3 pb-2"
+                >
+                  {comments.map((c) => (
                     <div key={c.id} className="flex items-start gap-2">
                       <Avatar className="h-7 w-7">
                         <AvatarImage src={c.avatar || ""} />
                         <AvatarFallback>{c.name[0]?.toUpperCase()}</AvatarFallback>
                       </Avatar>
-                      <div className="min-w-0">
+                      <div className="min-w-0 rounded-2xl bg-black/40 px-3 py-1.5 backdrop-blur-sm">
                         <p className="text-[11px] font-semibold text-white/70">{c.name}</p>
                         <p className="break-words text-sm text-white">
                           {c.gift && <span className="mr-1">{c.gift}</span>}
@@ -263,13 +315,13 @@ export function LiveUserDialog({ user, onOpenChange }: LiveUserDialogProps) {
                         </p>
                       </div>
                     </div>
-                  ))
-                )}
-              </div>
+                  ))}
+                </div>
+              )}
 
               {/* Presentes */}
               {giftOpen && (
-                <div className="grid grid-cols-6 gap-1 border-t border-white/10 px-3 py-2">
+                <div className="absolute inset-x-0 bottom-14 grid grid-cols-6 gap-1 bg-black/60 px-3 py-2 backdrop-blur-sm">
                   {GIFTS.map((g) => (
                     <button
                       key={g.id}
@@ -285,61 +337,27 @@ export function LiveUserDialog({ user, onOpenChange }: LiveUserDialogProps) {
               )}
 
               {/* Barra inferior */}
-              <div className="flex items-center gap-2 border-t border-white/10 px-3 py-2">
+              <div className="absolute inset-x-0 bottom-0 flex items-center gap-2 px-3 pb-4 pt-2">
                 <Input
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && sendComment()}
                   placeholder="Adicionar um comentário"
-                  className="h-9 flex-1 rounded-full border-white/10 bg-white/5 text-sm text-white placeholder:text-white/40"
+                  className="h-10 flex-1 rounded-full border-white/20 bg-black/50 text-sm text-white backdrop-blur-sm placeholder:text-white/50"
                 />
                 <button
                   onClick={sendComment}
                   aria-label="Enviar comentário"
-                  className="rounded-full p-2 text-white/80 hover:bg-white/10"
+                  className="rounded-full bg-black/50 p-2.5 text-white backdrop-blur-sm hover:bg-white/10"
                 >
                   <Send className="h-5 w-5" />
-                </button>
-                <button
-                  onClick={() => setHideComments((v) => !v)}
-                  aria-label={hideComments ? "Mostrar comentários" : "Ocultar comentários"}
-                  className="rounded-full p-2 text-white/80 hover:bg-white/10"
-                >
-                  {hideComments ? (
-                    <MessageCircle className="h-5 w-5" />
-                  ) : (
-                    <MessageCircleOff className="h-5 w-5" />
-                  )}
-                </button>
-                <button
-                  onClick={() => setGiftOpen((v) => !v)}
-                  aria-label="Enviar presente"
-                  className="rounded-full p-2 text-primary hover:bg-white/10"
-                >
-                  <Gift className="h-5 w-5" />
-                </button>
-                <button
-                  onClick={() => setShareOpen(true)}
-                  aria-label="Compartilhar live"
-                  className="rounded-full p-2 text-white/80 hover:bg-white/10"
-                >
-                  <Share2 className="h-5 w-5" />
-                </button>
-                <button
-                  onClick={() => {
-                    onOpenChange(false);
-                    if (user.user_id) navigate(`/perfil/${user.user_id}`);
-                  }}
-                  aria-label="Ver perfil"
-                  className="rounded-full p-2 text-white/80 hover:bg-white/10"
-                >
-                  <User className="h-5 w-5" />
                 </button>
               </div>
             </div>
           )}
         </DialogContent>
       </Dialog>
+
 
       <ForwardMessageDialog
         message={shareMessage}
