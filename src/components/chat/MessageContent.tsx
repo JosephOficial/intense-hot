@@ -11,6 +11,7 @@ import { Sparkles, Plus, Check, Unlock } from "lucide-react";
 import { Button } from "../ui/button";
 import { cn } from "@/lib/utils";
 import { parseMediaContent } from "./mediaCaption";
+import { LiveSharePreview, parseLiveShare } from "./LiveSharePreview";
 
 interface MessageContentProps {
   message: Message;
@@ -43,6 +44,12 @@ export const MessageContent = memo(function MessageContent({
   }, [message.content, message.file_url, message.type]);
 
   const { contentUrl, isTemporaryMedia, isImageType, isVideoType } = mediaContent;
+
+  // Live share preview
+  const liveShare = parseLiveShare(message.content);
+  if (liveShare) {
+    return <LiveSharePreview data={liveShare} />;
+  }
 
   // Couple presentation
   if (message.type === 'couple_presentation') {
