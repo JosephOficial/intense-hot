@@ -8,10 +8,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
+import { useSavedAccounts } from '@/hooks/useSavedAccounts';
 
 const Login = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { saveAccount } = useSavedAccounts();
+
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   
