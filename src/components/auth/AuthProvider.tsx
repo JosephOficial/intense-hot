@@ -3,6 +3,7 @@ import { SessionContextProvider } from '@supabase/auth-helpers-react';
 import { supabase } from "@/integrations/supabase/client";
 import { PinLock } from "../PinLock";
 import { usePinTimeout } from "@/hooks/usePinTimeout";
+import { useRecentLogins } from "@/hooks/useRecentLogins";
 
 interface AuthProviderProps {
   children: React.ReactNode;
@@ -10,6 +11,7 @@ interface AuthProviderProps {
 
 export function AuthProvider({ children }: AuthProviderProps) {
   const { isPinUnlocked, markPinUnlocked, clearPinUnlock } = usePinTimeout();
+  const { addRecentLogin } = useRecentLogins();
   
   const [isLocked, setIsLocked] = useState(() => {
     // Verificar se ainda está no período de tempo válido
@@ -19,10 +21,29 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    const recordLogin = async (userId: string) => {
+      try {
+        const { data } = await supabase
+          .from("profiles")
+          .select("avatar_url, full_name")
+          .eq("user_id", userId)
+          .maybeSingle();
+
+        addRecentLogin({
+          user_id: userId,
+          avatar_url: data?.avatar_url ?? null,
+          full_name: data?.full_name ?? null,
+        });
+      } catch (error) {
+        console.error('Error recording recent login:', error);
+      }
+    };
+
     const initSession = async () => {
       try {
         const { data: { session: currentSession } } = await supabase.auth.getSession();
         setSession(currentSession);
+        if (currentSession?.user?.id) recordLogin(currentSession.user.id);
       } catch (error) {
         console.error('Error getting session:', error);
       } finally {
@@ -36,6 +57,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setSession(session);
       setIsLoading(false);
       
+      if (event === 'SIGNED_IN' && session?.user?.id) {
+        setTimeout(() => recordLogin(session.user.id), 0);
+      }
+
       // Limpar timestamp ao fazer logout (mas NÃO limpar contas salvas!)
       if (event === 'SIGNED_OUT') {
         clearPinUnlock();
@@ -46,7 +71,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return () => {
       subscription.unsubscribe();
     };
-  }, [clearPinUnlock]);
+  }, [clearPinUnlock, addRecentLogin]);
 
   const handleUnlock = () => {
     // Salvar timestamp de desbloqueio no localStorage
