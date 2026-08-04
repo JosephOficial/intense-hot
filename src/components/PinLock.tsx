@@ -96,10 +96,47 @@ export function PinLock({
     >
       <div className="relative w-full h-full flex items-center justify-center backdrop-blur-sm bg-black/30">
         <div className="w-full max-w-md space-y-8 px-4">
-          <div className="flex flex-col items-center justify-center space-y-8">
+          <div className="flex flex-col items-center justify-center space-y-6">
+            <div className="flex flex-col items-center gap-3">
+              <OptimizedAvatar
+                src={selected?.avatar_url}
+                alt={selected?.full_name || "Perfil"}
+                fallback={(selected?.full_name || "?").charAt(0).toUpperCase()}
+                size={96}
+                className="w-24 h-24 ring-2 ring-white/60 shadow-xl"
+              />
+              {selected?.full_name && (
+                <p className="text-white/90 text-sm font-medium">{selected.full_name}</p>
+              )}
+            </div>
+
+            {recentLogins.length > 1 && (
+              <div className="flex items-center justify-center gap-4">
+                {recentLogins.map((login, index) => (
+                  <button
+                    key={login.user_id}
+                    type="button"
+                    onClick={() => setSelectedIndex(index)}
+                    className={`rounded-full transition-all ${
+                      index === selectedIndex ? "ring-2 ring-primary scale-110" : "opacity-70"
+                    }`}
+                  >
+                    <OptimizedAvatar
+                      src={login.avatar_url}
+                      alt={login.full_name || "Perfil"}
+                      fallback={(login.full_name || "?").charAt(0).toUpperCase()}
+                      size={48}
+                      className="w-12 h-12"
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
+
             <h1 className="text-3xl font-bold text-white text-center">
               Digite sua senha
             </h1>
+            
             
             <div className="w-full space-y-4">
               <div className="relative w-full flex justify-center items-center mb-4">
