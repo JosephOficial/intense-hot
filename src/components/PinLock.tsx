@@ -25,6 +25,9 @@ export function PinLock({
   const { toast } = useToast();
   const { isAvailable, authenticate, isMobile, isLoading } = useBiometricAuth();
   const { enabled: biometricEnabled } = useBiometricStorage();
+  const { recentLogins } = useRecentLogins();
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const selected = recentLogins[selectedIndex];
 
   const handleBiometricAuth = async () => {
     setIsAuthenticating(true);
