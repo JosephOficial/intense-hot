@@ -4,12 +4,11 @@ import { PinDots } from "./pin/PinDots";
 import { PinPad } from "./pin/PinPad";
 import { Eye, EyeOff } from "lucide-react";
 import { Button } from "./ui/button";
-import { OptimizedBackgroundImage } from "./optimized/OptimizedBackgroundImage";
 import { useBiometricAuth } from "@/hooks/useBiometricAuth";
 import { useBiometricStorage } from "@/hooks/useBiometricStorage";
 import { useRecentLogins } from "@/hooks/useRecentLogins";
 import { OptimizedAvatar } from "./optimized/OptimizedAvatar";
-import pinBackground from "@/assets/pin-background.webp";
+import pinIntro from "@/assets/pin-intro.gif.asset.json";
 
 const PIN_LENGTH = 4;
 const CORRECT_PIN = "1234"; // Em uma aplicação real, isso viria do backend/storage
@@ -88,16 +87,31 @@ export function PinLock({
   const togglePinVisibility = () => {
     setShowPin(!showPin);
   };
+  const handleQuickLogin = (index: number) => {
+    setSelectedIndex(index);
+    toast({
+      title: "Entrando...",
+      description: recentLogins[index]?.full_name || "Bem-vindo de volta!",
+    });
+    onUnlock();
+  };
+
   return (
-    <OptimizedBackgroundImage 
-      src={pinBackground} 
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center min-h-screen w-full" 
-      overlay={true}
-    >
-      <div className="relative w-full h-full flex items-center justify-center backdrop-blur-sm bg-black/30">
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center min-h-screen w-full overflow-hidden">
+      <img
+        src={pinIntro.url}
+        alt="Abertura do aplicativo"
+        className="absolute inset-0 w-full h-full object-cover"
+      />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/30 to-black/70" />
+      <div className="relative z-10 w-full h-full flex items-center justify-center">
         <div className="w-full max-w-md space-y-8 px-4">
           <div className="flex flex-col items-center justify-center space-y-6">
-            <div className="flex flex-col items-center gap-3">
+            <button
+              type="button"
+              onClick={() => handleQuickLogin(selectedIndex)}
+              className="flex flex-col items-center gap-3"
+            >
               <OptimizedAvatar
                 src={selected?.avatar_url}
                 alt={selected?.full_name || "Perfil"}
@@ -108,7 +122,7 @@ export function PinLock({
               {selected?.full_name && (
                 <p className="text-white/90 text-sm font-medium">{selected.full_name}</p>
               )}
-            </div>
+            </button>
 
             {recentLogins.length > 1 && (
               <div className="flex items-center justify-center gap-4">
@@ -116,7 +130,7 @@ export function PinLock({
                   <button
                     key={login.user_id}
                     type="button"
-                    onClick={() => setSelectedIndex(index)}
+                    onClick={() => handleQuickLogin(index)}
                     className={`rounded-full transition-all ${
                       index === selectedIndex ? "ring-2 ring-primary scale-110" : "opacity-70"
                     }`}
@@ -132,6 +146,7 @@ export function PinLock({
                 ))}
               </div>
             )}
+
 
             <h1 className="text-3xl font-bold text-white text-center">
               Digite sua senha
@@ -169,6 +184,6 @@ export function PinLock({
           </div>
         </div>
       </div>
-    </OptimizedBackgroundImage>
+    </div>
   );
 }
