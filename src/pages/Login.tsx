@@ -65,12 +65,31 @@ const Login = () => {
           variant: "destructive",
         });
       } else if (data.session) {
+        // Salvar credenciais localmente para entrada rápida na tela de PIN
+        try {
+          const { data: profile } = await supabase
+            .from('profiles')
+            .select('avatar_url, full_name')
+            .eq('user_id', data.session.user.id)
+            .maybeSingle();
+          saveAccount({
+            email: loginEmail,
+            password: loginPassword,
+            user_id: data.session.user.id,
+            avatar_url: profile?.avatar_url ?? undefined,
+            full_name: profile?.full_name ?? undefined,
+            savedAt: new Date().toISOString(),
+          });
+        } catch {
+          // ignora falha ao salvar
+        }
         toast({
           title: "Login realizado!",
           description: "Redirecionando...",
         });
         navigate('/');
       }
+
     } catch (error: any) {
       toast({
         title: "Erro",
