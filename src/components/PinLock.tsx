@@ -184,6 +184,6 @@ export function PinLock({
           </div>
         </div>
       </div>
-    </OptimizedBackgroundImage>
+    </div>
   );
 }
