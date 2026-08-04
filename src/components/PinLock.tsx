@@ -7,8 +7,11 @@ import { Button } from "./ui/button";
 import { useBiometricAuth } from "@/hooks/useBiometricAuth";
 import { useBiometricStorage } from "@/hooks/useBiometricStorage";
 import { useRecentLogins } from "@/hooks/useRecentLogins";
+import { useSavedAccounts } from "@/hooks/useSavedAccounts";
+import { supabase } from "@/integrations/supabase/client";
 import { OptimizedAvatar } from "./optimized/OptimizedAvatar";
 import pinIntro from "@/assets/pin-intro.gif.asset.json";
+
 
 const PIN_LENGTH = 4;
 const CORRECT_PIN = "1234"; // Em uma aplicação real, isso viria do backend/storage
