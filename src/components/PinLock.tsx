@@ -87,14 +87,57 @@ export function PinLock({
   const togglePinVisibility = () => {
     setShowPin(!showPin);
   };
-  const handleQuickLogin = (index: number) => {
+  const handleQuickLogin = async (index: number) => {
+    const login = recentLogins[index];
     setSelectedIndex(index);
-    toast({
-      title: "Entrando...",
-      description: recentLogins[index]?.full_name || "Bem-vindo de volta!",
-    });
-    onUnlock();
+    if (!login) return;
+
+    setIsAuthenticating(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+
+      // Já está logado nessa conta -> só desbloqueia
+      if (session?.user?.id === login.user_id) {
+        toast({ title: "Entrando...", description: login.full_name || "Bem-vindo de volta!" });
+        onUnlock();
+        return;
+      }
+
+      const account = accounts.find((a) => a.user_id === login.user_id);
+      if (!account) {
+        toast({
+          title: "Entre com sua senha",
+          description: "Essa conta ainda não tem acesso rápido salvo.",
+        });
+        onUnlock();
+        return;
+      }
+
+      if (session) await supabase.auth.signOut();
+
+      const { error } = await supabase.auth.signInWithPassword({
+        email: account.email,
+        password: account.password,
+      });
+
+      if (error) {
+        toast({
+          title: "Falha na entrada rápida",
+          description: "Credenciais inválidas. Faça login novamente.",
+          variant: "destructive",
+        });
+        removeAccount(account.email);
+        onUnlock();
+        return;
+      }
+
+      toast({ title: "Entrando...", description: login.full_name || "Bem-vindo de volta!" });
+      onUnlock();
+    } finally {
+      setIsAuthenticating(false);
+    }
   };
+
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col items-center justify-center min-h-screen w-full overflow-hidden">
