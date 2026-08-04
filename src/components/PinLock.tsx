@@ -7,6 +7,8 @@ import { Button } from "./ui/button";
 import { OptimizedBackgroundImage } from "./optimized/OptimizedBackgroundImage";
 import { useBiometricAuth } from "@/hooks/useBiometricAuth";
 import { useBiometricStorage } from "@/hooks/useBiometricStorage";
+import { useRecentLogins } from "@/hooks/useRecentLogins";
+import { OptimizedAvatar } from "./optimized/OptimizedAvatar";
 import pinBackground from "@/assets/pin-background.webp";
 
 const PIN_LENGTH = 4;
