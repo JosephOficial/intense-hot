@@ -4,12 +4,11 @@ import { PinDots } from "./pin/PinDots";
 import { PinPad } from "./pin/PinPad";
 import { Eye, EyeOff } from "lucide-react";
 import { Button } from "./ui/button";
-import { OptimizedBackgroundImage } from "./optimized/OptimizedBackgroundImage";
 import { useBiometricAuth } from "@/hooks/useBiometricAuth";
 import { useBiometricStorage } from "@/hooks/useBiometricStorage";
 import { useRecentLogins } from "@/hooks/useRecentLogins";
 import { OptimizedAvatar } from "./optimized/OptimizedAvatar";
-import pinBackground from "@/assets/pin-background.webp";
+import pinIntro from "@/assets/pin-intro.gif.asset.json";
 
 const PIN_LENGTH = 4;
 const CORRECT_PIN = "1234"; // Em uma aplicação real, isso viria do backend/storage
