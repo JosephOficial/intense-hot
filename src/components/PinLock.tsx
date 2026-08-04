@@ -28,6 +28,8 @@ export function PinLock({
   const { isAvailable, authenticate, isMobile, isLoading } = useBiometricAuth();
   const { enabled: biometricEnabled } = useBiometricStorage();
   const { recentLogins } = useRecentLogins();
+  const { accounts, removeAccount } = useSavedAccounts();
+
   const [selectedIndex, setSelectedIndex] = useState(0);
   const selected = recentLogins[selectedIndex];
 
