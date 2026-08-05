@@ -99,10 +99,15 @@ export function PinLock({
 
     setIsAuthenticating(true);
     try {
-      const { data: { session } } = await supabase.auth.getSession();
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+
+      // Uma sessão antiga inválida não pode bloquear a entrada rápida.
+      if (sessionError) {
+        await supabase.auth.signOut({ scope: "local" });
+      }
 
       // Já está logado nessa conta -> só desbloqueia
-      if (session?.user?.id === login.user_id) {
+      if (!sessionError && session?.user?.id === login.user_id) {
         toast({ title: "Entrando...", description: login.full_name || "Bem-vindo de volta!" });
         onUnlock();
         return;
@@ -112,20 +117,22 @@ export function PinLock({
       if (!account) {
         toast({
           title: "Entre com sua senha",
-          description: "Essa conta ainda não tem acesso rápido salvo.",
+          description: "Faça um login normal uma vez para ativar a entrada rápida desta conta.",
         });
         onUnlock();
         return;
       }
 
-      if (session) await supabase.auth.signOut();
+      if (!sessionError && session) {
+        await supabase.auth.signOut({ scope: "local" });
+      }
 
-      const { error } = await supabase.auth.signInWithPassword({
+      const { data, error } = await supabase.auth.signInWithPassword({
         email: account.email,
         password: account.password,
       });
 
-      if (error) {
+      if (error || !data.session || data.user.id !== login.user_id) {
         toast({
           title: "Falha na entrada rápida",
           description: "Credenciais inválidas. Faça login novamente.",
@@ -138,6 +145,13 @@ export function PinLock({
 
       toast({ title: "Entrando...", description: login.full_name || "Bem-vindo de volta!" });
       onUnlock();
+    } catch (error) {
+      console.error("[PinLock] Falha na entrada rápida:", error);
+      toast({
+        title: "Falha na entrada rápida",
+        description: "Não foi possível trocar de perfil. Tente novamente.",
+        variant: "destructive",
+      });
     } finally {
       setIsAuthenticating(false);
     }

@@ -41,7 +41,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
     const initSession = async () => {
       try {
-        const { data: { session: currentSession } } = await supabase.auth.getSession();
+        const { data: { session: currentSession }, error } = await supabase.auth.getSession();
+        if (error) {
+          // Remove somente a sessão local corrompida/expirada. As contas de
+          // entrada rápida continuam salvas separadamente.
+          await supabase.auth.signOut({ scope: "local" });
+          setSession(null);
+          return;
+        }
         setSession(currentSession);
         if (currentSession?.user?.id) recordLogin(currentSession.user.id);
       } catch (error) {
