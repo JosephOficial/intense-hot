@@ -1,6 +1,7 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 
 const SAVED_ACCOUNTS_KEY = 'admin_saved_accounts';
+const MAX_SAVED_ACCOUNTS = 4;
 
 export interface SavedAccount {
   email: string;
@@ -11,43 +12,45 @@ export interface SavedAccount {
   savedAt: string;
 }
 
-export function useSavedAccounts() {
-  const [accounts, setAccounts] = useState<SavedAccount[]>([]);
+function readSavedAccounts(): SavedAccount[] {
+  try {
+    const stored = localStorage.getItem(SAVED_ACCOUNTS_KEY);
+    if (!stored) return [];
 
-  // Carregar contas salvas do localStorage
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem(SAVED_ACCOUNTS_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored) as SavedAccount[];
-        setAccounts(parsed);
-      }
-    } catch (error) {
-      console.error('[useSavedAccounts] Error loading accounts:', error);
-      setAccounts([]);
-    }
-  }, []);
+    const parsed: unknown = JSON.parse(stored);
+    return Array.isArray(parsed)
+      ? (parsed as SavedAccount[]).filter((account) => account.email && account.password && account.user_id).slice(0, MAX_SAVED_ACCOUNTS)
+      : [];
+  } catch (error) {
+    console.error('[useSavedAccounts] Error loading accounts:', error);
+    return [];
+  }
+}
+
+export function useSavedAccounts() {
+  // A leitura síncrona garante que as contas já existam no primeiro clique.
+  const [accounts, setAccounts] = useState<SavedAccount[]>(readSavedAccounts);
 
   // Salvar conta
   const saveAccount = useCallback((account: SavedAccount) => {
-    setAccounts(prev => {
-      // Remover conta existente com mesmo email
-      const filtered = prev.filter(a => a.email !== account.email);
-      const updated = [...filtered, { ...account, savedAt: new Date().toISOString() }];
-      
-      // Salvar no localStorage
-      localStorage.setItem(SAVED_ACCOUNTS_KEY, JSON.stringify(updated));
-      return updated;
-    });
+    // Grave antes de atualizar o React: o redirecionamento pode desmontar a tela
+    // imediatamente após o SIGNED_IN.
+    const current = readSavedAccounts();
+    const filtered = current.filter(a => a.email.toLowerCase() !== account.email.toLowerCase());
+    const updated = [
+      { ...account, email: account.email.trim().toLowerCase(), savedAt: new Date().toISOString() },
+      ...filtered,
+    ].slice(0, MAX_SAVED_ACCOUNTS);
+
+    localStorage.setItem(SAVED_ACCOUNTS_KEY, JSON.stringify(updated));
+    setAccounts(updated);
   }, []);
 
   // Remover conta
   const removeAccount = useCallback((email: string) => {
-    setAccounts(prev => {
-      const updated = prev.filter(a => a.email !== email);
-      localStorage.setItem(SAVED_ACCOUNTS_KEY, JSON.stringify(updated));
-      return updated;
-    });
+    const updated = readSavedAccounts().filter(a => a.email.toLowerCase() !== email.toLowerCase());
+    localStorage.setItem(SAVED_ACCOUNTS_KEY, JSON.stringify(updated));
+    setAccounts(updated);
   }, []);
 
   // Limpar todas as contas
