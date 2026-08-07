@@ -389,6 +389,18 @@ export const ChatInput = memo(function ChatInput({ groupId, onSendMessage, reply
           onSendMessage={handleMediaUpload}
         />
 
+        {/* MÚSICA (Spotify) */}
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => setShowSpotify(true)}
+          className="text-emerald-400 hover:text-emerald-300 shrink-0"
+          aria-label="Buscar música no Spotify"
+        >
+          <Music2 className="h-6 w-6" />
+        </Button>
+
+
         {/* EMOJI + GIF + PREMIUM - TUDO EM UM */}
         <Drawer 
           open={showEmojiPicker} 
