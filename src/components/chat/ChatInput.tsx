@@ -19,6 +19,7 @@ import { useSession } from "@supabase/auth-helpers-react";
 import { useAdminCheck } from "@/hooks/useAdminCheck";
 import { AdminColorSettings } from "@/components/admin/AdminColorSettings";
 import { CouplePresentationDialog } from "./CouplePresentationDialog";
+import { SpotifySearchDialog } from "./SpotifySearchDialog";
 import { Heart } from "lucide-react";
 
 interface ChatInputProps {
