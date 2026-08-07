@@ -1,7 +1,7 @@
 import { useState, useRef, memo, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Sparkles, Mic, Send, X, Settings } from "lucide-react";
+import { Sparkles, Mic, Send, X, Settings, Music2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { Message } from "./types";
