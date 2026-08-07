@@ -24,25 +24,26 @@ export default function Referrals() {
           <button
             type="button"
             onClick={() => setBannerOpen(true)}
-            className="block w-full overflow-hidden rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="block w-full overflow-hidden rounded-2xl aspect-[23/7] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             aria-label="Ampliar imagem Indique e Ganhe"
           >
             <img
               src={promoBanner.url}
               alt="Indique e ganhe R$10 - promoção de indicações"
               loading="lazy"
-              className="w-full h-auto object-cover transition-transform duration-300 hover:scale-[1.02]"
+              className="w-full h-full object-cover transition-transform duration-300 hover:scale-[1.02]"
             />
           </button>
         </div>
 
         <Dialog open={bannerOpen} onOpenChange={setBannerOpen}>
-          <DialogContent className="max-w-3xl p-2 bg-transparent border-none">
+          <DialogContent className="max-w-sm p-2 bg-transparent border-none">
             <img
               src={promoBanner.url}
               alt="Indique e ganhe R$10 - promoção de indicações ampliada"
               className="w-full h-auto max-h-[85vh] object-contain rounded-xl"
             />
+
           </DialogContent>
         </Dialog>
 
