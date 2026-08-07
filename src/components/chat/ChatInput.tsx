@@ -495,6 +495,15 @@ export const ChatInput = memo(function ChatInput({ groupId, onSendMessage, reply
           await onSendMessage(content, type);
         }}
       />
+
+      <SpotifySearchDialog
+        open={showSpotify}
+        onOpenChange={setShowSpotify}
+        onSend={async (content, type) => {
+          await onSendMessage(content, type);
+        }}
+      />
     </>
+
   );
 });
