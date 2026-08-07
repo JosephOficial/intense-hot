@@ -12,6 +12,7 @@ import { Button } from "../ui/button";
 import { cn } from "@/lib/utils";
 import { parseMediaContent } from "./mediaCaption";
 import { LiveSharePreview, parseLiveShare } from "./LiveSharePreview";
+import { SpotifyTrackMessage, parseSpotifyTrack } from "./SpotifyTrackMessage";
 
 interface MessageContentProps {
   message: Message;
