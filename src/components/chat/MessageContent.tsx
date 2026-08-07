@@ -52,6 +52,13 @@ export const MessageContent = memo(function MessageContent({
     return <LiveSharePreview data={liveShare} />;
   }
 
+  // Spotify track preview
+  const spotifyTrack = parseSpotifyTrack(message.content);
+  if (spotifyTrack) {
+    return <SpotifyTrackMessage data={spotifyTrack} />;
+  }
+
+
   // Couple presentation
   if (message.type === 'couple_presentation') {
     return <CouplePresentationMessage message={message} />;
