@@ -35,6 +35,7 @@ export const ChatInput = memo(function ChatInput({ groupId, onSendMessage, reply
   const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [showPresentation, setShowPresentation] = useState(false);
+  const [showSpotify, setShowSpotify] = useState(false);
   const [hasPremiumAccess, setHasPremiumAccess] = useState(false); // TODO: Conectar com sistema de pagamento
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const audioFileInputRef = useRef<HTMLInputElement>(null);
