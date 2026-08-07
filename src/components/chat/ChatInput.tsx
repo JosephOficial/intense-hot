@@ -1,7 +1,7 @@
 import { useState, useRef, memo, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Sparkles, Mic, Send, X, Settings } from "lucide-react";
+import { Sparkles, Mic, Send, X, Settings, Music2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { Message } from "./types";
@@ -19,6 +19,7 @@ import { useSession } from "@supabase/auth-helpers-react";
 import { useAdminCheck } from "@/hooks/useAdminCheck";
 import { AdminColorSettings } from "@/components/admin/AdminColorSettings";
 import { CouplePresentationDialog } from "./CouplePresentationDialog";
+import { SpotifySearchDialog } from "./SpotifySearchDialog";
 import { Heart } from "lucide-react";
 
 interface ChatInputProps {
@@ -35,6 +36,7 @@ export const ChatInput = memo(function ChatInput({ groupId, onSendMessage, reply
   const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [showPresentation, setShowPresentation] = useState(false);
+  const [showSpotify, setShowSpotify] = useState(false);
   const [hasPremiumAccess, setHasPremiumAccess] = useState(false); // TODO: Conectar com sistema de pagamento
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const audioFileInputRef = useRef<HTMLInputElement>(null);
@@ -389,6 +391,18 @@ export const ChatInput = memo(function ChatInput({ groupId, onSendMessage, reply
           onSendMessage={handleMediaUpload}
         />
 
+        {/* MÚSICA (Spotify) */}
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => setShowSpotify(true)}
+          className="text-emerald-400 hover:text-emerald-300 shrink-0"
+          aria-label="Buscar música no Spotify"
+        >
+          <Music2 className="h-6 w-6" />
+        </Button>
+
+
         {/* EMOJI + GIF + PREMIUM - TUDO EM UM */}
         <Drawer 
           open={showEmojiPicker} 
@@ -482,6 +496,15 @@ export const ChatInput = memo(function ChatInput({ groupId, onSendMessage, reply
           await onSendMessage(content, type);
         }}
       />
+
+      <SpotifySearchDialog
+        open={showSpotify}
+        onOpenChange={setShowSpotify}
+        onSend={async (content, type) => {
+          await onSendMessage(content, type);
+        }}
+      />
     </>
+
   );
 });
