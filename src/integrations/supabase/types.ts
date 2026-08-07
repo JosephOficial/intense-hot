@@ -1306,8 +1306,6 @@ export type Database = {
           biometric_enabled: boolean
           created_at: string
           data_encrypted: boolean | null
-          face_data: string | null
-          fingerprint_data: string | null
           id: string
           updated_at: string
           user_id: string
@@ -1316,8 +1314,6 @@ export type Database = {
           biometric_enabled?: boolean
           created_at?: string
           data_encrypted?: boolean | null
-          face_data?: string | null
-          fingerprint_data?: string | null
           id?: string
           updated_at?: string
           user_id: string
@@ -1326,8 +1322,6 @@ export type Database = {
           biometric_enabled?: boolean
           created_at?: string
           data_encrypted?: boolean | null
-          face_data?: string | null
-          fingerprint_data?: string | null
           id?: string
           updated_at?: string
           user_id?: string
