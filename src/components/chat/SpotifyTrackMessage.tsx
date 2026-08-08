@@ -52,45 +52,36 @@ export const SpotifyTrackMessage = memo(function SpotifyTrackMessage({ data }: {
   };
 
   return (
-    <div className="w-[270px] overflow-hidden rounded-2xl border border-emerald-500/40 bg-black/50">
-      <div className="flex items-center gap-3 p-2">
-        <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-muted">
+    <div className="w-[290px] max-w-full">
+      <div className="flex items-center gap-3 rounded-[22px] border border-emerald-400/30 bg-gradient-to-r from-emerald-500/10 via-primary/10 to-primary/20 p-2.5 shadow-lg backdrop-blur-sm">
+        <div className="h-14 w-14 shrink-0 overflow-hidden rounded-2xl bg-muted shadow-md">
           {data.cover ? (
             <img src={data.cover} alt={`Capa de ${data.name}`} className="h-full w-full object-cover" loading="lazy" />
           ) : (
             <Music2 className="m-auto h-6 w-6 text-emerald-400" />
           )}
-          <button
-            type="button"
-            onClick={togglePreview}
-            aria-label={playing ? "Pausar prévia" : "Tocar prévia"}
-            className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity hover:opacity-100 focus:opacity-100"
-          >
-            {playing ? <Pause className="h-6 w-6 text-white" /> : <Play className="h-6 w-6 text-white" />}
-          </button>
         </div>
 
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-foreground">{data.name}</p>
-          <p className="truncate text-xs text-muted-foreground">{data.artist}</p>
-          <div className="mt-1 flex items-center gap-2">
-            <button
-              type="button"
-              onClick={togglePreview}
-              className="rounded-full bg-emerald-500 px-3 py-0.5 text-[11px] font-semibold text-black"
-            >
-              {data.preview ? (playing ? "Pausar" : "Ouvir") : embed ? "Fechar" : "Tocar aqui"}
-            </button>
-            <a
-              href={data.url}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 text-[11px] text-emerald-400 hover:underline"
-            >
-              Spotify <ExternalLink className="h-3 w-3" />
-            </a>
-          </div>
+          <p className="truncate text-[15px] font-bold leading-tight text-foreground">{data.name}</p>
+          <a
+            href={data.url}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-0.5 block truncate text-[13px] text-muted-foreground hover:underline"
+          >
+            {data.artist}
+          </a>
         </div>
+
+        <button
+          type="button"
+          onClick={togglePreview}
+          aria-label={playing ? "Pausar prévia" : "Tocar prévia"}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-black shadow-[0_0_18px_hsl(var(--primary)/0.35)] transition-transform active:scale-95"
+        >
+          {playing || embed ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5 translate-x-[1px]" />}
+        </button>
       </div>
 
       {embed && (
@@ -101,9 +92,10 @@ export const SpotifyTrackMessage = memo(function SpotifyTrackMessage({ data }: {
           height="80"
           frameBorder="0"
           allow="encrypted-media"
-          className="block"
+          className="mt-2 block rounded-xl"
         />
       )}
     </div>
   );
 });
+
