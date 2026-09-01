@@ -23,6 +23,7 @@ const Explorar = lazy(() => import("@/pages/Explorar"));
 const Store = lazy(() => import("@/pages/Store"));
 const Perfil = lazy(() => import("@/components/profile/UserProfile").then(module => ({ default: module.UserProfile })));
 const Payment = lazy(() => import("@/pages/Payment"));
+const SubscriptionPlans = lazy(() => import("@/pages/SubscriptionPlans"));
 const Balance = lazy(() => import("@/pages/Balance"));
 const Sorte = lazy(() => import("@/pages/Sorte"));
 const TV = lazy(() => import("@/pages/TV"));
@@ -80,6 +81,7 @@ export function ProtectedRoutes() {
         <Route path="/" element={<Index />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/perfil/:userId" element={<Perfil />} />
+        <Route path="/planos" element={<SubscriptionPlans />} />
         <Route path="/payment" element={<Payment />} />
         <Route path="/rooms" element={<Rooms />} />
         <Route path="/chat" element={<DirectMessages />} />
