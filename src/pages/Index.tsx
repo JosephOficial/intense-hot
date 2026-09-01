@@ -153,9 +153,6 @@ const Index = memo(() => {
     }
     navigate(path);
   }, [navigate, playClickSound]);
-  const handleSubscribeClick = useCallback(() => {
-    navigate("/registro");
-  }, [navigate]);
   return <div className="min-h-screen bg-dark pb-28">
       {/* Carrossel de imagens */}
       <div className="relative w-full px-4 pt-3">
@@ -195,7 +192,7 @@ const Index = memo(() => {
 
 
       {/* Premium banner */}
-      <PremiumBanner onSubscribeClick={handleSubscribeClick} />
+      <PremiumBanner />
 
       {/* User counter */}
       <UserCounter totalUsers={totalUsers} onlineUsers={onlineUsers} />
