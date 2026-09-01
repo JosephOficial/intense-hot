@@ -269,4 +269,4 @@ const SubscriptionPlans = memo(function SubscriptionPlans() {
   );
 });
 
-export default SubscriptionPlansPlans;
+export default SubscriptionPlans;
