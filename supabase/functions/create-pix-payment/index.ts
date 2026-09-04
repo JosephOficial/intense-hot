@@ -17,7 +17,22 @@ serve(async (req) => {
   }
 
   try {
-    const { user_id } = await req.json()
+    // Deriva o usuário do token, nunca do corpo da requisição
+    const authHeader = req.headers.get('Authorization') ?? ''
+    if (!authHeader.startsWith('Bearer ')) {
+      return new Response(
+        JSON.stringify({ error: 'Unauthorized' }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 401 }
+      )
+    }
+    const { data: userData, error: userError } = await supabase.auth.getUser(authHeader.replace('Bearer ', ''))
+    if (userError || !userData?.user) {
+      return new Response(
+        JSON.stringify({ error: 'Unauthorized' }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 401 }
+      )
+    }
+    const user_id = userData.user.id
     
     // Get Gerencianet access token
     const authResponse = await fetch('https://api-pix.gerencianet.com.br/oauth/token', {
