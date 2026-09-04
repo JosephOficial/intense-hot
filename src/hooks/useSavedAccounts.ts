@@ -5,7 +5,13 @@ const MAX_SAVED_ACCOUNTS = 4;
 
 export interface SavedAccount {
   email: string;
-  password: string; // Armazenado apenas localmente
+  /**
+   * Tokens de sessão do Supabase (revogáveis) — nunca a senha do usuário.
+   * Guardar senha em localStorage permitiria roubo de conta em caso de XSS
+   * ou acesso físico ao aparelho.
+   */
+  access_token: string;
+  refresh_token: string;
   avatar_url?: string;
   full_name?: string;
   user_id: string;
@@ -18,11 +24,20 @@ function readSavedAccounts(): SavedAccount[] {
     if (!stored) return [];
 
     const parsed: unknown = JSON.parse(stored);
-    return Array.isArray(parsed)
-      ? (parsed as SavedAccount[]).filter((account) => account.email && account.password && account.user_id).slice(0, MAX_SAVED_ACCOUNTS)
-      : [];
+    if (!Array.isArray(parsed)) return [];
+
+    // Descarta registros legados que continham senha em texto puro.
+    const cleaned = (parsed as Array<Record<string, unknown>>)
+      .filter((a) => a && a.email && a.user_id && a.refresh_token && !a.password)
+      .slice(0, MAX_SAVED_ACCOUNTS) as unknown as SavedAccount[];
+
+    if (cleaned.length !== parsed.length) {
+      localStorage.setItem(SAVED_ACCOUNTS_KEY, JSON.stringify(cleaned));
+    }
+
+    return cleaned;
   } catch (error) {
-    console.error('[useSavedAccounts] Error loading accounts:', error);
+    console.error('[useSavedAccounts] Error loading accounts');
     return [];
   }
 }
@@ -31,10 +46,7 @@ export function useSavedAccounts() {
   // A leitura síncrona garante que as contas já existam no primeiro clique.
   const [accounts, setAccounts] = useState<SavedAccount[]>(readSavedAccounts);
 
-  // Salvar conta
   const saveAccount = useCallback((account: SavedAccount) => {
-    // Grave antes de atualizar o React: o redirecionamento pode desmontar a tela
-    // imediatamente após o SIGNED_IN.
     const current = readSavedAccounts();
     const filtered = current.filter(a => a.email.toLowerCase() !== account.email.toLowerCase());
     const updated = [
@@ -46,22 +58,19 @@ export function useSavedAccounts() {
     setAccounts(updated);
   }, []);
 
-  // Remover conta
   const removeAccount = useCallback((email: string) => {
     const updated = readSavedAccounts().filter(a => a.email.toLowerCase() !== email.toLowerCase());
     localStorage.setItem(SAVED_ACCOUNTS_KEY, JSON.stringify(updated));
     setAccounts(updated);
   }, []);
 
-  // Limpar todas as contas
   const clearAllAccounts = useCallback(() => {
     localStorage.removeItem(SAVED_ACCOUNTS_KEY);
     setAccounts([]);
   }, []);
 
-  // Verificar se uma conta já está salva
   const isAccountSaved = useCallback((email: string) => {
-    return accounts.some(a => a.email === email);
+    return accounts.some(a => a.email === email.toLowerCase());
   }, [accounts]);
 
   return {

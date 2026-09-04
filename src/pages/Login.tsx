@@ -74,7 +74,8 @@ const Login = () => {
             .maybeSingle();
           saveAccount({
             email: loginEmail,
-            password: loginPassword,
+            access_token: data.session.access_token,
+            refresh_token: data.session.refresh_token,
             user_id: data.session.user.id,
             avatar_url: profile?.avatar_url ?? undefined,
             full_name: profile?.full_name ?? undefined,

@@ -16,7 +16,22 @@ serve(async (req) => {
   }
 
   try {
+    // Função interna: só pode ser chamada com a chave de serviço (outras edge functions)
+    const authHeader = req.headers.get('Authorization') ?? ''
+    if (authHeader.replace('Bearer ', '') !== supabaseServiceKey) {
+      return new Response(
+        JSON.stringify({ error: 'Unauthorized' }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 401 }
+      )
+    }
+
     const { payment_id, user_id, amount_cents } = await req.json()
+    if (typeof user_id !== 'string' || typeof amount_cents !== 'number' || amount_cents <= 0 || amount_cents > 1000000) {
+      return new Response(
+        JSON.stringify({ error: 'Invalid payload' }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
+      )
+    }
     
     console.log('🎯 Processing commission for payment:', payment_id)
     

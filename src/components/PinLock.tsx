@@ -127,15 +127,15 @@ export function PinLock({
         await supabase.auth.signOut({ scope: "local" });
       }
 
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: account.email,
-        password: account.password,
+      const { data, error } = await supabase.auth.setSession({
+        access_token: account.access_token,
+        refresh_token: account.refresh_token,
       });
 
-      if (error || !data.session || data.user.id !== login.user_id) {
+      if (error || !data.session || data.session.user.id !== login.user_id) {
         toast({
           title: "Falha na entrada rápida",
-          description: "Credenciais inválidas. Faça login novamente.",
+          description: "Sua sessão expirou. Faça login novamente.",
           variant: "destructive",
         });
         removeAccount(account.email);

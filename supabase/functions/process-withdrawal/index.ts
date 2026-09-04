@@ -24,7 +24,33 @@ serve(async (req) => {
       }
     });
 
+    // Somente administradores autenticados podem processar saques
+    const authHeader = req.headers.get('Authorization') ?? '';
+    if (!authHeader.startsWith('Bearer ')) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 401,
+      });
+    }
+    const token = authHeader.replace('Bearer ', '');
+    const { data: userData, error: userError } = await supabase.auth.getUser(token);
+    if (userError || !userData?.user) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 401,
+      });
+    }
+    const { data: isAdmin } = await supabase.rpc('is_admin', { _user_id: userData.user.id });
+    if (!isAdmin) {
+      return new Response(JSON.stringify({ error: 'Forbidden' }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 403,
+      });
+    }
+
     const { withdrawal_id, status } = await req.json();
+    if (typeof withdrawal_id !== 'string' || !['pending', 'completed', 'failed'].includes(status)) {
+      return new Response(JSON.stringify({ error: 'Invalid payload' }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400,
+      });
+    }
 
     console.log('Processing withdrawal:', { withdrawal_id, status });
 
