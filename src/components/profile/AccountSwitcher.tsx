@@ -59,22 +59,21 @@ export function AccountSwitcher() {
     setSwitching(account.email);
     
     try {
-      // Fazer logout da conta atual
-      await supabase.auth.signOut();
-      
-      // Fazer login com a conta selecionada
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: account.email,
-        password: account.password,
+      // Fazer logout da conta atual (apenas local, mantém sessões salvas)
+      await supabase.auth.signOut({ scope: 'local' });
+
+      // Restaurar a sessão salva da conta selecionada
+      const { data, error } = await supabase.auth.setSession({
+        access_token: account.access_token,
+        refresh_token: account.refresh_token,
       });
 
-      if (error) {
+      if (error || !data.session) {
         toast({
           title: "Erro ao trocar conta",
-          description: "Credenciais inválidas. A conta pode ter sido alterada.",
+          description: "A sessão salva expirou. Faça login nessa conta novamente.",
           variant: "destructive",
         });
-        // Remover conta com credenciais inválidas
         removeAccount(account.email);
         return;
       }
