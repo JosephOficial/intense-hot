@@ -121,7 +121,7 @@ export function AccountSwitcher() {
         return;
       }
 
-      if (data.user) {
+      if (data.user && data.session) {
         // Buscar perfil do usuário
         const { data: profile } = await supabase
           .from('profiles')
@@ -129,10 +129,11 @@ export function AccountSwitcher() {
           .eq('user_id', data.user.id)
           .single();
 
-        // Salvar conta
+        // Salvar conta (tokens de sessão, nunca a senha)
         saveAccount({
           email: newEmail,
-          password: newPassword,
+          access_token: data.session.access_token,
+          refresh_token: data.session.refresh_token,
           user_id: data.user.id,
           avatar_url: profile?.avatar_url || undefined,
           full_name: profile?.full_name || undefined,
