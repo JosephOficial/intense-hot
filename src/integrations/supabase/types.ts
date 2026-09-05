@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_live_shows: {
+        Row: {
+          admin_id: string
+          created_at: string
+          ends_at: string | null
+          id: string
+          is_enabled: boolean
+          media: Json
+          slide_seconds: number
+          starts_at: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          admin_id: string
+          created_at?: string
+          ends_at?: string | null
+          id?: string
+          is_enabled?: boolean
+          media?: Json
+          slide_seconds?: number
+          starts_at?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Update: {
+          admin_id?: string
+          created_at?: string
+          ends_at?: string | null
+          id?: string
+          is_enabled?: boolean
+          media?: Json
+          slide_seconds?: number
+          starts_at?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       archived_conversations: {
         Row: {
           created_at: string
