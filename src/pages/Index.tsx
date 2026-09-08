@@ -160,9 +160,8 @@ const Index = memo(() => {
       </div>
 
       {/* Pessoas ao vivo */}
-      <div className="px-4 pt-4">
-        <LiveUsersStrip />
-      </div>
+      <LiveUsersStrip />
+
 
       <div className="px-4 pt-5">
         <div className="categories-border w-full">
