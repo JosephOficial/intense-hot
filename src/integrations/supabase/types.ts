@@ -697,6 +697,150 @@ export type Database = {
         }
         Relationships: []
       }
+      party_event_media: {
+        Row: {
+          created_at: string
+          event_id: string
+          id: string
+          media_type: string
+          media_url: string
+          position: number
+        }
+        Insert: {
+          created_at?: string
+          event_id: string
+          id?: string
+          media_type: string
+          media_url: string
+          position?: number
+        }
+        Update: {
+          created_at?: string
+          event_id?: string
+          id?: string
+          media_type?: string
+          media_url?: string
+          position?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "party_event_media_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "party_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      party_event_notices: {
+        Row: {
+          admin_id: string
+          content: string
+          created_at: string
+          event_id: string
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          admin_id: string
+          content: string
+          created_at?: string
+          event_id: string
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          admin_id?: string
+          content?: string
+          created_at?: string
+          event_id?: string
+          id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "party_event_notices_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "party_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      party_event_participants: {
+        Row: {
+          created_at: string
+          event_id: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          event_id: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          event_id?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "party_event_participants_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "party_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      party_events: {
+        Row: {
+          address: string
+          admin_id: string
+          audio_url: string | null
+          created_at: string
+          description: string | null
+          event_date: string
+          event_time: string
+          id: string
+          is_featured: boolean
+          is_published: boolean
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          address: string
+          admin_id: string
+          audio_url?: string | null
+          created_at?: string
+          description?: string | null
+          event_date: string
+          event_time: string
+          id?: string
+          is_featured?: boolean
+          is_published?: boolean
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          address?: string
+          admin_id?: string
+          audio_url?: string | null
+          created_at?: string
+          description?: string | null
+          event_date?: string
+          event_time?: string
+          id?: string
+          is_featured?: boolean
+          is_published?: boolean
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       posts: {
         Row: {
           content: string
