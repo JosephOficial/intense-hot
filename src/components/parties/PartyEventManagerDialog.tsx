@@ -9,6 +9,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/components/ui/use-toast";
 import { useDeletePartyEvent, useSavePartyEvent } from "@/hooks/usePartyEvents";
+import { compressVideoToFullHD } from "@/utils/videoCompression";
+
+function describeUploadError(error: unknown) {
+  const message = (error as Error)?.message || "";
+  if (/payload|too large|413|exceeded/i.test(message)) return "O arquivo é muito grande. Envie um vídeo mais curto.";
+  if (/row-level security|not authorized|403/i.test(message)) return "Apenas o administrador pode enviar mídia do evento.";
+  return message || "Tente novamente.";
+}
 import type { PartyEvent, PartyEventMedia, PartyMediaType } from "@/types/parties";
 
 interface ManagerProps { open: boolean; onOpenChange: (open: boolean) => void; event?: PartyEvent | null; }
@@ -22,6 +30,7 @@ export function PartyEventManagerDialog({ open, onOpenChange, event }: ManagerPr
   const [media, setMedia] = useState<Omit<PartyEventMedia, "id" | "event_id">[]>([]);
   const [notice, setNotice] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [status, setStatus] = useState("");
 
   useEffect(() => {
     if (!open) return;
@@ -43,15 +52,26 @@ export function PartyEventManagerDialog({ open, onOpenChange, event }: ManagerPr
     if (!files.length) return;
     setUploading(true);
     try {
-      const uploaded = await Promise.all(files.map(async (file) => ({
-        media_type: (file.type.startsWith("video/") ? "video" : "image") as PartyMediaType,
-        media_url: await upload(file, "media"),
-        position: 0,
-      })));
+      const uploaded: Omit<PartyEventMedia, "id" | "event_id">[] = [];
+      for (const original of files) {
+        const isVideo = original.type.startsWith("video/");
+        if (isVideo) {
+          setStatus(`Preparando ${original.name}...`);
+        }
+        const file = isVideo
+          ? await compressVideoToFullHD(original, (percent) => setStatus(`Ajustando vídeo para Full HD... ${percent}%`))
+          : original;
+        setStatus(`Enviando ${file.name}...`);
+        uploaded.push({
+          media_type: (isVideo ? "video" : "image") as PartyMediaType,
+          media_url: await upload(file, "media"),
+          position: 0,
+        });
+      }
       setMedia((current) => [...current, ...uploaded].map((item, position) => ({ ...item, position })));
     } catch (error) {
-      toast({ title: "Falha ao enviar mídia", description: (error as Error).message, variant: "destructive" });
-    } finally { setUploading(false); inputEvent.target.value = ""; }
+      toast({ title: "Falha ao enviar mídia", description: describeUploadError(error), variant: "destructive" });
+    } finally { setUploading(false); setStatus(""); inputEvent.target.value = ""; }
   };
 
   const addAudio = async (inputEvent: ChangeEvent<HTMLInputElement>) => {
@@ -108,7 +128,7 @@ export function PartyEventManagerDialog({ open, onOpenChange, event }: ManagerPr
 
       <section className="space-y-2"><Label>Áudio do evento</Label><div className="flex items-center gap-2"><Button asChild variant="secondary"><label className="cursor-pointer gap-2"><Music2 className="h-4 w-4" />{form.audio_url ? "Trocar áudio" : "Adicionar áudio"}<input type="file" accept="audio/*" className="sr-only" onChange={addAudio} disabled={uploading} /></label></Button>{form.audio_url && <Button variant="ghost" onClick={() => setForm({ ...form, audio_url: null })}>Remover</Button>}</div></section>
       <div className="flex items-center justify-between rounded-md bg-secondary p-3"><div><p className="font-medium">Evento publicado</p><p className="text-xs text-muted-foreground">Usuários podem visualizar e participar.</p></div><Switch checked={form.is_published} onCheckedChange={(checked) => setForm({ ...form, is_published: checked })} /></div>
-      {uploading && <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Enviando arquivo...</p>}
+      {uploading && <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />{status || "Enviando arquivo..."}</p>}
       <DialogFooter className="gap-2">{event && <Button variant="destructive" onClick={removeEvent} disabled={deleteEvent.isPending}>Excluir</Button>}<Button onClick={submit} disabled={uploading || saveEvent.isPending}>{saveEvent.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Salvar evento</Button></DialogFooter>
     </DialogContent>
   </Dialog>;
