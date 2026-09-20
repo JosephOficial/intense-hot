@@ -128,7 +128,7 @@ export function PartyEventManagerDialog({ open, onOpenChange, event }: ManagerPr
 
       <section className="space-y-2"><Label>Áudio do evento</Label><div className="flex items-center gap-2"><Button asChild variant="secondary"><label className="cursor-pointer gap-2"><Music2 className="h-4 w-4" />{form.audio_url ? "Trocar áudio" : "Adicionar áudio"}<input type="file" accept="audio/*" className="sr-only" onChange={addAudio} disabled={uploading} /></label></Button>{form.audio_url && <Button variant="ghost" onClick={() => setForm({ ...form, audio_url: null })}>Remover</Button>}</div></section>
       <div className="flex items-center justify-between rounded-md bg-secondary p-3"><div><p className="font-medium">Evento publicado</p><p className="text-xs text-muted-foreground">Usuários podem visualizar e participar.</p></div><Switch checked={form.is_published} onCheckedChange={(checked) => setForm({ ...form, is_published: checked })} /></div>
-      {uploading && <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Enviando arquivo...</p>}
+      {uploading && <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />{status || "Enviando arquivo..."}</p>}
       <DialogFooter className="gap-2">{event && <Button variant="destructive" onClick={removeEvent} disabled={deleteEvent.isPending}>Excluir</Button>}<Button onClick={submit} disabled={uploading || saveEvent.isPending}>{saveEvent.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Salvar evento</Button></DialogFooter>
     </DialogContent>
   </Dialog>;
