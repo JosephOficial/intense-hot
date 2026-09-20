@@ -58,7 +58,10 @@ export function PartyEventManagerDialog({ open, onOpenChange, event }: ManagerPr
     const file = inputEvent.target.files?.[0];
     if (!file) return;
     setUploading(true);
-    try { setForm((current) => ({ ...current, audio_url: await upload(file, "audio") })); }
+    try {
+      const audioUrl = await upload(file, "audio");
+      setForm((current) => ({ ...current, audio_url: audioUrl }));
+    }
     catch (error) { toast({ title: "Falha ao enviar áudio", description: (error as Error).message, variant: "destructive" }); }
     finally { setUploading(false); inputEvent.target.value = ""; }
   };
