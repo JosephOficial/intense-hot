@@ -4,4 +4,4 @@
 - [x] Criar cadastro e edição exclusivos do ADM com fotos, vídeos e áudio por evento
 - [x] Refazer a tela no formato da referência com carrossel automático
 - [x] Ativar detalhes, participação, convite, áudio e lista de participantes
-- [ ] Validar no celular e no desktop
+- [x] Validar no celular e no desktop
