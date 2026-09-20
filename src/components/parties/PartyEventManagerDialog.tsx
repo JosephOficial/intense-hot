@@ -43,15 +43,26 @@ export function PartyEventManagerDialog({ open, onOpenChange, event }: ManagerPr
     if (!files.length) return;
     setUploading(true);
     try {
-      const uploaded = await Promise.all(files.map(async (file) => ({
-        media_type: (file.type.startsWith("video/") ? "video" : "image") as PartyMediaType,
-        media_url: await upload(file, "media"),
-        position: 0,
-      })));
+      const uploaded: Omit<PartyEventMedia, "id" | "event_id">[] = [];
+      for (const original of files) {
+        const isVideo = original.type.startsWith("video/");
+        if (isVideo) {
+          setStatus(`Preparando ${original.name}...`);
+        }
+        const file = isVideo
+          ? await compressVideoToFullHD(original, (percent) => setStatus(`Ajustando vídeo para Full HD... ${percent}%`))
+          : original;
+        setStatus(`Enviando ${file.name}...`);
+        uploaded.push({
+          media_type: (isVideo ? "video" : "image") as PartyMediaType,
+          media_url: await upload(file, "media"),
+          position: 0,
+        });
+      }
       setMedia((current) => [...current, ...uploaded].map((item, position) => ({ ...item, position })));
     } catch (error) {
-      toast({ title: "Falha ao enviar mídia", description: (error as Error).message, variant: "destructive" });
-    } finally { setUploading(false); inputEvent.target.value = ""; }
+      toast({ title: "Falha ao enviar mídia", description: describeUploadError(error), variant: "destructive" });
+    } finally { setUploading(false); setStatus(""); inputEvent.target.value = ""; }
   };
 
   const addAudio = async (inputEvent: ChangeEvent<HTMLInputElement>) => {
