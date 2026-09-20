@@ -9,6 +9,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/components/ui/use-toast";
 import { useDeletePartyEvent, useSavePartyEvent } from "@/hooks/usePartyEvents";
+import { compressVideoToFullHD } from "@/utils/videoCompression";
+
+function describeUploadError(error: unknown) {
+  const message = (error as Error)?.message || "";
+  if (/payload|too large|413|exceeded/i.test(message)) return "O arquivo é muito grande. Envie um vídeo mais curto.";
+  if (/row-level security|not authorized|403/i.test(message)) return "Apenas o administrador pode enviar mídia do evento.";
+  return message || "Tente novamente.";
+}
 import type { PartyEvent, PartyEventMedia, PartyMediaType } from "@/types/parties";
 
 interface ManagerProps { open: boolean; onOpenChange: (open: boolean) => void; event?: PartyEvent | null; }
@@ -22,6 +30,7 @@ export function PartyEventManagerDialog({ open, onOpenChange, event }: ManagerPr
   const [media, setMedia] = useState<Omit<PartyEventMedia, "id" | "event_id">[]>([]);
   const [notice, setNotice] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [status, setStatus] = useState("");
 
   useEffect(() => {
     if (!open) return;
