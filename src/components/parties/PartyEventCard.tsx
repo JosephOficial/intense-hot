@@ -41,7 +41,7 @@ export function PartyEventCard({ event, isAdmin, isToggling, onToggleParticipati
 
   const shownParticipants = event.participants.slice(0, 6);
   return (
-    <article id={`evento-${event.id}`} className="overflow-hidden rounded-md border-2 border-primary bg-card shadow-[0_10px_28px_hsl(var(--primary)/0.16)]">
+    <article id={`evento-${event.id}`} className="overflow-hidden rounded-md border-2 border-primary bg-card-soft shadow-[0_10px_28px_hsl(var(--primary)/0.16)]">
       <EventMediaCarousel media={event.media} title={event.title} />
       <div className="space-y-4 p-4 sm:p-5">
         <div className="flex items-start justify-between gap-3">
