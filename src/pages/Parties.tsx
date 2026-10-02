@@ -32,7 +32,7 @@ export default function Parties() {
   const openNew = () => { setEditingEvent(null); setManagerOpen(true); };
   const openEdit = (event: PartyEvent) => { setEditingEvent(event); setManagerOpen(true); };
 
-  return <div className="min-h-screen bg-background pb-24 pt-20">
+  return <div className="page-tinted min-h-screen pb-24 pt-20">
     <Header title="Festa e Recados" />
     <main className="mx-auto w-full max-w-2xl space-y-5 px-3 sm:px-5">
       {adminInfo?.isAdmin && <Button onClick={openNew} className="w-full gap-2"><CalendarPlus className="h-5 w-5" />Criar evento</Button>}
