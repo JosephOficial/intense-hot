@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useUser } from "@supabase/auth-helpers-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { PartyEvent, PartyEventMedia, PartyEventNotice, PartyParticipant } from "@/types/parties";
+import { buildEventGoingContent } from "@/components/chat/EventGoingMessage";
 
 const db = supabase as any;
 
@@ -56,16 +57,39 @@ export function useTogglePartyParticipation() {
   const user = useUser();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ eventId, participating }: { eventId: string; participating: boolean }) => {
+    mutationFn: async ({ eventId, participating, title }: { eventId: string; participating: boolean; title?: string }) => {
       if (!user?.id) throw new Error("Entre novamente para participar.");
       const query = db.from("party_event_participants");
       const { error } = participating
         ? await query.delete().eq("event_id", eventId).eq("user_id", user.id)
         : await query.insert({ event_id: eventId, user_id: user.id });
       if (error) throw error;
+      if (!participating && title) {
+        announceInRooms(user.id, eventId, title).catch((e) => console.warn("[party] aviso nas salas falhou", e));
+      }
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["party-events"] }),
   });
+}
+
+/** Posta "EU VOU - Evento" (frase aleatória) em todas as salas que o usuário frequenta. */
+async function announceInRooms(userId: string, eventId: string, title: string) {
+  const [{ data: rooms }, { data: profile }] = await Promise.all([
+    db.from("room_visitors").select("group_id").eq("user_id", userId),
+    db.from("profiles").select("*").eq("user_id", userId).maybeSingle(),
+  ]);
+  const roomIds = [...new Set((rooms || []).map((r: { group_id: string }) => r.group_id))] as string[];
+  if (!roomIds.length || !profile) return;
+  await Promise.all(roomIds.map((roomId) =>
+    db.from("messages").insert({
+      content: buildEventGoingContent(eventId, title),
+      group_id: roomId,
+      room_id: roomId,
+      user_id: userId,
+      type: "text",
+      profile_data: profile,
+    })
+  ));
 }
 
 export interface PartyEventDraft {

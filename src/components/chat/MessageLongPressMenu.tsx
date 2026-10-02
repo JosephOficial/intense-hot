@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Drawer, DrawerContent, DrawerOverlay, DrawerPortal } from "@/components/ui/drawer";
-import { Reply, Forward, Trash2, Pencil, Flag, Plus } from "lucide-react";
+import { Reply, Forward, Trash2, Pencil, Flag, Plus, Copy } from "lucide-react";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Message } from "./types";
 import { MessageScope, useMessageActions } from "@/hooks/chat/useMessageActions";
@@ -106,6 +107,21 @@ export function MessageLongPressMenu({
                     icon={<Reply className="h-5 w-5" />}
                     label="Responder"
                     onClick={() => { onReply(message); onClose(); }}
+                  />
+                )}
+                {isOwnMessage && (message.type === "text" || message.type === "emoji") && (
+                  <Action
+                    icon={<Copy className="h-5 w-5" />}
+                    label="Copiar"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(message.content || "");
+                        toast.success("Mensagem copiada");
+                      } catch {
+                        toast.error("Não foi possível copiar");
+                      }
+                      onClose();
+                    }}
                   />
                 )}
                 <Action

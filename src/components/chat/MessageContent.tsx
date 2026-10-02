@@ -12,6 +12,7 @@ import { Button } from "../ui/button";
 import { cn } from "@/lib/utils";
 import { parseMediaContent } from "./mediaCaption";
 import { LiveSharePreview, parseLiveShare } from "./LiveSharePreview";
+import { EventGoingMessage, parseEventGoing } from "./EventGoingMessage";
 import { SpotifyTrackMessage, parseSpotifyTrack } from "./SpotifyTrackMessage";
 
 interface MessageContentProps {
@@ -50,6 +51,11 @@ export const MessageContent = memo(function MessageContent({
   const liveShare = parseLiveShare(message.content);
   if (liveShare) {
     return <LiveSharePreview data={liveShare} />;
+  }
+
+  const eventGoing = parseEventGoing(message.content);
+  if (eventGoing) {
+    return <EventGoingMessage data={eventGoing} />;
   }
 
   // Spotify track preview
