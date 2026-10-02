@@ -163,29 +163,35 @@ const Index = memo(() => {
       <LiveUsersStrip />
 
 
-      <div className="px-4 pt-5">
-        <div className="categories-border w-full">
-          <div className="categories-content">
-            <div className="grid grid-cols-2 gap-3">
-              {categories.slice(0, 4).map(category => <CategoryCard key={category.id} {...category} onClick={() => handleCategoryClick(category.path)} />)}
+      {[
+        { title: "Conectar", subtitle: "Encontre casais e converse", ids: [6, 7, 2] },
+        { title: "Eventos & Noite", subtitle: "Festas, encontros e casas", ids: [4, 5] },
+        { title: "Comunidade & Vantagens", subtitle: "Lojas, ranking e prêmios", ids: [8, 3, 1, 9] },
+      ].map((section, idx) => (
+        <div key={section.title}>
+          <div className="px-4 pt-6">
+            <div className="mb-3 flex items-end justify-between">
+              <div>
+                <h2 className="text-base font-bold tracking-tight text-foreground">{section.title}</h2>
+                <p className="text-xs text-muted-foreground">{section.subtitle}</p>
+              </div>
+              <span className="h-0.5 w-10 rounded-full bg-primary" />
+            </div>
+            <div className="categories-border w-full">
+              <div className="categories-content">
+                <div className="grid grid-cols-2 gap-3">
+                  {section.ids.map(id => categories.find(c => c.id === id)!).map(category => <CategoryCard key={category.id} {...category} onClick={() => handleCategoryClick(category.path)} />)}
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      </div>
-
-      <div className="px-4 pt-5">
-        <PartnersSection />
-      </div>
-
-      <div className="px-4 pt-5">
-        <div className="categories-border w-full">
-          <div className="categories-content">
-            <div className="grid grid-cols-2 gap-3">
-              {categories.slice(4, 10).map(category => <CategoryCard key={category.id} {...category} onClick={() => handleCategoryClick(category.path)} />)}
+          {idx === 1 && (
+            <div className="px-4 pt-6">
+              <PartnersSection />
             </div>
-          </div>
+          )}
         </div>
-      </div>
+      ))}
 
       <TestShopDialog open={testShopOpen} onOpenChange={setTestShopOpen} />
 
