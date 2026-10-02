@@ -27,6 +27,7 @@ export default {
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
+        "card-soft": "hsl(var(--card-soft))",
         primary: {
           DEFAULT: "hsl(346, 84%, 56%)",
           foreground: "hsl(355.7, 100%, 97.3%)",
