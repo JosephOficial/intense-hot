@@ -1,4 +1,4 @@
-import { useState, useRef, memo, useCallback } from "react";
+import { useState, useRef, memo, useCallback, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Sparkles, Mic, Send, X, Settings, Music2 } from "lucide-react";
@@ -30,7 +30,19 @@ interface ChatInputProps {
 }
 
 export const ChatInput = memo(function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: ChatInputProps) {
-  const [message, setMessage] = useState("");
+  const draftKey = `intense:draft:${groupId}`;
+  const [message, setMessage] = useState(() => {
+    try { return localStorage.getItem(draftKey) || ""; } catch { return ""; }
+  });
+  useEffect(() => {
+    try { setMessage(localStorage.getItem(draftKey) || ""); } catch { /* ignore */ }
+  }, [draftKey]);
+  useEffect(() => {
+    try {
+      if (message) localStorage.setItem(draftKey, message);
+      else localStorage.removeItem(draftKey);
+    } catch { /* ignore */ }
+  }, [message, draftKey]);
   const [isRecording, setIsRecording] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
