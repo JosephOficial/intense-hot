@@ -34,6 +34,25 @@ export function MediaEditorDialog({ file, type, onCancel, onConfirm, showCaption
   const [aspect, setAspect] = useState<number | undefined>(undefined); // undefined = livre
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
 
+  // Borrar rosto
+  const [blurMode, setBlurMode] = useState(false);
+  const [blurSpots, setBlurSpots] = useState<{ x: number; y: number; r: number }[]>([]);
+  const [blurIntensity, setBlurIntensity] = useState(40); // 1-100
+  const [blurSize, setBlurSize] = useState(12); // raio em % da largura
+  const [blurredUrl, setBlurredUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (blurMode || !previewUrl || !blurSpots.length) { if (!blurSpots.length) setBlurredUrl(null); return; }
+    let url: string | null = null;
+    let cancelled = false;
+    applyBlur(previewUrl, blurSpots, blurIntensity).then((u) => {
+      if (cancelled) { URL.revokeObjectURL(u); return; }
+      url = u;
+      setBlurredUrl(u);
+    }).catch(() => toast.error("Falha ao borrar a foto"));
+    return () => { cancelled = true; if (url) URL.revokeObjectURL(url); };
+  }, [blurMode, previewUrl, blurSpots, blurIntensity]);
+
   // Vídeo
   const videoRef = useRef<HTMLVideoElement>(null);
   const [duration, setDuration] = useState(0);
@@ -55,6 +74,9 @@ export function MediaEditorDialog({ file, type, onCancel, onConfirm, showCaption
     setRotation(0);
     setAspect(undefined);
     setCroppedAreaPixels(null);
+    setBlurMode(false);
+    setBlurSpots([]);
+    setBlurredUrl(null);
     setTrimStart(0);
     setTrimEnd(0);
     setMuted(false);
@@ -87,8 +109,12 @@ export function MediaEditorDialog({ file, type, onCancel, onConfirm, showCaption
     setProcessing(true);
     try {
       let edited: File = file;
+      if (type === "image" && blurMode) {
+        toast.info("Toque em Pronto para aplicar o borrão antes de enviar");
+        return;
+      }
       if (type === "image" && croppedAreaPixels) {
-        edited = await cropImage(previewUrl, croppedAreaPixels, rotation, file.name);
+        edited = await cropImage(blurredUrl || previewUrl, croppedAreaPixels, rotation, file.name);
       } else if (type === "video") {
         const needsEdit = muted || trimStart > 0.1 || trimEnd < duration - 0.1;
         if (needsEdit && videoRef.current) {
@@ -119,9 +145,42 @@ export function MediaEditorDialog({ file, type, onCancel, onConfirm, showCaption
 
         {/* Área de preview */}
         <div className="relative bg-black w-full" style={{ height: "55vh" }}>
-          {type === "image" && previewUrl && (
+          {type === "image" && previewUrl && blurMode && (
+            <div className="flex h-full w-full items-center justify-center">
+              <div className="relative inline-block max-h-full max-w-full">
+                <img
+                  src={previewUrl}
+                  alt=""
+                  className="block max-h-[55vh] max-w-full select-none"
+                  draggable={false}
+                  onClick={(e) => {
+                    const r = e.currentTarget.getBoundingClientRect();
+                    setBlurSpots((s) => [...s, { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height, r: blurSize / 100 }]);
+                  }}
+                />
+                {blurSpots.map((s, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => setBlurSpots((all) => all.filter((_, j) => j !== i))}
+                    className="absolute rounded-full border-2 border-primary"
+                    style={{
+                      left: `${s.x * 100}%`,
+                      top: `${s.y * 100}%`,
+                      width: `${s.r * 200}%`,
+                      aspectRatio: "1",
+                      transform: "translate(-50%, -50%)",
+                      backdropFilter: `blur(${blurIntensity / 3}px)`,
+                    }}
+                    aria-label="Remover borrão"
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+          {type === "image" && previewUrl && !blurMode && (
             <Cropper
-              image={previewUrl}
+              image={blurredUrl || previewUrl}
               crop={crop}
               zoom={zoom}
               rotation={rotation}
@@ -149,6 +208,45 @@ export function MediaEditorDialog({ file, type, onCancel, onConfirm, showCaption
         {/* Controles */}
         <div className="p-3 space-y-3 bg-dark">
           {type === "image" && (
+            <div className="space-y-2 rounded-xl bg-white/5 p-2">
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setBlurMode((m) => !m)}
+                  className={`px-3 py-1 rounded-full text-xs font-medium ${blurMode ? "bg-primary text-white" : "bg-white/10 text-gray-200"}`}
+                >
+                  {blurMode ? "Pronto" : "Borrar rosto"}
+                </button>
+                {[{ label: "Leve", v: 25 }, { label: "Forte", v: 80 }].map((p) => (
+                  <button
+                    key={p.label}
+                    onClick={() => setBlurIntensity(p.v)}
+                    className={`px-3 py-1 rounded-full text-xs ${blurIntensity === p.v ? "bg-primary text-white" : "bg-white/5 text-gray-300"}`}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+                {blurSpots.length > 0 && (
+                  <button onClick={() => setBlurSpots([])} className="ml-auto text-xs text-gray-400 hover:text-white">Limpar</button>
+                )}
+              </div>
+              {(blurMode || blurSpots.length > 0) && (
+                <>
+                  {blurMode && <p className="text-[11px] text-gray-400">Toque no rosto para borrar. Toque no círculo para remover.</p>}
+                  <div className="flex items-center gap-3">
+                    <span className="text-xs text-gray-400 w-16">Intensidade</span>
+                    <Slider value={[blurIntensity]} min={5} max={100} step={1} onValueChange={(v) => setBlurIntensity(v[0])} className="flex-1" />
+                  </div>
+                  {blurMode && (
+                    <div className="flex items-center gap-3">
+                      <span className="text-xs text-gray-400 w-16">Tamanho</span>
+                      <Slider value={[blurSize]} min={4} max={30} step={1} onValueChange={(v) => setBlurSize(v[0])} className="flex-1" />
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+          {type === "image" && !blurMode && (
             <>
               <div className="flex items-center gap-2 overflow-x-auto">
                 {[
@@ -343,6 +441,32 @@ async function cropImage(src: string, area: Area, rotation: number, originalName
   const ext = "jpg";
   const baseName = originalName.replace(/\.[^/.]+$/, "");
   return new File([blob], `${baseName}-edit.${ext}`, { type: "image/jpeg" });
+}
+
+async function applyBlur(src: string, spots: { x: number; y: number; r: number }[], intensity: number): Promise<string> {
+  const img = await loadImage(src);
+  const canvas = document.createElement("canvas");
+  canvas.width = img.width;
+  canvas.height = img.height;
+  const ctx = canvas.getContext("2d")!;
+  ctx.drawImage(img, 0, 0);
+  const px = Math.max(2, (intensity / 100) * img.width * 0.04);
+  for (const s of spots) {
+    const cx = s.x * img.width, cy = s.y * img.height, rad = s.r * img.width;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.filter = `blur(${px}px)`;
+    // desenha várias vezes para borrar bem as bordas internas
+    ctx.drawImage(img, 0, 0);
+    ctx.drawImage(canvas, 0, 0);
+    ctx.restore();
+  }
+  const blob: Blob = await new Promise((res, rej) =>
+    canvas.toBlob((b) => (b ? res(b) : rej(new Error("Falha ao borrar"))), "image/jpeg", 0.92)
+  );
+  return URL.createObjectURL(blob);
 }
 
 function loadImage(src: string): Promise<HTMLImageElement> {
