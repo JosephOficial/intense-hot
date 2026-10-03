@@ -119,9 +119,41 @@ export function MediaEditorDialog({ file, type, onCancel, onConfirm, showCaption
 
         {/* Área de preview */}
         <div className="relative bg-black w-full" style={{ height: "55vh" }}>
-          {type === "image" && previewUrl && (
+          {type === "image" && previewUrl && blurMode && (
+            <div className="flex h-full w-full items-center justify-center">
+              <div className="relative inline-block max-h-full max-w-full">
+                <img
+                  src={previewUrl}
+                  alt=""
+                  className="block max-h-[55vh] max-w-full select-none"
+                  draggable={false}
+                  onClick={(e) => {
+                    const r = e.currentTarget.getBoundingClientRect();
+                    setBlurSpots((s) => [...s, { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height, r: blurSize / 100 }]);
+                  }}
+                />
+                {blurSpots.map((s, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => setBlurSpots((all) => all.filter((_, j) => j !== i))}
+                    className="absolute rounded-full border-2 border-primary"
+                    style={{
+                      left: `${(s.x - s.r) * 100}%`,
+                      top: `calc(${s.y * 100}% - ${s.r * 50}cqw)`,
+                      width: `${s.r * 200}%`,
+                      aspectRatio: "1",
+                      backdropFilter: `blur(${blurIntensity / 3}px)`,
+                    }}
+                    aria-label="Remover borrão"
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+          {type === "image" && previewUrl && !blurMode && (
             <Cropper
-              image={previewUrl}
+              image={blurredUrl || previewUrl}
               crop={crop}
               zoom={zoom}
               rotation={rotation}
