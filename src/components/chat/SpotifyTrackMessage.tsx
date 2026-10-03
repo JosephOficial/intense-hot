@@ -35,7 +35,9 @@ export const SpotifyTrackMessage = memo(function SpotifyTrackMessage({ data }: {
 
   const togglePreview = () => {
     if (!data.preview) {
-      setEmbed((v) => !v);
+      // Músicas antigas (id do Spotify) usam o player embutido; novas abrem no Spotify
+      if (/^[A-Za-z0-9]{22}$/.test(data.id)) setEmbed((v) => !v);
+      else window.open(data.url, "_blank", "noopener");
       return;
     }
     if (!audioRef.current) {

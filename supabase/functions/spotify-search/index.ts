@@ -1,86 +1,40 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 
-const CLIENT_ID = Deno.env.get('SPOTIFY_CLIENT_ID');
-const CLIENT_SECRET = Deno.env.get('SPOTIFY_CLIENT_SECRET');
-
-let cachedToken: { token: string; expiresAt: number } | null = null;
-
-async function getToken(): Promise<string> {
-  if (cachedToken && cachedToken.expiresAt > Date.now() + 10_000) return cachedToken.token;
-
-  const res = await fetch('https://accounts.spotify.com/api/token', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded',
-      Authorization: `Basic ${btoa(`${CLIENT_ID}:${CLIENT_SECRET}`)}`,
-    },
-    body: 'grant_type=client_credentials',
-  });
-
-  if (!res.ok) {
-    const body = await res.text();
-    throw new Error(`[${res.status}]: ${body}`);
-  }
-
-  const data = await res.json();
-  cachedToken = { token: data.access_token, expiresAt: Date.now() + data.expires_in * 1000 };
-  return cachedToken.token;
-}
+// Busca de músicas via catálogo público do iTunes (sem chave, com prévia de 30s).
+// A API do Spotify passou a exigir conta Premium do dono do app.
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
-  }
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
   try {
-    if (!CLIENT_ID || !CLIENT_SECRET) {
-      return new Response(
-        JSON.stringify({ error: 'Spotify não configurado. Adicione SPOTIFY_CLIENT_ID e SPOTIFY_CLIENT_SECRET.' }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
-    }
-
     const body = await req.json().catch(() => ({}));
     const q = typeof body?.q === 'string' ? body.q.trim().slice(0, 200) : '';
-    if (!q) {
-      return new Response(JSON.stringify({ error: 'Informe um termo de busca' }), {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
+    if (!q) return json({ error: 'Informe um termo de busca' }, 400);
 
-    const token = await getToken();
-    const url = `https://api.spotify.com/v1/search?type=track&limit=20&q=${encodeURIComponent(q)}`;
-    const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
-
+    const url = `https://itunes.apple.com/search?media=music&entity=song&limit=20&country=BR&term=${encodeURIComponent(q)}`;
+    const res = await fetch(url);
     if (!res.ok) {
-      const errorBody = await res.text();
-      console.error(`Spotify search failed [${res.status}]: ${errorBody}`);
-      return new Response(
-        JSON.stringify({ error: 'Falha na busca do Spotify', status: res.status, details: errorBody }),
-        { status: res.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
+      const details = await res.text();
+      console.error(`Music search failed [${res.status}]: ${details}`);
+      return json({ error: 'Falha na busca de músicas', status: res.status }, 502);
     }
 
     const data = await res.json();
-    const tracks = (data?.tracks?.items ?? []).map((t: any) => ({
-      id: t.id,
-      name: t.name,
-      artist: (t.artists ?? []).map((a: any) => a.name).join(', '),
-      album: t.album?.name ?? '',
-      cover: t.album?.images?.[1]?.url ?? t.album?.images?.[0]?.url ?? null,
-      preview: t.preview_url ?? null,
-      url: t.external_urls?.spotify ?? `https://open.spotify.com/track/${t.id}`,
+    const tracks = (data?.results ?? []).map((t: any) => ({
+      id: String(t.trackId),
+      name: t.trackName,
+      artist: t.artistName,
+      album: t.collectionName ?? '',
+      cover: typeof t.artworkUrl100 === 'string' ? t.artworkUrl100.replace('100x100', '300x300') : null,
+      preview: t.previewUrl ?? null,
+      url: `https://open.spotify.com/search/${encodeURIComponent(`${t.trackName} ${t.artistName}`)}`,
     }));
 
-    return new Response(JSON.stringify({ tracks }), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+    return json({ tracks });
   } catch (err) {
-    console.error('spotify-search error:', err);
-    return new Response(JSON.stringify({ error: String(err instanceof Error ? err.message : err) }), {
-      status: 500,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+    console.error('music search error:', err);
+    return json({ error: String(err instanceof Error ? err.message : err) }, 500);
   }
 });
