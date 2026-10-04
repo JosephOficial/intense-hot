@@ -1834,6 +1834,7 @@ export type Database = {
         Returns: undefined
       }
       set_user_offline: { Args: never; Returns: undefined }
+      start_free_trial: { Args: never; Returns: string }
       update_user_online_status: {
         Args: { status: string }
         Returns: undefined

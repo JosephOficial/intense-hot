@@ -21,7 +21,10 @@ export const checkSubscriptionStatus = async (userId: string) => {
       .select('*')
       .eq('user_id', userId)
       .eq('status', 'active')
-      .maybeSingle(); // Changed from .single() to .maybeSingle()
+      .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
+      .order('expires_at', { ascending: false, nullsFirst: true })
+      .limit(1)
+      .maybeSingle();
       
     if (error) throw error;
     return data; // Will return null if no subscription is found

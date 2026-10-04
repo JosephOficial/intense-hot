@@ -99,22 +99,19 @@ export default function Payment() {
   const handlePayLater = async () => {
     setLoading(true);
     try {
-      const dueDate = new Date();
-      dueDate.setDate(dueDate.getDate() + 45);
+      const { error } = await (supabase.rpc as any)('start_free_trial');
 
-      const { error } = await supabase
-        .from('profiles_private')
-        .upsert({
-          user_id: user?.id,
-          payment_status: 'pending',
-          payment_due_date: dueDate.toISOString()
-        }, { onConflict: 'user_id' });
-
-      if (error) throw error;
+      if (error) {
+        if (String(error.message).includes('já utilizado')) {
+          toast({ title: "Período grátis já usado", description: "Você já usou os 45 dias grátis.", variant: "destructive" });
+          return;
+        }
+        throw error;
+      }
 
       toast({
-        title: "Pagamento adiado",
-        description: "Você tem 45 dias para realizar o pagamento",
+        title: "45 dias grátis liberados!",
+        description: "Todas as funções estão liberadas por 45 dias",
       });
 
       navigate('/');
