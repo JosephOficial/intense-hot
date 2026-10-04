@@ -71,7 +71,9 @@ export default function Parties() {
       {error && <div className="rounded-md border border-destructive/40 bg-destructive/10 p-5 text-center text-sm text-destructive">Não foi possível carregar os eventos.</div>}
       {!isLoading && !error && events.length === 0 && <div className="flex min-h-72 flex-col items-center justify-center gap-3 rounded-md border border-dashed border-border text-center"><PartyPopper className="h-10 w-10 text-primary" /><h2 className="text-lg font-semibold">Nenhum evento publicado</h2><p className="max-w-xs text-sm text-muted-foreground">Os próximos eventos e recados aparecerão aqui.</p></div>}
 
-      {events.map((event) => <div key={event.id} id={`evento-${event.id}`} className="scroll-mt-24"><PartyEventCard event={event} isAdmin={isAdmin} isToggling={toggleParticipation.isPending} onToggleParticipation={() => toggle(event)} onEdit={() => openEdit(event)} /></div>)}
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
+        {events.map((event) => <PartyEventCompactCard key={event.id} event={event} onClick={() => setSelectedId(event.id)} />)}
+      </div>
       </>}
     </main>
 
