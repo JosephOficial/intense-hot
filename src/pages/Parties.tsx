@@ -7,7 +7,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { Header } from "@/components/Header";
 import { BottomNav } from "@/components/BottomNav";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { PartyEventCard } from "@/components/parties/PartyEventCard";
+import { PartyEventCompactCard } from "@/components/parties/PartyEventCompactCard";
 import { PartyEventManagerDialog } from "@/components/parties/PartyEventManagerDialog";
 import { useAdminCheck } from "@/hooks/useAdminCheck";
 import { usePartyEvents, useTogglePartyParticipation } from "@/hooks/usePartyEvents";
@@ -36,10 +38,12 @@ export default function Parties() {
   const toggleParticipation = useTogglePartyParticipation();
   const [managerOpen, setManagerOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<PartyEvent | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selectedEvent = events.find((event) => event.id === selectedId) ?? null;
 
   useEffect(() => {
     if (!events.length || !window.location.hash.startsWith("#evento-")) return;
-    document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setSelectedId(window.location.hash.slice("#evento-".length));
   }, [events.length]);
 
   const toggle = async (event: PartyEvent) => {
@@ -67,11 +71,28 @@ export default function Parties() {
       {error && <div className="rounded-md border border-destructive/40 bg-destructive/10 p-5 text-center text-sm text-destructive">Não foi possível carregar os eventos.</div>}
       {!isLoading && !error && events.length === 0 && <div className="flex min-h-72 flex-col items-center justify-center gap-3 rounded-md border border-dashed border-border text-center"><PartyPopper className="h-10 w-10 text-primary" /><h2 className="text-lg font-semibold">Nenhum evento publicado</h2><p className="max-w-xs text-sm text-muted-foreground">Os próximos eventos e recados aparecerão aqui.</p></div>}
 
-      {events.map((event) => <div key={event.id} id={`evento-${event.id}`} className="scroll-mt-24"><PartyEventCard event={event} isAdmin={isAdmin} isToggling={toggleParticipation.isPending} onToggleParticipation={() => toggle(event)} onEdit={() => openEdit(event)} /></div>)}
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
+        {events.map((event) => <PartyEventCompactCard key={event.id} event={event} onClick={() => setSelectedId(event.id)} />)}
+      </div>
       </>}
     </main>
 
     {isAdmin && <PartyEventManagerDialog open={managerOpen} onOpenChange={setManagerOpen} event={editingEvent} />}
+
+    <Dialog open={Boolean(selectedEvent)} onOpenChange={(open) => { if (!open) setSelectedId(null); }}>
+      <DialogContent className="max-h-[92vh] w-[calc(100vw-1.5rem)] max-w-xl overflow-y-auto border-none bg-transparent p-0 shadow-none focus:outline-none" aria-describedby={undefined}>
+        <DialogTitle className="sr-only">{selectedEvent?.title ?? "Evento"}</DialogTitle>
+        {selectedEvent && (
+          <PartyEventCard
+            event={selectedEvent}
+            isAdmin={isAdmin}
+            isToggling={toggleParticipation.isPending}
+            onToggleParticipation={() => toggle(selectedEvent)}
+            onEdit={() => { setSelectedId(null); openEdit(selectedEvent); }}
+          />
+        )}
+      </DialogContent>
+    </Dialog>
     <BottomNav />
   </div>;
 }
