@@ -78,6 +78,21 @@ export default function Parties() {
     </main>
 
     {isAdmin && <PartyEventManagerDialog open={managerOpen} onOpenChange={setManagerOpen} event={editingEvent} />}
+
+    <Dialog open={Boolean(selectedEvent)} onOpenChange={(open) => { if (!open) setSelectedId(null); }}>
+      <DialogContent className="max-h-[92vh] w-[calc(100vw-1.5rem)] max-w-xl overflow-y-auto border-none bg-transparent p-0 shadow-none focus:outline-none" aria-describedby={undefined}>
+        <DialogTitle className="sr-only">{selectedEvent?.title ?? "Evento"}</DialogTitle>
+        {selectedEvent && (
+          <PartyEventCard
+            event={selectedEvent}
+            isAdmin={isAdmin}
+            isToggling={toggleParticipation.isPending}
+            onToggleParticipation={() => toggle(selectedEvent)}
+            onEdit={() => { setSelectedId(null); openEdit(selectedEvent); }}
+          />
+        )}
+      </DialogContent>
+    </Dialog>
     <BottomNav />
   </div>;
 }
