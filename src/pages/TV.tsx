@@ -87,6 +87,8 @@ export default function TV() {
     if (result) {
       toast({ title: "Verificação concluída", description: `${result.totalChecked} verificados. ${result.outdatedIds.length} indisponíveis. ${result.newChannelsFound || 0} novos.` });
       if (result.outdatedIds.length > 0) setActiveTab("outdated");
+    } else {
+      toast({ title: "Não foi possível atualizar", description: "Tente novamente em instantes.", variant: "destructive" });
     }
   }, [scanChannels, allChannels]);
 

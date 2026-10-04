@@ -207,123 +207,48 @@ export function useCustomChannels() {
     setCustomChannels([]);
   }, [setCustomChannels]);
 
-  // Re-scan all stored IPTV source URLs to discover new channels + check alive
+  // Servidor baixa as listas e testa todos os links (sem bloqueio do navegador)
   const scanChannels = useCallback(async (allChannels: TVChannel[]) => {
     if (scanning) return;
     setScanning(true);
-    
-    // Phase 1: Re-fetch all stored source URLs for new channels
-    let newChannelsFound = 0;
+    setScanProgress({ current: 0, total: 1 });
     try {
-      const sourceUrls = await getSourceUrls();
-      if (sourceUrls.length > 0) {
-        setScanProgress({ current: 0, total: sourceUrls.length + allChannels.length });
-        
-        for (let i = 0; i < sourceUrls.length; i++) {
-          try {
-            const content = await fetchWithCorsProxy(sourceUrls[i]);
-            const parsed = parseM3U(content);
-            
-            setCustomChannelsState(prev => {
-              const existingUrls = new Set(prev.map(c => c.streamUrl));
-              const genuinelyNew = parsed.filter(c => !existingUrls.has(c.streamUrl));
-              // Also check built-in channels
-              const builtInUrls = new Set(allChannels.map(c => c.streamUrl));
-              const filtered = genuinelyNew.filter(c => !builtInUrls.has(c.streamUrl));
-              
-              if (filtered.length > 0) {
-                newChannelsFound += filtered.length;
-                const updated = [...prev, ...filtered];
-                saveToStorage(CUSTOM_CHANNELS_KEY, updated);
-                return updated;
-              }
-              return prev;
-            });
-            
-            await updateSourceSync(sourceUrls[i], parsed.length);
-          } catch (e) {
-            console.warn(`Failed to re-scan: ${sourceUrls[i]}`, e);
-          }
-          
-          setScanProgress(p => ({ ...p, current: i + 1 }));
-        }
-      }
-    } catch (e) {
-      console.warn("Could not fetch source URLs from DB:", e);
-    }
-
-    // Phase 2: Check channel health
-    const allForCheck = [...allChannels];
-    // Re-read custom channels to include newly found ones
-    const currentCustom = loadFromStorage<TVChannel[]>(CUSTOM_CHANNELS_KEY, []);
-    const existingIds = new Set(allForCheck.map(c => c.id));
-    currentCustom.forEach(c => { if (!existingIds.has(c.id)) allForCheck.push(c); });
-    
-    const totalSteps = (await getSourceUrls()).length + allForCheck.length;
-    const sourceCount = totalSteps - allForCheck.length;
-    
-    setScanProgress(p => ({ ...p, total: sourceCount + allForCheck.length }));
-    
-    const newOutdated: number[] = [];
-    const batchSize = 5;
-
-    for (let i = 0; i < allForCheck.length; i += batchSize) {
-      const batch = allForCheck.slice(i, i + batchSize);
-      const results = await Promise.allSettled(
-        batch.map(async (channel) => {
-          try {
-            const controller = new AbortController();
-            const timeout = setTimeout(() => controller.abort(), 6000);
-            let ok = false;
-            try {
-              await fetch(channel.streamUrl, {
-                method: "HEAD",
-                signal: controller.signal,
-                mode: "no-cors",
-              });
-              ok = true;
-            } catch {
-              try {
-                const proxyUrl = CORS_PROXIES[0](channel.streamUrl);
-                const res = await fetch(proxyUrl, {
-                  method: "HEAD",
-                  signal: controller.signal,
-                });
-                ok = res.ok;
-              } catch {
-                ok = false;
-              }
-            }
-            clearTimeout(timeout);
-            return { id: channel.id, ok };
-          } catch {
-            return { id: channel.id, ok: false };
-          }
-        })
-      );
-
-      results.forEach(r => {
-        if (r.status === "fulfilled" && !r.value.ok) {
-          newOutdated.push(r.value.id);
-        }
+      const sources = await getSourceUrls();
+      const { data, error } = await supabase.functions.invoke("sync-tv-channels", {
+        body: { checkUrls: allChannels.map(c => c.streamUrl), sources },
       });
+      if (error || !data) throw error ?? new Error("Sem resposta");
 
-      setScanProgress(p => ({ ...p, current: sourceCount + Math.min(i + batchSize, allForCheck.length) }));
+      const dead = new Set<string>(data.deadUrls ?? []);
+      const found: Omit<TVChannel, "id">[] = data.found ?? [];
+      let nextId = getNextId();
+      const newChannels: TVChannel[] = found.map(f => ({
+        ...f,
+        id: nextId++,
+        logo: f.logo || "https://i.imgur.com/4fJBLKL.png",
+      }));
+      if (newChannels.length) setCustomChannels(prev => [...prev, ...newChannels]);
+
+      const newOutdated = allChannels.filter(c => dead.has(c.streamUrl)).map(c => c.id);
+      setOutdatedIds(newOutdated);
+      for (const s of sources) updateSourceSync(s, newChannels.length);
+
+      const result: ScanResult = {
+        timestamp: Date.now(),
+        outdatedIds: newOutdated,
+        totalChecked: data.checked ?? allChannels.length,
+        newChannelsFound: newChannels.length,
+      };
+      saveToStorage(SCAN_RESULT_KEY, result);
+      setScanProgress({ current: 1, total: 1 });
+      return result;
+    } catch (e) {
+      console.error("sync-tv-channels failed:", e);
+      return null;
+    } finally {
+      setScanning(false);
     }
-
-    setOutdatedIds(newOutdated);
-    
-    const result: ScanResult = {
-      timestamp: Date.now(),
-      outdatedIds: newOutdated,
-      totalChecked: allForCheck.length,
-      newChannelsFound,
-    };
-    saveToStorage(SCAN_RESULT_KEY, result);
-    
-    setScanning(false);
-    return result;
-  }, [scanning, setOutdatedIds, parseM3U]);
+  }, [scanning, setOutdatedIds, setCustomChannels, getNextId]);
 
   const isOutdated = useCallback((channelId: number) => {
     return outdatedIds.includes(channelId);
