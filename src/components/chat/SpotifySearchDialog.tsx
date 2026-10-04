@@ -84,7 +84,7 @@ export function SpotifySearchDialog({ open, onOpenChange, onSend }: SpotifySearc
               autoFocus
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Nome da música ou artista..."
+              placeholder="Nome da música ou cantor (sem playlists)..."
               className="pl-9"
             />
           </div>
@@ -98,13 +98,17 @@ export function SpotifySearchDialog({ open, onOpenChange, onSend }: SpotifySearc
           )}
 
           {!loading && query && tracks.length === 0 && (
-            <p className="py-8 text-center text-sm text-muted-foreground">Nenhuma música encontrada.</p>
+            <div className="py-8 px-4 text-center text-sm text-muted-foreground space-y-1">
+              <p>Nenhuma música encontrada.</p>
+              <p className="text-xs">Busque pelo nome exato da música ou do cantor. Playlists e estilos (ex: "funk com eletrônica") não aparecem.</p>
+            </div>
           )}
 
           {!loading && !query && (
-            <p className="py-8 text-center text-sm text-muted-foreground">
-              Pesquise qualquer música e envie na sala.
-            </p>
+            <div className="py-8 px-4 text-center text-sm text-muted-foreground space-y-1">
+              <p>Pesquise uma música e envie na sala.</p>
+              <p className="text-xs">Dica: digite o nome da música ou do cantor, ex: "Alok" ou "Baianá".</p>
+            </div>
           )}
 
           {tracks.map((track) => (
