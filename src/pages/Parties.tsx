@@ -38,10 +38,12 @@ export default function Parties() {
   const toggleParticipation = useTogglePartyParticipation();
   const [managerOpen, setManagerOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<PartyEvent | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selectedEvent = events.find((event) => event.id === selectedId) ?? null;
 
   useEffect(() => {
     if (!events.length || !window.location.hash.startsWith("#evento-")) return;
-    document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setSelectedId(window.location.hash.slice("#evento-".length));
   }, [events.length]);
 
   const toggle = async (event: PartyEvent) => {
