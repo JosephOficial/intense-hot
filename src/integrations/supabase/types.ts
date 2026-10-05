@@ -1418,6 +1418,212 @@ export type Database = {
         }
         Relationships: []
       }
+      streamer_permissions: {
+        Row: {
+          can_publish: boolean
+          granted_at: string
+          granted_by: string | null
+          user_id: string
+        }
+        Insert: {
+          can_publish?: boolean
+          granted_at?: string
+          granted_by?: string | null
+          user_id: string
+        }
+        Update: {
+          can_publish?: boolean
+          granted_at?: string
+          granted_by?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      streamer_video_history: {
+        Row: {
+          completed: boolean
+          last_watched_at: string
+          progress_seconds: number
+          user_id: string
+          video_id: string
+        }
+        Insert: {
+          completed?: boolean
+          last_watched_at?: string
+          progress_seconds?: number
+          user_id: string
+          video_id: string
+        }
+        Update: {
+          completed?: boolean
+          last_watched_at?: string
+          progress_seconds?: number
+          user_id?: string
+          video_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "streamer_video_history_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "streamer_videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      streamer_video_likes: {
+        Row: {
+          created_at: string
+          user_id: string
+          video_id: string
+        }
+        Insert: {
+          created_at?: string
+          user_id: string
+          video_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
+          video_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "streamer_video_likes_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "streamer_videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      streamer_video_purchases: {
+        Row: {
+          amount_cents: number
+          id: string
+          paid_at: string | null
+          payment_status: string
+          purchased_at: string
+          user_id: string
+          video_id: string
+        }
+        Insert: {
+          amount_cents?: number
+          id?: string
+          paid_at?: string | null
+          payment_status?: string
+          purchased_at?: string
+          user_id: string
+          video_id: string
+        }
+        Update: {
+          amount_cents?: number
+          id?: string
+          paid_at?: string | null
+          payment_status?: string
+          purchased_at?: string
+          user_id?: string
+          video_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "streamer_video_purchases_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "streamer_videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      streamer_video_saves: {
+        Row: {
+          created_at: string
+          user_id: string
+          video_id: string
+        }
+        Insert: {
+          created_at?: string
+          user_id: string
+          video_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
+          video_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "streamer_video_saves_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "streamer_videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      streamer_videos: {
+        Row: {
+          access_type: string
+          category: string
+          created_at: string
+          creator_id: string
+          description: string | null
+          duration_seconds: number
+          id: string
+          is_featured: boolean
+          likes_count: number
+          price_cents: number
+          published_at: string | null
+          saves_count: number
+          status: string
+          thumbnail_url: string | null
+          title: string
+          updated_at: string
+          video_path: string
+          views_count: number
+        }
+        Insert: {
+          access_type?: string
+          category?: string
+          created_at?: string
+          creator_id: string
+          description?: string | null
+          duration_seconds?: number
+          id?: string
+          is_featured?: boolean
+          likes_count?: number
+          price_cents?: number
+          published_at?: string | null
+          saves_count?: number
+          status?: string
+          thumbnail_url?: string | null
+          title: string
+          updated_at?: string
+          video_path: string
+          views_count?: number
+        }
+        Update: {
+          access_type?: string
+          category?: string
+          created_at?: string
+          creator_id?: string
+          description?: string | null
+          duration_seconds?: number
+          id?: string
+          is_featured?: boolean
+          likes_count?: number
+          price_cents?: number
+          published_at?: string | null
+          saves_count?: number
+          status?: string
+          thumbnail_url?: string | null
+          title?: string
+          updated_at?: string
+          video_path?: string
+          views_count?: number
+        }
+        Relationships: []
+      }
       tv_user_data: {
         Row: {
           created_at: string
@@ -1774,6 +1980,7 @@ export type Database = {
         Args: { group_uuid: string; user_uuid: string }
         Returns: boolean
       }
+      can_publish_streamer: { Args: { _uid: string }; Returns: boolean }
       check_room_access: {
         Args: { room_uuid: string; user_uuid: string }
         Returns: boolean
@@ -1835,6 +2042,17 @@ export type Database = {
       }
       set_user_offline: { Args: never; Returns: undefined }
       start_free_trial: { Args: never; Returns: string }
+      start_streamer_trial: { Args: never; Returns: string }
+      streamer_can_watch: { Args: { _video_id: string }; Returns: boolean }
+      streamer_has_subscription: { Args: { _uid: string }; Returns: boolean }
+      streamer_register_view: {
+        Args: { _video_id: string }
+        Returns: undefined
+      }
+      streamer_request_purchase: {
+        Args: { _video_id: string }
+        Returns: string
+      }
       update_user_online_status: {
         Args: { status: string }
         Returns: undefined

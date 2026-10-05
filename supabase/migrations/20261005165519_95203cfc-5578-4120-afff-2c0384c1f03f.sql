@@ -1,0 +1,1 @@
+REVOKE ALL ON public.streamer_permissions, public.streamer_videos, public.streamer_video_likes, public.streamer_video_saves, public.streamer_video_history, public.streamer_video_purchases FROM anon;
