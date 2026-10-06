@@ -1,6 +1,6 @@
 import { Home, MessageSquare, User, MessageCircle, Tv, Dices, ImageIcon } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
-import { memo, useState, useEffect } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { memo, useState, useEffect, useCallback } from "react";
 import { useUnreadMessages } from "@/hooks/useUnreadMessages";
 import { useGalleryRequestCount } from "@/hooks/useGalleryRequestCount";
 import logoAba from "@/assets/logo-aba.png.asset.json";
@@ -84,6 +84,8 @@ export const BottomNav = memo(function BottomNav() {
   const { data: galleryRequestCount } = useGalleryRequestCount();
   const isTvOrSorte = location.pathname === "/tv" || location.pathname === "/sorte";
   const [burst, setBurst] = useState(false);
+  const navigate = useNavigate();
+  const finishBurst = useCallback(() => { setBurst(false); navigate("/streamer"); }, [navigate]);
 
   const [tvSorteTarget, setTvSorteTarget] = useState("/tv");
 
@@ -96,7 +98,7 @@ export const BottomNav = memo(function BottomNav() {
 
   return (
     <>
-      {burst && <FireBurst onDone={() => setBurst(false)} />}
+      {burst && <FireBurst onDone={finishBurst} />}
       <nav className="fixed bottom-0 left-0 right-0 z-50 flex justify-center pb-3">
         <div className="flex items-center gap-1 rounded-full bg-dark-lighter/95 backdrop-blur-xl py-1.5 px-3 shadow-[0_-2px_20px_rgba(0,0,0,0.3)] border border-white/5">
           <Link to="/" className={`bottom-nav-item ${location.pathname === "/" ? "active" : ""}`}>

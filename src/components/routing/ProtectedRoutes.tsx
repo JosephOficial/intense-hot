@@ -34,6 +34,11 @@ const Radar = lazy(() => import("@/pages/Radar"));
 const Shops = lazy(() => import("@/pages/Shops"));
 const Parceiros = lazy(() => import("@/pages/Parceiros"));
 const Live = lazy(() => import("@/pages/Live"));
+const Streamer = lazy(() => import("@/pages/Streamer"));
+const StreamerVideoPage = lazy(() => import("@/pages/StreamerVideo"));
+const StreamerCreator = lazy(() => import("@/pages/StreamerCreator"));
+const StreamerMine = lazy(() => import("@/pages/StreamerMine"));
+const StreamerAdmin = lazy(() => import("@/pages/StreamerAdmin"));
 
 export function ProtectedRoutes() {
   const user = useUser();
@@ -116,6 +121,11 @@ export function ProtectedRoutes() {
         <Route path="/lojinhas" element={<Shops />} />
         <Route path="/parceiros" element={<Parceiros />} />
         <Route path="/live/:userId" element={<Live />} />
+        <Route path="/streamer" element={<Streamer />} />
+        <Route path="/streamer/video/:id" element={<StreamerVideoPage />} />
+        <Route path="/streamer/criador/:id" element={<StreamerCreator />} />
+        <Route path="/streamer/minha" element={<StreamerMine />} />
+        <Route path="/streamer/admin" element={<StreamerAdmin />} />
         <Route path="/login" element={<Navigate to="/" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
