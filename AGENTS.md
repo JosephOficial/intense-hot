@@ -1,0 +1,1 @@
+- Streamer video access is enforced in the database (streamer_can_watch + private streamer-videos bucket with signed URLs); never gate paid video only in the UI — why: paid content must not be bypassable.
