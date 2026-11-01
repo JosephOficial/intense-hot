@@ -154,7 +154,10 @@ export const BottomNav = memo(function BottomNav() {
   return (
     <>
       {burst && <FireBurst onDone={finishBurst} />}
-      <nav className="fixed bottom-0 left-0 right-0 z-50 flex justify-center pb-3">
+      <nav
+        className={`fixed bottom-0 left-0 right-0 z-50 flex justify-center pb-3 transition-all duration-300 ${hidden ? "pointer-events-none translate-y-24 opacity-0" : "translate-y-0 opacity-100"}`}
+        aria-hidden={hidden}
+      >
         <div className="flex items-center gap-1 rounded-full bg-dark-lighter/95 backdrop-blur-xl py-1.5 px-3 shadow-[0_-2px_20px_rgba(0,0,0,0.3)] border border-white/5">
           <Link to="/" className={`bottom-nav-item ${location.pathname === "/" ? "active" : ""}`}>
             <Home size={17} />
