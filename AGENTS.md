@@ -1,1 +1,2 @@
 - Streamer video access is enforced in the database (streamer_can_watch + private streamer-videos bucket with signed URLs); never gate paid video only in the UI — why: paid content must not be bypassable.
+- Keep the Streamer demonstration catalog frontend-only and show it when the published catalog is empty; never send demo interactions to video/payment tables — why: cover-only examples must not impersonate real uploads or trigger charges.
