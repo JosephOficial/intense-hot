@@ -1,0 +1,2 @@
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.streamer_videos, public.streamer_video_likes, public.streamer_video_saves, public.streamer_video_history, public.streamer_video_purchases, public.streamer_permissions TO authenticated;
+GRANT ALL ON public.streamer_videos, public.streamer_video_likes, public.streamer_video_saves, public.streamer_video_history, public.streamer_video_purchases, public.streamer_permissions TO service_role;
