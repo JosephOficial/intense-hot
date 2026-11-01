@@ -87,6 +87,61 @@ export const BottomNav = memo(function BottomNav() {
   const navigate = useNavigate();
   const finishBurst = useCallback(() => { setBurst(false); navigate("/streamer"); }, [navigate]);
 
+  // Streamer mode: the bar hides by itself and only appears on demand.
+  const isStreamer = location.pathname.startsWith("/streamer");
+  const [revealed, setRevealed] = useState(false);
+  const hidden = isStreamer && !revealed;
+  const hideTimer = useRef<number | null>(null);
+  const lastScrollY = useRef(0);
+
+  const showTemporarily = useCallback(() => {
+    setRevealed(true);
+    if (hideTimer.current) window.clearTimeout(hideTimer.current);
+    hideTimer.current = window.setTimeout(() => setRevealed(false), 2800);
+  }, []);
+
+  useEffect(() => {
+    if (!isStreamer) {
+      setRevealed(false);
+      if (hideTimer.current) { window.clearTimeout(hideTimer.current); hideTimer.current = null; }
+      lastScrollY.current = 0;
+    }
+  }, [isStreamer]);
+
+  // Desktop: moving the mouse to the bottom center reveals the bar.
+  useEffect(() => {
+    if (!isStreamer) return;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const onMove = (e: MouseEvent) => {
+      const nearBottom = e.clientY > window.innerHeight - 140;
+      const inCenter = e.clientX > window.innerWidth * 0.18 && e.clientX < window.innerWidth * 0.82;
+      if (nearBottom && inCenter) showTemporarily();
+    };
+    window.addEventListener("mousemove", onMove);
+    return () => window.removeEventListener("mousemove", onMove);
+  }, [isStreamer, showTemporarily]);
+
+  // Mobile/tablet: scrolling up reveals the bar; a touch near the bottom edge too.
+  useEffect(() => {
+    if (!isStreamer) return;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y < lastScrollY.current - 8) showTemporarily();
+      lastScrollY.current = y;
+    };
+    const onTouch = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (t && t.clientY > window.innerHeight - 36) showTemporarily();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("touchstart", onTouch, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("touchstart", onTouch);
+    };
+  }, [isStreamer, showTemporarily]);
+
+
   const [tvSorteTarget, setTvSorteTarget] = useState("/tv");
 
   useEffect(() => {
