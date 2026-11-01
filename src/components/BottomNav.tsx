@@ -1,6 +1,6 @@
 import { Home, MessageSquare, User, MessageCircle, Tv, Dices, ImageIcon } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { memo, useState, useEffect, useCallback } from "react";
+import { memo, useState, useEffect, useCallback, useRef } from "react";
 import { useUnreadMessages } from "@/hooks/useUnreadMessages";
 import { useGalleryRequestCount } from "@/hooks/useGalleryRequestCount";
 import logoAba from "@/assets/logo-aba.png.asset.json";
@@ -87,6 +87,61 @@ export const BottomNav = memo(function BottomNav() {
   const navigate = useNavigate();
   const finishBurst = useCallback(() => { setBurst(false); navigate("/streamer"); }, [navigate]);
 
+  // Streamer mode: the bar hides by itself and only appears on demand.
+  const isStreamer = location.pathname.startsWith("/streamer");
+  const [revealed, setRevealed] = useState(false);
+  const hidden = isStreamer && !revealed;
+  const hideTimer = useRef<number | null>(null);
+  const lastScrollY = useRef(0);
+
+  const showTemporarily = useCallback(() => {
+    setRevealed(true);
+    if (hideTimer.current) window.clearTimeout(hideTimer.current);
+    hideTimer.current = window.setTimeout(() => setRevealed(false), 2800);
+  }, []);
+
+  useEffect(() => {
+    if (!isStreamer) {
+      setRevealed(false);
+      if (hideTimer.current) { window.clearTimeout(hideTimer.current); hideTimer.current = null; }
+      lastScrollY.current = 0;
+    }
+  }, [isStreamer]);
+
+  // Desktop: moving the mouse to the bottom center reveals the bar.
+  useEffect(() => {
+    if (!isStreamer) return;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const onMove = (e: MouseEvent) => {
+      const nearBottom = e.clientY > window.innerHeight - 140;
+      const inCenter = e.clientX > window.innerWidth * 0.18 && e.clientX < window.innerWidth * 0.82;
+      if (nearBottom && inCenter) showTemporarily();
+    };
+    window.addEventListener("mousemove", onMove);
+    return () => window.removeEventListener("mousemove", onMove);
+  }, [isStreamer, showTemporarily]);
+
+  // Mobile/tablet: scrolling up reveals the bar; a touch near the bottom edge too.
+  useEffect(() => {
+    if (!isStreamer) return;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y < lastScrollY.current - 8) showTemporarily();
+      lastScrollY.current = y;
+    };
+    const onTouch = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (t && t.clientY > window.innerHeight - 36) showTemporarily();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("touchstart", onTouch, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("touchstart", onTouch);
+    };
+  }, [isStreamer, showTemporarily]);
+
+
   const [tvSorteTarget, setTvSorteTarget] = useState("/tv");
 
   useEffect(() => {
@@ -99,7 +154,10 @@ export const BottomNav = memo(function BottomNav() {
   return (
     <>
       {burst && <FireBurst onDone={finishBurst} />}
-      <nav className="fixed bottom-0 left-0 right-0 z-50 flex justify-center pb-3">
+      <nav
+        className={`fixed bottom-0 left-0 right-0 z-50 flex justify-center pb-3 transition-all duration-300 ${hidden ? "pointer-events-none translate-y-24 opacity-0" : "translate-y-0 opacity-100"}`}
+        aria-hidden={hidden}
+      >
         <div className="flex items-center gap-1 rounded-full bg-dark-lighter/95 backdrop-blur-xl py-1.5 px-3 shadow-[0_-2px_20px_rgba(0,0,0,0.3)] border border-white/5">
           <Link to="/" className={`bottom-nav-item ${location.pathname === "/" ? "active" : ""}`}>
             <Home size={17} />
