@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { useAdminCheck } from "@/hooks/useAdminCheck";
 import { STREAMER_CATEGORIES, useMyStreamerState, useStreamerCatalog, useToggleStreamer } from "@/hooks/useStreamer";
 import { AccessBadge, StreamerRow, StreamerVideoCard } from "@/components/streamer/StreamerVideoCard";
+import { StreamerDemoCatalog } from "@/components/streamer/StreamerDemoCatalog";
 
 const ACCESS_FILTERS = [
   { id: "all", label: "Todos" },
@@ -63,11 +64,7 @@ export default function Streamer() {
       {isLoading ? (
         <div className="flex justify-center py-24"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
       ) : !videos.length ? (
-        <div className="px-6 py-24 text-center text-muted-foreground">
-          <Clapperboard className="mx-auto mb-3 h-12 w-12 text-primary/60" />
-          <p className="font-semibold text-foreground">Nenhum vídeo publicado ainda</p>
-          <p className="mt-1 text-sm">Em breve novos conteúdos exclusivos por aqui.</p>
-        </div>
+        <StreamerDemoCatalog />
       ) : (
         <>
           {featured && !filtering && (

@@ -5,3 +5,4 @@
 - [x] Rascunho da mensagem mantido ao sair e voltar
 - [x] "Eu vou - Evento" automático nas salas do usuário ao participar, com link para Festas
 - [x] Festas: solteiros e casais não VIP não veem eventos
+- [x] Streamer: capas demonstrativas, destaque no topo e fileira numerada em alta, sem vídeos reais
