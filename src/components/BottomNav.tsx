@@ -1,6 +1,6 @@
 import { Home, MessageSquare, User, MessageCircle, Tv, Dices, ImageIcon } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { memo, useState, useEffect, useCallback } from "react";
+import { memo, useState, useEffect, useCallback, useRef } from "react";
 import { useUnreadMessages } from "@/hooks/useUnreadMessages";
 import { useGalleryRequestCount } from "@/hooks/useGalleryRequestCount";
 import logoAba from "@/assets/logo-aba.png.asset.json";
