@@ -7,7 +7,7 @@ import party from "@/assets/streamer-demo-party.jpg";
 import travel from "@/assets/streamer-demo-travel.jpg";
 import backstage from "@/assets/streamer-demo-backstage.jpg";
 
-const covers = [
+export const covers = [
   { title: "Depois da meia-noite", creator: "Lara & Rafael", category: "Casais", image: rooftop },
   { title: "Uma noite intensa", creator: "Dani & Leo", category: "Festas", image: party },
   { title: "Só nós dois", creator: "Marina & Gui", category: "Viagens", image: travel },
@@ -17,9 +17,20 @@ const covers = [
   { title: "Destino paraíso", creator: "Marina & Gui", category: "Viagens", image: travel },
   { title: "Nosso lado B", creator: "Bia & André", category: "Bastidores", image: backstage },
 ];
-type Cover = (typeof covers)[number];
+export type Cover = (typeof covers)[number];
 
-export function StreamerDemoCatalog() {
+export function DemoVideoCard({ cover, saved, onSave, onSelect, ranked }: { cover: Cover; saved: boolean; onSave: () => void; onSelect: () => void; ranked?: boolean }) {
+  return <div className={`shrink-0 snap-start ${ranked ? "w-[116px] sm:w-[140px]" : "w-[230px] sm:w-[270px]"}`}>
+    <div className={`relative overflow-hidden rounded-lg border border-border ${ranked ? "aspect-[3/4]" : "aspect-video"}`}>
+      <Button variant="ghost" onClick={onSelect} aria-label={`Abrir ${cover.title}`} className="h-full w-full p-0"><img src={cover.image} alt={cover.title} loading="lazy" className="h-full w-full object-cover" /></Button>
+      <Button size="icon" variant="secondary" title={saved ? "Remover da Minha lista" : "Salvar na Minha lista"} aria-label={`${saved ? "Remover" : "Salvar"} ${cover.title}`} onClick={onSave} className="absolute right-1 top-1 h-7 w-7">{saved ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}</Button>
+    </div>
+    <div className="mt-1 flex items-center gap-1.5 py-1"><img src={cover.image} alt="" className="h-6 w-6 rounded-full border border-primary object-cover" /><span className="truncate text-[11px] font-semibold">{cover.creator}</span></div>
+    <p className="line-clamp-2 text-xs font-bold">{cover.title}</p><p className="text-[10px] text-muted-foreground">Demonstração</p>
+  </div>;
+}
+
+export function StreamerDemoCatalog({ heroOnly = false }: { heroOnly?: boolean }) {
   const [active, setActive] = useState(0);
   const [selected, setSelected] = useState<Cover | null>(null);
   const [saved, setSaved] = useState<Set<string>>(new Set());
@@ -71,12 +82,12 @@ export function StreamerDemoCatalog() {
           </div>
         </div>
       </section>
-      {renderRow("Em alta na Streamer", covers, true)}
+      {!heroOnly && <>{renderRow("Em alta na Streamer", covers, true)}
       {renderRow("Novos na Streamer", [...covers].reverse())}
       {renderRow("Casais & Encontros", covers.filter((cover) => ["Casais", "Encontros"].includes(cover.category)))}
       {renderRow("Festas & Bastidores", covers.filter((cover) => ["Festas", "Bastidores"].includes(cover.category)))}
       {renderRow("Viagens a dois", covers.filter((cover) => cover.category === "Viagens"))}
-      {renderRow("Salvos", covers.filter((cover) => saved.has(cover.title)))}
+      {renderRow("Salvos", covers.filter((cover) => saved.has(cover.title)))}</>}
       <Dialog open={!!selected} onOpenChange={(open) => { if (!open) setSelected(null); }}>
         <DialogContent className="w-[calc(100%-2rem)] overflow-hidden rounded-lg">
           <DialogTitle>{selected?.title}</DialogTitle>
