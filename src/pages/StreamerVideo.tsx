@@ -5,6 +5,7 @@ import { useUser } from "@supabase/auth-helpers-react";
 import { getPlayableUrl, registerView, saveProgress, useMyStreamerState, useStreamerCatalog, useStreamerVideo, useToggleStreamer } from "@/hooks/useStreamer";
 import { AccessBadge, StreamerRow } from "@/components/streamer/StreamerVideoCard";
 import { StreamerPaywall } from "@/components/streamer/StreamerPaywall";
+import { useQueryClient } from "@tanstack/react-query";
 
 export default function StreamerVideoPage() {
   const { id } = useParams();
@@ -20,6 +21,19 @@ export default function StreamerVideoPage() {
   const [paywall, setPaywall] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const lastSaved = useRef(0);
+  const qc = useQueryClient();
+  const latestPlayback = useRef({ user, video });
+  latestPlayback.current = { user, video };
+  const persistPlayback = (el: HTMLVideoElement | null) => {
+    const current = latestPlayback.current;
+    if (!el || !current.user || !current.video || el.currentTime <= 0) return;
+    saveProgress(current.user.id, current.video.id, el.currentTime, Number.isFinite(el.duration) ? el.duration : current.video.duration_seconds)
+      .then(() => qc.invalidateQueries({ queryKey: ["streamer", "me", current.user?.id] }));
+  };
+  useEffect(() => {
+    const el = videoRef.current;
+    return () => persistPlayback(el);
+  }, [src]);
 
   useEffect(() => { setSrc(null); }, [id]);
 
@@ -61,7 +75,7 @@ export default function StreamerVideoPage() {
       <div className="relative bg-black">
         <button onClick={() => navigate(-1)} className="absolute left-3 top-3 z-20 rounded-full bg-black/60 p-2 text-white" aria-label="Voltar"><ArrowLeft className="h-5 w-5" /></button>
         {src ? (
-          <video ref={videoRef} src={src} controls playsInline controlsList="nodownload" onContextMenu={(e) => e.preventDefault()} onLoadedMetadata={onLoaded} onTimeUpdate={onTime} onPause={onTime} className="aspect-video w-full bg-black" />
+          <video ref={videoRef} src={src} controls playsInline controlsList="nodownload" onContextMenu={(e) => e.preventDefault()} onLoadedMetadata={onLoaded} onTimeUpdate={onTime} onPause={() => persistPlayback(videoRef.current)} onEnded={() => persistPlayback(videoRef.current)} className="aspect-video w-full bg-black" />
         ) : (
           <button onClick={watch} className="relative block aspect-video w-full">
             {video.thumbnail_url && <img src={video.thumbnail_url} alt={video.title} className="h-full w-full object-cover" />}
