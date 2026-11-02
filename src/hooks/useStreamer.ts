@@ -127,6 +127,15 @@ export async function getPlayableUrl(video: StreamerVideo) {
 }
 
 export async function registerView(videoId: string) {
+
+const previewCache = new Map<string, Promise<string | null>>();
+/** Preview uses the same database access check as full playback; locked videos get no preview. */
+export function getPreviewUrl(video: StreamerVideo) {
+  if (!previewCache.has(video.id)) previewCache.set(video.id, getPlayableUrl(video).catch(() => null));
+  return previewCache.get(video.id)!;
+}
+
+export async function registerView(videoId: string) {
   await db.rpc("streamer_register_view", { _video_id: videoId });
 }
 
