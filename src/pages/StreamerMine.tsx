@@ -9,18 +9,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { compressVideoToFullHD } from "@/utils/videoCompression";
+import { getVideoDuration, normalizeVideoDuration } from "@/utils/videoDuration";
 import { STREAMER_CATEGORIES, formatPrice, streamerDb, useMyStreamerState, type AccessType, type StreamerVideo } from "@/hooks/useStreamer";
 import { StreamerVideoCard } from "@/components/streamer/StreamerVideoCard";
 
 const STATUS_LABEL: Record<string, string> = { draft: "Rascunho", pending: "Aguardando aprovação", published: "Publicado", rejected: "Rejeitado", suspended: "Suspenso" };
-
-const getVideoDuration = (file: File) => new Promise<number>((resolve) => {
-  const v = document.createElement("video");
-  v.preload = "metadata";
-  v.onloadedmetadata = () => { resolve(Math.round(v.duration || 0)); URL.revokeObjectURL(v.src); };
-  v.onerror = () => resolve(0);
-  v.src = URL.createObjectURL(file);
-});
 
 export function StreamerVideoForm({ video, open, onOpenChange, isAdmin }: { video: StreamerVideo | null; open: boolean; onOpenChange: (o: boolean) => void; isAdmin?: boolean }) {
   const user = useUser();
@@ -54,11 +47,12 @@ export function StreamerVideoForm({ video, open, onOpenChange, isAdmin }: { vide
         thumbnail_url = supabase.storage.from("user-content").getPublicUrl(path).data.publicUrl;
       }
       let video_path = video?.video_path;
-      let duration_seconds = video?.duration_seconds ?? 0;
+      let duration_seconds = normalizeVideoDuration(video?.duration_seconds ?? 0);
       if (videoFile) {
         setStatus("Preparando vídeo...");
+        const originalDuration = await getVideoDuration(videoFile);
         const file = await compressVideoToFullHD(videoFile, (p: number) => setStatus(`Ajustando vídeo para Full HD... ${Math.round(p)}%`));
-        duration_seconds = await getVideoDuration(file);
+        duration_seconds = originalDuration || (file === videoFile ? 0 : await getVideoDuration(file));
         setStatus("Enviando vídeo...");
         const ext = file.type.includes("webm") ? "webm" : (videoFile.name.split(".").pop() || "mp4");
         video_path = `${ownerId === user.id ? user.id : ownerId}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
@@ -68,7 +62,7 @@ export function StreamerVideoForm({ video, open, onOpenChange, isAdmin }: { vide
       setStatus("Salvando...");
       const payload: any = {
         title: title.trim().slice(0, 120), description: description.trim() || null, category, price_cents: priceCents,
-        access_type: access, thumbnail_url, video_path, duration_seconds,
+        access_type: access, thumbnail_url, video_path, duration_seconds: normalizeVideoDuration(duration_seconds),
         status: isAdmin ? (draft ? "draft" : "published") : draft ? "draft" : "pending",
       };
       const { error } = video
