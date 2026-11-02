@@ -126,13 +126,11 @@ export async function getPlayableUrl(video: StreamerVideo) {
   return data.signedUrl;
 }
 
-export async function registerView(videoId: string) {
-
 const previewCache = new Map<string, Promise<string | null>>();
 /** Preview uses the same database access check as full playback; locked videos get no preview. */
 export function getPreviewUrl(video: StreamerVideo) {
   if (!previewCache.has(video.id)) previewCache.set(video.id, getPlayableUrl(video).catch(() => null));
-  return previewCache.get(video.id)!;
+  return previewCache.get(video.id) ?? Promise.resolve(null);
 }
 
 export async function registerView(videoId: string) {
