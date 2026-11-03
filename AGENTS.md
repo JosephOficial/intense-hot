@@ -1,3 +1,4 @@
 - Streamer video access is enforced in the database (streamer_can_watch + private streamer-videos bucket with signed URLs); never gate paid video only in the UI — why: paid content must not be bypassable.
 - Keep Streamer demonstration entries frontend-only alongside approved videos; never send demo interactions to video/payment tables — why: cover-only examples must not impersonate real uploads or trigger charges.
 - Read Streamer duration from the original video before compression and normalize it through the shared video-duration utility before saving — why: browser-recorded WebM metadata may be infinite and serialize to null.
+- Streamer rows share catalog selection helpers and reusable cards; previews request a fresh database-authorized signed URL and never register watch history — why: previews must respect paid access and must not pollute Continue watching.

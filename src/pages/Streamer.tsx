@@ -71,7 +71,7 @@ export default function Streamer() {
           <div className="mt-3 flex gap-2"><Button onClick={() => navigate(`/streamer/video/${featured.id}`)}><Play className="mr-2 h-4 w-4" />Assistir</Button><Button variant="secondary" onClick={() => toggleSave.mutate({ videoId: featured.id, active: !!me?.saved.has(featured.id) })}>{me?.saved.has(featured.id) ? <BookmarkCheck className="mr-2 h-4 w-4" /> : <Bookmark className="mr-2 h-4 w-4" />}Minha lista</Button></div>
           <Button variant="ghost" className="mt-2 h-auto justify-start gap-2 px-0 py-1" onClick={() => navigate(`/streamer/criador/${featured.creator_id}`)}><img src={featured.creator?.avatar_url || "/placeholder.svg"} alt="" className="h-6 w-6 rounded-full" />{featured.creator?.full_name || "Criador"}</Button>
         </div>
-      </section> : <StreamerDemoCatalog heroOnly />)}
+      </section> : <StreamerDemoCatalog heroOnly savedTitles={demoSaved} onToggleSaved={saveDemo} />)}
       <div className="flex flex-wrap gap-2 px-4 pt-3">
         <select aria-label="Categoria" value={category} onChange={(e) => setCategory(e.target.value)} className="h-8 rounded border border-input bg-background px-2 text-xs"><option value="all">Categorias</option>{STREAMER_CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select>
         <select aria-label="Tipo de acesso" value={access} onChange={(e) => setAccess(e.target.value)} className="h-8 rounded border border-input bg-background px-2 text-xs"><option value="all">Todos</option><option value="free">Grátis</option><option value="paid">Pagos</option><option value="subscription">VIP</option></select>
