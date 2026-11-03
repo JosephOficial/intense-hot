@@ -30,18 +30,22 @@ export function DemoVideoCard({ cover, saved, onSave, onSelect, ranked }: { cove
   </div>;
 }
 
-export function StreamerDemoCatalog({ heroOnly = false }: { heroOnly?: boolean }) {
+export function StreamerDemoCatalog({ heroOnly = false, savedTitles, onToggleSaved }: { heroOnly?: boolean; savedTitles?: string[]; onToggleSaved?: (title: string) => void }) {
   const [active, setActive] = useState(0);
   const [selected, setSelected] = useState<Cover | null>(null);
-  const [saved, setSaved] = useState<Set<string>>(new Set());
+  const [localSaved, setSaved] = useState<Set<string>>(new Set());
+  const saved = savedTitles ? new Set(savedTitles) : localSaved;
   const featured = covers[active];
   if (!featured) return null;
-  const toggleSaved = (title: string) => setSaved((previous) => {
+  const toggleSaved = (title: string) => {
+    if (onToggleSaved) { onToggleSaved(title); return; }
+    setSaved((previous) => {
     const next = new Set(previous);
     if (next.has(title)) next.delete(title);
     else next.add(title);
     return next;
-  });
+    });
+  };
   const renderRow = (title: string, items: Cover[], ranked = false) => items.length > 0 && (
     <section className="mt-6">
       <h2 className="mb-3 px-4 text-base font-bold text-foreground">{title}</h2>

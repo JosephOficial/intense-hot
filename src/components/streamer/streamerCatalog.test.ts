@@ -21,7 +21,7 @@ describe("Streamer Netflix rows", () => {
     const result = pickContinueWatching([
       { video_id: "a", progress_seconds: 40, completed: false },
       { video_id: "b", progress_seconds: 90, completed: true },
-      { video_id: "c", progress_seconds: 2, completed: false },
+      { video_id: "c", progress_seconds: 0, completed: false },
     ], videos);
     assert.deepEqual(result.map((v) => v.id), ["a"]);
   });

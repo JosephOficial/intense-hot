@@ -1,8 +1,9 @@
 # Pedidos atuais
 
-- [ ] Streamer: Top 10, Minha lista, histórico e navegação no topo com busca
-- [ ] Streamer: prévias seguras no mouse e toque, com controle de áudio
-- [ ] Streamer: manter oito capas junto dos aprovados e criador abaixo do vídeo
+- [x] Streamer: Top 10, Minha lista, histórico e navegação no topo com busca
+- [x] Streamer: prévias seguras no mouse e toque, com controle de áudio
+- [x] Streamer: manter oito capas junto dos aprovados e criador abaixo do vídeo
+- [ ] Conferir salvar e retomar vídeos com conta real — bloqueado: sessão indisponível no Supabase externo e tela de PIN
 
 - [x] Borrar rosto ao enviar foto (intensidade ajustável + 2 predefinições) em todo envio de foto
 - [x] Copiar a própria mensagem de texto
