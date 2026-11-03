@@ -841,6 +841,57 @@ export type Database = {
         }
         Relationships: []
       }
+      pepper_orders: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          id: string
+          package_id: string
+          peppers: number
+          status: string
+          user_id: string
+        }
+        Insert: {
+          amount_cents: number
+          created_at?: string
+          id?: string
+          package_id: string
+          peppers: number
+          status?: string
+          user_id: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          id?: string
+          package_id?: string
+          peppers?: number
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      pepper_wallets: {
+        Row: {
+          balance: number
+          earned_total: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          balance?: number
+          earned_total?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          balance?: number
+          earned_total?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       posts: {
         Row: {
           content: string
@@ -1206,6 +1257,86 @@ export type Database = {
           phone?: string | null
           referred_by?: string | null
           updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      promoter_media: {
+        Row: {
+          created_at: string
+          file_path: string
+          id: string
+          media_type: string
+          preview_path: string
+          price_peppers: number
+          promoter_id: string
+          title: string | null
+        }
+        Insert: {
+          created_at?: string
+          file_path: string
+          id?: string
+          media_type: string
+          preview_path: string
+          price_peppers: number
+          promoter_id: string
+          title?: string | null
+        }
+        Update: {
+          created_at?: string
+          file_path?: string
+          id?: string
+          media_type?: string
+          preview_path?: string
+          price_peppers?: number
+          promoter_id?: string
+          title?: string | null
+        }
+        Relationships: []
+      }
+      promoter_media_purchases: {
+        Row: {
+          created_at: string
+          media_id: string
+          price_peppers: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          media_id: string
+          price_peppers: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          media_id?: string
+          price_peppers?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "promoter_media_purchases_media_id_fkey"
+            columns: ["media_id"]
+            isOneToOne: false
+            referencedRelation: "promoter_media"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      promoter_permissions: {
+        Row: {
+          granted_at: string
+          granted_by: string | null
+          user_id: string
+        }
+        Insert: {
+          granted_at?: string
+          granted_by?: string | null
+          user_id: string
+        }
+        Update: {
+          granted_at?: string
+          granted_by?: string | null
           user_id?: string
         }
         Relationships: []
@@ -1976,6 +2107,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      buy_pepper_package: { Args: { _package_id: string }; Returns: number }
+      buy_promoter_media: { Args: { _media_id: string }; Returns: number }
       can_access_group: {
         Args: { group_uuid: string; user_uuid: string }
         Returns: boolean
@@ -2024,6 +2157,7 @@ export type Database = {
         Args: { group_uuid: string; user_uuid: string }
         Returns: boolean
       }
+      is_promoter: { Args: { _uid: string }; Returns: boolean }
       is_room_admin: {
         Args: { room_uuid: string; user_uuid: string }
         Returns: boolean
@@ -2040,6 +2174,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      promoter_can_view: { Args: { _media_id: string }; Returns: boolean }
       set_user_offline: { Args: never; Returns: undefined }
       start_free_trial: { Args: never; Returns: string }
       start_streamer_trial: { Args: never; Returns: string }
