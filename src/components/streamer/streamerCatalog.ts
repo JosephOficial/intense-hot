@@ -11,5 +11,5 @@ export function buildTopTen<V extends RankableVideo, D>(videos: V[], demos: D[])
 /** Started but unfinished videos, most recent first. */
 export function pickContinueWatching<V extends { id: string }>(history: HistoryEntry[], videos: V[]): V[] {
   const byId = new Map(videos.map((v) => [v.id, v]));
-  return history.filter((h) => !h.completed && h.progress_seconds > 5).map((h) => byId.get(h.video_id)).filter(Boolean) as V[];
+  return history.filter((h) => !h.completed && h.progress_seconds > 0).map((h) => byId.get(h.video_id)).filter(Boolean) as V[];
 }
