@@ -2,3 +2,4 @@
 - Keep Streamer demonstration entries frontend-only alongside approved videos; never send demo interactions to video/payment tables — why: cover-only examples must not impersonate real uploads or trigger charges.
 - Read Streamer duration from the original video before compression and normalize it through the shared video-duration utility before saving — why: browser-recorded WebM metadata may be infinite and serialize to null.
 - Streamer rows share catalog selection helpers and reusable cards; previews request a fresh database-authorized signed URL and never register watch history — why: previews must respect paid access and must not pollute Continue watching.
+- Promoter paid media lives in the private promoter-media bucket (`<uid>/full/*` gated by promoter_can_view, `<uid>/preview/*` readable); purchases and pepper credits only go through SECURITY DEFINER RPCs — why: balances and paid content must not be editable from the client.
