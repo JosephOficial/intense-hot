@@ -5,6 +5,7 @@ import { lazy } from "react";
 import { LazyPageLoader } from "../common/LazyPageLoader";
 import { useProfileCheck } from "@/hooks/useProfileCheck";
 import { LoadingSpinner } from "../common/LoadingSpinner";
+import { PromoterLinkRedirect, PendingPromoterRedirect } from "./PromoterLinkRedirect";
 
 // Lazy load pages for better performance
 const Index = lazy(() => import("@/pages/Index"));
@@ -51,6 +52,7 @@ export function ProtectedRoutes() {
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/p/:userId" element={<PromoterLinkRedirect signedIn={false} />} />
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
       </LazyPageLoader>
@@ -73,6 +75,7 @@ export function ProtectedRoutes() {
         <Routes>
           <Route path="/register" element={<Register />} />
           <Route path="/payment" element={<Payment />} />
+          <Route path="/p/:userId" element={<PromoterLinkRedirect signedIn={false} />} />
           <Route path="*" element={<Navigate to="/register" replace />} />
         </Routes>
       </LazyPageLoader>
@@ -82,8 +85,10 @@ export function ProtectedRoutes() {
   // Authenticated with profile - full access
   return (
     <LazyPageLoader>
+      <PendingPromoterRedirect />
       <Routes>
         <Route path="/" element={<Index />} />
+        <Route path="/p/:userId" element={<PromoterLinkRedirect signedIn />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/perfil/:userId" element={<Perfil />} />
         <Route path="/planos" element={<SubscriptionPlans />} />
