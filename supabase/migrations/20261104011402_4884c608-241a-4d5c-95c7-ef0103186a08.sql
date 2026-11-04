@@ -1,0 +1,1 @@
+REVOKE ALL ON public.promoter_permissions, public.pepper_wallets, public.pepper_orders, public.promoter_media, public.promoter_media_purchases FROM anon;
