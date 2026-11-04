@@ -12,6 +12,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { OptimizedLoader } from "../common/OptimizedLoader";
+import { PromoterSection } from "../promoter/PromoterSection";
+import { PromoterAdminToggle } from "../promoter/PromoterAdminToggle";
 
 export function UserProfile() {
   const { userId } = useParams();
@@ -159,6 +161,9 @@ export function UserProfile() {
           <ProfileStats />
         </div>
       )}
+
+      {!isOwnProfile && <PromoterAdminToggle userId={profile.user_id} />}
+      <PromoterSection promoterId={profile.user_id} />
 
       {/* Referral Code Card - only show for own profile or if code exists */}
       {(isOwnProfile || (profile as any)?.referral_code) && (

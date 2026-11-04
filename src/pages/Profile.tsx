@@ -1,3 +1,4 @@
+import { PromoterSection } from "@/components/promoter/PromoterSection";
 import { useNavigate } from "react-router-dom";
 import { useSupabaseClient, useUser } from "@supabase/auth-helpers-react";
 import { Button } from "@/components/ui/button";
@@ -73,6 +74,7 @@ export default function Profile() {
           />
           
           <StatusCards profile={profile} />
+          {profile.user_id && <PromoterSection promoterId={profile.user_id} />}
 
           <div className="container max-w-7xl mx-auto px-4 md:px-6 space-y-6">
             {/* Grid 2 colunas no desktop, 1 no mobile */}
