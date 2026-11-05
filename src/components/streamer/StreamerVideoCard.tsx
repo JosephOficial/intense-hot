@@ -40,7 +40,7 @@ export const StreamerVideoCard = memo(function StreamerVideoCard({ video, progre
         <Button variant="ghost" aria-label={`Assistir ${video.title}`} onClick={() => navigate(`/streamer/video/${video.id}`)} className="absolute inset-0 h-full w-full p-0">
           {video.thumbnail_url ? <img src={video.thumbnail_url} alt={video.title} loading="lazy" className="h-full w-full object-cover" /> : <Play className="h-10 w-10 text-primary" />}
         </Button>
-        {previewing && src && <video ref={ref} src={src} muted={muted} autoPlay playsInline preload="none" onClick={() => navigate(`/streamer/video/${video.id}`)} onTimeUpdate={() => { if (ref.current && ref.current.currentTime > 15) ref.current.currentTime = 0; }} className="absolute inset-0 h-full w-full cursor-pointer object-cover" />}
+        {previewing && src && <video ref={ref} src={src} muted={muted} autoPlay playsInline preload="none" onClick={() => navigate(`/streamer/video/${video.id}`)} onTimeUpdate={() => { if (ref.current && ref.current.currentTime >= 7) ref.current.currentTime = 0; }} className="absolute inset-0 h-full w-full cursor-pointer object-cover" />}
         <div className="pointer-events-none absolute bottom-2 left-2"><AccessBadge video={video} /></div>
         <div className="absolute right-1 top-1 flex gap-1">
           <Button size="icon" variant="secondary" className="h-7 w-7" title={saved ? "Remover da Minha lista" : "Salvar na Minha lista"} aria-label={`${saved ? "Remover" : "Salvar"} ${video.title}`} disabled={save.isPending} onClick={() => save.mutate({ videoId: video.id, active: saved })}>{saved ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}</Button>
