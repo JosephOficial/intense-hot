@@ -1,18 +1,19 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Bookmark, BookmarkCheck, Play, Search, Upload, Shield, Loader2 } from "lucide-react";
+import { ArrowLeft, Search, Upload, Shield, Loader2 } from "lucide-react";
 import { useUser } from "@supabase/auth-helpers-react";
 import { BottomNav } from "@/components/BottomNav";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useAdminCheck } from "@/hooks/useAdminCheck";
-import { STREAMER_CATEGORIES, useMyStreamerState, useStreamerCatalog, useToggleStreamer } from "@/hooks/useStreamer";
-import { AccessBadge, StreamerRow, StreamerVideoCard } from "@/components/streamer/StreamerVideoCard";
+import { STREAMER_CATEGORIES, useMyStreamerState, useStreamerCatalog } from "@/hooks/useStreamer";
+import { StreamerRow, StreamerVideoCard } from "@/components/streamer/StreamerVideoCard";
 import { covers, DemoVideoCard, StreamerDemoCatalog, type Cover } from "@/components/streamer/StreamerDemoCatalog";
+import { StreamerHero } from "@/components/streamer/StreamerHero";
 import { buildTopTen, pickContinueWatching } from "@/components/streamer/streamerCatalog";
 
-const TABS = [{ id: "home", label: "Início" }, { id: "new", label: "Novos" }, { id: "watched", label: "Já assistidos" }, { id: "saved", label: "Minha lista" }];
+const TABS = [{ id: "home", label: "Início" }, { id: "new", label: "Novos" }, { id: "watched", label: "Já assistidos" }, { id: "saved", label: "Minha lista" }, { id: "bought", label: "Meus comprados" }];
 
 export default function Streamer() {
   const navigate = useNavigate();
@@ -20,8 +21,7 @@ export default function Streamer() {
   const { data: admin } = useAdminCheck(user?.id);
   const { data: videos = [], isLoading } = useStreamerCatalog();
   const { data: me } = useMyStreamerState();
-  const toggleSave = useToggleStreamer("save");
-  const [query, setQuery] = useState("");
+    const [query, setQuery] = useState("");
   const [tab, setTab] = useState("home");
   const [category, setCategory] = useState("all");
   const [access, setAccess] = useState("all");
@@ -32,7 +32,12 @@ export default function Streamer() {
     const next = prev.includes(title) ? prev.filter((t) => t !== title) : [...prev, title];
     localStorage.setItem(demoKey, JSON.stringify(next)); return next;
   });
-  const featured = videos.find((v) => v.is_featured) || videos[0];
+  const heroVideos = useMemo(() => [...videos.filter((v) => v.is_featured), ...videos.filter((v) => !v.is_featured)].slice(0, 8), [videos]);
+  const boughtCreators = useMemo(() => {
+    const ids = new Set<string>();
+    videos.forEach((v) => { if (me?.purchases.get(v.id) === "paid") ids.add(v.creator_id); });
+    return [...ids].map((id) => ({ id, videos: videos.filter((v) => v.creator_id === id) }));
+  }, [videos, me]);
   const filtering = !!query.trim() || category !== "all" || access !== "all";
   const q = query.trim().toLocaleLowerCase();
   const matches = (title: string, creator: string, cat: string, type: string) => (!q || `${title} ${creator}`.toLocaleLowerCase().includes(q)) && (category === "all" || category === cat) && (access === "all" || type === access);
@@ -62,22 +67,14 @@ export default function Streamer() {
       </div>
     </header>
     {isLoading ? <div className="flex justify-center py-24"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div> : <>
-      {tab === "home" && !filtering && (featured ? <section className="relative overflow-hidden">
-        <img src={featured.thumbnail_url || "/placeholder.svg"} alt={featured.title} className="aspect-[4/3] max-h-[520px] w-full object-cover sm:aspect-[16/7]" />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-background via-background/30 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 px-4 pb-5 sm:px-8">
-          <h2 className="max-w-xl text-3xl font-black uppercase leading-tight text-foreground sm:text-5xl">{featured.title}</h2>
-          <div className="mt-2 flex items-center gap-2 text-xs"><AccessBadge video={featured} /><span>{featured.category}</span></div>
-          <div className="mt-3 flex gap-2"><Button onClick={() => navigate(`/streamer/video/${featured.id}`)}><Play className="mr-2 h-4 w-4" />Assistir</Button><Button variant="secondary" onClick={() => toggleSave.mutate({ videoId: featured.id, active: !!me?.saved.has(featured.id) })}>{me?.saved.has(featured.id) ? <BookmarkCheck className="mr-2 h-4 w-4" /> : <Bookmark className="mr-2 h-4 w-4" />}Minha lista</Button></div>
-          <Button variant="ghost" className="mt-2 h-auto justify-start gap-2 px-0 py-1" onClick={() => navigate(`/streamer/criador/${featured.creator_id}`)}><img src={featured.creator?.avatar_url || "/placeholder.svg"} alt="" className="h-6 w-6 rounded-full" />{featured.creator?.full_name || "Criador"}</Button>
-        </div>
-      </section> : <StreamerDemoCatalog heroOnly savedTitles={demoSaved} onToggleSaved={saveDemo} />)}
+      {tab === "home" && !filtering && (heroVideos.length ? <StreamerHero videos={heroVideos} /> : <StreamerDemoCatalog heroOnly savedTitles={demoSaved} onToggleSaved={saveDemo} />)}
       <div className="flex flex-wrap gap-2 px-4 pt-3">
         <select aria-label="Categoria" value={category} onChange={(e) => setCategory(e.target.value)} className="h-8 rounded border border-input bg-background px-2 text-xs"><option value="all">Categorias</option>{STREAMER_CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select>
         <select aria-label="Tipo de acesso" value={access} onChange={(e) => setAccess(e.target.value)} className="h-8 rounded border border-input bg-background px-2 text-xs"><option value="all">Todos</option><option value="free">Grátis</option><option value="paid">Pagos</option><option value="subscription">VIP</option></select>
       </div>
       {filtering ? <section className="px-4 pt-4"><h2 className="mb-3 font-bold">Resultados</h2><div className="flex flex-wrap gap-3">{filtered.map((v) => <StreamerVideoCard key={v.id} video={v} progress={progressMap.get(v.id)} />)}{filteredDemos.map((c) => renderDemo(c))}</div>{!filtered.length && !filteredDemos.length && <p className="py-10 text-sm text-muted-foreground">Nenhum vídeo encontrado.</p>}</section> : <>
         {(tab === "home" || tab === "saved") && <><StreamerRow title="Minha lista" videos={saved} empty={!demoSaved.length ? "Nenhum vídeo salvo ainda." : undefined} />{demosRow("Capas salvas", covers.filter((c) => demoSaved.includes(c.title)))}</>}
+        {tab === "bought" && (boughtCreators.length ? boughtCreators.map((c) => <StreamerRow key={c.id} title={c.videos[0]?.creator?.full_name || "Criador"} videos={c.videos} />) : <p className="px-4 py-10 text-sm text-muted-foreground">Você ainda não comprou vídeos. Quando comprar, os vídeos desse criador aparecem aqui.</p>)}
         {tab === "home" && <>
           <StreamerRow title="Continuar assistindo" videos={continuing} progressMap={progressMap} empty="Nenhum vídeo para continuar ainda." />
           <section className="mt-6"><h2 className="mb-3 px-4 text-base font-bold">Top 10 em alta na Streamer</h2><div className="flex snap-x gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">{top.map((item, i) => <div key={item.kind === "video" ? item.video.id : item.demo.title} className="relative flex shrink-0 snap-start items-start gap-0"><span aria-label={`${i + 1} em alta`} className="mt-3 w-16 shrink-0 text-center text-8xl font-black leading-none text-muted-foreground/40 sm:w-20 sm:text-9xl">{i + 1}</span>{item.kind === "video" ? <StreamerVideoCard video={item.video} ranked /> : renderDemo(item.demo, true)}</div>)}</div></section>
