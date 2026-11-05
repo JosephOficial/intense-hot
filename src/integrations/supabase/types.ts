@@ -1549,6 +1549,60 @@ export type Database = {
         }
         Relationships: []
       }
+      streamer_creator_plans: {
+        Row: {
+          creator_id: string
+          monthly_peppers: number | null
+          updated_at: string
+          weekly_peppers: number | null
+          yearly_peppers: number | null
+        }
+        Insert: {
+          creator_id: string
+          monthly_peppers?: number | null
+          updated_at?: string
+          weekly_peppers?: number | null
+          yearly_peppers?: number | null
+        }
+        Update: {
+          creator_id?: string
+          monthly_peppers?: number | null
+          updated_at?: string
+          weekly_peppers?: number | null
+          yearly_peppers?: number | null
+        }
+        Relationships: []
+      }
+      streamer_creator_subscriptions: {
+        Row: {
+          created_at: string
+          creator_id: string
+          expires_at: string
+          id: string
+          period: string
+          price_peppers: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          creator_id: string
+          expires_at: string
+          id?: string
+          period: string
+          price_peppers: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          creator_id?: string
+          expires_at?: string
+          id?: string
+          period?: string
+          price_peppers?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       streamer_permissions: {
         Row: {
           can_publish: boolean
@@ -2107,6 +2161,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      buy_creator_subscription: {
+        Args: { _creator_id: string; _period: string }
+        Returns: number
+      }
       buy_pepper_package: { Args: { _package_id: string }; Returns: number }
       buy_promoter_media: { Args: { _media_id: string }; Returns: number }
       can_access_group: {

@@ -10,7 +10,7 @@ export function AccessBadge({ video }: { video: StreamerVideo }) {
   return <span className="flex items-center gap-1 rounded bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground"><Lock className="h-3 w-3" />{formatPrice(video.price_cents)}</span>;
 }
 
-export const StreamerVideoCard = memo(function StreamerVideoCard({ video, progress, wide, ranked }: { video: StreamerVideo; progress?: number; wide?: boolean; ranked?: boolean }) {
+export const StreamerVideoCard = memo(function StreamerVideoCard({ video, progress, wide, ranked, onOpen }: { video: StreamerVideo; progress?: number; wide?: boolean; ranked?: boolean; onOpen?: () => void }) {
   const navigate = useNavigate();
   const { data: me } = useMyStreamerState();
   const save = useToggleStreamer("save");
@@ -37,10 +37,10 @@ export const StreamerVideoCard = memo(function StreamerVideoCard({ video, progre
     <div ref={container} onMouseEnter={() => { if (matchMedia("(hover: hover)").matches) setPreviewing(true); }} onMouseLeave={() => setPreviewing(false)}
       className={`group shrink-0 snap-start ${wide ? "w-full" : ranked ? "w-[116px] sm:w-[140px]" : "w-[230px] sm:w-[270px]"}`}>
       <div className={`relative overflow-hidden rounded-lg border border-border bg-card-soft ${ranked ? "aspect-[3/4]" : "aspect-video"}`}>
-        <Button variant="ghost" aria-label={`Assistir ${video.title}`} onClick={() => navigate(`/streamer/video/${video.id}`)} className="absolute inset-0 h-full w-full p-0">
+        <Button variant="ghost" aria-label={`Assistir ${video.title}`} onClick={() => (onOpen ? onOpen() : navigate(`/streamer/video/${video.id}`))} className="absolute inset-0 h-full w-full p-0">
           {video.thumbnail_url ? <img src={video.thumbnail_url} alt={video.title} loading="lazy" className="h-full w-full object-cover" /> : <Play className="h-10 w-10 text-primary" />}
         </Button>
-        {previewing && src && <video ref={ref} src={src} muted={muted} autoPlay playsInline preload="none" onClick={() => navigate(`/streamer/video/${video.id}`)} onTimeUpdate={() => { if (ref.current && ref.current.currentTime >= 7) ref.current.currentTime = 0; }} className="absolute inset-0 h-full w-full cursor-pointer object-cover" />}
+        {previewing && src && <video ref={ref} src={src} muted={muted} autoPlay playsInline preload="none" onClick={() => (onOpen ? onOpen() : navigate(`/streamer/video/${video.id}`))} onTimeUpdate={() => { if (ref.current && ref.current.currentTime >= 7) ref.current.currentTime = 0; }} className="absolute inset-0 h-full w-full cursor-pointer object-cover" />}
         <div className="pointer-events-none absolute bottom-2 left-2"><AccessBadge video={video} /></div>
         <div className="absolute right-1 top-1 flex gap-1">
           <Button size="icon" variant="secondary" className="h-7 w-7" title={saved ? "Remover da Minha lista" : "Salvar na Minha lista"} aria-label={`${saved ? "Remover" : "Salvar"} ${video.title}`} disabled={save.isPending} onClick={() => save.mutate({ videoId: video.id, active: saved })}>{saved ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}</Button>
