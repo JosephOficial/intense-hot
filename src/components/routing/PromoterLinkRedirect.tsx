@@ -2,12 +2,13 @@ import { useEffect } from "react";
 import { Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import { PROMOTER_REDIRECT_KEY } from "@/hooks/usePromoter";
 
-/** /p/:userId — signed-out visitors register first, then land on that profile. */
-export function PromoterLinkRedirect({ signedIn }: { signedIn: boolean }) {
+/** /p/:userId (app profile) or /s/:userId (Streamer creator page) — signed-out visitors register first. */
+export function PromoterLinkRedirect({ signedIn, streamer = false }: { signedIn: boolean; streamer?: boolean }) {
   const { userId } = useParams();
   if (!userId) return <Navigate to="/" replace />;
-  if (signedIn) return <Navigate to={`/perfil/${userId}`} replace />;
-  localStorage.setItem(PROMOTER_REDIRECT_KEY, `/perfil/${userId}`);
+  const target = streamer ? `/streamer/criador/${userId}` : `/perfil/${userId}`;
+  if (signedIn) return <Navigate to={target} replace />;
+  localStorage.setItem(PROMOTER_REDIRECT_KEY, target);
   return <Navigate to="/register" replace />;
 }
 
@@ -17,7 +18,7 @@ export function PendingPromoterRedirect() {
   const location = useLocation();
   useEffect(() => {
     const target = localStorage.getItem(PROMOTER_REDIRECT_KEY);
-    if (target && target.startsWith("/perfil/")) {
+    if (target && (target.startsWith("/perfil/") || target.startsWith("/streamer/criador/"))) {
       localStorage.removeItem(PROMOTER_REDIRECT_KEY);
       if (location.pathname !== target) navigate(target, { replace: true });
     }

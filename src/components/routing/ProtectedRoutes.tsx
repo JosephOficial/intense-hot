@@ -53,6 +53,7 @@ export function ProtectedRoutes() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/p/:userId" element={<PromoterLinkRedirect signedIn={false} />} />
+          <Route path="/s/:userId" element={<PromoterLinkRedirect signedIn={false} streamer />} />
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
       </LazyPageLoader>
@@ -76,6 +77,7 @@ export function ProtectedRoutes() {
           <Route path="/register" element={<Register />} />
           <Route path="/payment" element={<Payment />} />
           <Route path="/p/:userId" element={<PromoterLinkRedirect signedIn={false} />} />
+          <Route path="/s/:userId" element={<PromoterLinkRedirect signedIn={false} streamer />} />
           <Route path="*" element={<Navigate to="/register" replace />} />
         </Routes>
       </LazyPageLoader>
@@ -89,6 +91,7 @@ export function ProtectedRoutes() {
       <Routes>
         <Route path="/" element={<Index />} />
         <Route path="/p/:userId" element={<PromoterLinkRedirect signedIn />} />
+        <Route path="/s/:userId" element={<PromoterLinkRedirect signedIn streamer />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/perfil/:userId" element={<Perfil />} />
         <Route path="/planos" element={<SubscriptionPlans />} />
