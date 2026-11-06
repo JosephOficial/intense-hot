@@ -126,9 +126,10 @@ export async function getPlayableUrl(video: StreamerVideo) {
   return data.signedUrl;
 }
 
-/** Preview uses the same database access check as full playback; locked videos get no preview. */
-export function getPreviewUrl(video: StreamerVideo) {
-  return getPlayableUrl(video).catch(() => null);
+/** Preview: storage allows short-lived signed URLs for published videos; the UI cuts playback at 7s. */
+export async function getPreviewUrl(video: StreamerVideo) {
+  const { data, error } = await supabase.storage.from("streamer-videos").createSignedUrl(video.video_path, 300);
+  return error ? null : data.signedUrl;
 }
 
 export async function registerView(videoId: string) {

@@ -47,7 +47,7 @@ export const StreamerVideoCard = memo(function StreamerVideoCard({ video, progre
           <Button size="icon" variant="secondary" className="h-7 w-7" title={previewing ? "Fechar prévia" : "Ver prévia"} aria-label={`${previewing ? "Fechar" : "Ver"} prévia de ${video.title}`} onClick={() => setPreviewing(!previewing)}>{previewing ? <X className="h-4 w-4" /> : <Play className="h-4 w-4" />}</Button>
           {src && previewing && <Button size="icon" variant="secondary" className="h-7 w-7" title={muted ? "Ativar áudio" : "Silenciar"} aria-label={muted ? "Ativar áudio da prévia" : "Silenciar prévia"} onClick={() => setMuted(!muted)}>{muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}</Button>}
         </div>
-        {previewing && !src && <span className="pointer-events-none absolute bottom-8 left-2 rounded bg-background/80 px-2 text-[10px] text-foreground">{video.access_type === "free" ? "Preparando prévia…" : "Prévia disponível com acesso ao vídeo"}</span>}
+        {previewing && !src && <span className="pointer-events-none absolute bottom-8 left-2 rounded bg-background/80 px-2 text-[10px] text-foreground">Preparando prévia…</span>}
         {typeof progress === "number" && progress > 0 && <progress aria-label="Progresso assistido" value={progress} max={Math.max(video.duration_seconds, progress + 1)} className="absolute inset-x-0 bottom-0 h-1 w-full accent-primary" />}
       </div>
       <Button variant="ghost" onClick={() => navigate(`/streamer/criador/${video.creator_id}`)} className="mt-1 h-auto w-full justify-start gap-1.5 px-0 py-1 text-left">
