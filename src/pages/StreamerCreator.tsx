@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Eye, Film, Share2, Lock, Crown } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/hooks/useAuth";
+import { useUser } from "@supabase/auth-helpers-react";
 import { useStreamerCatalog } from "@/hooks/useStreamer";
 import { useWallet } from "@/hooks/usePromoter";
 import { StreamerVideoCard } from "@/components/streamer/StreamerVideoCard";
@@ -24,7 +24,7 @@ export default function StreamerCreator() {
   const { id } = useParams();
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const { user } = useAuth();
+  const user = useUser();
   const isOwner = user?.id === id;
   const { data: catalog = [] } = useStreamerCatalog();
   const { data: wallet } = useWallet();
