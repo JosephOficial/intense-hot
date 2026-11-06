@@ -2236,6 +2236,7 @@ export type Database = {
       set_user_offline: { Args: never; Returns: undefined }
       start_free_trial: { Args: never; Returns: string }
       start_streamer_trial: { Args: never; Returns: string }
+      streamer_can_preview: { Args: { _path: string }; Returns: boolean }
       streamer_can_watch: { Args: { _video_id: string }; Returns: boolean }
       streamer_has_subscription: { Args: { _uid: string }; Returns: boolean }
       streamer_register_view: {
