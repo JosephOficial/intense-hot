@@ -46,10 +46,10 @@ export function PromoterUploadDialog({ open, onOpenChange }: { open: boolean; on
           <Input type="file" accept="image/*,video/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
           <Input placeholder="Título (opcional)" maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} />
           <label className="block text-sm">
-            Preço em pimentas 🌶️
+            Preço em estrelas ⭐
             <Input type="number" min={1} max={10000} value={price} onChange={(e) => setPrice(Math.max(1, Number(e.target.value) || 1))} />
           </label>
-          <p className="text-xs text-muted-foreground">Vídeos mostram 7 segundos de prévia; fotos aparecem desfocadas até a compra. Você recebe 50% das pimentas de cada venda.</p>
+          <p className="text-xs text-muted-foreground">Vídeos mostram 7 segundos de prévia; fotos aparecem desfocadas até a compra. Você recebe 50% das estrelas de cada venda.</p>
           <Button className="w-full" disabled={!file || !!status} onClick={submit}>{status ?? "Publicar"}</Button>
         </div>
       </DialogContent>

@@ -34,7 +34,7 @@ export function PromoterSection({ promoterId }: { promoterId: string }) {
 
   const doBuy = async () => {
     if (!confirm) return;
-    if ((wallet?.balance ?? 0) < confirm.price_peppers) { setConfirm(null); setStore(true); toast.info("Compre pimentas para desbloquear"); return; }
+    if ((wallet?.balance ?? 0) < confirm.price_peppers) { setConfirm(null); setStore(true); toast.info("Compre estrelas para desbloquear"); return; }
     try {
       await buy.mutateAsync(confirm.id);
       toast.success("Desbloqueado!");
@@ -53,12 +53,12 @@ export function PromoterSection({ promoterId }: { promoterId: string }) {
       <div className="flex items-center justify-between gap-2">
         <h3 className="font-semibold text-foreground">🔥 Conteúdo do Promoter</h3>
         <div className="flex gap-2">
-          <Button size="sm" variant="outline" onClick={() => setStore(true)}>{wallet?.balance ?? 0} 🌶️</Button>
+          <Button size="sm" variant="outline" onClick={() => setStore(true)}>{wallet?.balance ?? 0} ⭐</Button>
           {isOwn && <Button size="sm" variant="outline" onClick={share}><Share2 className="h-4 w-4" /></Button>}
           {isOwn && <Button size="sm" onClick={() => setUpload(true)}><Plus className="h-4 w-4 mr-1" />Vender</Button>}
         </div>
       </div>
-      {isOwn && <p className="text-xs text-muted-foreground">Você já ganhou {wallet?.earned ?? 0} 🌶️ com vendas. Divulgue seu link: quem se cadastrar por ele cai direto no seu perfil.</p>}
+      {isOwn && <p className="text-xs text-muted-foreground">Você já ganhou {wallet?.earned ?? 0} ⭐ com vendas. Divulgue seu link: quem se cadastrar por ele cai direto no seu perfil.</p>}
 
       {media.length === 0 ? (
         <p className="text-sm text-muted-foreground py-6 text-center">Nenhum conteúdo à venda ainda.</p>
@@ -73,7 +73,7 @@ export function PromoterSection({ promoterId }: { promoterId: string }) {
               )}
               <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-background/90 to-transparent px-1 py-1 text-[10px] font-semibold text-foreground">
                 {m.media_type === "video" ? <Play className="h-3 w-3" /> : <span />}
-                {m.owned ? <span>✓</span> : <span className="flex items-center gap-0.5"><Lock className="h-3 w-3" />{m.price_peppers}🌶️</span>}
+                {m.owned ? <span>✓</span> : <span className="flex items-center gap-0.5"><Lock className="h-3 w-3" />{m.price_peppers}⭐</span>}
               </div>
               {isOwn && (
                 <span role="button" onClick={(e) => { e.stopPropagation(); if (confirmDelete()) del.mutate(m); }}
@@ -87,8 +87,8 @@ export function PromoterSection({ promoterId }: { promoterId: string }) {
       <AlertDialog open={!!confirm} onOpenChange={(o) => !o && setConfirm(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Desbloquear por {confirm?.price_peppers} 🌶️?</AlertDialogTitle>
-            <AlertDialogDescription>Seu saldo: {wallet?.balance ?? 0} 🌶️. Depois de comprar, fica liberado para sempre.</AlertDialogDescription>
+            <AlertDialogTitle>Desbloquear por {confirm?.price_peppers} ⭐?</AlertDialogTitle>
+            <AlertDialogDescription>Seu saldo: {wallet?.balance ?? 0} ⭐. Depois de comprar, fica liberado para sempre.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>

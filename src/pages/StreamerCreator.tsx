@@ -131,7 +131,7 @@ export default function StreamerCreator() {
         {isOwner ? (
           editing ? (
             <div className="rounded-xl border border-border bg-card p-4">
-              <p className="mb-3 text-sm font-semibold">Preço em pimentas 🌶️ (deixe vazio para não oferecer)</p>
+              <p className="mb-3 text-sm font-semibold">Preço em estrelas ⭐ (deixe vazio para não oferecer)</p>
               <div className="grid grid-cols-3 gap-2">
                 {PERIODS.map((p) => (
                   <label key={p.key} className="text-xs font-bold">
@@ -147,7 +147,7 @@ export default function StreamerCreator() {
             </div>
           ) : (
             <div className="flex flex-wrap items-center justify-center gap-2">
-              {offered.map((p) => <span key={p.key} className="rounded-full border border-primary/50 px-3 py-1.5 text-xs font-bold">{p.label} · {priceOf(plans, p)} 🌶️</span>)}
+              {offered.map((p) => <span key={p.key} className="rounded-full border border-primary/50 px-3 py-1.5 text-xs font-bold">{p.label} · {priceOf(plans, p)} ⭐</span>)}
               <Button size="sm" variant="secondary" onClick={startEdit}>Editar preços dos planos</Button>
             </div>
           )
@@ -161,12 +161,12 @@ export default function StreamerCreator() {
               {offered.map((p) => (
                 <Button key={p.key} disabled={buy.isPending} onClick={() => buy.mutate(p.key)} className="h-auto flex-col py-3">
                   <span className="text-sm font-black">{p.label}</span>
-                  <span className="text-xs">{priceOf(plans, p)} 🌶️</span>
+                  <span className="text-xs">{priceOf(plans, p)} ⭐</span>
                 </Button>
               ))}
             </div>
             <p className="mt-2 text-center text-xs text-muted-foreground">
-              Seu saldo: {wallet?.balance ?? 0} 🌶️ · <button className="underline" onClick={() => setStoreOpen(true)}>Comprar pimentas</button>
+              Seu saldo: {wallet?.balance ?? 0} ⭐ · <button className="underline" onClick={() => setStoreOpen(true)}>Comprar estrelas</button>
             </p>
           </div>
         )}

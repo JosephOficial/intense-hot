@@ -16,7 +16,7 @@ export function PepperStoreDialog({ open, onOpenChange }: { open: boolean; onOpe
     if (!pkg) return;
     try {
       await buy.mutateAsync(pkg.id);
-      toast.success(`+${pkg.peppers} 🌶️ adicionadas!`);
+      toast.success(`+${pkg.peppers} ⭐ adicionadas!`);
       setSelected(null);
     } catch (e: any) {
       toast.error(e.message ?? "Erro na compra");
@@ -27,22 +27,22 @@ export function PepperStoreDialog({ open, onOpenChange }: { open: boolean; onOpe
     <Dialog open={open} onOpenChange={(o) => { onOpenChange(o); if (!o) setSelected(null); }}>
       <DialogContent className="max-w-sm">
         <DialogHeader>
-          <DialogTitle>Loja de Pimentas 🌶️</DialogTitle>
+          <DialogTitle>Loja de Estrelas ⭐</DialogTitle>
         </DialogHeader>
-        <p className="text-sm text-muted-foreground">Seu saldo: <b className="text-foreground">{wallet?.balance ?? 0} 🌶️</b></p>
+        <p className="text-sm text-muted-foreground">Seu saldo: <b className="text-foreground">{wallet?.balance ?? 0} ⭐</b></p>
         {!pkg ? (
           <div className="grid grid-cols-2 gap-3">
             {PEPPER_PACKAGES.map((p) => (
               <button key={p.id} onClick={() => setSelected(p.id)}
                 className="rounded-xl border border-border bg-card p-4 text-center hover:border-primary transition">
-                <div className="text-2xl font-bold">{p.peppers} 🌶️</div>
+                <div className="text-2xl font-bold">{p.peppers} ⭐</div>
                 <div className="text-sm text-primary font-semibold">{brl(p.cents)}</div>
               </button>
             ))}
           </div>
         ) : (
           <div className="space-y-3 text-center">
-            <div className="text-lg font-semibold">{pkg.peppers} 🌶️ por {brl(pkg.cents)}</div>
+            <div className="text-lg font-semibold">{pkg.peppers} ⭐ por {brl(pkg.cents)}</div>
             <div className="mx-auto grid h-40 w-40 place-items-center rounded-lg border border-dashed border-border text-xs text-muted-foreground">
               QR Code PIX<br />(simulação)
             </div>
