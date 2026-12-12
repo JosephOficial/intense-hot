@@ -224,7 +224,7 @@ export function useOptimizedProfile() {
     try {
       const { error } = await supabase
         .from('profiles')
-        .update(updates)
+        .update((({ username: _u, ...rest }) => rest)(updates))
         .eq('user_id', userId);
 
       if (error) throw error;
