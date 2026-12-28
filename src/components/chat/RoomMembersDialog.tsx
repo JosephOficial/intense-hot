@@ -162,7 +162,7 @@ export const RoomMembersDialog = memo(function RoomMembersDialog({
 
   const handleMemberClick = (userId: string) => {
     onOpenChange(false);
-    navigate(`/profile/${userId}`);
+    navigate(`/perfil/${userId}`);
   };
 
   const handleLeaveRoom = () => {

@@ -1,51 +1,28 @@
-import { Button } from "@/components/ui/button";
-
-interface SwingHouseEvent {
-  id: string;
-  title: string;
-  date: string;
-  time: string;
-  description: string;
-  price?: string;
-  location?: string;
-  highlight?: string;
-}
+import { CalendarDays, MapPin } from "lucide-react";
+import type { HouseEvent } from "@/data/swingHouses";
 
 interface EventCardProps {
-  event: SwingHouseEvent;
-  houseId: string;
-  houseName: string;
-  imageUrl: string;
-  onEventClick: (houseId: string, eventId: string) => void;
+  item: HouseEvent;
+  past?: boolean;
+  onClick: () => void;
 }
 
-export function EventCard({
-  event,
-  houseId,
-  houseName,
-  imageUrl,
-  onEventClick
-}: EventCardProps) {
+export function EventCard({ item: { house, event }, past, onClick }: EventCardProps) {
   return (
-    <div className="relative overflow-hidden rounded-lg border border-gray-800 bg-gray-900/50 transition-all hover:border-primary">
-      <div className="aspect-video">
-        <img src={imageUrl} alt={houseName} className="h-full w-full object-cover" />
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex w-full overflow-hidden rounded-lg border border-gray-800 bg-dark-lighter/60 text-left transition-colors hover:border-primary"
+    >
+      <img src={house.imageUrl} alt="" className={`w-28 shrink-0 object-cover sm:w-36 ${past ? "grayscale" : ""}`} />
+      <div className="min-w-0 flex-1 space-y-1 p-3">
+        <h3 className="font-semibold leading-tight text-white">{event.title}</h3>
+        <p className="flex items-center gap-1.5 text-xs text-gray-400"><MapPin className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{house.name}, {house.location}</span></p>
+        <p className="flex items-center gap-1.5 text-xs text-gray-300"><CalendarDays className="h-3.5 w-3.5 shrink-0" />{event.date} às {event.time}</p>
+        {past
+          ? <p className="text-xs font-medium text-gray-400">Já aconteceu</p>
+          : event.price && <p className="text-sm font-semibold text-primary">{event.price}</p>}
       </div>
-      <div className="p-4">
-        <h3 className="text-lg font-semibold text-white">{event.title}</h3>
-        <p className="text-sm text-gray-400">{houseName}</p>
-        <div className="mt-2 flex items-center justify-between">
-          <span className="text-sm text-gray-300">{event.date} - {event.time}</span>
-          {event.price && <span className="text-sm font-medium text-primary">{event.price}</span>}
-        </div>
-        <Button 
-          onClick={() => onEventClick(houseId, event.id)}
-          className="mt-3 w-full"
-          variant="outline"
-        >
-          Ver Detalhes
-        </Button>
-      </div>
-    </div>
+    </button>
   );
 }

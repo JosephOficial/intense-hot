@@ -6,7 +6,8 @@ import { Header } from "@/components/Header";
 import { BottomNav } from "@/components/BottomNav";
 import { Button } from "@/components/ui/button";
 import { Heart, X, MessageCircle, MapPin, RefreshCw } from "lucide-react";
-import { useToast } from "@/components/ui/use-toast";
+import { MatchDialog } from "@/components/match/MatchDialog";
+import { useUserProfile } from "@/contexts/UserProfileContext";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface MatchProfile {
@@ -25,12 +26,12 @@ interface MatchProfile {
 export default function Match() {
   const navigate = useNavigate();
   const user = useUser();
-  const { toast } = useToast();
+  const { profile: me } = useUserProfile();
   const [profiles, setProfiles] = useState<MatchProfile[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [direction, setDirection] = useState<"left" | "right" | null>(null);
-  const [likedUserIds, setLikedUserIds] = useState<Set<string>>(new Set());
+  const [matched, setMatched] = useState<MatchProfile | null>(null);
 
   const fetchProfiles = useCallback(async () => {
     if (!user) return;
@@ -87,7 +88,7 @@ export default function Match() {
   const currentProfile = profiles[currentIndex];
 
   const handleSwipe = async (liked: boolean) => {
-    if (!currentProfile || !user) return;
+    if (!currentProfile || !user || direction) return;
 
     setDirection(liked ? "right" : "left");
 
@@ -100,8 +101,6 @@ export default function Match() {
       }, { onConflict: "user_id,profile_id" });
 
       if (liked) {
-        setLikedUserIds(prev => new Set(prev).add(currentProfile.user_id));
-
         // Check if mutual like
         const { data: mutualLike } = await supabase
           .from("profile_likes")
@@ -111,12 +110,7 @@ export default function Match() {
           .eq("is_like", true)
           .maybeSingle();
 
-        if (mutualLike) {
-          toast({
-            title: "🔥 MATCH!",
-            description: `Você e ${currentProfile.full_name} se curtiram! Comece a conversar agora.`,
-          });
-        }
+        if (mutualLike) setMatched(currentProfile);
       }
     } catch (err) {
       console.error("Error saving swipe:", err);
@@ -124,14 +118,7 @@ export default function Match() {
 
     setTimeout(() => {
       setDirection(null);
-      setCurrentIndex(prev => {
-        const next = prev + 1;
-        // Loop back to start when all profiles exhausted
-        if (next >= profiles.length) {
-          return 0;
-        }
-        return next;
-      });
+      setCurrentIndex(prev => prev + 1);
     }, 300);
   };
 
@@ -141,7 +128,7 @@ export default function Match() {
     }
   };
 
-  const noMoreProfiles = !loading && profiles.length === 0;
+  const noMoreProfiles = !loading && !currentProfile;
 
   return (
     <div className="min-h-screen bg-dark flex flex-col">
@@ -152,10 +139,10 @@ export default function Match() {
           <div className="text-muted-foreground">Carregando perfis...</div>
         ) : noMoreProfiles ? (
           <div className="text-center space-y-4">
-            <p className="text-muted-foreground text-lg">Sem mais perfis por enquanto</p>
+            <p className="text-muted-foreground text-lg">Você já viu todos os perfis por enquanto</p>
             <Button onClick={fetchProfiles} variant="outline" className="gap-2">
               <RefreshCw className="h-4 w-4" />
-              Recarregar
+              Procurar novos perfis
             </Button>
           </div>
         ) : currentProfile ? (
@@ -223,7 +210,7 @@ export default function Match() {
                 )}
                 {direction === "left" && (
                   <div className="absolute top-8 right-6 border-4 border-red-500 text-red-500 px-4 py-2 rounded-xl text-3xl font-black rotate-12">
-                    NOPE
+                    PASSO
                   </div>
                 )}
               </motion.div>
@@ -238,6 +225,7 @@ export default function Match() {
             <div className="flex items-center gap-6 mt-6">
               <button
                 onClick={() => handleSwipe(false)}
+                aria-label="Passar"
                 className="w-16 h-16 rounded-full bg-card border-2 border-red-500/50 flex items-center justify-center shadow-lg hover:scale-110 transition-transform active:scale-95"
               >
                 <X className="h-8 w-8 text-red-500" />
@@ -245,6 +233,7 @@ export default function Match() {
 
               <button
                 onClick={handleChat}
+                aria-label="Mandar mensagem"
                 className="w-12 h-12 rounded-full bg-card border-2 border-blue-500/50 flex items-center justify-center shadow-lg hover:scale-110 transition-transform active:scale-95"
               >
                 <MessageCircle className="h-6 w-6 text-blue-500" />
@@ -252,6 +241,7 @@ export default function Match() {
 
               <button
                 onClick={() => handleSwipe(true)}
+                aria-label="Curtir"
                 className="w-16 h-16 rounded-full bg-card border-2 border-green-500/50 flex items-center justify-center shadow-lg hover:scale-110 transition-transform active:scale-95"
               >
                 <Heart className="h-8 w-8 text-green-500" />
@@ -261,6 +251,12 @@ export default function Match() {
         ) : null}
       </div>
 
+      <MatchDialog
+        me={me}
+        other={matched}
+        onChat={() => matched && navigate(`/direct/${matched.user_id}`)}
+        onClose={() => setMatched(null)}
+      />
       <BottomNav />
     </div>
   );

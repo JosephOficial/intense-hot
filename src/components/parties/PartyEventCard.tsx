@@ -26,7 +26,7 @@ export function PartyEventCard({ event, isAdmin, isToggling, onToggleParticipati
   const [participantsOpen, setParticipantsOpen] = useState(false);
 
   const invite = async () => {
-    const url = `${window.location.origin}/salas?evento=${event.id}`;
+    const url = `${window.location.origin}/salas#evento-${event.id}`;
     const data = { title: event.title, text: `Você está convidado para ${event.title}`, url };
     try {
       if (navigator.share) await navigator.share(data);

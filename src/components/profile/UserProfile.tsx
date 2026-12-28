@@ -158,7 +158,13 @@ export function UserProfile() {
             profileId={profile.id}
             profileUserId={profile.user_id}
           />
-          <ProfileStats />
+          <ProfileStats
+            age={profile.age}
+            partnerAge={profile.is_couple ? profile.partner_age : null}
+            averageRating={profile.average_rating}
+            ratingCount={profile.rating_count}
+            createdAt={profile.created_at}
+          />
         </div>
       )}
 

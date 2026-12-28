@@ -4,12 +4,14 @@ import { HouseCardCompact } from "./HouseCardCompact";
 
 interface HousesSectionProps {
   swingHouses: SwingHouse[];
+  favorites: string[];
   onToggleFavorite: (id: string) => void;
   onViewAllClick: (houseId: string) => void;
 }
 
 export function HousesSection({
   swingHouses,
+  favorites,
   onToggleFavorite,
   onViewAllClick
 }: HousesSectionProps) {
@@ -21,6 +23,7 @@ export function HousesSection({
           <HouseCardCompact
             key={house.id}
             house={house}
+            isFavorite={favorites.includes(house.id)}
             onToggleFavorite={onToggleFavorite}
             onViewAllClick={onViewAllClick}
           />

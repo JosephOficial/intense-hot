@@ -53,9 +53,9 @@ export function TVPlayer({ channel, onClose, isFavorite, onToggleFavorite }: TVP
       className="fixed inset-0 z-50 flex flex-col bg-black">
       <div className="flex items-center justify-between px-4 py-3 bg-black/80">
         <div className="flex items-center gap-3">
-          <img src={channel.logo} alt={channel.name}
+          {channel.logo && <img src={channel.logo} alt={channel.name}
             className="h-8 w-8 rounded-lg object-contain bg-white/10 p-0.5"
-            onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
+            onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />}
           <div>
             <h2 className="text-sm font-bold text-white">{channel.name}</h2>
             <p className="text-xs text-white/50">{channel.category}</p>

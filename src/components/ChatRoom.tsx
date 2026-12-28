@@ -5,7 +5,6 @@ import { ChatHeader } from "./chat/ChatHeader";
 import { ChatRoomContent } from "./chat/ChatRoomContent";
 import { useToast } from "./ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { FloatingPlayButton } from "./chat/FloatingPlayButton";
 import { CountdownOverlay } from "./chat/CountdownOverlay";
 import { useSharedCountdown } from "@/hooks/useSharedCountdown";
 import { RoomSettings } from "./chat/RoomSettings";
@@ -16,6 +15,7 @@ interface ChatRoomProps {
   roomId?: string;
   groupId: string;
   groupName: string;
+  groupImage?: string;
   isPremiumLocked?: boolean;
   onPremiumUnlocked?: () => void;
 }
@@ -33,7 +33,7 @@ interface PresenceState {
   isRecording: boolean;
 }
 
-export const ChatRoom = memo(function ChatRoom({ roomId, groupId, groupName, isPremiumLocked, onPremiumUnlocked }: ChatRoomProps) {
+export const ChatRoom = memo(function ChatRoom({ roomId, groupId, groupName, groupImage, isPremiumLocked, onPremiumUnlocked }: ChatRoomProps) {
   const { profile } = useUserProfile();
   const lastSeenIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -335,8 +335,6 @@ export const ChatRoom = memo(function ChatRoom({ roomId, groupId, groupName, isP
 
   return (
     <div className="flex h-screen flex-col bg-dark relative">
-      <FloatingPlayButton />
-
       {showCountdown && (
         <CountdownOverlay 
           onComplete={handleCountdownComplete}
@@ -346,6 +344,7 @@ export const ChatRoom = memo(function ChatRoom({ roomId, groupId, groupName, isP
 
       <ChatHeader 
         groupName={groupName}
+        groupImage={groupImage}
         onlineUsers={onlineUsers}
         messageCount={messageCount}
         onClearMessages={handleClearMessages}

@@ -4,6 +4,7 @@ import { useParams } from "react-router-dom";
 import { ChatRoom } from "@/components/ChatRoom";
 import { useUser } from "@supabase/auth-helpers-react";
 import { checkSubscriptionStatus } from "@/services/PaymentService";
+import { findRoomGroup } from "@/data/chatRooms";
 import { useAdminCheck } from "@/hooks/useAdminCheck";
 
 // Premium group IDs from BASE_CHAT_ROOMS (HOT VIDEOS groups)
@@ -57,13 +58,14 @@ function Chat() {
     );
   }
 
-  const groupName = "Chat Group";
+  const group = findRoomGroup(groupId);
 
   return (
     <ChatRoom
       roomId={roomId}
       groupId={groupId}
-      groupName={groupName}
+      groupName={group ? `${group.name} · ${group.roomName}` : "Sala"}
+      groupImage={group?.image}
       isPremiumLocked={!checkingPremium && isPremiumLocked}
       onPremiumUnlocked={() => setIsPremiumLocked(false)}
     />

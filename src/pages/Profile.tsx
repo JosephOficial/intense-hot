@@ -63,7 +63,7 @@ export default function Profile() {
   }
 
   return (
-    <div className="min-h-screen bg-dark">
+    <div className="min-h-screen bg-dark pb-28">
       {profile && (
         <>
           <ProfileHeader 
@@ -108,7 +108,7 @@ export default function Profile() {
                     <div className="flex items-center justify-between pt-2 border-t border-gray-700">
                       <span className="text-gray-400">Comissões Acumuladas:</span>
                       <span className="text-primary font-bold text-lg">
-                        {balanceLoading ? '...' : `R$ ${((balance?.available_balance_cents || 0) / 100).toFixed(2)}`}
+                        {balanceLoading ? '...' : `R$ ${((balance?.available_balance_cents || 0) / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`}
                       </span>
                     </div>
                   </div>
@@ -140,7 +140,7 @@ export default function Profile() {
 
             {/* Botão Logout (largura total) */}
             <Button onClick={handleLogout} variant="destructive" className="w-full">
-              Logout
+              Sair
             </Button>
           </div>
       </>

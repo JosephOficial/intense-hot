@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@supabase/auth-helpers-react";
 import { Lock, LogIn, Users } from "lucide-react";
@@ -51,6 +52,15 @@ export function GroupList({
 }: GroupListProps) {
   const user = useUser();
   const { profile } = useUserProfile();
+  // Só esconde o aviso "Assine para participar" de quem já assina; não decide quem entra.
+  const { data: hasPremium = false } = useQuery({
+    queryKey: ["has-premium", user?.id],
+    enabled: Boolean(user?.id),
+    queryFn: async () => {
+      const { data } = await supabase.from("premium_subscriptions").select("expires_at").eq("user_id", user!.id).eq("status", "active");
+      return (data || []).some((sub) => !sub.expires_at || new Date(sub.expires_at) > new Date());
+    },
+  });
   const [messageCounts, setMessageCounts] = useState<Record<string, number>>({});
   const [joiningRoom, setJoiningRoom] = useState<string | null>(null);
   const [visitorsPerRoom, setVisitorsPerRoom] = useState<Record<string, RoomVisitor[]>>({});
@@ -229,22 +239,6 @@ export function GroupList({
     onGroupClick(groupId);
   };
 
-  const getGroupImage = (groupName: string) => {
-    const imageMap: Record<string, string> = {
-      "VERIFICADOS ✅": "https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=800&q=80",
-      "HOT VIDEOS": "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=800&q=80",
-      "sÓ AS MENINAS 🎉": "https://images.unsplash.com/photo-1487252665478-c0c7904f3b02?auto=format&fit=crop&w=800&q=80",
-      "GERAL": "https://images.unsplash.com/photo-1469041797191-d5978b7c3f87?auto=format&fit=crop&w=800&q=80",
-      "VIP Lounge ⭐": "https://images.unsplash.com/photo-1452378174528-4d19a1c77c63?auto=format&fit=crop&w=800&q=80",
-      "Festeiros SP": "https://images.unsplash.com/photo-1517022812141-c3971b4b1ff2?auto=format&fit=crop&w=800&q=80",
-      "Baladas Top": "https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=800&q=80",
-      "Rolês Aleatórios": "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=800&q=80",
-      "Barzinho": "https://images.unsplash.com/photo-1487252665478-c0c7904f3b02?auto=format&fit=crop&w=800&q=80",
-      "Festas Temáticas": "https://images.unsplash.com/photo-1469041797191-d5978b7c3f87?auto=format&fit=crop&w=800&q=80"
-    };
-    return imageMap[groupName] || "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&q=80";
-  };
-
   const isUserInRoom = (groupId: string) => isMemberOfGroup(groupId);
 
   return (
@@ -253,7 +247,7 @@ export function GroupList({
         const isMember = isUserInRoom(group.id);
         const visitors = visitorsPerRoom[group.id] || [];
         const isPremium = group.isHot;
-        const isLocked = isPremium && !isMember;
+        const isLocked = isPremium && !isMember && !hasPremium;
         const msgCount = messageCounts[group.id] || 0;
         
         return (
@@ -267,7 +261,7 @@ export function GroupList({
               <div className="relative h-[140px]">
                 <div className="absolute inset-0">
                   <img
-                    src={getGroupImage(group.name)}
+                    src={group.image}
                     alt={group.name}
                     className="w-full h-full object-cover opacity-50"
                   />

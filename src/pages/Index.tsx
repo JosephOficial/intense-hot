@@ -75,7 +75,7 @@ const Index = memo(() => {
     path: "/explorar"
   }, {
     id: 3,
-    title: "Loja Intense Hoot",
+    title: "Loja Intense Hot",
     users: "Ver produtos",
     icon: <ShoppingBag className="h-6 w-6 text-red-500" />,
     image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8",

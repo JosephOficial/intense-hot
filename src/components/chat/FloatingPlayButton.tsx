@@ -1,5 +1,6 @@
 import { useRef, useState, useEffect, memo } from "react";
 import { Play, StopCircle, Radio, Music, Guitar, Move, X } from "lucide-react";
+import { useLocation } from "react-router-dom";
 import { useToast } from "../ui/use-toast";
 
 interface RadioStation {
@@ -42,17 +43,24 @@ export const FloatingPlayButton = memo(function FloatingPlayButton() {
   const { toast } = useToast();
 
   // Estados para arrastar
-  const [position, setPosition] = useState(() => {
+  const { pathname } = useLocation();
+  const [savedPosition, setPosition] = useState(() => {
     const saved = localStorage.getItem('radioButtonPosition');
-    return saved ? JSON.parse(saved) : { x: window.innerWidth - 80, y: 16 };
+    return saved ? JSON.parse(saved) : { x: window.innerWidth - 68, y: window.innerHeight - 160 };
   });
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
 
+  // Dentro de uma conversa o canto de baixo é das mensagens novas: o botão sobe.
+  const inConversation = /^\/(chat\/.+|direct\/)/.test(pathname);
+  const position = inConversation && savedPosition.y > window.innerHeight - 280
+    ? { ...savedPosition, y: 96 }
+    : savedPosition;
+
   // Salvar posição e visibilidade no localStorage
   useEffect(() => {
-    localStorage.setItem('radioButtonPosition', JSON.stringify(position));
-  }, [position]);
+    localStorage.setItem('radioButtonPosition', JSON.stringify(savedPosition));
+  }, [savedPosition]);
 
   useEffect(() => {
     localStorage.setItem('radioVisible', isVisible.toString());

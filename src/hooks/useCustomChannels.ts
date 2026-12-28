@@ -152,7 +152,7 @@ export function useCustomChannels() {
         channels.push({
           id: nextId++,
           name: hasExtInf ? currentName : `Canal ${nextId - 1}`,
-          logo: currentLogo || "https://i.imgur.com/4fJBLKL.png",
+          logo: currentLogo,
           streamUrl: line,
           category: hasExtInf ? currentCategory : "Importado",
         });
@@ -225,7 +225,7 @@ export function useCustomChannels() {
       const newChannels: TVChannel[] = found.map(f => ({
         ...f,
         id: nextId++,
-        logo: f.logo || "https://i.imgur.com/4fJBLKL.png",
+        logo: f.logo || "",
       }));
       if (newChannels.length) setCustomChannels(prev => [...prev, ...newChannels]);
 

@@ -16,7 +16,7 @@ export function StatusCards({ profile }: StatusCardsProps) {
           <span className="text-sm font-medium text-gray-300">Status</span>
         </div>
         <p className="mt-1 text-white font-semibold">
-          {profile.is_couple ? "Casal" : "Single"}
+          {profile.is_couple ? "Casal" : "Solteiro(a)"}
         </p>
       </div>
       
@@ -26,7 +26,7 @@ export function StatusCards({ profile }: StatusCardsProps) {
           <span className="text-sm font-medium text-gray-300">Membro</span>
         </div>
         <p className="mt-1 text-white font-semibold">
-          {profile.is_premium ? "Premium" : "Free"}
+          {profile.is_premium ? "Premium" : "Grátis"}
         </p>
       </div>
     </div>

@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { SessionContextProvider } from '@supabase/auth-helpers-react';
 import { supabase } from "@/integrations/supabase/client";
 import { PinLock } from "../PinLock";
+import { Toaster } from "@/components/ui/toaster";
 import { usePinTimeout } from "@/hooks/usePinTimeout";
 import { useRecentLogins } from "@/hooks/useRecentLogins";
 
@@ -91,7 +92,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }
 
   if (isLocked) {
-    return <PinLock onUnlock={handleUnlock} />;
+    // O Toaster do app fica dentro de children, que ainda não está na tela aqui.
+    return <><PinLock onUnlock={handleUnlock} /><Toaster /></>;
   }
 
   return (

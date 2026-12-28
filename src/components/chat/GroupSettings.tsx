@@ -309,7 +309,7 @@ export function GroupSettings({
         description: "O grupo foi excluído com sucesso"
       });
 
-      navigate('/direct-messages');
+      navigate('/chat');
     } catch (error: any) {
       toast({
         title: "Erro ao excluir grupo",
@@ -339,7 +339,7 @@ export function GroupSettings({
         description: "Você não faz mais parte deste grupo"
       });
 
-      navigate('/direct-messages');
+      navigate('/chat');
     } catch (error: any) {
       toast({
         title: "Erro ao sair do grupo",

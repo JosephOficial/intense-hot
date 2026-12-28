@@ -140,7 +140,7 @@ export const InstallAppPromo = () => {
               <Smartphone className="h-5 w-5 text-white" />
             </div>
             
-            <div className="flex-1 text-white">
+            <div className="min-w-0 flex-1 text-white">
               <h3 className="font-semibold text-sm mb-1">
                 Baixe nosso app INTENSE HOT! 🔥
               </h3>
@@ -148,7 +148,7 @@ export const InstallAppPromo = () => {
                 Acesse mais rápido e tenha uma experiência completa na palma da sua mão!
               </p>
               
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Button
                   size="sm"
                   variant="secondary"
@@ -183,6 +183,7 @@ export const InstallAppPromo = () => {
               size="sm"
               variant="ghost"
               onClick={handleDismiss}
+              aria-label="Fechar"
               className="flex-shrink-0 p-1 text-white/70 hover:text-white hover:bg-white/10"
             >
               <X className="h-4 w-4" />

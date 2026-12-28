@@ -17,7 +17,7 @@ export default function Referrals() {
   };
   
   return (
-    <div className="min-h-screen bg-dark pb-16">
+    <div className="min-h-screen bg-dark pb-28">
       <Header title="Ranking de Indicações" />
       <main className="pt-16">
         <div className="container mx-auto px-4 pt-4">

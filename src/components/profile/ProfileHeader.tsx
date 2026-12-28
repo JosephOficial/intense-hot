@@ -3,6 +3,7 @@ import { MapPin, Settings, Wallet } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import { ProfileAbout } from "./ProfileAbout";
 import { EditProfileDialog } from "./EditProfileDialog";
 import { AccountSettingsDialog } from "./AccountSettingsDialog";
 import { CoupleAvatarDisplay } from "./CoupleAvatarDisplay";
@@ -42,6 +43,7 @@ function AvatarToggle({ avatarSrc, fullName, onClick }: { avatarSrc?: string; fu
 
 interface ProfileHeaderProps {
   profile: {
+    bio?: string | null;
     id: string;
     avatar_url?: string | null;
     partner_avatar_url?: string | null;
@@ -78,6 +80,7 @@ export function ProfileHeader({
 
   const showAccountSwitcher = adminInfo?.isAdmin || accounts.length > 0;
   const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [editingAbout, setEditingAbout] = useState(false);
   const [accountSettingsOpen, setAccountSettingsOpen] = useState(false);
   const [editType, setEditType] = useState<'name' | 'location'>('name');
   const [uploading, setUploading] = useState(false);
@@ -203,7 +206,7 @@ export function ProfileHeader({
           >
             {uploading ? 'Enviando...' : 'Trocar foto'}
           </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => navigate('/edit-divulgacao')}>Editar divulgação</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setEditingAbout(true)}>Editar divulgação</DropdownMenuItem>
           <DropdownMenuSeparator />
         </DropdownMenuContent>
       </DropdownMenu>
@@ -313,6 +316,15 @@ export function ProfileHeader({
 
       {/* Interaction Bar */}
       <ProfileInteractionBar profileId={profile.id} isOwnProfile={isOwnProfile} />
+
+      <ProfileAbout
+        userId={profile.user_id}
+        bio={profile.bio}
+        isOwnProfile={isOwnProfile}
+        editing={editingAbout}
+        onEditingChange={setEditingAbout}
+        onSaved={onProfileUpdate}
+      />
 
       <EditProfileDialog 
         isOpen={editDialogOpen} 

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useUser } from "@supabase/auth-helpers-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { checkSubscriptionStatus } from "@/services/PaymentService";
 
 export interface Profile {
   id: string;
@@ -99,9 +100,13 @@ export function useOptimizedProfile() {
         setPhotos(photosResponse.data as Photo[]);
       }
 
+      // Sem esta informação o perfil abre do mesmo jeito
+      const subscription = await checkSubscriptionStatus(userId).catch(() => null);
+
       // Ensure all required fields have safe default values
       const safeProfile: Profile = {
         ...profileData,
+        is_premium: !!subscription,
         full_name: profileData.full_name || 'Usuário',
         age: profileData.age || 18,
         city: profileData.city || '',
@@ -249,16 +254,8 @@ export function useOptimizedProfile() {
     navigate('/register');
   }, [navigate]);
 
-  const handleEditDivulgacao = useCallback(() => {
-    navigate('/edit-divulgacao');
-  }, [navigate]);
-
   const handleBalance = useCallback(() => {
     navigate('/balance');
-  }, [navigate]);
-
-  const handleWithdraw = useCallback(() => {
-    navigate('/withdraw');
   }, [navigate]);
 
   useEffect(() => {
@@ -272,9 +269,7 @@ export function useOptimizedProfile() {
     updateAvatar,
     updateProfile,
     handleEditProfile,
-    handleEditDivulgacao,
     handleBalance,
-    handleWithdraw,
     refetch: fetchProfile
   };
 }

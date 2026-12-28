@@ -1,3 +1,4 @@
+import { ProductImage } from "./ProductImage";
 import { useState } from "react";
 import { ArrowLeft, CreditCard } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,7 +13,7 @@ interface Product {
   name: string;
   price: number;
   description: string;
-  image: string;
+  image?: string;
   category: string;
 }
 
@@ -95,16 +96,14 @@ export const ProductPurchaseForm = ({ product, onBack }: ProductPurchaseFormProp
           </CardHeader>
           <CardContent>
             <div className="flex space-x-4">
-              <img
-                src={product.image}
-                alt={product.name}
-                className="h-20 w-20 rounded-lg object-cover"
-              />
+              <div className="h-20 w-20 shrink-0 overflow-hidden rounded-lg">
+                <ProductImage product={product} className="h-full w-full object-cover" compact />
+              </div>
               <div className="flex-1">
                 <h3 className="font-semibold">{product.name}</h3>
                 <p className="text-sm text-muted-foreground">{product.description}</p>
                 <p className="text-xl font-bold text-primary mt-2">
-                  R$ {product.price.toFixed(2)}
+                  {product.price.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
                 </p>
               </div>
             </div>
@@ -253,7 +252,7 @@ export const ProductPurchaseForm = ({ product, onBack }: ProductPurchaseFormProp
 
               <Button type="submit" className="w-full" size="lg">
                 <CreditCard className="mr-2 h-4 w-4" />
-                Finalizar Compra - R$ {product.price.toFixed(2)}
+                Finalizar Compra - {product.price.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
               </Button>
             </form>
           </CardContent>
