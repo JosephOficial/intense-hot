@@ -28,7 +28,7 @@ interface OptimizedMessageBubbleProps {
 const MessageTimestamp = memo(function MessageTimestamp({
   timestamp, isOwnMessage, deliveryStatus,
 }: { timestamp: string; isOwnMessage: boolean; deliveryStatus?: string }) {
-  const formattedTime = useMemo(() => new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), [timestamp]);
+  const formattedTime = useMemo(() => new Date(timestamp).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }), [timestamp]);
   const status = deliveryStatus as "sent" | "delivered" | "read" | undefined;
   return (
     <div className={cn("flex items-center gap-1 text-xs opacity-70", isOwnMessage ? "justify-end" : "justify-start")}>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useUser } from "@supabase/auth-helpers-react";
 import { CalendarPlus, Loader2, Lock, PartyPopper } from "lucide-react";
@@ -18,6 +18,7 @@ import type { PartyEvent } from "@/types/parties";
 
 export default function Parties() {
   const user = useUser();
+  const { hash, search } = useLocation();
   const { toast } = useToast();
   const { data: adminInfo, isLoading: adminLoading } = useAdminCheck(user?.id);
   const { data: access, isLoading: accessLoading } = useQuery({
@@ -42,9 +43,11 @@ export default function Parties() {
   const selectedEvent = events.find((event) => event.id === selectedId) ?? null;
 
   useEffect(() => {
-    if (!events.length || !window.location.hash.startsWith("#evento-")) return;
-    setSelectedId(window.location.hash.slice("#evento-".length));
-  }, [events.length]);
+    if (!events.length) return;
+    // "?evento=" vem de convites antigos, que já foram enviados.
+    const id = hash.startsWith("#evento-") ? hash.slice("#evento-".length) : new URLSearchParams(search).get("evento");
+    if (id) setSelectedId(id);
+  }, [events.length, hash, search]);
 
   const toggle = async (event: PartyEvent) => {
     try {

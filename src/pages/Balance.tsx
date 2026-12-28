@@ -7,8 +7,8 @@ import { Wallet } from "lucide-react";
 
 export default function Balance() {
   const { balance, loading } = useReferralBalance();
-  const available = ((balance?.available_balance_cents ?? 0) / 100).toFixed(2);
-  const total = ((balance?.total_earned_cents ?? 0) / 100).toFixed(2);
+  const available = ((balance?.available_balance_cents ?? 0) / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2 });
+  const total = ((balance?.total_earned_cents ?? 0) / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2 });
 
   return (
     <div className="min-h-screen bg-dark pb-16 pt-20">

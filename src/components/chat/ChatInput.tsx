@@ -385,7 +385,7 @@ export const ChatInput = memo(function ChatInput({ groupId, onSendMessage, reply
           ref={inputRef}
           value={message}
           onChange={handleMessageChange}
-          placeholder="Digitar mensagem..."
+          placeholder="Mensagem"
           rows={1}
           className="flex-1 bg-white/5 border-0 text-white placeholder-gray-400 rounded-2xl focus:ring-0 resize-none min-h-[40px] max-h-[120px] py-2 px-4"
           onKeyDown={(e) => {

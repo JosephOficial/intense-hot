@@ -13,15 +13,17 @@ interface RadarUser {
   full_name: string;
   avatar_url: string | null;
   angle: number;
-  ring: number; // 1-3 (inner to outer)
+  ring: number; // distância do centro, em anéis
 }
+
+const MAX_ON_RADAR = 8;
 
 export default function Radar() {
   const navigate = useNavigate();
   const user = useUser();
   const [users, setUsers] = useState<RadarUser[]>([]);
   const [statusText, setStatusText] = useState(() => {
-    return localStorage.getItem("radar_status_text") || "ESTOU NA ACADEMIA 🏋️\nAlguem aqui ?";
+    return localStorage.getItem("radar_status_text") || "ESTOU NA ACADEMIA 🏋️\nAlguém aqui?";
   });
   const [editing, setEditing] = useState(false);
 
@@ -41,11 +43,12 @@ export default function Radar() {
         .limit(20);
 
       if (data) {
-        // Assign random positions on rings
+        // Espalha nos dois anéis de fora, sem cobrir o centro nem uns aos outros
+        const shown = Math.min(data.length, MAX_ON_RADAR);
         const mapped: RadarUser[] = data.map((p, i) => ({
           ...p,
-          angle: (360 / Math.max(data.length, 1)) * i + Math.random() * 30 - 15,
-          ring: Math.floor(Math.random() * 3) + 1,
+          angle: (360 / Math.max(shown, 1)) * i + Math.random() * 10 - 5,
+          ring: 2 + (i % 2) * 0.8,
         }));
         setUsers(mapped);
       }
@@ -55,9 +58,9 @@ export default function Radar() {
 
   // Generate heart particles at fixed positions
   const hearts = useMemo(() => {
-    return Array.from({ length: 20 }, (_, i) => ({
+    return Array.from({ length: 10 }, (_, i) => ({
       id: i,
-      angle: (360 / 20) * i + Math.random() * 15,
+      angle: (360 / 10) * i + Math.random() * 15,
       ring: 1 + Math.random() * 2.5,
       delay: Math.random() * 3,
       size: 12 + Math.random() * 10,
@@ -135,16 +138,41 @@ export default function Radar() {
           <div
             className="absolute flex items-center justify-center rounded-full text-white text-xs font-bold"
             style={{
-              width: 48,
-              height: 48,
-              top: center - 24,
-              left: center - 24,
+              width: 52,
+              height: 52,
+              top: center - 26,
+              left: center - 26,
               background: 'hsla(260, 40%, 30%, 0.8)',
               border: '2px solid hsla(260, 50%, 50%, 0.5)',
             }}
           >
-            YOU
+            VOCÊ
           </div>
+
+          {/* Pessoas no radar */}
+          {users.slice(0, MAX_ON_RADAR).map((u, i) => {
+            const radius = (radarSize / 6) * u.ring;
+            const rad = (u.angle * Math.PI) / 180;
+            return (
+              <motion.button
+                key={u.id}
+                type="button"
+                onClick={() => navigate(`/perfil/${u.user_id}`)}
+                aria-label={`Ver perfil de ${u.full_name}`}
+                className="absolute z-10 h-11 w-11 overflow-hidden rounded-full border-2 shadow-lg"
+                style={{
+                  left: center + Math.cos(rad) * radius - 22,
+                  top: center + Math.sin(rad) * radius - 22,
+                  borderColor: 'hsl(330, 80%, 60%)',
+                }}
+                initial={{ opacity: 0, scale: 0 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: i * 0.12 }}
+              >
+                <img src={u.avatar_url || undefined} alt="" className="h-full w-full object-cover" />
+              </motion.button>
+            );
+          })}
 
           {/* Heart particles */}
           {hearts.map(heart => {

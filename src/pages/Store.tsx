@@ -3,6 +3,7 @@ import { ArrowLeft, ShoppingCart } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { BottomNav } from "@/components/BottomNav";
 import { Badge } from "@/components/ui/badge";
 import { ProductPurchaseForm } from "@/components/store/ProductPurchaseForm";
 interface Product {
@@ -27,7 +28,7 @@ const Store = () => {
     id: 2,
     name: "Pulseira de Couro Premium",
     price: 45.90,
-    description: "Pulseira de couro genuine com detalhes em metal",
+    description: "Pulseira de couro genuíno com detalhes em metal",
     image: "https://images.unsplash.com/photo-1573408301185-9146fe634ad0",
     category: "Pulseiras"
   }, {
@@ -65,14 +66,14 @@ const Store = () => {
   if (selectedProduct) {
     return <ProductPurchaseForm product={selectedProduct} onBack={() => setSelectedProduct(null)} />;
   }
-  return <div className="min-h-screen bg-dark pb-6">
+  return <div className="min-h-screen bg-dark pb-28">
       {/* Header */}
       <div className="sticky top-0 z-10 bg-dark/95 backdrop-blur-sm border-b border-gray-800">
         <div className="flex items-center justify-between p-4">
           <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
             <ArrowLeft className="h-6 w-6" />
           </Button>
-          <h1 className="text-xl font-bold text-white">LOJA INTENSE HOOT 🔥</h1>
+          <h1 className="text-xl font-bold text-white">LOJA INTENSE HOT 🔥</h1>
           <div></div>
         </div>
       </div>
@@ -104,7 +105,7 @@ const Store = () => {
                 </p>
                 <div className="flex items-center justify-between">
                   <span className="text-lg font-bold text-primary">
-                    R$ {product.price.toFixed(2)}
+                    {product.price.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
                   </span>
                   <Button size="sm" variant="outline">
                     <ShoppingCart className="h-4 w-4" />
@@ -114,6 +115,7 @@ const Store = () => {
             </Card>)}
         </div>
       </div>
+      <BottomNav />
     </div>;
 };
 export default Store;

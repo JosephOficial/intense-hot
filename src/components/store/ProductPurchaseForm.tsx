@@ -104,7 +104,7 @@ export const ProductPurchaseForm = ({ product, onBack }: ProductPurchaseFormProp
                 <h3 className="font-semibold">{product.name}</h3>
                 <p className="text-sm text-muted-foreground">{product.description}</p>
                 <p className="text-xl font-bold text-primary mt-2">
-                  R$ {product.price.toFixed(2)}
+                  {product.price.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
                 </p>
               </div>
             </div>
@@ -253,7 +253,7 @@ export const ProductPurchaseForm = ({ product, onBack }: ProductPurchaseFormProp
 
               <Button type="submit" className="w-full" size="lg">
                 <CreditCard className="mr-2 h-4 w-4" />
-                Finalizar Compra - R$ {product.price.toFixed(2)}
+                Finalizar Compra - {product.price.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
               </Button>
             </form>
           </CardContent>

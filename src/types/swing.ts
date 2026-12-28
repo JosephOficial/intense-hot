@@ -17,7 +17,6 @@ export interface SwingHouse {
   location: string;
   rating: number;
   featuredEvents: SwingHouseEvent[];
-  isFavorite: boolean;
   description?: string;
 }
 

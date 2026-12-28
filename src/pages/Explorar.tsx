@@ -1,99 +1,76 @@
-import { useState, useEffect, useRef } from "react";
+import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Clapperboard, Eye, Loader2, Play } from "lucide-react";
 import { Header } from "@/components/Header";
 import { BottomNav } from "@/components/BottomNav";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { useToast } from "@/hooks/use-toast";
-import { Play, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { AccessBadge } from "@/components/streamer/StreamerVideoCard";
+import { formatDuration, useStreamerCatalog } from "@/hooks/useStreamer";
 
-interface Video {
-  id: string;
-  video_url: string;
-  thumbnail_url: string | null;
-  title: string | null;
-  views: number;
-  created_at: string;
-}
+type Sort = "recentes" | "vistos";
 
-const Explorar = () => {
-  const [videos] = useState<Video[]>([
-    { id: '1', video_url: 'https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4', thumbnail_url: null, title: 'Vídeo 1', views: 1250, created_at: new Date().toISOString() },
-    { id: '2', video_url: 'https://storage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4', thumbnail_url: null, title: 'Vídeo 2', views: 980, created_at: new Date().toISOString() },
-    { id: '3', video_url: 'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4', thumbnail_url: null, title: 'Vídeo 3', views: 2100, created_at: new Date().toISOString() },
-    { id: '4', video_url: 'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4', thumbnail_url: null, title: 'Vídeo 4', views: 1560, created_at: new Date().toISOString() },
-    { id: '5', video_url: 'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4', thumbnail_url: null, title: 'Vídeo 5', views: 890, created_at: new Date().toISOString() },
-    { id: '6', video_url: 'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4', thumbnail_url: null, title: 'Vídeo 6', views: 3200, created_at: new Date().toISOString() },
-  ]);
-  const [selectedVideoIndex, setSelectedVideoIndex] = useState<number | null>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  const goToNextVideo = () => selectedVideoIndex !== null && setSelectedVideoIndex((selectedVideoIndex + 1) % videos.length);
-  const goToPreviousVideo = () => selectedVideoIndex !== null && setSelectedVideoIndex((selectedVideoIndex - 1 + videos.length) % videos.length);
-  const closeVideo = () => setSelectedVideoIndex(null);
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (selectedVideoIndex === null) return;
-      if (e.key === 'Escape') closeVideo();
-      if (e.key === 'ArrowRight') goToNextVideo();
-      if (e.key === 'ArrowLeft') goToPreviousVideo();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedVideoIndex]);
+/** Vitrine vertical dos vídeos publicados na Streamer. Quem pode assistir é decidido na página do vídeo. */
+export default function Explorar() {
+  const navigate = useNavigate();
+  const { data: videos = [], isLoading, error } = useStreamerCatalog();
+  const [sort, setSort] = useState<Sort>("recentes");
+  const sorted = useMemo(
+    () => (sort === "vistos" ? [...videos].sort((a, b) => b.views_count - a.views_count) : videos),
+    [videos, sort],
+  );
 
   return (
-    <div className="min-h-screen bg-dark pb-16">
+    <div className="min-h-screen bg-dark pb-28 pt-20">
       <Header title="Hot Vídeos" />
-      <ScrollArea className="h-[calc(100vh-120px)]">
-        <div className="p-4">
-          <div className="grid grid-cols-3 gap-2">
-            {videos.map((video, index) => (
-              <div
-                key={video.id}
-                onClick={() => setSelectedVideoIndex(index)}
-                className="relative aspect-[9/16] cursor-pointer group overflow-hidden rounded-lg"
-              >
-                <video src={video.video_url} className="w-full h-full object-cover" preload="metadata" />
-                <div className="absolute inset-0 bg-black/30 group-hover:bg-black/50 transition-colors flex items-center justify-center">
-                  <Play className="w-8 h-8 text-white opacity-80 group-hover:opacity-100" />
-                </div>
-                {video.views > 0 && (
-                  <div className="absolute bottom-2 left-2 text-white text-xs bg-black/60 px-2 py-1 rounded">
-                    {video.views} views
-                  </div>
-                )}
-              </div>
-            ))}
+      <main className="mx-auto w-full max-w-3xl px-4">
+        {isLoading && <div className="flex min-h-64 items-center justify-center"><Loader2 className="h-7 w-7 animate-spin text-primary" /></div>}
+
+        {error && <p className="py-16 text-center text-sm text-gray-300">Não foi possível carregar os vídeos. Tente novamente em instantes.</p>}
+
+        {!isLoading && !error && videos.length === 0 && (
+          <div className="flex min-h-64 flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-gray-700 p-6 text-center">
+            <Clapperboard className="h-10 w-10 text-primary" />
+            <p className="text-sm text-gray-300">Ainda não há vídeos publicados.</p>
+            <Button onClick={() => navigate("/streamer")}>Conhecer a Streamer</Button>
           </div>
-        </div>
-      </ScrollArea>
+        )}
 
-      {selectedVideoIndex !== null && (
-        <div className="fixed inset-0 bg-black z-[100] flex items-center justify-center">
-          <video
-            ref={videoRef}
-            src={videos[selectedVideoIndex].video_url}
-            className="w-full h-full object-contain"
-            autoPlay
-            playsInline
-            controls
-            key={videos[selectedVideoIndex].id}
-          />
-          <button onClick={closeVideo} className="absolute top-4 right-4 z-10 bg-black/60 hover:bg-black/80 rounded-full p-2 text-white">
-            <X className="w-6 h-6" />
-          </button>
-          <button onClick={goToPreviousVideo} className="absolute left-2 top-1/2 -translate-y-1/2 z-10 bg-black/40 hover:bg-black/60 rounded-full p-2 text-white">
-            <ChevronLeft className="w-6 h-6" />
-          </button>
-          <button onClick={goToNextVideo} className="absolute right-2 top-1/2 -translate-y-1/2 z-10 bg-black/40 hover:bg-black/60 rounded-full p-2 text-white">
-            <ChevronRight className="w-6 h-6" />
-          </button>
-        </div>
-      )}
-
+        {sorted.length > 0 && (
+          <>
+            <div className="mb-4 flex gap-2">
+              {([["recentes", "Mais recentes"], ["vistos", "Mais vistos"]] as const).map(([key, label]) => (
+                <Button key={key} size="sm" variant={sort === key ? "default" : "outline"} aria-pressed={sort === key} onClick={() => setSort(key)}>{label}</Button>
+              ))}
+            </div>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {sorted.map((video) => (
+                <button
+                  key={video.id}
+                  type="button"
+                  onClick={() => navigate(`/streamer/video/${video.id}`)}
+                  aria-label={`Abrir ${video.title}`}
+                  className="group relative aspect-[9/14] overflow-hidden rounded-lg bg-dark-lighter text-left"
+                >
+                  {video.thumbnail_url
+                    ? <img src={video.thumbnail_url} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                    : <Play className="absolute left-1/2 top-1/2 h-10 w-10 -translate-x-1/2 -translate-y-1/2 text-primary" />}
+                  <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-transparent" />
+                  <span className="absolute left-2 top-2"><AccessBadge video={video} /></span>
+                  <span className="absolute inset-x-0 bottom-0 space-y-1 p-2.5">
+                    <span className="line-clamp-2 text-sm font-semibold leading-tight text-white">{video.title}</span>
+                    <span className="block truncate text-xs text-gray-300">{video.creator?.full_name || "Criador"}</span>
+                    <span className="flex items-center gap-2 text-xs text-gray-300">
+                      <span className="flex items-center gap-1"><Eye className="h-3.5 w-3.5" />{video.views_count.toLocaleString("pt-BR")}</span>
+                      {video.duration_seconds > 0 && <span>{formatDuration(video.duration_seconds)}</span>}
+                    </span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+      </main>
       <BottomNav />
     </div>
   );
-};
-
-export default Explorar;
+}

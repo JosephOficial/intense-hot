@@ -6,6 +6,7 @@ import { RoomMembersDialog } from "./RoomMembersDialog";
 
 interface ChatHeaderProps {
   groupName: string;
+  groupImage?: string;
   onlineUsers: Set<string>;
   messageCount: number;
   onClearMessages: () => void;
@@ -24,6 +25,7 @@ const announcements = ["Seja bem-vindo ao nosso grupo! 🎉", "Respeite todos os
 
 export function ChatHeader({
   groupName,
+  groupImage,
   onlineUsers,
   userStatus,
   onOpenSettings,
@@ -39,7 +41,7 @@ export function ChatHeader({
         <div 
           className="bg-cover bg-center h-40 max-w-4xl mx-auto cursor-pointer" 
           style={{
-            backgroundImage: `url(${getGroupImage(groupName)})`,
+            backgroundImage: `url(${groupImage || getGroupImage(groupName)})`,
             position: 'relative'
           }}
           onClick={() => roomId && setShowMembers(true)}

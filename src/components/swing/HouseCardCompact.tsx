@@ -1,18 +1,22 @@
 import { Heart, Star } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { splitEvents } from "@/data/swingHouses";
 import { SwingHouse } from "@/types/swing";
 
 interface HouseCardCompactProps {
   house: SwingHouse;
+  isFavorite: boolean;
   onToggleFavorite: (id: string) => void;
   onViewAllClick: (houseId: string) => void;
 }
 
 export function HouseCardCompact({
   house,
+  isFavorite,
   onToggleFavorite,
   onViewAllClick
 }: HouseCardCompactProps) {
+  const upcoming = splitEvents([house]).upcoming.length;
   return (
     <Card 
       className="bg-dark-lighter border-gray-800 overflow-hidden neon-border cursor-pointer hover:scale-[1.02] transition-transform"
@@ -34,9 +38,10 @@ export function HouseCardCompact({
             e.stopPropagation();
             onToggleFavorite(house.id);
           }}
+          aria-label={isFavorite ? `Remover ${house.name} dos favoritos` : `Favoritar ${house.name}`}
           className="absolute top-2 right-2 p-1.5 bg-black/60 rounded-full backdrop-blur-sm"
         >
-          <Heart className={`h-4 w-4 ${house.isFavorite ? 'text-red-500 fill-red-500' : 'text-white'}`} />
+          <Heart className={`h-4 w-4 ${isFavorite ? 'text-red-500 fill-red-500' : 'text-white'}`} />
         </button>
         
         {/* House info overlay */}
@@ -52,10 +57,10 @@ export function HouseCardCompact({
           </div>
           
           {/* Events indicator */}
-          {house.featuredEvents.length > 0 && (
+          {upcoming > 0 && (
             <div className="mt-2">
               <div className="inline-block bg-primary/90 text-black text-xs px-2 py-1 rounded-full font-medium">
-                {house.featuredEvents.length} evento{house.featuredEvents.length > 1 ? 's' : ''}
+                {upcoming} evento{upcoming > 1 ? 's' : ''}
               </div>
             </div>
           )}

@@ -20,6 +20,7 @@ const DirectMessages = lazy(() => import("@/pages/DirectMessages"));
 const DirectChat = lazy(() => import("@/components/chat/DirectChat").then(module => ({ default: module.DirectChat })));
 const GroupChat = lazy(() => import("@/pages/GroupChat"));
 const SwingHouses = lazy(() => import("@/pages/SwingHouses"));
+const SwingHouse = lazy(() => import("@/pages/SwingHouse"));
 const Explorar = lazy(() => import("@/pages/Explorar"));
 const Store = lazy(() => import("@/pages/Store"));
 const Perfil = lazy(() => import("@/components/profile/UserProfile").then(module => ({ default: module.UserProfile })));
@@ -113,6 +114,7 @@ export function ProtectedRoutes() {
           } 
         />
         <Route path="/swing-houses" element={<SwingHouses />} />
+        <Route path="/swing-houses/:houseId" element={<SwingHouse />} />
         <Route path="/casas-de-swing" element={<SwingHouses />} />
         <Route path="/explorar" element={<Explorar />} />
         <Route path="/parties" element={<Parties />} />
