@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { CalendarDays } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { splitEvents, type HouseEvent } from "@/data/swingHouses";
-import type { SwingHouse } from "@/types/swing";
+import type { SwingHouse, SwingHouseEvent } from "@/types/swing";
 import { EventCard } from "./EventCard";
 import { EventDetailsDialog } from "./EventDetailsDialog";
 
@@ -11,9 +11,11 @@ interface EventsSectionProps {
   houses: SwingHouse[];
   /** Esconde o botão "Ver a casa" quando já estamos na página dela. */
   insideHouse?: boolean;
+  /** Só para o ADM. */
+  onEditEvent?: (event: SwingHouseEvent) => void;
 }
 
-export function EventsSection({ houses, insideHouse }: EventsSectionProps) {
+export function EventsSection({ houses, insideHouse, onEditEvent }: EventsSectionProps) {
   const [selected, setSelected] = useState<HouseEvent | null>(null);
   const { upcoming, past } = splitEvents(houses);
 
@@ -43,7 +45,12 @@ export function EventsSection({ houses, insideHouse }: EventsSectionProps) {
         </section>
       )}
 
-      <EventDetailsDialog item={selected} insideHouse={insideHouse} onClose={() => setSelected(null)} />
+      <EventDetailsDialog
+        item={selected}
+        insideHouse={insideHouse}
+        onClose={() => setSelected(null)}
+        onEdit={onEditEvent && selected ? () => { onEditEvent(selected.event); setSelected(null); } : undefined}
+      />
     </>
   );
 }

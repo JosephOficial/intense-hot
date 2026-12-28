@@ -15,8 +15,11 @@ export interface SwingHouse {
   name: string;
   imageUrl: string;
   location: string;
-  rating: number;
+  /** Ausente quando o ADM não informou nota. */
+  rating?: number;
   featuredEvents: SwingHouseEvent[];
+  /** Falso só aparece para o ADM. */
+  isPublished?: boolean;
   description?: string;
 }
 

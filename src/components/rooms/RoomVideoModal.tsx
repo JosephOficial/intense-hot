@@ -56,6 +56,19 @@ export function RoomVideoModal({ roomId, roomName, open, onOpenChange }: RoomVid
     }
 
     let cancelled = false;
+    // Libera o fechar no fim do vídeo ou quando ele fica 6 s sem andar (bloqueado, sem internet, pausado).
+    let lastTime = 0;
+    let lastProgress = Date.now();
+    intervalRef.current = window.setInterval(() => {
+      const player = playerRef.current;
+      const cur = player?.getCurrentTime?.() || 0;
+      const dur = player?.getDuration?.() || 0;
+      if (cur !== lastTime) {
+        lastTime = cur;
+        lastProgress = Date.now();
+      }
+      if ((dur > 0 && dur - cur <= 3) || Date.now() - lastProgress > 6000) setShowCloseButton(true);
+    }, 300);
     loadYouTubeAPI().then((YT) => {
       if (cancelled || !containerRef.current) return;
       playerRef.current = new YT.Player(containerRef.current, {
@@ -72,13 +85,6 @@ export function RoomVideoModal({ roomId, roomName, open, onOpenChange }: RoomVid
         events: {
           onReady: (e: any) => {
             try { e.target.playVideo(); } catch {}
-            intervalRef.current = window.setInterval(() => {
-              try {
-                const dur = e.target.getDuration?.() || 0;
-                const cur = e.target.getCurrentTime?.() || 0;
-                if (dur > 0 && dur - cur <= 3) setShowCloseButton(true);
-              } catch {}
-            }, 300);
           },
           onStateChange: (e: any) => {
             // 0 = ended
@@ -90,6 +96,7 @@ export function RoomVideoModal({ roomId, roomName, open, onOpenChange }: RoomVid
 
     return () => {
       cancelled = true;
+      if (intervalRef.current) clearInterval(intervalRef.current);
     };
   }, [open]);
 
@@ -104,7 +111,7 @@ export function RoomVideoModal({ roomId, roomName, open, onOpenChange }: RoomVid
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex flex-col p-2 sm:p-4 pointer-events-none [&>*]:pointer-events-auto">
+    <div className="fixed inset-0 z-[100] !m-0 flex flex-col bg-black/90 p-2 backdrop-blur-sm sm:p-4" role="dialog" aria-modal="true" aria-label={`Como funciona a sala ${roomName}`}>
       {/* Título elegante */}
       <div className="text-center pt-1 pb-2 shrink-0">
         <p className="text-[10px] tracking-[0.4em] text-white/50 uppercase mb-1">Bem-vindo a</p>

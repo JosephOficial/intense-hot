@@ -63,7 +63,7 @@ export default function Profile() {
   }
 
   return (
-    <div className="min-h-screen bg-dark">
+    <div className="min-h-screen bg-dark pb-28">
       {profile && (
         <>
           <ProfileHeader 

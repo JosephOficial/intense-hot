@@ -9,9 +9,10 @@ interface EventDetailsDialogProps {
   item: HouseEvent | null;
   insideHouse?: boolean;
   onClose: () => void;
+  onEdit?: () => void;
 }
 
-export function EventDetailsDialog({ item, insideHouse, onClose }: EventDetailsDialogProps) {
+export function EventDetailsDialog({ item, insideHouse, onClose, onEdit }: EventDetailsDialogProps) {
   const navigate = useNavigate();
   if (!item) return null;
   const { house, event } = item;
@@ -38,6 +39,7 @@ export function EventDetailsDialog({ item, insideHouse, onClose }: EventDetailsD
             {event.price && <p className="flex items-center gap-2"><Ticket className="h-4 w-4 shrink-0 text-primary" />{event.price}</p>}
           </div>
           <div className="flex gap-2">
+            {onEdit && <Button className="flex-1" onClick={onEdit}>Editar</Button>}
             {!insideHouse && <Button className="flex-1" onClick={() => navigate(`/swing-houses/${house.id}`)}>Ver a casa</Button>}
             <Button variant="outline" className="flex-1 gap-2" onClick={() => shareLink(`${event.title} - ${house.name}`, `/swing-houses/${house.id}`)}>
               <Share2 className="h-4 w-4" />Compartilhar

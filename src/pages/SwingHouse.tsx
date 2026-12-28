@@ -1,29 +1,50 @@
-import { Link, useParams } from "react-router-dom";
-import { Heart, MapPin, Navigation, Share2, Star } from "lucide-react";
+import { useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { useUser } from "@supabase/auth-helpers-react";
+import { CalendarPlus, Heart, Loader2, MapPin, Navigation, Pencil, Share2, Star } from "lucide-react";
 import { Header } from "@/components/Header";
 import { BottomNav } from "@/components/BottomNav";
 import { Button } from "@/components/ui/button";
+import { EventFormDialog } from "@/components/swing/EventFormDialog";
 import { EventsSection } from "@/components/swing/EventsSection";
-import { SWING_HOUSES } from "@/data/swingHouses";
+import { HouseFormDialog } from "@/components/swing/HouseFormDialog";
+import { useAdminCheck } from "@/hooks/useAdminCheck";
 import { useSwingFavorites } from "@/hooks/useSwingFavorites";
+import { useSwingHouses } from "@/hooks/useSwingHouses";
+import type { SwingHouseEvent } from "@/types/swing";
 import { shareLink } from "@/utils/shareLink";
 
 export default function SwingHouse() {
   const { houseId } = useParams();
+  const navigate = useNavigate();
+  const user = useUser();
+  const { data: admin } = useAdminCheck(user?.id);
+  const { data, isLoading, isError } = useSwingHouses();
+  const [editingHouse, setEditingHouse] = useState(false);
+  const [eventForm, setEventForm] = useState<{ event?: SwingHouseEvent } | null>(null);
   const { favorites, toggleFavorite } = useSwingFavorites();
-  const house = SWING_HOUSES.find((item) => item.id === houseId);
+  const house = data?.houses.find((item) => item.id === houseId);
+
+  if (isLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-dark">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" aria-label="Carregando" />
+      </div>
+    );
+  }
 
   if (!house) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-dark px-4 text-center">
         <Header title="Casas de Swing" />
-        <p className="text-gray-300">Não encontramos esta casa.</p>
+        <p className="text-gray-300">{isError ? "Não foi possível carregar a casa." : "Não encontramos esta casa."}</p>
         <Button asChild><Link to="/casas-de-swing">Ver todas as casas</Link></Button>
         <BottomNav />
       </div>
     );
   }
 
+  const canManage = Boolean(admin?.isAdmin && data?.editable);
   const isFavorite = favorites.includes(house.id);
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${house.name} ${house.location}`)}`;
 
@@ -38,7 +59,8 @@ export default function SwingHouse() {
             <h1 className="text-3xl font-bold text-white">{house.name}</h1>
             <p className="flex items-center gap-4 text-sm text-gray-200">
               <span className="flex items-center gap-1"><MapPin className="h-4 w-4" />{house.location}</span>
-              <span className="flex items-center gap-1"><Star className="h-4 w-4 fill-yellow-500 text-yellow-500" />{house.rating.toLocaleString("pt-BR")}</span>
+              {house.rating !== undefined && <span className="flex items-center gap-1"><Star className="h-4 w-4 fill-yellow-500 text-yellow-500" />{house.rating.toLocaleString("pt-BR")}</span>}
+              {house.isPublished === false && <span className="rounded-full bg-black/70 px-2 py-0.5 text-xs">Oculta</span>}
             </p>
           </div>
         </div>
@@ -55,9 +77,18 @@ export default function SwingHouse() {
               <Share2 className="h-4 w-4" />Enviar
             </Button>
           </div>
-          <EventsSection houses={[house]} insideHouse />
+          {canManage && (
+            <div className="grid grid-cols-2 gap-2">
+              <Button variant="secondary" className="gap-2" onClick={() => setEditingHouse(true)}><Pencil className="h-4 w-4" />Editar casa</Button>
+              <Button className="gap-2" onClick={() => setEventForm({})}><CalendarPlus className="h-4 w-4" />Novo evento</Button>
+            </div>
+          )}
+          {house.description && <p className="whitespace-pre-line text-sm text-gray-300">{house.description}</p>}
+          <EventsSection houses={[house]} insideHouse onEditEvent={canManage ? (event) => setEventForm({ event }) : undefined} />
         </div>
       </main>
+      {editingHouse && <HouseFormDialog house={house} onClose={() => setEditingHouse(false)} onDeleted={() => navigate("/casas-de-swing", { replace: true })} />}
+      {eventForm && <EventFormDialog house={house} event={eventForm.event} onClose={() => setEventForm(null)} />}
       <BottomNav />
     </div>
   );

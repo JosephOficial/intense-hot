@@ -14,4 +14,5 @@
 - [x] Casas de Swing: detalhes do evento, página da casa, favoritos salvos e compartilhar
 - [x] Hot Vídeos com os vídeos publicados na Streamer
 - [x] Match com aviso em tela cheia; Radar com as pessoas no mapa; divulgação editável no perfil
-- [ ] Casas de Swing: cadastro de casas e eventos pelo ADM (hoje a lista é fixa em src/data/swingHouses.ts)
+- [x] Casas de Swing: cadastro de casas e eventos pelo ADM
+- [ ] Aplicar supabase/migrations/20261228221000_swing_houses.sql no banco (até lá a tela mostra a lista fixa)

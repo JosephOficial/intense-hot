@@ -10,6 +10,16 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { useSavedAccounts } from '@/hooks/useSavedAccounts';
 
+const AUTH_ERRORS: Record<string, string> = {
+  invalid_credentials: "Email ou senha incorretos.",
+  email_not_confirmed: "Confirme seu email pelo link que enviamos antes de entrar.",
+  user_already_exists: "Este email já tem conta. Use a aba Entrar.",
+  weak_password: "Escolha uma senha mais forte.",
+  over_email_send_rate_limit: "Muitas tentativas. Espere alguns minutos.",
+  over_request_rate_limit: "Muitas tentativas. Espere alguns minutos.",
+};
+const authMessage = (error: { code?: string; message: string }) => AUTH_ERRORS[error.code ?? ""] ?? error.message;
+
 const Login = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -61,7 +71,7 @@ const Login = () => {
       if (error) {
         toast({
           title: "Erro ao entrar",
-          description: error.message,
+          description: authMessage(error),
           variant: "destructive",
         });
       } else if (data.session) {
@@ -132,7 +142,7 @@ const Login = () => {
       if (error) {
         toast({
           title: "Erro ao cadastrar",
-          description: error.message,
+          description: authMessage(error),
           variant: "destructive",
         });
       } else if (data.user && data.session) {
@@ -142,6 +152,11 @@ const Login = () => {
         });
         // Deixar o ProtectedRoutes fazer o redirecionamento automaticamente
         navigate('/');
+      } else {
+        toast({
+          title: "Falta confirmar seu email",
+          description: "Abra o link que enviamos para concluir o cadastro.",
+        });
       }
     } catch (error: any) {
       toast({

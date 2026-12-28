@@ -1,5 +1,6 @@
 import type { SwingHouse, SwingHouseEvent } from "@/types/swing";
 
+/** Usada só enquanto as tabelas de casas não existirem no banco. */
 export const SWING_HOUSES: SwingHouse[] = [
   {
     id: "1",

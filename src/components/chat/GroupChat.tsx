@@ -4,7 +4,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { ChatHeader } from "./ChatHeader";
 import { ChatRoomContent } from "./ChatRoomContent";
 import { useToast } from "../ui/use-toast";
-import { FloatingPlayButton } from "./FloatingPlayButton";
 import { Message } from "./types";
 import { ArrowLeft, Users, Settings } from "lucide-react";
 import { Button } from "../ui/button";
@@ -254,8 +253,6 @@ export const GroupChat = memo(function GroupChat({ groupId }: GroupChatProps) {
 
   return (
     <div className="flex h-screen flex-col bg-dark">
-      <FloatingPlayButton />
-
       {/* Custom Header for Groups */}
       <div className="fixed top-0 left-0 right-0 z-50 bg-dark border-b border-white/10 p-4">
         <div className="flex items-center gap-3">
@@ -300,6 +297,7 @@ export const GroupChat = memo(function GroupChat({ groupId }: GroupChatProps) {
       </div>
 
       <ChatRoomContent
+        topOffset="pt-20"
         messages={messages}
         userId={user?.id}
         replyTo={replyTo}

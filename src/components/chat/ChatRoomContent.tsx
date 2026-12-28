@@ -14,6 +14,8 @@ interface ChatRoomContentProps {
   groupId: string;
   isLoading?: boolean;
   scope?: MessageScope;
+  /** Espaço para o cabeçalho fixo da tela. */
+  topOffset?: string;
 }
 
 export const ChatRoomContent = memo(function ChatRoomContent({
@@ -25,10 +27,11 @@ export const ChatRoomContent = memo(function ChatRoomContent({
   onCancelReply,
   groupId,
   isLoading = false,
-  scope = "room"
+  scope = "room",
+  topOffset = "pt-36"
 }: ChatRoomContentProps) {
   return (
-    <div className="flex flex-col h-screen pt-36">
+    <div className={`flex flex-col h-screen ${topOffset}`}>
       {isLoading ? (
         <div className="flex-1 flex items-center justify-center">
           <div className="text-white">Carregando mensagens...</div>

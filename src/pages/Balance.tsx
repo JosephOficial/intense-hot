@@ -11,7 +11,7 @@ export default function Balance() {
   const total = ((balance?.total_earned_cents ?? 0) / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2 });
 
   return (
-    <div className="min-h-screen bg-dark pb-16 pt-20">
+    <div className="min-h-screen bg-dark pb-28 pt-20">
       <Header title="Minha Carteira" />
       <main className="container max-w-md px-4 space-y-4">
         <Card className="bg-dark-lighter border border-gray-800">

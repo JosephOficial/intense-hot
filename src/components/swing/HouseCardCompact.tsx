@@ -32,6 +32,10 @@ export function HouseCardCompact({
         {/* Overlay gradient */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
         
+        {house.isPublished === false && (
+          <span className="absolute left-2 top-2 rounded-full bg-black/70 px-2 py-0.5 text-xs text-white">Oculta</span>
+        )}
+
         {/* Favorite button */}
         <button 
           onClick={(e) => {
@@ -50,10 +54,12 @@ export function HouseCardCompact({
           
           <div className="flex items-center justify-between">
             <p className="text-gray-300 text-xs truncate">{house.location}</p>
-            <div className="flex items-center ml-2">
-              <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
-              <span className="text-white text-xs ml-1">{house.rating}</span>
-            </div>
+            {house.rating !== undefined && (
+              <div className="flex items-center ml-2">
+                <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
+                <span className="text-white text-xs ml-1">{house.rating.toLocaleString("pt-BR")}</span>
+              </div>
+            )}
           </div>
           
           {/* Events indicator */}

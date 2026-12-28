@@ -23,7 +23,7 @@ export function PartnersSection() {
   const [adminOpen, setAdminOpen] = useState(false);
 
   return (
-    <section aria-label="Parceiros" className="px-4 mt-8">
+    <section aria-label="Parceiros" className="mt-2">
       {isAdmin && (
         <div className="flex justify-end mb-2">
           <Button size="sm" variant="outline" onClick={() => setAdminOpen(true)} className="gap-2">
