@@ -5,7 +5,7 @@ export const SWING_HOUSES: SwingHouse[] = [
   {
     id: "1",
     name: "Enigma Club",
-    imageUrl: "https://images.unsplash.com/photo-1518770660439-4636190af475",
+    imageUrl: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1200&q=80",
     location: "São Paulo, SP",
     rating: 4.8,
     featuredEvents: [
@@ -16,7 +16,7 @@ export const SWING_HOUSES: SwingHouse[] = [
   {
     id: "2",
     name: "Swing do Prazer",
-    imageUrl: "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b",
+    imageUrl: "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?auto=format&fit=crop&w=1200&q=80",
     location: "Rio de Janeiro, RJ",
     rating: 4.6,
     featuredEvents: [
@@ -26,7 +26,7 @@ export const SWING_HOUSES: SwingHouse[] = [
   {
     id: "3",
     name: "Enigma Club",
-    imageUrl: "https://images.unsplash.com/photo-1461749280684-dccba630e2f6",
+    imageUrl: "https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=1200&q=80",
     location: "Belo Horizonte, MG",
     rating: 4.7,
     featuredEvents: [

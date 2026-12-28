@@ -12,6 +12,8 @@ interface TVChannelGridProps {
   isOutdated?: (channelId: number) => boolean;
 }
 
+const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]).join("").toUpperCase();
+
 const ChannelCard = memo(function ChannelCard({
   channel,
   index,
@@ -45,7 +47,7 @@ const ChannelCard = memo(function ChannelCard({
         className="flex flex-col items-center gap-1.5 w-full"
       >
         <div className="relative flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-black/40 overflow-hidden">
-          {!imgError ? (
+          {channel.logo && !imgError ? (
             <img
               src={channel.logo}
               alt={channel.name}
@@ -54,7 +56,7 @@ const ChannelCard = memo(function ChannelCard({
               onError={() => setImgError(true)}
             />
           ) : (
-            <span className="text-lg">📺</span>
+            <span className="text-xs font-bold text-foreground">{initials(channel.name)}</span>
           )}
           {outdated ? (
             <div className="absolute -bottom-0.5 -right-0.5">

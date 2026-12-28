@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { ChevronLeft, MoreVertical } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { ROOM_COVERS } from "@/data/roomCovers";
 import { RoomMembersDialog } from "./RoomMembersDialog";
 
 interface ChatHeaderProps {
@@ -41,7 +42,7 @@ export function ChatHeader({
         <div 
           className="bg-cover bg-center h-40 max-w-4xl mx-auto cursor-pointer" 
           style={{
-            backgroundImage: `url(${groupImage || getGroupImage(groupName)})`,
+            backgroundImage: `url(${groupImage || ROOM_COVERS.geralSP})`,
             position: 'relative'
           }}
           onClick={() => roomId && setShowMembers(true)}
@@ -109,20 +110,4 @@ export function ChatHeader({
       )}
     </>
   );
-}
-
-function getGroupImage(groupName: string): string {
-  const imageMap: Record<string, string> = {
-    "Geral": "https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=800&q=80",
-    "Casais Verificados 🔥": "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=800&q=80",
-    "Só as Meninas 🎉": "https://images.unsplash.com/photo-1487252665478-c0c7904f3b02?auto=format&fit=crop&w=800&q=80",
-    "Festas e Recados 🌙": "https://images.unsplash.com/photo-1469041797191-d5978b7c3f87?auto=format&fit=crop&w=800&q=80",
-    "VIP Lounge ⭐": "https://images.unsplash.com/photo-1452378174528-4d19a1c77c63?auto=format&fit=crop&w=800&q=80",
-    "Festeiros SP": "https://images.unsplash.com/photo-1517022812141-c3971b4b1ff2?auto=format&fit=crop&w=800&q=80",
-    "Baladas Top": "https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=800&q=80",
-    "Rolês Aleatórios": "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=800&q=80",
-    "Barzinho": "https://images.unsplash.com/photo-1487252665478-c0c7904f3b02?auto=format&fit=crop&w=800&q=80",
-    "Festas Temáticas": "https://images.unsplash.com/photo-1469041797191-d5978b7c3f87?auto=format&fit=crop&w=800&q=80"
-  };
-  return imageMap[groupName] || "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&q=80";
 }

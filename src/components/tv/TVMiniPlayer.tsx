@@ -222,9 +222,9 @@ export function TVMiniPlayer({ channel, onExpand, onClose, quadSlotIds, onQuadSl
         </div>
         <div className="absolute bottom-0 left-0 right-0 flex items-center justify-between bg-gradient-to-t from-black/80 to-transparent p-2 md:p-1.5 md:rounded-b-lg">
           <div className="flex items-center gap-2">
-            <img src={quadSlots[selectedQuadIndex]?.channel.logo} alt=""
+            {quadSlots[selectedQuadIndex]?.channel.logo && <img src={quadSlots[selectedQuadIndex]?.channel.logo} alt=""
               className="h-5 w-5 rounded object-contain bg-white/10 p-0.5"
-              onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
+              onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />}
             <div>
               <p className="text-[10px] font-semibold text-white">{quadSlots[selectedQuadIndex]?.channel.name}</p>
               <p className="text-[8px] text-white/50">{quadSlots.length}/4 canais • Quad View</p>
@@ -262,8 +262,8 @@ export function TVMiniPlayer({ channel, onExpand, onClose, quadSlotIds, onQuadSl
       <div className="absolute bottom-0 left-0 right-0 flex items-center justify-between bg-gradient-to-t from-black/80 to-transparent p-2 md:p-1.5 md:rounded-b-lg"
         onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-2">
-          <img src={channel!.logo} alt="" className="h-6 w-6 md:h-5 md:w-5 rounded object-contain bg-white/10 p-0.5"
-            onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
+          {channel!.logo && <img src={channel!.logo} alt="" className="h-6 w-6 md:h-5 md:w-5 rounded object-contain bg-white/10 p-0.5"
+            onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />}
           <div>
             <p className="text-xs md:text-[10px] font-semibold text-white">{channel!.name}</p>
             <p className="text-[10px] md:text-[8px] text-white/60">{channel!.category}</p>

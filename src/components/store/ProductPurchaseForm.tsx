@@ -1,3 +1,4 @@
+import { ProductImage } from "./ProductImage";
 import { useState } from "react";
 import { ArrowLeft, CreditCard } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,7 +13,7 @@ interface Product {
   name: string;
   price: number;
   description: string;
-  image: string;
+  image?: string;
   category: string;
 }
 
@@ -95,11 +96,9 @@ export const ProductPurchaseForm = ({ product, onBack }: ProductPurchaseFormProp
           </CardHeader>
           <CardContent>
             <div className="flex space-x-4">
-              <img
-                src={product.image}
-                alt={product.name}
-                className="h-20 w-20 rounded-lg object-cover"
-              />
+              <div className="h-20 w-20 shrink-0 overflow-hidden rounded-lg">
+                <ProductImage product={product} className="h-full w-full object-cover" compact />
+              </div>
               <div className="flex-1">
                 <h3 className="font-semibold">{product.name}</h3>
                 <p className="text-sm text-muted-foreground">{product.description}</p>

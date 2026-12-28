@@ -1,3 +1,5 @@
+import { ROOM_COVERS } from "./roomCovers";
+
 // Dados base das salas - definidos fora do componente para manter referência estável
 export const BASE_CHAT_ROOMS = [
   {
@@ -14,27 +16,27 @@ export const BASE_CHAT_ROOMS = [
         id: "1", 
         name: "GERAL", 
         members: 450,
-        image: "https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=800&q=80",
+        image: ROOM_COVERS.geralSP,
         isHot: true 
       },
       { 
         id: "2", 
         name: "CASAIS VERIFICADOS ✅", 
         members: 380,
-        image: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=800&q=80",
+        image: ROOM_COVERS.casais,
         isHot: true 
       },
       { 
         id: "3", 
         name: "SÓ AS MENINAS 🎉", 
         members: 290,
-        image: "https://images.unsplash.com/photo-1487252665478-c0c7904f3b02?auto=format&fit=crop&w=800&q=80"
+        image: ROOM_COVERS.meninas
       },
       { 
         id: "4", 
         name: "HOT VIDEOS", 
         members: 375,
-        image: "https://images.unsplash.com/photo-1469041797191-d5978b7c3f87?auto=format&fit=crop&w=800&q=80"
+        image: ROOM_COVERS.videos
       },
     ]
   },
@@ -53,28 +55,28 @@ export const BASE_CHAT_ROOMS = [
         name: "GERAL", 
         members: 250, 
         lastMessage: "Bora!",
-        image: "https://images.unsplash.com/photo-1517022812141-c3971b4b1ff2?auto=format&fit=crop&w=800&q=80"
+        image: ROOM_COVERS.geralRJ
       },
       { 
         id: "7", 
         name: "CASAIS VERIFICADOS ✅", 
         members: 180, 
         lastMessage: "Qual a boa?",
-        image: "https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=800&q=80"
+        image: ROOM_COVERS.casais
       },
       { 
         id: "8", 
         name: "SÓ AS MENINAS", 
         members: 220, 
         lastMessage: "To indo",
-        image: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=800&q=80"
+        image: ROOM_COVERS.meninas
       },
       { 
         id: "9", 
         name: "HOT VIDEOS", 
         members: 190, 
         lastMessage: "Happy hour?",
-        image: "https://images.unsplash.com/photo-1487252665478-c0c7904f3b02?auto=format&fit=crop&w=800&q=80"
+        image: ROOM_COVERS.videos
       },
     ]
   },
@@ -93,28 +95,28 @@ export const BASE_CHAT_ROOMS = [
         name: "GERAL", 
         members: 420, 
         lastMessage: "Oi meninas!",
-        image: "https://images.unsplash.com/photo-1452378174528-4d19a1c77c63?auto=format&fit=crop&w=800&q=80"
+        image: ROOM_COVERS.geralMG
       },
       { 
         id: "12", 
         name: "CASAIS VERIFICADOS ✅", 
         members: 380, 
         lastMessage: "Vamos marcar?",
-        image: "https://images.unsplash.com/photo-1517022812141-c3971b4b1ff2?auto=format&fit=crop&w=800&q=80"
+        image: ROOM_COVERS.casais
       },
       { 
         id: "13", 
         name: "SÓ AS MENINAS", 
         members: 350, 
         lastMessage: "Próxima parada:",
-        image: "https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=800&q=80"
+        image: ROOM_COVERS.meninas
       },
       { 
         id: "14", 
         name: "HOT VIDEO", 
         members: 450, 
         lastMessage: "Alguém online?",
-        image: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=800&q=80"
+        image: ROOM_COVERS.videos
       },
     ]
   }

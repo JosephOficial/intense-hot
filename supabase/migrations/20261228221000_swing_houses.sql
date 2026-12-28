@@ -72,9 +72,9 @@ FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
 -- As casas que já apareciam no app, para nada sumir da tela.
 INSERT INTO public.swing_houses (id, name, location, image_url, rating) VALUES
-  ('5a1e0000-0000-4000-8000-000000000001', 'Enigma Club', 'São Paulo, SP', 'https://images.unsplash.com/photo-1518770660439-4636190af475', 4.8),
-  ('5a1e0000-0000-4000-8000-000000000002', 'Swing do Prazer', 'Rio de Janeiro, RJ', 'https://images.unsplash.com/photo-1488590528505-98d2b5aba04b', 4.6),
-  ('5a1e0000-0000-4000-8000-000000000003', 'Enigma Club', 'Belo Horizonte, MG', 'https://images.unsplash.com/photo-1461749280684-dccba630e2f6', 4.7);
+  ('5a1e0000-0000-4000-8000-000000000001', 'Enigma Club', 'São Paulo, SP', 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1200&q=80', 4.8),
+  ('5a1e0000-0000-4000-8000-000000000002', 'Swing do Prazer', 'Rio de Janeiro, RJ', 'https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?auto=format&fit=crop&w=1200&q=80', 4.6),
+  ('5a1e0000-0000-4000-8000-000000000003', 'Enigma Club', 'Belo Horizonte, MG', 'https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=1200&q=80', 4.7);
 
 INSERT INTO public.swing_house_events (house_id, title, event_date, event_time, description, price, highlight) VALUES
   ('5a1e0000-0000-4000-8000-000000000001', 'CUCKOLDING', '2024-02-01', '22:00', 'Noite temática para casais e solteiros.', 'R$ 150,00', 'HOT WIVES'),

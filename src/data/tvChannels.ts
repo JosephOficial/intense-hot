@@ -1,6 +1,7 @@
 export interface TVChannel {
   id: number;
   name: string;
+  /** Vazio quando não há logo: a tela mostra as iniciais do canal. */
   logo: string;
   streamUrl: string;
   category: string;
@@ -37,14 +38,14 @@ export const tvChannels: TVChannel[] = [
   {
     id: 2,
     name: "TV Brasil",
-    logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/TvBrasil2023.png/320px-TvBrasil2023.png",
+    logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/TvBrasil2023.png/330px-TvBrasil2023.png",
     streamUrl: "https://tvbrasil-stream.ebc.com.br/index.m3u8",
     category: "Abertos",
   },
   {
     id: 3,
     name: "Band",
-    logo: "https://i.imgur.com/w1MZpvS.png",
+    logo: "",
     streamUrl: "https://evpp.mm.uol.com.br/geob_band/bandtv/playlist.m3u8",
     category: "Abertos",
   },
@@ -79,14 +80,14 @@ export const tvChannels: TVChannel[] = [
   {
     id: 8,
     name: "TV Gazeta",
-    logo: "https://i.imgur.com/4fJBLKL.png",
+    logo: "",
     streamUrl: "https://cdn.jmvstream.com/w/LVW-8845/LVW8845_6qGMy5DYQB/playlist.m3u8",
     category: "Abertos",
   },
   {
     id: 9,
     name: "Grover",
-    logo: "https://i.imgur.com/4fJBLKL.png",
+    logo: "",
     streamUrl: "https://stmv1.srvif.com/grovertv/grovertv/playlist.m3u8",
     category: "Abertos",
   },
@@ -102,14 +103,14 @@ export const tvChannels: TVChannel[] = [
   {
     id: 11,
     name: "CNN Brasil",
-    logo: "https://i.imgur.com/4fJBLKL.png",
+    logo: "",
     streamUrl: "https://cdn-3.nowe.com/live/cnn/playlist.m3u8",
     category: "Notícias",
   },
   {
     id: 12,
     name: "Jovem Pan News",
-    logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Jovem_Pan_logo_2018.svg/512px-Jovem_Pan_logo_2018.svg.png",
+    logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Jovem_Pan_logo_2018.svg/500px-Jovem_Pan_logo_2018.svg.png",
     streamUrl: "https://d6yfbj4xxtrod.cloudfront.net/out/v1/7836eb391ec24452b149f3dc6df15bbd/index.m3u8",
     category: "Notícias",
   },
@@ -123,7 +124,7 @@ export const tvChannels: TVChannel[] = [
   {
     id: 14,
     name: "Times Brasil CNBC",
-    logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Times_Brasil_CNBC_logo_2025.svg/512px-Times_Brasil_CNBC_logo_2025.svg.png",
+    logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Times_Brasil_CNBC_logo_2025.svg/500px-Times_Brasil_CNBC_logo_2025.svg.png",
     streamUrl: "https://cr7v.short.gy/ManoTV/TimesBrasil/Whats75991634025/CNBC/Index.m3u8",
     category: "Notícias",
   },
@@ -144,14 +145,14 @@ export const tvChannels: TVChannel[] = [
   {
     id: 17,
     name: "Notícias de Registro",
-    logo: "https://i.imgur.com/4fJBLKL.png",
+    logo: "",
     streamUrl: "https://cdn.jmvstream.com/w/LVW-9045/LVW9045_5x7qN2KMRZ/playlist.m3u8",
     category: "Notícias",
   },
   {
     id: 18,
     name: "BandNews TV",
-    logo: "https://i.imgur.com/w1MZpvS.png",
+    logo: "",
     streamUrl: "https://evpp.mm.uol.com.br/geob_band/bandnews/playlist.m3u8",
     category: "Notícias",
   },
@@ -174,7 +175,7 @@ export const tvChannels: TVChannel[] = [
   {
     id: 22,
     name: "FIFA+",
-    logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/FIFA%2B_(2025).svg/700px-FIFA%2B_(2025).svg.png",
+    logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/FIFA%2B_(2025).svg/500px-FIFA%2B_(2025).svg.png",
     streamUrl: "https://e3be9ac5.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/TEctYnJfRklGQVBsdXNQb3J0dWd1ZXNlX0hMUw/playlist.m3u8",
     category: "Esportes",
   },
@@ -188,7 +189,7 @@ export const tvChannels: TVChannel[] = [
   {
     id: 24,
     name: "Woohoo Esportes",
-    logo: "https://i.imgur.com/4fJBLKL.png",
+    logo: "",
     streamUrl: "https://stream.ads.ottera.tv/playlist.m3u8?network_id=4602",
     category: "Esportes",
   },
@@ -246,7 +247,7 @@ export const tvChannels: TVChannel[] = [
   {
     id: 37,
     name: "Cine Brasil TV",
-    logo: "https://i.imgur.com/4fJBLKL.png",
+    logo: "",
     streamUrl: "https://stream.ads.ottera.tv/playlist.m3u8?network_id=2550",
     category: "Filmes",
   },
@@ -255,7 +256,7 @@ export const tvChannels: TVChannel[] = [
   {
     id: 40,
     name: "MTV Brasil",
-    logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/MTV_2021_%28brand_version%29.svg/512px-MTV_2021_%28brand_version%29.svg.png",
+    logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/MTV_2021_%28brand_version%29.svg/500px-MTV_2021_%28brand_version%29.svg.png",
     streamUrl: "https://service-stitcher.clusters.pluto.tv/v1/stitch/embed/hls/channel/5f1212fb81e85c00077ae9ef/master.m3u8?advertisingId=channel&appName=rokuchannel&appVersion=1.0&deviceDNT=1&deviceId=channel&deviceMake=rokuChannel&deviceModel=web&deviceType=rokuChannel&deviceVersion=1.0&embedPartner=rokuChannel",
     category: "Entretenimento",
   },
@@ -311,7 +312,7 @@ export const tvChannels: TVChannel[] = [
   {
     id: 48,
     name: "Woohoo",
-    logo: "https://i.imgur.com/4fJBLKL.png",
+    logo: "",
     streamUrl: "https://stream.ads.ottera.tv/playlist.m3u8?network_id=4601",
     category: "Entretenimento",
   },
@@ -371,7 +372,7 @@ export const tvChannels: TVChannel[] = [
   {
     id: 62,
     name: "Novo Tempo",
-    logo: "https://i.postimg.cc/mgpGyqRg/novotempo.png",
+    logo: "",
     streamUrl: "https://stream.live.novotempo.com/tv/smil:tvnovotempo.smil/playlist.m3u8",
     category: "Religioso",
   },
@@ -401,7 +402,7 @@ export const tvChannels: TVChannel[] = [
   {
     id: 70,
     name: "TV Senado",
-    logo: "https://i.imgur.com/NhWJzWj.png",
+    logo: "",
     streamUrl: "https://cdn.jmvstream.com/w/LVW-10620/ngrp:LVW10620_g5hYxPuPcw_live_all/playlist.m3u8",
     category: "Governo",
   },
@@ -415,7 +416,7 @@ export const tvChannels: TVChannel[] = [
   {
     id: 72,
     name: "TV Justiça",
-    logo: "https://i.imgur.com/8XkK5pF.png",
+    logo: "",
     streamUrl: "https://cdn.jmvstream.com/w/LVW-10621/ngrp:LVW10621_wJVEYy3WRw_live_all/playlist.m3u8",
     category: "Governo",
   },
@@ -459,7 +460,7 @@ export const tvChannels: TVChannel[] = [
   {
     id: 83,
     name: "TV Mackenzie",
-    logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/TV_Mackenzie_logo.svg/512px-TV_Mackenzie_logo.svg.png",
+    logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/TV_Mackenzie_logo.svg/500px-TV_Mackenzie_logo.svg.png",
     streamUrl: "https://player.internetaovivo.com:8443/live_tvmackenzieabr/tvmackenzieabr/playlist.m3u8",
     category: "Educação",
   },
@@ -512,7 +513,7 @@ export const tvChannels: TVChannel[] = [
   {
     id: 102,
     name: "Music Box Brasil",
-    logo: "https://i.imgur.com/4fJBLKL.png",
+    logo: "",
     streamUrl: "https://stream.ads.ottera.tv/playlist.m3u8?network_id=2654",
     category: "Música",
   },
@@ -556,14 +557,14 @@ export const tvChannels: TVChannel[] = [
   {
     id: 115,
     name: "Minha Lista",
-    logo: "https://i.imgur.com/4fJBLKL.png",
+    logo: "",
     streamUrl: "http://tv.minhalista.me:80/hermanobessa/hfz2c6hfz/52283",
     category: "Regional",
   },
   {
     id: 116,
     name: "Rede Massa",
-    logo: "https://i.imgur.com/4fJBLKL.png",
+    logo: "",
     streamUrl: "https://cdn.jmvstream.com/w/LVW-8844/LVW8844_VfPZMbMRjY/playlist.m3u8",
     category: "Regional",
   },
@@ -614,7 +615,7 @@ export const tvChannels: TVChannel[] = [
   {
     id: 133,
     name: "Adesso TV",
-    logo: "https://i.postimg.cc/3J4hysL3/adessotv.png",
+    logo: "",
     streamUrl: "https://cdn.jmvstream.com/w/LVW-9715/LVW9715_12B26T62tm/playlist.m3u8",
     category: "Entretenimento",
   },
