@@ -21,15 +21,18 @@ import { AdminColorSettings } from "@/components/admin/AdminColorSettings";
 import { CouplePresentationDialog } from "./CouplePresentationDialog";
 import { SpotifySearchDialog } from "./SpotifySearchDialog";
 import { Heart } from "lucide-react";
+import { HighlightBar } from "./HighlightBar";
 
 interface ChatInputProps {
   groupId: string;
-  onSendMessage: (content: string, type: string, fileUrl?: string, isTemporary?: boolean) => Promise<void>;
+  onSendMessage: (content: string, type: string, fileUrl?: string, isTemporary?: boolean, highlightPeppers?: number) => Promise<void>;
   replyTo?: Message | null;
   onCancelReply?: () => void;
+  /** Mostra a opção de destacar com pimentas (só nas salas). */
+  canHighlight?: boolean;
 }
 
-export const ChatInput = memo(function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply }: ChatInputProps) {
+export const ChatInput = memo(function ChatInput({ groupId, onSendMessage, replyTo, onCancelReply, canHighlight = false }: ChatInputProps) {
   const draftKey = `intense:draft:${groupId}`;
   const [message, setMessage] = useState(() => {
     try { return localStorage.getItem(draftKey) || ""; } catch { return ""; }
@@ -43,6 +46,14 @@ export const ChatInput = memo(function ChatInput({ groupId, onSendMessage, reply
       else localStorage.removeItem(draftKey);
     } catch { /* ignore */ }
   }, [message, draftKey]);
+  const [highlight, setHighlight] = useState<number | null>(null);
+  useEffect(() => setHighlight(null), [groupId]);
+  // O destaque vale para uma mensagem só: desmarca antes de enviar para não cobrar duas vezes.
+  const send = async (content: string, type: string, fileUrl?: string, isTemporary?: boolean) => {
+    const peppers = canHighlight ? highlight : null;
+    setHighlight(null);
+    await onSendMessage(content, type, fileUrl, isTemporary, peppers ?? undefined);
+  };
   const [isRecording, setIsRecording] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
@@ -78,11 +89,12 @@ export const ChatInput = memo(function ChatInput({ groupId, onSendMessage, reply
     if (!message.trim()) return;
     
     if (/^(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}|\s)+$/u.test(message)) {
-      await onSendMessage(message, "emoji");
+      await send(message, "emoji");
     } else {
-      await onSendMessage(message, "text");
+      await send(message, "text");
     }
     setMessage("");
+    if (inputRef.current) inputRef.current.style.height = "auto";
     updateTypingStatus(false);
     setShowEmojiPicker(false);
   };
@@ -95,30 +107,30 @@ export const ChatInput = memo(function ChatInput({ groupId, onSendMessage, reply
 
   // Lida com seleção de GIF
   const handleGifSelect = async (gifUrl: string) => {
-    await onSendMessage(gifUrl, "gif");
+    await send(gifUrl, "gif");
     setShowEmojiPicker(false);
   };
 
   // Lida com seleção de emoticon premium
   const handlePremiumEmoticonSelect = async (emoticon: PremiumEmoticon) => {
-    await onSendMessage(emoticon.url, "premium_emoticon");
+    await send(emoticon.url, "premium_emoticon");
     setShowEmojiPicker(false);
   };
 
   // Lida com seleção de figurinha personalizada
   const handleCustomStickerSelect = async (stickerUrl: string) => {
-    await onSendMessage(stickerUrl, "custom_sticker");
+    await send(stickerUrl, "custom_sticker");
     setShowEmojiPicker(false);
   };
 
   const handleMSNEmoticonSelect = async (emoticon: MSNEmoticon) => {
-    await onSendMessage(emoticon.id, "msn_emoticon");
+    await send(emoticon.id, "msn_emoticon");
     setShowEmojiPicker(false);
   };
 
   // Lida com upload de imagem/vídeo via MediaUploadHandler
   const handleMediaUpload = async (url: string, type: string, fileUrl?: string, isTemporary?: boolean) => {
-    await onSendMessage(url, type, fileUrl, isTemporary);
+    await send(url, type, fileUrl, isTemporary);
   };
 
   // Áudio (com gravação/upload já corretos usando groupId)
@@ -285,7 +297,7 @@ export const ChatInput = memo(function ChatInput({ groupId, onSendMessage, reply
         .from("chat-media")
         .getPublicUrl(filePath);
 
-      await onSendMessage(publicUrl, "audio");
+      await send(publicUrl, "audio");
 
       setMediaRecorder(null);
       audioChunksRef.current = [];
@@ -320,7 +332,7 @@ export const ChatInput = memo(function ChatInput({ groupId, onSendMessage, reply
       .from('chat-media')
       .getPublicUrl(filePath);
 
-    await onSendMessage(publicUrl, type);
+    await send(publicUrl, type);
     // Limpar input para permitir reenvio se usuário quiser o mesmo arquivo
     event.target.value = "";
   };
@@ -355,7 +367,9 @@ export const ChatInput = memo(function ChatInput({ groupId, onSendMessage, reply
           </div>
         )}
 
-      <div className="flex items-center space-x-2">
+      {canHighlight && <HighlightBar value={highlight} onChange={setHighlight} />}
+
+      <div className="flex items-center space-x-1 sm:space-x-2 [&_button]:w-8 sm:[&_button]:w-10">
         {/* Apresentação do casal */}
         <Button
           variant="ghost"
@@ -505,7 +519,7 @@ export const ChatInput = memo(function ChatInput({ groupId, onSendMessage, reply
         groupId={groupId}
         userId={userId}
         onSend={async (content, type) => {
-          await onSendMessage(content, type);
+          await send(content, type);
         }}
       />
 
@@ -513,7 +527,7 @@ export const ChatInput = memo(function ChatInput({ groupId, onSendMessage, reply
         open={showSpotify}
         onOpenChange={setShowSpotify}
         onSend={async (content, type) => {
-          await onSendMessage(content, type);
+          await send(content, type);
         }}
       />
     </>

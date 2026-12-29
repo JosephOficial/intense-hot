@@ -2,6 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/components/ui/use-toast";
 import { Message } from "@/components/chat/types";
 import { User } from "@supabase/supabase-js";
+import { useQueryClient } from "@tanstack/react-query";
 import { Dispatch, SetStateAction } from "react";
 import { Database } from "@/integrations/supabase/types";
 
@@ -15,8 +16,9 @@ export function useMessageHandling(
   setReplyTo: Dispatch<SetStateAction<Message | null>>
 ) {
   const { toast } = useToast();
+  const queryClient = useQueryClient();
 
-  const handleSendMessage = async (content: string, type: string, fileUrl?: string, isTemporary?: boolean) => {
+  const handleSendMessage = async (content: string, type: string, fileUrl?: string, isTemporary?: boolean, highlightPeppers?: number) => {
     if (!user) {
       console.error("[useMessageHandling] No user found");
       toast({
@@ -108,6 +110,26 @@ export function useMessageHandling(
 
       console.log("[useMessageHandling] Message sent successfully:", message);
 
+      // O destaque é cobrado no servidor; se falhar, a mensagem fica enviada sem destaque.
+      let highlighted: number | null = null;
+      if (highlightPeppers) {
+        const { error: highlightError } = await (supabase as any).rpc("highlight_message", {
+          _message_id: message.id,
+          _peppers: highlightPeppers,
+        });
+        if (highlightError) {
+          console.error("[useMessageHandling] Highlight error:", highlightError);
+          toast({
+            title: "Mensagem enviada sem destaque",
+            description: "Não foi possível destacar e nenhuma pimenta foi descontada.",
+            variant: "destructive",
+          });
+        } else {
+          highlighted = highlightPeppers;
+        }
+        queryClient.invalidateQueries({ queryKey: ["pepper-wallet"] });
+      }
+
       // Add message immediately to local state for instant feedback
       const newMessage: Message = {
         id: message.id,
@@ -117,13 +139,15 @@ export function useMessageHandling(
         type: message.type as Message["type"],
         profile: typeof message.profile_data === 'string' ? JSON.parse(message.profile_data) : (message.profile_data as any),
         replyTo: null,
-        is_temporary: message.is_temporary || false
+        is_temporary: message.is_temporary || false,
+        highlightPeppers: highlighted
       };
 
       setMessages(prev => {
         // Check if message already exists to avoid duplicates
         if (prev.some(m => m.id === newMessage.id)) {
-          return prev;
+          // Pode ter chegado antes pelo tempo real, ainda sem o destaque
+          return highlighted ? prev.map(m => m.id === newMessage.id ? { ...m, highlightPeppers: highlighted } : m) : prev;
         }
         return [...prev, newMessage];
       });
