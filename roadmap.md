@@ -18,3 +18,4 @@
 - [ ] Aplicar supabase/migrations/20261228221000_swing_houses.sql no banco (até lá a tela mostra a lista fixa)
 - [x] Salas: destacar a própria mensagem com pimentas; loja de pimentas com compra simulada
 - [ ] Aplicar supabase/migrations/20261229214500_message_highlights.sql no banco (até lá o destaque não é salvo)
+- [x] Perfil: Loja na engrenagem abre a tela Loja de Pimentas (/pimentas)

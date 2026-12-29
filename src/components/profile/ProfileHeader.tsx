@@ -3,6 +3,7 @@ import { MapPin, Settings, Wallet } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import { PepperIcon } from "@/components/promoter/PepperIcon";
 import { ProfileAbout } from "./ProfileAbout";
 import { EditProfileDialog } from "./EditProfileDialog";
 import { AccountSettingsDialog } from "./AccountSettingsDialog";
@@ -191,11 +192,11 @@ export function ProfileHeader({
       {showAccountSwitcher && <AccountSwitcher />}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <button className="cursor-pointer bg-black/50 p-2 rounded-full hover:bg-black/70 transition-colors">
+          <button className="cursor-pointer bg-black/50 p-2 rounded-full hover:bg-black/70 transition-colors" aria-label="Configurações do perfil">
             <Settings className="h-6 w-6 text-white" />
           </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent className="w-48">
+        <DropdownMenuContent className="w-48 border-white/10 bg-dark text-white">
           <DropdownMenuItem onSelect={() => setAccountSettingsOpen(true)}>Minha Conta</DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
@@ -208,6 +209,9 @@ export function ProfileHeader({
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => setEditingAbout(true)}>Editar divulgação</DropdownMenuItem>
           <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={() => navigate("/pimentas")} className="gap-2 font-semibold">
+            <PepperIcon className="h-5 w-5" /> Loja
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </div>

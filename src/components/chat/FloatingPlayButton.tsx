@@ -53,8 +53,10 @@ export const FloatingPlayButton = memo(function FloatingPlayButton() {
 
   // Dentro de uma conversa o canto de baixo é das mensagens novas: o botão sobe.
   const inConversation = /^\/(chat\/.+|direct\/)/.test(pathname);
-  const position = inConversation && savedPosition.y > window.innerHeight - 280
-    ? { ...savedPosition, y: 96 }
+  // Na loja de pimentas ele fica no topo, longe do botão de comprar.
+  const inPepperShop = pathname === "/pimentas";
+  const position = (inConversation || inPepperShop) && savedPosition.y > window.innerHeight - 280
+    ? { ...savedPosition, y: inPepperShop ? 14 : 96 }
     : savedPosition;
 
   // Salvar posição e visibilidade no localStorage
