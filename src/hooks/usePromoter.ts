@@ -10,7 +10,13 @@ export const PEPPER_PACKAGES = [
   { id: "p30", peppers: 30, cents: 2700 },
   { id: "p60", peppers: 60, cents: 5000 },
   { id: "p120", peppers: 120, cents: 9000 },
+  { id: "p300", peppers: 300, cents: 21000 },
+  { id: "p500", peppers: 500, cents: 32500 },
 ] as const;
+
+/** Limites do destaque de mensagem; os mesmos de highlight_message() no banco. */
+export const HIGHLIGHT_MIN = 100;
+export const HIGHLIGHT_MAX = 10000;
 
 export interface PromoterMedia {
   id: string;

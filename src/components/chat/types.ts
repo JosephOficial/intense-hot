@@ -16,6 +16,8 @@ export interface Message {
   replyTo?: Message;
   file_url?: string;
   is_temporary?: boolean;
+  /** Pimentas usadas para destacar a mensagem na sala. */
+  highlightPeppers?: number | null;
   viewed_by?: string[];
   delivery_status?: 'sent' | 'delivered' | 'read';
 }

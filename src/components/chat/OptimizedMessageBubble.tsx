@@ -163,6 +163,53 @@ export const OptimizedMessageBubble = memo(function OptimizedMessageBubble({
     </>
   );
 
+  // Mensagem destacada com pimentas: faixa de ponta a ponta, brilhando mais quanto maior o valor.
+  if (message.highlightPeppers) {
+    const glow = Math.min(message.highlightPeppers, 400) / 400;
+    return (
+      <div
+        ref={bubbleRef}
+        className="message-highlight relative -mx-4 mb-3 flex items-start gap-3 px-4 py-3 animate-message-in"
+        style={{ "--glow": glow } as React.CSSProperties}
+      >
+        <Avatar className="h-9 w-9 shrink-0 cursor-pointer" onClick={handleProfileClick}>
+          <AvatarImage src={message.profile?.avatar_url || ''} loading="lazy" />
+          <AvatarFallback className="text-xs">{message.profile?.full_name?.[0]?.toUpperCase()}</AvatarFallback>
+        </Avatar>
+        <div className="min-w-0 flex-1">
+          <div className="mb-1 flex items-center justify-between gap-2">
+            <button type="button" className="flex min-w-0 items-center gap-1 text-sm font-semibold text-pink-300" onClick={handleProfileClick}>
+              {isAdmin && <Shield className="h-3 w-3 shrink-0" aria-label="ADM" />}
+              <span className="truncate">{message.profile?.full_name || 'Anonymous'}</span>
+            </button>
+            <span className="shrink-0 rounded-full bg-black/30 px-2 py-0.5 text-xs font-bold text-white" aria-label={`Destacada com ${message.highlightPeppers} pimentas`}>
+              🌶️ {message.highlightPeppers}
+            </span>
+          </div>
+          {showReactions && (
+            <QuickReactionsBar messageId={message.id} scope={scope} onClose={() => setShowReactions(false)} />
+          )}
+          <div {...longPress.handlers} onClick={handleBubbleClick} className="cursor-pointer select-none text-white">
+            <ReplyPreview replyTo={message.replyTo} />
+            <MessageContent
+              message={message}
+              currentUserId={currentUserId}
+              isOwnMessage={isOwnMessage}
+              isStickerSaved={isStickerSaved}
+              onToggleSticker={onToggleSticker}
+              isPending={isPending}
+            />
+            <div className="flex justify-end text-white">
+              <MessageTimestamp timestamp={message.timestamp} isOwnMessage={isOwnMessage} deliveryStatus={message.delivery_status} />
+            </div>
+          </div>
+          <MessageReactions messageId={message.id} scope={scope} alignEnd={false} />
+        </div>
+        {menu}
+      </div>
+    );
+  }
+
   if (isAdmin) {
     const adminStyle = {
       '--admin-line-color': adminLineColor,

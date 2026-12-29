@@ -9,7 +9,7 @@ interface ChatRoomContentProps {
   userId?: string;
   replyTo: Message | null;
   onReply: (message: Message) => void;
-  onSendMessage: (content: string, type: string, fileUrl?: string, isTemporary?: boolean) => Promise<void>;
+  onSendMessage: (content: string, type: string, fileUrl?: string, isTemporary?: boolean, highlightPeppers?: number) => Promise<void>;
   onCancelReply: () => void;
   groupId: string;
   isLoading?: boolean;
@@ -50,6 +50,7 @@ export const ChatRoomContent = memo(function ChatRoomContent({
         onSendMessage={onSendMessage}
         replyTo={replyTo}
         onCancelReply={onCancelReply}
+        canHighlight={scope === "room"}
       />
     </div>
   );

@@ -3,6 +3,7 @@ import { Message } from "./types";
 import { OptimizedMessageBubble } from "./OptimizedMessageBubble";
 import { useUserStickers } from "@/hooks/useUserStickers";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 import type { MessageScope } from "@/hooks/chat/useMessageActions";
 
 interface OptimizedMessageListProps {
@@ -57,7 +58,7 @@ export const OptimizedMessageList = memo(function OptimizedMessageList({
   return (
     <div 
       ref={containerRef}
-      className="flex-1 overflow-y-auto p-4 space-y-1 mt-16 mb-20"
+      className={cn("flex-1 overflow-y-auto overflow-x-hidden p-4 space-y-1 mt-16", scope === "room" ? "mb-40" : "mb-20")}
       style={{
         background: "linear-gradient(to bottom, hsl(217, 33%, 12%), hsl(217, 33%, 8%))"
       }}

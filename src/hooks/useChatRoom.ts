@@ -50,6 +50,7 @@ export function useChatRoom(groupId: string) {
           sender: msg.user_id,
           timestamp: new Date(msg.created_at).toISOString(),
           type: msg.type as Message["type"],
+          highlightPeppers: (msg as any).highlight_peppers ?? null,
           profile: typeof msg.profile_data === 'string' ? JSON.parse(msg.profile_data) : msg.profile_data,
           replyTo: msg.reply_to ? {
             id: msg.reply_to,
@@ -111,6 +112,7 @@ export function useChatRoom(groupId: string) {
               sender: payload.new.user_id,
               timestamp: new Date(payload.new.created_at).toISOString(),
               type: payload.new.type as Message["type"],
+              highlightPeppers: payload.new.highlight_peppers ?? null,
               profile: typeof payload.new.profile_data === 'string' ? JSON.parse(payload.new.profile_data) : (payload.new.profile_data as any),
               replyTo: payload.new.reply_to ? {
                 id: payload.new.reply_to,
